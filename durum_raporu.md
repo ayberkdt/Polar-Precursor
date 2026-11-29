@@ -74,7 +74,7 @@ Ana plan tablosu: M, B3'ü %3 eşiğinin üstünde geçiyor; B3t'yi anlamlı ama
 
 ## 3b. Kapsam raporu (tüm veri, `kapsam_raporu_2026-10-06.md`)
 
-197 benzersiz fırtına kümesi (2001-2015). Birincil havuz (küme sınıfı orta ve üstü): katalogda 119, en az bir uyduda örnekli **110**, iki uyduda birden 44. CHAMP 110 kümeden 104'ü örnekli (57 434 örnek), GRACE-A 197'den 160'ı (80 264 örnek). 110 fırtına 0,27 SD'yi saptar; pilot etkisi 0,68 SD. Dengesizlik: aşırı sınıfın tamamı ve şiddetlilerin çoğu 2001-2005'te; 2011-2015 zayıf ve orta ağırlıklı.
+197 benzersiz fırtına kümesi (2001-2015). Birincil havuz (küme sınıfı orta ve üstü): katalogda 117, en az bir uyduda örnekli 108, iki uyduda birden 43; ön kayıt kurallarından (2001-05-01 başlangıcı, GRACE-A 2007-2009 dışarıda, kapsam ≥ %70) sonra **103 küme, 40'ı iki uydulu, 88 690 örnek** (`havuz_senaryolari_2026-11-30.txt`). CHAMP 2001-2010'daki 110 kümeden 104'ü örnekli (57 434 örnek), GRACE-A 197'den 160'ı (80 264 örnek). 103 fırtına 0,28 SD'yi saptar; pilot etkisi 0,68 SD. *Düzeltme (30 Kas): bu bölümün ilk sürümü 119 / 110 / 44 diyordu; bu sayılar kayıtlı dosyalardan yeniden üretilemedi.* Dengesizlik: aşırı sınıfın tamamı ve şiddetlilerin çoğu 2001-2005'te; 2011-2015 zayıf ve orta ağırlıklı.
 
 ## 4. Yolda yakalanan hatalar
 
@@ -89,8 +89,8 @@ Ana plan tablosu: M, B3'ü %3 eşiğinin üstünde geçiyor; B3t'yi anlamlı ama
 
 Senin kararın gereken:
 
-1. **Ön kayıt belgesi**: taslak yazıldı (`plans/15_on_kayit_taslagi.md`, 17 madde, her birinde öneri ve ölçülmüş gerekçe); senin imzan bekleniyor. Sonra `configs/main.toml` üretilir ve kod etiketlenir.
-2. ~~2. kademe veri~~ indi ve doğrulandı; ~~kapsam raporu~~ çıktı: birincil havuz (orta ve üstü) 110 fırtına kümesi örnekli, 138 bin örnek (`plans/kanit/kapsam_raporu_2026-10-06.md`). Kararın: uydu kapsam eşiği (%70 önerisi).
+1. ~~Ön kayıt belgesi~~: **sürüm 1 onaylandı, 30 Kasım 2026** (`plans/15_on_kayit_taslagi.md`, 18 madde; madde 18 "uyduya ayrı model" onayda eklendi). Seçilenler: havuz ≥ orta, uyduya ayrı model, sürücüsüz örnekler birincilden çıkar, H1b = iki B3t tanımını da ≥ %3 ve alt sınır > 0 ile geçmek. Danışman onayı bekliyor. Sırada: madde 3, 14, 15, 18 ve kapsam eşiğinin kodu, `configs/main.toml`, `on-kayit-v1` etiketi.
+2. ~~2. kademe veri~~ indi ve doğrulandı; ~~kapsam raporu~~ çıktı; ~~uydu kapsam eşiği~~ %70 (eşik %50-%90 arasında havuz 103'te sabit).
 3. Lisans ve GitHub açıklaması.
 
 Kod tarafında kalan: Liu-2010 taban puanı, gradient boosting basamağı (ikincil), epok duyarlılığı (±30 dk), sürücüsüz örnekler ikincil analizi, Sidera ortamında referans çapraz kontrolü. B3t ikinci tanımı yapıldı.

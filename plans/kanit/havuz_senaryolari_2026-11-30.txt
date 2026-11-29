@@ -1,0 +1,9 @@
+senaryo | kume | iki uydu | satir | blok | sinif
+orta+, esik yok, GRACE 07-09 dahil, Oca 2001 dahil | 108 | 43 | 95206 | {'2001-2005': 52, '2006-2010': 10, '2011-2015': 46} | {'moderate': 60, 'strong': 28, 'severe': 14, 'extreme': 6}
+orta+, esik yok, GRACE 07-09 dahil | 104 | 43 | 89636 | {'2001-2005': 48, '2006-2010': 10, '2011-2015': 46} | {'moderate': 57, 'strong': 28, 'severe': 14, 'extreme': 5}
+orta+, esik yok, GRACE 07-09 haric | 104 | 41 | 89017 | {'2001-2005': 48, '2006-2010': 10, '2011-2015': 46} | {'moderate': 57, 'strong': 28, 'severe': 14, 'extreme': 5}
+orta+, %50, GRACE 07-09 haric | 103 | 41 | 88834 | {'2001-2005': 48, '2006-2010': 10, '2011-2015': 45} | {'moderate': 57, 'strong': 27, 'severe': 14, 'extreme': 5}
+orta+, %70, GRACE 07-09 haric (oneri) | 103 | 40 | 88690 | {'2001-2005': 48, '2006-2010': 10, '2011-2015': 45} | {'moderate': 57, 'strong': 27, 'severe': 14, 'extreme': 5}
+orta+, %90, GRACE 07-09 haric | 103 | 39 | 88044 | {'2001-2005': 48, '2006-2010': 10, '2011-2015': 45} | {'moderate': 57, 'strong': 27, 'severe': 14, 'extreme': 5}
+guclu+, %70, GRACE 07-09 haric | 46 | 22 | 51802 | {'2001-2005': 31, '2006-2010': 2, '2011-2015': 13} | {'strong': 27, 'severe': 14, 'extreme': 5}
+hepsi, %70, GRACE 07-09 haric | 174 | 63 | 125412 | {'2001-2005': 68, '2006-2010': 35, '2011-2015': 71} | {'weak': 71, 'moderate': 57, 'strong': 27, 'severe': 14, 'extreme': 5}

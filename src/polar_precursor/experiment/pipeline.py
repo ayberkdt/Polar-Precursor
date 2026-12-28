@@ -4,6 +4,10 @@
 analysis and the synthetic skeleton. It refuses to run when the inter-group
 buffer is violated (two storms closer than the longest feature memory must be
 one cluster), and it returns every table the reporting template asks for.
+
+With ``config.cv.satellite_models = "separate"`` every step is fitted per
+satellite and ``per_storm`` holds, per cluster, the equal-weight mean over its
+satellites (pre-registration item 18); the tests read that table unchanged.
 """
 
 from __future__ import annotations
@@ -17,7 +21,11 @@ from polar_precursor.design.ladder import ladder
 from polar_precursor.metrics.scores import peak_errors, per_storm_losses, report_table
 from polar_precursor.statistics.bootstrap import BootstrapResult, cluster_bootstrap
 from polar_precursor.statistics.permutation import PermutationResult, permutation_test
-from polar_precursor.validation.crossval import CvResult, cross_validate
+from polar_precursor.validation.crossval import (
+    CvResult,
+    cross_validate,
+    cross_validate_by_satellite,
+)
 from polar_precursor.validation.folds import BufferViolation, check_group_buffer
 
 
@@ -57,8 +65,10 @@ def run_experiment(
             "merge them into one cluster before running."
         )
     specs = ladder(config.ladder)
-    cv = cross_validate(design, specs, config)
-    per_storm = per_storm_losses(design, cv.predictions)
+    by_satellite = config.cv.satellite_models == "separate"
+    validate = cross_validate_by_satellite if by_satellite else cross_validate
+    cv = validate(design, specs, config)
+    per_storm = per_storm_losses(design, cv.predictions, by_satellite=by_satellite)
     scores = report_table(
         design,
         cv.predictions,

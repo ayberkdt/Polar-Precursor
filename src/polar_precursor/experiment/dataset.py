@@ -37,6 +37,9 @@ from space_environment.analysis.reference_density import (
 from space_environment.io.toleos import read_dns_acc_cdf
 from space_environment.physics.magnetic_coordinates import add_quasi_dipole, apexpy_available
 
+#: Hours before a disturbance from which forecast times are issued (coverage ``start``).
+PRE_HOURS = 6.0
+
 FILE_PREFIX: dict[str, str] = {
     "CHAMP": "CH_OPER_DNS_ACC_2__",
     "GRACE-A": "GR_OPER_DNS1ACC_2__",
@@ -106,19 +109,46 @@ def _cache_key(
     has_oracle: bool,
     reference_label: str = "",
 ) -> str:
-    """Cache identity: design version, configuration, satellite, storm, reference stride,
+    """Cache identity: design version, sample settings, satellite, storm, reference stride,
     and whether driver / oracle columns were attached (a coverage-only build without
-    drivers must never be served to a run that expects them).
+    drivers must never be served to a run that expects them). Settings of the tests are
+    not part of it (``ExperimentConfig.design_digest``).
 
     The storm is identified by its disturbance time, not by its row in the
     catalogue table: row numbers restart in every catalogue build (measured
     2026-10-06: a 2006-2010 coverage run was served 2001-2005 designs).
     """
     text = (
-        f"v{DESIGN_VERSION}|{config.digest()}|{satellite}|{storm_identity}|{stride}"
+        f"v{DESIGN_VERSION}|{config.design_digest()}|{satellite}|{storm_identity}|{stride}"
         f"|drv={int(has_drivers)}|oracle={int(has_oracle)}|ref={reference_label}"
     )
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+
+
+def load_storm_track(
+    files: Sequence[Path],
+    start: pd.Timestamp,
+    end: pd.Timestamp,
+    *,
+    reference_model: ReferenceModel,
+    reference_stride: int = 6,
+) -> tuple[pd.DataFrame, str, str | None, str]:
+    """Daily files as one track in ``[start, end]`` with coordinates and reference density.
+
+    Returns the track, the latitude column for the bands, the magnetic local time column and a
+    label that says which latitude it is.
+    """
+    track = pd.concat([read_dns_acc_cdf(path) for path in files]).sort_index()
+    track = track[(track.index >= start) & (track.index <= end)]
+    if track.empty:
+        return track, "latitude_deg", None, "none"
+    if apexpy_available():
+        track = add_quasi_dipole(track)
+        band_latitude, mlt, magnetic = "qd_latitude_deg", "mlt_h", "quasi-dipole (apexpy)"
+    else:
+        band_latitude, mlt, magnetic = "latitude_deg", None, "geographic (apexpy missing)"
+    track = add_reference_density(track, reference_model, stride=reference_stride)
+    return track, band_latitude, mlt, magnetic
 
 
 def build_storm_design(
@@ -131,7 +161,7 @@ def build_storm_design(
     drivers: DriverFunction | None,
     config: ExperimentConfig,
     oracle_drivers: DriverFunction | None = None,
-    pre_hours: float = 6.0,
+    pre_hours: float = PRE_HOURS,
     reference_stride: int = 6,
     cache_dir: Path | None = None,
     force: bool = False,
@@ -202,17 +232,16 @@ def build_storm_design(
 
     if not found:
         return empty, coverage(0, float("nan"), 0, 0, 0, "none")
-    track = pd.concat([read_dns_acc_cdf(path) for path in found]).sort_index()
-    track = track[(track.index >= start - pd.Timedelta(6, unit="h")) & (track.index <= end)]
+    track, band_latitude, mlt, magnetic = load_storm_track(
+        found,
+        start - pd.Timedelta(6, unit="h"),
+        end,
+        reference_model=reference_model,
+        reference_stride=reference_stride,
+    )
     if track.empty:
         return empty, coverage(0, float("nan"), 0, 0, 0, "none")
     valid = float((track["validity_flag"] == 0).mean())
-    if apexpy_available():
-        track = add_quasi_dipole(track)
-        band_latitude, mlt, magnetic = "qd_latitude_deg", "mlt_h", "quasi-dipole (apexpy)"
-    else:
-        band_latitude, mlt, magnetic = "latitude_deg", None, "geographic (apexpy missing)"
-    track = add_reference_density(track, reference_model, stride=reference_stride)
     segments = segment_track(
         track, band_latitude=band_latitude, mlt=mlt, reference=REFERENCE_COLUMN
     )
@@ -273,7 +302,7 @@ def build_dataset(
     config: ExperimentConfig,
     oracle_drivers: DriverFunction | None = None,
     storm_rows: Sequence[int] | None = None,
-    pre_hours: float = 6.0,
+    pre_hours: float = PRE_HOURS,
     reference_stride: int = 6,
     cache_dir: Path | None = None,
     force: bool = False,
@@ -305,7 +334,35 @@ def build_dataset(
     if not dataset.empty:
         dataset = dataset[dataset["group"] >= 0].reset_index(drop=True)
         assert np.all(np.isfinite(dataset["target_value"]))
+        dataset = cluster_prestorm_level(dataset)
     return dataset, report
+
+
+def cluster_prestorm_level(design: pd.DataFrame) -> pd.DataFrame:
+    """Give every row of a cluster the level measured before its *first* storm.
+
+    Each storm row of the catalogue brings its own ``base_*`` values, but the hours before the
+    second storm of a cluster lie in the recovery of the first (plan 04, "Hedef değişken").
+    The columns depend on the target's sector, so each orbit direction takes the values of its
+    own first row.
+    """
+    columns = ["base_same_sector", "base_other_sector"]
+    if not set(columns) <= set(design.columns):
+        return design
+    out = design.copy()
+    values = out[columns].to_numpy(dtype=np.float64).copy()
+    direction = out["target_direction"].to_numpy()
+    order = np.argsort(out["t0_utc"].to_numpy(), kind="stable")
+    keys = pd.MultiIndex.from_arrays(
+        [out["satellite"].to_numpy(), out["group"].to_numpy(), direction]
+    )
+    codes, _ = pd.factorize(keys)
+    first = np.full(codes.max() + 1, -1)
+    for position in order:
+        if first[codes[position]] < 0:
+            first[codes[position]] = position
+    out[columns] = values[first[codes]]
+    return out
 
 
 __all__ = [
@@ -313,6 +370,8 @@ __all__ = [
     "StormCoverage",
     "build_dataset",
     "build_storm_design",
+    "cluster_prestorm_level",
     "daily_file",
+    "load_storm_track",
     "storm_days",
 ]

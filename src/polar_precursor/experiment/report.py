@@ -25,7 +25,8 @@ from polar_precursor.statistics.secondary import (
 )
 
 
-def _markdown_table(frame: pd.DataFrame, *, floats: str = "{:.4f}") -> str:
+def markdown_table(frame: pd.DataFrame, *, floats: str = "{:.4f}") -> str:
+    """A data frame as a Markdown table; missing numbers are left blank."""
     if frame.empty:
         return "_(empty)_"
     cells = frame.copy()
@@ -75,6 +76,7 @@ def gate_report(
         seed=seed,
         confidence_level=config.test.confidence_level,
         weight=config.test.storm_weight,
+        by_satellite=config.cv.satellite_models == "separate",
     )
     by_class = loss_difference_by_class(per_storm, reference, candidate)
     peaks = result.peaks
@@ -95,22 +97,22 @@ def gate_report(
         "",
         "## Ladder, lead times pooled",
         "",
-        _markdown_table(pooled),
+        markdown_table(pooled),
         "",
         "## Secondary comparisons (cluster bootstrap, one-sided p)",
         "",
-        _markdown_table(comparisons),
+        markdown_table(comparisons),
         "",
         "## Primary comparison per lead-time bin (Holm-adjusted)",
         "",
-        _markdown_table(lead),
+        markdown_table(lead),
         "",
         "H2 (gain highest in the 105-195 min bins): "
         f"{'yes' if h2_gain_peaks_mid_lead(lead) else 'no'} (descriptive).",
         "",
         "## d_s by storm class",
         "",
-        _markdown_table(by_class),
+        markdown_table(by_class),
         "",
         f"## Peak errors of {candidate} per storm",
         "",
@@ -122,7 +124,7 @@ def gate_report(
         "",
         "## Power (2.8 × SD / √G with the measured SD)",
         "",
-        _markdown_table(power),
+        markdown_table(power),
         "",
         "## Buffer check",
         "",
@@ -137,4 +139,4 @@ def gate_report(
     return "\n".join(lines)
 
 
-__all__ = ["gate_report"]
+__all__ = ["gate_report", "markdown_table"]

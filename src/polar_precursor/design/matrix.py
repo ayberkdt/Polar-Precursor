@@ -21,7 +21,9 @@ from space_environment.analysis.index_features import geometry_features
 DriverFunction = Callable[[pd.Timestamp], Mapping[str, float]]
 
 #: Bump when the columns or their meaning change; part of the dataset cache key.
-DESIGN_VERSION = 3  # 2: sector-aware low lags; 3: mid_after (second B3t definition)
+#: 2: sector-aware low lags; 3: mid_after (second B3t definition); 4: matched mid-latitude lags
+#: (``mid_north_lag*``, ``mid_south_lag*``) and the pre-storm level (``base_*``).
+DESIGN_VERSION = 4
 
 #: Storm classes from the weakest up (space_environment.physics.storm_intensity).
 INTENSITY_ORDER: tuple[str, ...] = ("weak", "moderate", "strong", "severe", "extreme")
@@ -95,6 +97,27 @@ def _lagged(value_of: dict[int, float], ids: Sequence[int], count: int) -> list[
     return (recent_first + [float("nan")] * count)[:count]
 
 
+def prestorm_level(
+    segments: pd.DataFrame, disturbance: pd.Timestamp, *, min_segments: int = 2
+) -> dict[str, float]:
+    """Mean low-latitude value per orbit direction over the segments that end before the storm.
+
+    Known at every t0 of the storm, so it is causal. The dataset keeps up to twelve hours before
+    a disturbance; a direction with fewer than ``min_segments`` complete segments gets NaN.
+    """
+    before = segments[
+        (segments["band"] == "low") & segments["complete"] & (segments["end_utc"] <= disturbance)
+    ]
+    level: dict[str, float] = {}
+    for direction in ("ascending", "descending"):
+        values = before.loc[before["direction"] == direction, "target_mean"].dropna()
+        level[direction] = float(values.mean()) if len(values) >= min_segments else float("nan")
+    return level
+
+
+_OTHER = {"ascending": "descending", "descending": "ascending"}
+
+
 def _column_map(segments: pd.DataFrame, column: str) -> dict[int, float]:
     ids = segments["segment_id"].to_numpy()
     values = segments[column].to_numpy(dtype=np.float64)
@@ -119,12 +142,19 @@ def build_design(
         return pd.DataFrame()
     by_id = segments.set_index("segment_id")
     value_of = _column_map(segments, "target_mean")
+    value_of[-1] = float("nan")  # a polar pass without its mid-latitude partner
     altitude_of = _column_map(segments, "altitude_mean_m")
+    storm_rows = assign_storms(samples["t0_utc"], storms)["storm_row"].to_numpy()
+    disturbances = storms["disturbance_utc"].tolist()
+    level_of = {
+        int(row): prestorm_level(segments, pd.Timestamp(disturbances[int(row)]))
+        for row in np.unique(storm_rows[np.isfinite(storm_rows)])
+    }
     rows: list[dict[str, object]] = []
-    for _, sample in samples.iterrows():
+    for (_, sample), storm_row in zip(samples.iterrows(), storm_rows, strict=True):
         t0 = pd.Timestamp(sample["t0_utc"])
         target_segment = int(sample["target_segment"])
-        target_direction = by_id.at[target_segment, "direction"]
+        target_direction = str(by_id.at[target_segment, "direction"])
         low_ids = list(sample["input_low_segments"])
         same_sector = [i for i in low_ids if by_id.at[i, "direction"] == target_direction]
         row: dict[str, object] = {
@@ -132,6 +162,7 @@ def build_design(
             "target_mid_utc": pd.Timestamp(sample["target_mid_utc"]),
             "satellite": satellite,
             "lead_time_min": float(sample["lead_time_min"]),
+            "target_direction": target_direction,
             TARGET: float(sample[TARGET]),
             PERSISTENCE: value_of[int(same_sector[-1])] if same_sector else float("nan"),
         }
@@ -153,6 +184,12 @@ def build_design(
             ids = list(sample[f"input_polar_{hemisphere}_segments"])
             for k, value in enumerate(_lagged(value_of, ids, inputs_polar), start=1):
                 row[f"polar_{hemisphere}_lag{k}"] = value
+            matched = list(sample.get(f"input_mid_{hemisphere}_segments", ()))
+            for k, value in enumerate(_lagged(value_of, matched, inputs_polar), start=1):
+                row[f"mid_{hemisphere}_lag{k}"] = value
+        level = level_of.get(int(storm_row), {}) if np.isfinite(storm_row) else {}
+        row["base_same_sector"] = level.get(target_direction, float("nan"))
+        row["base_other_sector"] = level.get(_OTHER.get(target_direction, ""), float("nan"))
         mid = sample["input_mid_segment"]
         row["mid_same"] = float("nan") if pd.isna(mid) else value_of[int(mid)]
         mid_after = sample.get("input_mid_after_segment")
@@ -198,4 +235,5 @@ __all__ = [
     "build_design",
     "cluster_classes",
     "lead_bin_labels",
+    "prestorm_level",
 ]

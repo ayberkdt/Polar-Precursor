@@ -10,10 +10,22 @@ inside each fold).
 
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
+
+
+def column_statistics(values: np.ndarray, *, standardise: bool) -> tuple[np.ndarray, np.ndarray]:
+    """Mean and scale per column, gaps left out; an empty or constant column gets 0 and 1."""
+    with np.errstate(all="ignore"), warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)  # a column of gaps
+        means = np.nanmean(values, axis=0)
+        scales = np.nanstd(values, axis=0) if standardise else np.ones(values.shape[1])
+    means = np.where(np.isfinite(means), means, 0.0)
+    scales = np.where(np.isfinite(scales) & (scales > 0.0), scales, 1.0)
+    return means, scales
 
 
 @dataclass(frozen=True, slots=True)
@@ -25,11 +37,7 @@ class Preprocessor:
     @classmethod
     def fit(cls, frame: pd.DataFrame, columns: list[str], *, standardise: bool) -> Preprocessor:
         values = frame.loc[:, columns].to_numpy(dtype=np.float64)
-        with np.errstate(all="ignore"):
-            means = np.nanmean(values, axis=0)
-            scales = np.nanstd(values, axis=0) if standardise else np.ones(len(columns))
-        means = np.where(np.isfinite(means), means, 0.0)
-        scales = np.where(np.isfinite(scales) & (scales > 0.0), scales, 1.0)
+        means, scales = column_statistics(values, standardise=standardise)
         return cls(tuple(columns), means, scales)
 
     def transform(self, frame: pd.DataFrame) -> np.ndarray:
@@ -76,4 +84,4 @@ def fit_ridge(
     return RidgeModel(preprocessor, intercept, beta, alpha)
 
 
-__all__ = ["Preprocessor", "RidgeModel", "fit_ridge"]
+__all__ = ["Preprocessor", "RidgeModel", "column_statistics", "fit_ridge"]

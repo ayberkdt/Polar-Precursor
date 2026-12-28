@@ -18,7 +18,11 @@ import pandas as pd
 
 from polar_precursor.design.ladder import GROUP, INTENSITY, LEAD_BIN
 from polar_precursor.metrics.scores import per_storm_losses
-from polar_precursor.statistics.bootstrap import BootstrapResult, cluster_bootstrap
+from polar_precursor.statistics.bootstrap import (
+    BootstrapResult,
+    cluster_bootstrap,
+    relative_rmse_reduction,
+)
 
 PAIRS_SECONDARY: tuple[tuple[str, str, str], ...] = (
     ("B3", "M", "H1 primary: polar passes added"),
@@ -26,6 +30,9 @@ PAIRS_SECONDARY: tuple[tuple[str, str, str], ...] = (
     ("B3t", "M", "control: polar vs mid-latitude freshness (before the pass)"),
     ("B3t2", "M", "control: polar vs mid-latitude freshness (after the pass)"),
     ("B3k", "M", "control: polar vs oracle drivers"),
+    ("B3m", "M", "control: polar block vs as many mid-latitude values"),
+    ("B3m", "Mm", "control: polar block on top of the mid-latitude values"),
+    ("Db", "B3", "H4 with a fair opponent: drivers that know the pre-storm level"),
     ("B1", "B2", "ladder: autoregression over persistence"),
     ("B2", "B3", "ladder: drivers over own history"),
 )
@@ -131,6 +138,7 @@ def per_storm_losses_by(
     models: Sequence[str],
     *,
     by: str = LEAD_BIN,
+    by_satellite: bool = False,
 ) -> dict[str, pd.DataFrame]:
     """Per-storm loss tables restricted to each level of ``by`` (e.g. lead-time bin)."""
     tables: dict[str, pd.DataFrame] = {}
@@ -138,7 +146,9 @@ def per_storm_losses_by(
         member = (design[by].astype(str) == level).to_numpy()
         subset = design[member].reset_index(drop=True)
         subset_predictions = predictions[member].reset_index(drop=True)
-        tables[level] = per_storm_losses(subset, subset_predictions, models)
+        tables[level] = per_storm_losses(
+            subset, subset_predictions, models, by_satellite=by_satellite
+        )
     return tables
 
 
@@ -153,11 +163,12 @@ def lead_bin_tests(
     confidence_level: float = 0.95,
     weight: str = "equal",
     alpha: float = 0.05,
+    by_satellite: bool = False,
 ) -> pd.DataFrame:
     """Primary comparison per lead-time bin with Holm-adjusted one-sided p-values."""
     rows = []
     for level, table in per_storm_losses_by(
-        design, predictions, [reference, candidate], by=LEAD_BIN
+        design, predictions, [reference, candidate], by=LEAD_BIN, by_satellite=by_satellite
     ).items():
         ok = np.isfinite(table[reference]) & np.isfinite(table[candidate])
         if ok.sum() < 2:
@@ -182,6 +193,57 @@ def lead_bin_tests(
     return out.drop(columns=["label"])
 
 
+def satellite_tests(
+    losses: pd.DataFrame,
+    *,
+    reference: str,
+    candidate: str,
+    n_resamples: int,
+    seed: int,
+    confidence_level: float = 0.95,
+) -> pd.DataFrame:
+    """The primary comparison on each satellite alone (``metrics.satellite_losses``).
+
+    Two satellites at different heights with models of their own: the second is the nearest
+    thing to a replication that the data offer.
+    """
+    rows = []
+    for satellite, table in losses.groupby(level="satellite"):
+        ok = np.isfinite(table[reference]) & np.isfinite(table[candidate])
+        if ok.sum() < 2:
+            continue
+        rows.append(
+            compare_pair(
+                table[ok],
+                reference,
+                candidate,
+                subset=str(satellite),
+                n_resamples=n_resamples,
+                seed=seed,
+                confidence_level=confidence_level,
+            ).row()
+        )
+    return pd.DataFrame(rows).rename(columns={"subset": "satellite"})
+
+
+def leave_one_out(
+    per_storm: pd.DataFrame, *, reference: str, candidate: str, weight: str = "equal"
+) -> pd.Series:
+    """The headline number without each storm in turn, indexed by the storm left out.
+
+    Squared errors of a few strong storms can carry a sum over a hundred; the range of this
+    series says whether one of them does.
+    """
+    ok = np.isfinite(per_storm[reference]) & np.isfinite(per_storm[candidate])
+    table = per_storm[ok]
+    ref = table[reference].to_numpy(dtype=np.float64)
+    cand = table[candidate].to_numpy(dtype=np.float64)
+    w = np.ones(len(table)) if weight == "equal" else table["n_samples"].to_numpy(dtype=np.float64)
+    stays = ~np.eye(len(table), dtype=bool)
+    values = [relative_rmse_reduction(ref[row], cand[row], w[row]) for row in stays]
+    return pd.Series(values, index=table.index, name="relative_rmse_reduction")
+
+
 def h2_gain_peaks_mid_lead(
     lead_table: pd.DataFrame, *, mid_bins: Sequence[str] = ("105-150", "150-195")
 ) -> bool:
@@ -191,6 +253,53 @@ def h2_gain_peaks_mid_lead(
     values = lead_table["relative_rmse_reduction"].to_numpy(dtype=np.float64)
     best = lead_table[LEAD_BIN].to_numpy()[int(np.argmax(values))]
     return str(best) in set(mid_bins)
+
+
+def severity_trend(
+    per_storm: pd.DataFrame,
+    severity: pd.Series,
+    *,
+    reference: str,
+    candidate: str,
+    n_permutations: int,
+    seed: int,
+) -> pd.DataFrame:
+    """H3: does the gain change with storm strength? Rank correlation, two-sided permutation p.
+
+    The difference of squared errors d_s grows with the errors themselves, and a strong storm has
+    larger errors of every model. The *relative* gain ``1 - sqrt(MSE_cand / MSE_ref)`` of a storm
+    has no such scale; it is the one that answers H3. Both are listed.
+    """
+    minimum = severity.reindex(per_storm.index).to_numpy(dtype=np.float64)
+    ref = per_storm[reference].to_numpy(dtype=np.float64)
+    cand = per_storm[candidate].to_numpy(dtype=np.float64)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        gains = {
+            "relative gain of the storm": 1.0 - np.sqrt(cand / ref),
+            "difference of squared errors": ref - cand,
+        }
+    rng = np.random.default_rng(seed)
+    rows = []
+    for name, gain in gains.items():
+        ok = np.isfinite(gain) & np.isfinite(minimum)
+        x = pd.Series(-minimum[ok]).rank().to_numpy()
+        y = pd.Series(gain[ok]).rank().to_numpy()
+        if len(x) < 3 or np.ptp(x) == 0.0 or np.ptp(y) == 0.0:
+            continue
+        x, y = x - x.mean(), y - y.mean()
+        scale = np.sqrt((x @ x) * (y @ y))
+        observed = float(x @ y / scale)
+        null = np.array([rng.permutation(x) @ y / scale for _ in range(n_permutations)])
+        p = (1 + int(np.sum(np.abs(null) >= abs(observed) - 1e-12))) / (n_permutations + 1)
+        rows.append(
+            {
+                "quantity": name,
+                "n_storms": len(x),
+                "spearman_with_strength": observed,
+                "p_two_sided": p,
+            }
+        )
+    return pd.DataFrame(rows)
 
 
 def loss_difference_by_class(
@@ -223,6 +332,9 @@ __all__ = [
     "h2_gain_peaks_mid_lead",
     "holm_adjust",
     "lead_bin_tests",
+    "leave_one_out",
     "loss_difference_by_class",
     "per_storm_losses_by",
+    "satellite_tests",
+    "severity_trend",
 ]

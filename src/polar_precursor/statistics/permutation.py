@@ -1,30 +1,46 @@
 """Confirmatory test: permute the polar input block across storms, refit, compare.
 
-Plan 07 decision 8: shuffle the polar columns between samples of different
-storms within strata of storm class and lead-time bin, refit the candidate
-model on the same folds, and place the observed primary metric in the null
-distribution. The penalty chosen on the real data is reused per fold (the
-inner loop is not repeated for every permutation; this is a documented
-simplification, since re-tuning 1000 times would cost 5× more fits and the
-penalty is a nuisance parameter here). Row-level shuffling within a stratum
-breaks the polar→target link while keeping each stratum's marginal
-distribution; a sample may occasionally receive the polar block of another
-sample from its own storm, which only makes the null slightly conservative.
+Two units can be exchanged (``config.test.permutation_unit``).
+
+``"row"`` (pre-registration v1, item 8): the polar columns are shuffled between single samples
+within strata of storm class and lead-time bin. A row then gets a polar block that has nothing to
+do with the row before it, so the null distribution belongs to polar passes *without
+autocorrelation*. Real ones have it: a storm contributes hundreds of rows but one history. On
+synthetic storms with the pilot's sampling the row-level null is about ten times too narrow and
+the test rejects a true null at twice its nominal rate
+(``plans/kanit/permutasyon_birimi_kaniti_cikti_2026-12-28.txt``).
+
+``"storm"``: the polar series of a whole cluster replaces that of another cluster of the same
+class and the same satellites, pass by pass from the start of the storm. Order and
+autocorrelation inside a series stay; only its link to *this* storm's low latitudes is lost. A
+shorter donor series is repeated from its start. This is the exchangeable unit of the design, the
+one that the bootstrap already resamples (block permutation: Winkler et al. 2015, NeuroImage 123,
+253-268; not re-read in this project).
+
+The penalty chosen on the real data is reused per fold in both cases. The inner loop is not
+repeated for every permutation; the penalty is a nuisance parameter here.
 """
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from functools import partial
 
 import numpy as np
 import pandas as pd
 
 from polar_precursor.config import ExperimentConfig
-from polar_precursor.design.ladder import LADDER, polar_columns
+from polar_precursor.design.ladder import GROUP, INTENSITY, LADDER, TARGET, polar_columns
 from polar_precursor.metrics.scores import per_storm_losses
+from polar_precursor.models.ridge import column_statistics
 from polar_precursor.statistics.bootstrap import relative_rmse_reduction
-from polar_precursor.validation.crossval import CvResult, cross_validate
+from polar_precursor.validation.crossval import (
+    CvResult,
+    alpha_key,
+    cross_validate,
+    cross_validate_by_satellite,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -36,6 +52,10 @@ class PermutationResult:
     n_resamples: int
     seed: int
     one_sided: bool
+    unit: str = "row"
+    #: Clusters that are alone in their stratum: they keep their own polar series in every
+    #: rearrangement, which pulls the null towards the observed value (the safe direction).
+    n_fixed: int = 0
 
     @property
     def p_value(self) -> float:
@@ -48,10 +68,12 @@ class PermutationResult:
 
     def line(self) -> str:
         side = "one-sided" if self.one_sided else "two-sided"
+        unit = "" if self.unit == "row" else f", whole {self.unit}s exchanged"
         return (
-            f"permutation ({side}, {self.n_resamples} resamples, seed {self.seed}): observed "
+            f"permutation ({side}, {self.n_resamples} resamples, seed {self.seed}{unit}): observed "
             f"{100 * self.observed:+.2f}%, null mean {100 * self.null.mean():+.2f}% "
             f"(SD {100 * self.null.std(ddof=1):.2f}%), p = {self.p_value:.4f}"
+            + (f"; clusters without an exchange partner: {self.n_fixed}" if self.n_fixed else "")
         )
 
 
@@ -89,6 +111,189 @@ def _statistic(per_storm: pd.DataFrame, reference: str, candidate: str, weight: 
     )
 
 
+# --------------------------------------------------------------- whole storms
+
+
+@dataclass(frozen=True, slots=True)
+class PolarSeries:
+    """The polar block as one series per satellite and cluster."""
+
+    clusters: np.ndarray  # cluster ids, ascending; positions below refer to this array
+    cluster: np.ndarray  # row -> position of its cluster
+    satellite: np.ndarray  # row -> number of its satellite
+    step: np.ndarray  # row -> number of its forecast time within satellite and cluster
+    values: np.ndarray  # (satellite, cluster, step, column), short series repeated
+    strata: np.ndarray  # cluster position -> stratum (class and set of satellites)
+
+    @classmethod
+    def of(cls, design: pd.DataFrame) -> PolarSeries:
+        columns = polar_columns(design)
+        if not columns:
+            raise ValueError("design has no polar columns to permute.")
+        block = design[columns].to_numpy(dtype=np.float64)
+        clusters, cluster = np.unique(design[GROUP].to_numpy(), return_inverse=True)
+        names, satellite = np.unique(
+            design["satellite"].astype(str).to_numpy(), return_inverse=True
+        )
+        times = design["t0_utc"].to_numpy()
+        step = np.zeros(len(design), dtype=np.int64)
+        series: dict[tuple[int, int], np.ndarray] = {}
+        for sat in range(len(names)):
+            for position in range(len(clusters)):
+                rows = np.where((satellite == sat) & (cluster == position))[0]
+                if rows.size == 0:
+                    continue
+                _, first, inverse = np.unique(times[rows], return_index=True, return_inverse=True)
+                step[rows] = inverse
+                series[sat, position] = block[rows[first]]
+        longest = max(len(part) for part in series.values())
+        values = np.full((len(names), len(clusters), longest, len(columns)), np.nan)
+        for (sat, position), part in series.items():
+            values[sat, position] = part[np.arange(longest) % len(part)]
+        intensity = design.groupby(GROUP)[INTENSITY].first().reindex(clusters).astype(str)
+        present = [
+            "+".join(names[sat] for sat in range(len(names)) if (sat, position) in series)
+            for position in range(len(clusters))
+        ]
+        strata = np.array([f"{c}|{p}" for c, p in zip(intensity, present, strict=True)])
+        return cls(clusters, cluster, satellite, step, values, strata)
+
+    @property
+    def n_fixed(self) -> int:
+        """Clusters that have no other cluster of their class and satellites to swap with."""
+        _, size = np.unique(self.strata, return_counts=True)
+        return int((size == 1).sum())
+
+    def donors(self, rng: np.random.Generator) -> np.ndarray:
+        """One rearrangement: cluster position -> position of the cluster it gets its series from.
+
+        Both satellites of a cluster move together, because their series share the storm.
+        """
+        order = np.arange(len(self.clusters))
+        for stratum in np.unique(self.strata):
+            members = np.where(self.strata == stratum)[0]
+            order[members] = members[rng.permutation(len(members))]
+        return order
+
+    def rows(self, donors: np.ndarray, rows: np.ndarray) -> np.ndarray:
+        """Polar block of the given design rows under a rearrangement."""
+        return self.values[self.satellite[rows], donors[self.cluster[rows]], self.step[rows]]
+
+
+#: Polar block of the given design rows under one rearrangement.
+Draw = Callable[[np.ndarray], np.ndarray]
+
+
+def refit_losses(
+    design: pd.DataFrame,
+    series: PolarSeries,
+    draws: Sequence[Draw],
+    cv_result: CvResult,
+    config: ExperimentConfig,
+    candidate: str,
+) -> np.ndarray:
+    """MSE per rearrangement, satellite and cluster of the candidate refitted on each.
+
+    The same fit as ``cross_validate`` with fixed penalties. Only the polar columns change
+    between rearrangements, so everything else is prepared once per fold.
+    """
+    spec = LADDER[candidate]
+    polar = set(polar_columns(design))
+    columns = spec.columns(design, exclude=config.drivers.exclude)
+    if not polar <= set(columns):
+        raise ValueError(f"{candidate} does not use the polar block.")
+    fixed = design[[c for c in columns if c not in polar]].to_numpy(dtype=np.float64)
+    y = design[TARGET].to_numpy(dtype=np.float64)
+    standardise = config.ridge.standardise
+    separate = config.cv.satellite_models == "separate"
+    names = np.unique(design["satellite"].astype(str).to_numpy())
+    n_sat, n_clusters = len(names), len(series.clusters)
+    cell = series.satellite * n_clusters + series.cluster
+    count = np.bincount(cell, minlength=n_sat * n_clusters).astype(np.float64)
+    squares = np.zeros((len(draws), n_sat * n_clusters))
+    parts: list[tuple[str | None, np.ndarray]] = (
+        [(str(name), series.satellite == sat) for sat, name in enumerate(names)]
+        if separate
+        else [(None, np.ones(len(design), dtype=bool))]
+    )
+    n_fixed, n_polar = fixed.shape[1], len(polar)
+    for satellite, member in parts:
+        alphas = cv_result.alphas[alpha_key(candidate, satellite)]
+        for k, alpha in enumerate(alphas):
+            train = np.where(member & (cv_result.fold != k))[0]
+            test = np.where(member & (cv_result.fold == k))[0]
+            if test.size == 0:
+                continue
+            means, scales = column_statistics(fixed[train], standardise=standardise)
+            z = [
+                (np.where(np.isnan(fixed[rows]), means, fixed[rows]) - means) / scales
+                for rows in (train, test)
+            ]
+            centre = float(y[train].mean())
+            target = y[train] - centre
+            gram = np.empty((n_fixed + n_polar, n_fixed + n_polar))
+            right = np.empty(n_fixed + n_polar)
+            gram[:n_fixed, :n_fixed] = z[0].T @ z[0]
+            right[:n_fixed] = z[0].T @ target
+            for j, draw in enumerate(draws):
+                raw = [draw(rows) for rows in (train, test)]
+                p_means, p_scales = column_statistics(raw[0], standardise=standardise)
+                p = [(np.where(np.isnan(part), p_means, part) - p_means) / p_scales for part in raw]
+                cross = z[0].T @ p[0]
+                gram[:n_fixed, n_fixed:] = cross
+                gram[n_fixed:, :n_fixed] = cross.T
+                gram[n_fixed:, n_fixed:] = p[0].T @ p[0]
+                right[n_fixed:] = p[0].T @ target
+                beta = np.linalg.solve(gram + alpha * np.eye(len(right)), right)
+                residual = y[test] - centre - z[1] @ beta[:n_fixed] - p[1] @ beta[n_fixed:]
+                squares[j] += np.bincount(
+                    cell[test], weights=residual**2, minlength=n_sat * n_clusters
+                )
+    with np.errstate(invalid="ignore", divide="ignore"):
+        losses = np.where(count > 0, squares / count, np.nan)
+    return losses.reshape(len(draws), n_sat, n_clusters)
+
+
+def _storm_null(
+    design: pd.DataFrame,
+    series: PolarSeries,
+    cv_result: CvResult,
+    config: ExperimentConfig,
+    observed: pd.DataFrame,
+    *,
+    reference: str,
+    candidate: str,
+    n: int,
+    seed: int,
+) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    identity = np.arange(len(series.clusters))
+    orders = [identity, *(series.donors(rng) for _ in range(n))]
+    draws = [partial(series.rows, order) for order in orders]
+    losses = refit_losses(design, series, draws, cv_result, config, candidate)
+    by_satellite = config.cv.satellite_models == "separate"
+    table = observed.reindex(series.clusters)
+    weights = (
+        np.ones(len(table))
+        if config.test.storm_weight == "equal"
+        else table["n_samples"].to_numpy(dtype=np.float64)
+    )
+    if by_satellite:
+        per_cluster = np.nanmean(losses, axis=1)
+    else:
+        count = np.zeros(losses.shape[1:])
+        np.add.at(count, (series.satellite, series.cluster), 1.0)
+        per_cluster = np.nansum(losses * count, axis=1) / count.sum(axis=0)
+    # The unmoved series must give back the loss that cross-validation found.
+    found = table[candidate].to_numpy(dtype=np.float64)
+    if not np.allclose(per_cluster[0], found, rtol=1e-6, atol=1e-12):
+        raise RuntimeError("the refit of the unpermuted design does not reproduce its losses.")
+    reference_losses = table[reference].to_numpy(dtype=np.float64)
+    return np.array(
+        [relative_rmse_reduction(reference_losses, row, weights) for row in per_cluster[1:]]
+    )
+
+
 def permutation_test(
     design: pd.DataFrame,
     cv_result: CvResult,
@@ -96,24 +301,59 @@ def permutation_test(
     *,
     n_resamples: int | None = None,
     seed: int | None = None,
+    reference: str | None = None,
+    candidate: str | None = None,
 ) -> PermutationResult:
     """Null distribution of the primary metric with the polar block permuted across storms."""
-    reference = config.test.reference_model
-    candidate = config.test.candidate_model
+    reference = config.test.reference_model if reference is None else reference
+    candidate = config.test.candidate_model if candidate is None else candidate
     n = config.test.permutation_resamples if n_resamples is None else n_resamples
     used_seed = config.test.permutation_seed if seed is None else seed
     weight = config.test.storm_weight
-    observed_losses = per_storm_losses(design, cv_result.predictions, [reference, candidate])
+    unit = config.test.permutation_unit
+    by_satellite = config.cv.satellite_models == "separate"
+    observed_losses = per_storm_losses(
+        design, cv_result.predictions, [reference, candidate], by_satellite=by_satellite
+    )
     observed = _statistic(observed_losses, reference, candidate, weight)
+    if unit == "storm":
+        series = PolarSeries.of(design)
+        null = _storm_null(
+            design,
+            series,
+            cv_result,
+            config,
+            observed_losses,
+            reference=reference,
+            candidate=candidate,
+            n=n,
+            seed=used_seed,
+        )
+        return PermutationResult(
+            reference,
+            candidate,
+            observed,
+            null,
+            n,
+            used_seed,
+            config.test.one_sided,
+            unit,
+            series.n_fixed,
+        )
     reference_losses = observed_losses[reference]
     rng = np.random.default_rng(used_seed)
     spec = LADDER[candidate]
-    fixed = {candidate: cv_result.alphas[candidate]}
+    refit_all = cross_validate_by_satellite if by_satellite else cross_validate
+    strata = (*(("satellite",) if by_satellite else ()), *config.test.permutation_strata)
     null = np.empty(n)
     for i in range(n):
-        permuted = permute_polar_block(design, strata=config.test.permutation_strata, rng=rng)
-        refit = cross_validate(permuted, [spec], config, fold=cv_result.fold, fixed_alphas=fixed)
-        candidate_losses = per_storm_losses(permuted, refit.predictions, [candidate])
+        permuted = permute_polar_block(design, strata=strata, rng=rng)
+        refit = refit_all(
+            permuted, [spec], config, fold=cv_result.fold, fixed_alphas=cv_result.alphas
+        )
+        candidate_losses = per_storm_losses(
+            permuted, refit.predictions, [candidate], by_satellite=by_satellite
+        )
         table = pd.DataFrame(
             {
                 reference: reference_losses,
@@ -123,8 +363,14 @@ def permutation_test(
         )
         null[i] = _statistic(table, reference, candidate, weight)
     return PermutationResult(
-        reference, candidate, observed, null, n, used_seed, config.test.one_sided
+        reference, candidate, observed, null, n, used_seed, config.test.one_sided, unit
     )
 
 
-__all__ = ["PermutationResult", "permutation_test", "permute_polar_block"]
+__all__ = [
+    "PermutationResult",
+    "PolarSeries",
+    "permutation_test",
+    "permute_polar_block",
+    "refit_losses",
+]

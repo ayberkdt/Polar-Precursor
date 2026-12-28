@@ -148,8 +148,14 @@ def test_every_secondary_analysis_figure_and_table(script, config, paths, run_di
     assert list(state) == list(PARTS) and all(record["done"] for record in state.values())
     added = pd.read_csv(run_dir / "genis/added.csv").set_index("baseline")
     assert (added["relative_rmse_reduction"][["B3", "B3m", "B3c", "B3x"]] > 0.03).all()
-    lags = pd.read_csv(run_dir / "genis/travel_time.csv")
-    assert 1.5 <= lags["lag_h"].iloc[0] <= 4.0  # built in: 130 to 170 minutes
+    lags = pd.read_csv(run_dir / "genis/travel_time.csv").iloc[0]
+    assert lags["lag_ci_low"] <= lags["lag_h"] <= lags["lag_ci_high"]
+    assert 1.5 <= lags["lag_h"] <= 4.0  # built in: 130 to 170 minutes
+    ways = pd.read_csv(run_dir / "genis/direction.csv").set_index("with_polar")
+    assert ways["ci_low"]["Mc"] > 0.0  # the signal runs one way only
+    questions = pd.read_csv(run_dir / "genis/sorular.csv")
+    assert questions["answer"].tolist()[:2] == ["better", "specific"]
+    assert questions["answer"].iloc[3] == "it survives" and questions["n_storms"].min() > 5
     foreign = pd.read_csv(run_dir / "genis/cross_satellite.csv")
     foreign = foreign[(foreign["candidate"] == "Mo") & (foreign["target_satellite"] == "both")]
     assert foreign["relative_rmse_reduction"].iloc[0] > 0.03

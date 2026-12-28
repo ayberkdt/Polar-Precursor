@@ -32,6 +32,7 @@ PAIR_NAME = {
     "B3a": "B3 + auroral indices",
     "B3h": "B3 + modelled polar heating",
     "B3e": "B3 + published models",
+    "B3g": "full control + indices and heating",
     "B3x": "B3 + all of these",
     "B2": "own history only, no solar wind",
     "B3 trees": "B3 inputs, boosted trees",
@@ -53,6 +54,7 @@ MODEL_NAME = {
     "B3a": "B3 + auroral indices",
     "B3h": "B3 + polar heating",
     "B3e": "B3 + published models",
+    "B3g": "full control + indices and heating",
     "B3x": "B3 + everything but polar",
     "M": "M: B3 + polar",
     "Mm": "B3 + mid latitudes + polar",
@@ -61,6 +63,7 @@ MODEL_NAME = {
     "Ma": "auroral indices + polar",
     "Mh": "polar heating + polar",
     "Me": "published models + polar",
+    "Mg": "full control + indices, heating + polar",
     "Mx": "everything + polar",
 }
 
@@ -389,6 +392,37 @@ def _lead(folder: Folder, plt: Any) -> Any | None:
     return figure
 
 
+def _direction(folder: Folder, plt: Any) -> Any | None:
+    """Research question 3: the gain each way against the lead time, over the full control."""
+    table = folder.table("direction_lead")
+    if table is None:
+        return None
+    table = table[table["baseline"] == "B3c"]
+    figure, ax = plt.subplots(figsize=(0.62 * WIDE, 2.7), constrained_layout=True)
+    ax.axhline(0.0, color=SOFT, linewidth=0.8)
+    ways = (
+        ("pole to equator", ORANGE, -0.09, "polar passes, forecast of low latitudes"),
+        ("equator to pole", GREY, 0.09, "low-latitude passes, forecast of the polar cap"),
+    )
+    for way, colour, shift, label in ways:
+        part = table[table["direction"] == way].reset_index(drop=True)
+        x = np.arange(len(part)) + shift
+        gain = 100 * part["relative_rmse_reduction"]
+        ax.plot(x, gain, color=colour, linewidth=1.2, alpha=0.6)
+        ax.vlines(x, 100 * part["ci_low"], 100 * part["ci_high"], color=colour, linewidth=1.8)
+        ax.plot(
+            x, gain, "o", color=colour, markersize=6.5, markeredgecolor="white",
+            markeredgewidth=1.0, label=label,
+        )  # fmt: skip
+        ax.set_xticks(np.arange(len(part)), part["lead_bin"])
+    ax.margins(y=0.08)
+    ax.grid(axis="x", visible=False)
+    ax.set_xlabel("lead time, minutes")
+    ax.set_ylabel("RMSE reduction over\nthe full control, %")
+    ax.legend(loc="lower left", bbox_to_anchor=(0.0, 1.0), ncols=1)
+    return figure
+
+
 def _latency(folder: Folder, plt: Any) -> Any | None:
     table = folder.table("latency")
     if table is None:
@@ -454,18 +488,26 @@ def _travel(folder: Folder, plt: Any) -> Any | None:
     ax.axhline(0.0, color=SOFT, linewidth=0.8)
     ax.axvline(0.0, color=SOFT, linewidth=0.8)
     _wash(ax, table["lag_h"], table, BLUE, scale=1.0)
-    ax.plot(table["lag_h"], table["correlation"], color=BLUE)
-    ahead = table[table["lag_h"] > 0.0]
-    if ahead["correlation"].notna().any():
-        best = ahead.iloc[int(np.nanargmax(ahead["correlation"].to_numpy(dtype=np.float64)))]
+    ax.plot(
+        table["lag_h"], table["correlation"], "o", color=GREY, markersize=3.0, markeredgewidth=0,
+        label="every half orbit",
+    )  # fmt: skip
+    ax.plot(
+        table["orbit_lag_h"], table["correlation_orbit"], color=BLUE, label="mean over an orbit"
+    )
+    found = folder.table("travel_time")
+    if found is not None and np.isfinite(found["lag_h"].iloc[0]):
+        row = found.iloc[0]
+        level = float(row["correlation"])
+        ax.hlines(level, row["lag_ci_low"], row["lag_ci_high"], color=INK, linewidth=1.4)
         ax.plot(
-            best["lag_h"], best["correlation"], "o", color=BLUE, markersize=6.5,
-            markeredgecolor="white",
-        )  # fmt: skip
+            row["lag_h"], level, "o", color=BLUE, markersize=6.5, markeredgecolor="white", zorder=5
+        )
         ax.annotate(
-            f"{best['lag_h']:.1f} h", (best["lag_h"], best["correlation"]), xytext=(6, 4),
-            textcoords="offset points",
+            f"{row['lag_h']:.1f} h [{row['lag_ci_low']:.1f}, {row['lag_ci_high']:.1f}]",
+            (row["lag_h"], level), xytext=(0, 9), textcoords="offset points", ha="center",
         )  # fmt: skip
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncols=2)
     ax.set_xlabel("hours from the polar pass to the low-latitude pass")
     ax.set_ylabel("correlation of what the\ndrivers do not explain")
     return figure
@@ -766,6 +808,7 @@ FIGURES: dict[str, Callable[[Folder, Any], Any | None]] = {
     "fig13_power": _power,
     "fig14_injection": _injection,
     "fig15_satellites": _satellites,
+    "fig16_direction": _direction,
 }
 
 

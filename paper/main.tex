@@ -33,11 +33,14 @@ two controls; what it is worth; the limit that matters most.}
 
 \section{Introduction}
 \slot{Density errors in storms and orbit prediction.}
-\slot{Heating at high latitudes reaches the equator hours later \citep{Weimer2023Delays}; measured
-delays: plans/09, ``Fizik''.}
-\slot{Forecast models use drivers, or the whole history of the satellite, without asking what the
-polar part adds: plans/09, ``Yak\i{}n \c{c}al\i{}\c{s}malar''.}
-\slot{Question and hypotheses, as registered: plans/15 and 17, section A.}
+\slot{Heating at high latitudes reaches the equator hours later
+\citep{Bruinsma2007Tads,Oliveira2017Response,Weimer2023Delays}; measured delays: plans/09,
+``Fizik''.}
+\slot{Forecast models use drivers, or the whole history of the satellite
+\citep{Zhang2026Transformer}, or assimilate density \citep{Cheng2024Assimilation}, without asking
+what the polar part adds: plans/09, ``Yak\i{}n \c{c}al\i{}\c{s}malar''.}
+\slot{One main question and four parts of it, each with its own measure and rule: plans/19. Value,
+specificity, lead, instrument. Say which were registered and when: plans/15 and 17.}
 
 \section{Data}
 \subsection{Neutral density}
@@ -63,7 +66,11 @@ and plans/18.}
 \slot{Storm clusters kept whole; 10 outer and 5 inner folds; 57~h buffer: plans/07.}
 \subsection{Decision rule}
 \slot{Three conditions, equal weight of storms, bootstrap over clusters, exchange of whole polar
-series: plans/17. Tag and date of the registration.}
+series: plans/17. Tag and date of the registration. The exchange that keeps the block tied to the
+drivers \citep{Berrett2020Conditional} agrees; neither tells a transfer from a shared state.}
+\subsection{Ahead or together}
+\slot{Roles exchanged, one model per lead time, growth of the gain with lead time: plans/19. What
+the measure can and cannot say.}
 \subsection{Secondary analyses}
 \slot{List them here and say that they are secondary: plans/18.}
 
@@ -71,18 +78,24 @@ series: plans/17. Tag and date of the registration.}
 \subsection{Storms as the satellites saw them}
 \fig{fig01_mean_storm}{Mean storm}{fig:mean}
 \fig{fig02_one_storm}{One storm: the severe or extreme one with the median gain}{fig:one}
-\subsection{The registered comparison}
+\subsection{Question 1: value}
 \slot{H1: \ppMOverBThreePercent\,\% [\ppMOverBThreeLowPercent, \ppMOverBThreeHighPercent],
 p~\ppMOverBThreeP, \ppClusters{} clusters, \ppSamples{} samples.}
 \tab{karar}
 \fig{fig10_null}{Exchange of whole polar series}{fig:null}
 \fig{fig05_lead_time}{Gain by lead time}{fig:lead}
-\subsection{Is it the polar cap?}
+\subsection{Question 2: specific to the polar cap?}
 \slot{H1b, over the full control: \ppMcOverBThreecPercent\,\% [\ppMcOverBThreecLowPercent,
 \ppMcOverBThreecHighPercent], p~\ppMcOverBThreecP. Table~\ref{tab:ek_kazanc} says which part of the
 control takes the gain away.}
 \tab{ek_kazanc}
 \fig{fig04_added_value}{Gain over every baseline}{fig:added}
+\subsection{Question 3: ahead, or together?}
+\slot{Growth of the gain with lead time, pole to equator minus equator to pole:
+\ppLeadGrowthPoints{} points [\ppLeadGrowthLowPoints, \ppLeadGrowthHighPoints]. Not a speed.}
+\fig{fig16_direction}{Gain each way against lead time, over the full control}{fig:direction}
+\fig{fig07_travel_time}{Agreement of the two surprises against their lag}{fig:travel}
+\subsection{Question 4: thermosphere or instrument?}
 \fig{fig15_satellites}{Polar passes of the other satellite}{fig:satellites}
 \subsection{Against published models}
 \slot{Scores of other studies are for other latitudes and storms: configs/published\_scores.toml.}
@@ -90,7 +103,6 @@ control takes the gain away.}
 \fig{fig03_models}{All forecasts}{fig:models}
 \subsection{When and where}
 \fig{fig08_conditions}{Gain by condition}{fig:conditions}
-\fig{fig07_travel_time}{Travel time}{fig:travel}
 
 \section{What it is worth}
 \fig{fig06_latency}{Gain against the delay of the data}{fig:latency}
@@ -104,6 +116,7 @@ control takes the gain away.}
 \fig{fig13_power}{Power of the decision rule}{fig:power}
 
 \section{Discussion}
+\tab{sorular}
 \slot{What a gain of this size means and what it does not: hindcast with final indices; two
 satellites near 400 and 480 km; other latitudes of target; the polar cap answers the same drivers.}
 

@@ -40,8 +40,8 @@ from polar_precursor.validation.moments import fast_cross_validate
 from space_environment.physics.storm_phase import PHASES, threshold_phase
 
 STEPS: tuple[str, ...] = (
-    "B0", "B1", "B2", "B2p", "D", "Db", "B3", "B3m", "B3n", "B3c", "B3a", "B3h", "B3e", "B3x",
-    "B3k", "M", "Mm", "Mn", "Mc", "Ma", "Mh", "Me", "Mx",
+    "B0", "B1", "B2", "B2p", "D", "Db", "B3", "B3m", "B3n", "B3c", "B3a", "B3h", "B3e", "B3g",
+    "B3x", "B3k", "M", "Mm", "Mn", "Mc", "Ma", "Mh", "Me", "Mg", "Mx",
 )  # fmt: skip
 #: (without polar passes, with them): the two differ by the polar block and nothing else.
 ADDED: tuple[tuple[str, str], ...] = (
@@ -52,6 +52,7 @@ ADDED: tuple[tuple[str, str], ...] = (
     ("B3a", "Ma"),
     ("B3h", "Mh"),
     ("B3e", "Me"),
+    ("B3g", "Mg"),
     ("B3x", "Mx"),
     ("B2", "B2p"),
     ("B3 trees", "M trees"),

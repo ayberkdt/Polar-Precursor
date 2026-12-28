@@ -224,7 +224,8 @@ LADDER: dict[str, ModelSpec] = {
 
 _BASE = (Family.LOW, Family.DRIVERS, Family.GEOMETRY)
 _CONTROL = LADDER["B3c"].families
-_ALL = (*_CONTROL, Family.AURORAL, Family.HEATING, Family.EMPIRICAL)
+_ENERGY = (*_CONTROL, Family.AURORAL, Family.HEATING)
+_ALL = (*_ENERGY, Family.EMPIRICAL)
 
 #: Steps beyond the registered ladder. Each pair asks whether polar passes still add something
 #: when the baseline already has another view of the high latitudes, or everything at once.
@@ -255,6 +256,10 @@ EXTENDED: dict[str, ModelSpec] = {
         ModelSpec("B3e", (*_BASE, Family.EMPIRICAL), question="published models added"),
         ModelSpec(
             "Me", (*_BASE, Family.EMPIRICAL, Family.POLAR), question="polar beyond published models"
+        ),
+        ModelSpec("B3g", _ENERGY, question="full control plus every measure of the energy put in"),
+        ModelSpec(
+            "Mg", (*_ENERGY, Family.POLAR), question="polar beyond measures of the energy input"
         ),
         ModelSpec("B3x", _ALL, question="the strongest baseline without polar passes"),
         ModelSpec("Mx", (*_ALL, Family.POLAR), question="polar beyond everything else"),

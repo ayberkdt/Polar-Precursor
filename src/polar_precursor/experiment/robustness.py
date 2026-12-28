@@ -501,6 +501,16 @@ def null_tests(
             candidate=candidate,
         )
         add("whole storms exchanged, penalties kept", fixed.p_value, fixed.null)
+        tied = permutation_test(
+            design,
+            result,
+            config,
+            n_resamples=n_resamples,
+            reference=reference,
+            candidate=candidate,
+            unit="conditional",
+        )
+        add("only the unexpected part exchanged (conditional)", tied.p_value, tied.null)
         seed = config.test.permutation_seed
         null = retuned_storm_null(
             design,

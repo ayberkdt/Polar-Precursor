@@ -26,8 +26,8 @@ Koşudan sonraki komutlar aynı klasöre ekler:
 
 | Klasör | Komut | İçerik |
 | --- | --- | --- |
-| `genis/` | `ana_analiz.py genislet <koşu>` | ikincil analizlerin tabloları, `rapor.md`, `durum.json`; hatalı parça `hata_*.txt` (`plans/18`) |
-| `sekiller/` | `ana_analiz.py sekiller <koşu>` | 15 şekil, PDF ve PNG |
+| `genis/` | `ana_analiz.py genislet <koşu>` | `sorular.csv`: dört araştırma sorusunun yanıtı (`plans/19`); ikincil analizlerin tabloları, `rapor.md`, `durum.json`; hatalı parça `hata_*.txt` (`plans/18`) |
+| `sekiller/` | `ana_analiz.py sekiller <koşu>` | 16 şekil, PDF ve PNG |
 | `makale/` | aynı komut | `sayilar.tex` (her sayı bir komut) ve LaTeX/Markdown tabloları (`paper/README.md`) |
 | `capraz_denetim.md` | `capraz_denetim.py <koşu>` | aynı sayılar Uncertis'in koduyla |
 | `../<koşu>_paket.zip` | `ana_analiz.py paket <koşu>` | küçük dosyaların hepsi; paylaşılacak olan bu |

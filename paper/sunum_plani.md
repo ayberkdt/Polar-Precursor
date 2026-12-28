@@ -20,20 +20,22 @@ Panonun üstünde tek bir cevap cümlesi olur. Hangisi olacağını ana koşu be
 | --- | --- | --- |
 | 1 | Fırtınada önce neresi yanıt veriyor? | `fig01_mean_storm` |
 | 2 | Kutup geçişi öngörüyü iyileştiriyor mu? | `fig02_one_storm`, `fig05_lead_time` |
-| 3 | Kutba özgü mü, yoksa modelin eksiği mi? | `fig04_added_value` (posterin merkezi) |
-| 4 | Yayımlanmış modellere göre neredeyiz? | `fig03_models` |
-| 5 | Veri geç gelirse ne kalıyor, kaç metre eder? | `fig06_latency`, `fig11_along_track` |
-| 6 | Başka türlü yapsaydık sonuç değişir miydi? | `fig09_choices` (küçük) |
+| 3 | Kutba özgü mü, yoksa modelin eksiği mi? | `fig04_added_value` |
+| 4 | Kutup önden mi gidiyor, yoksa bütün enlemler birlikte mi oynuyor? | `fig16_direction` (posterin merkezi) |
+| 5 | Yayımlanmış modellere göre neredeyiz? | `fig03_models` |
+| 6 | Veri geç gelirse ne kalıyor, kaç metre eder? | `fig06_latency`, `fig11_along_track` |
+| 7 | Başka türlü yapsaydık sonuç değişir miydi? | `fig09_choices` (küçük) |
 
 Yedekte: `fig08_conditions`, `fig15_satellites`, `fig07_travel_time`, `fig10_null`, `fig12`–`fig14`.
 
-PICO ise 1, 2, 3 ve 5 kalır; her ekranda bir şekil.
+PICO ise 1-4 ve 6 kalır; her ekranda bir şekil. 1-4 arasındaki sorular `plans/19`'dakilerle aynı sırada.
 
 ## Sorulacak sorular
 
 | Soru | Dayanak |
 | --- | --- |
 | Kutup zaten aynı sürücüye yanıt veriyor, yeni bilgi nerede? | B3c→Mc ve B3x→Mx satırları, `added.csv` |
+| Dalgayı gördünüz mü, hızı ne? | Hayır. `fig16` kutbun önde olduğunu söyler, neyin yayıldığını söylemez; gecikme eğrisi hız ölçümü değil (`plans/19`) |
 | Bu ivmeölçerin kayması olabilir mi? | Öteki uydunun kutup geçişleri, `cross_satellite.csv` |
 | Neden NRLMSIS referans? Wang ve ark. 2026 DTM2020 ve JB2008'i öneriyor | Referans yalnız irtifa ve yerel zamanı kaldırıyor (`plans/03`); JB2008 ayrıca karşılaştırıldı, `models.csv` |
 | Gerçek zamanda yapılabilir mi? | Hayır, geriye dönük; gecikme eğrisi `latency.csv` |

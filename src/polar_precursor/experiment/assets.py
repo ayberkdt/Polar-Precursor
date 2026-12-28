@@ -13,6 +13,7 @@ import re
 from collections.abc import Iterable
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from polar_precursor.design.ladder import LADDER, Family
@@ -83,7 +84,9 @@ def _fixed(values: pd.Series, digits: int) -> list[str]:
 
 def _percent(table: pd.DataFrame, value: str, low: str, high: str) -> list[str]:
     rows = zip(table[value], table[low], table[high], strict=True)
-    return [f"{100 * v:+.1f} [{100 * a:+.1f}, {100 * b:+.1f}]" for v, a, b in rows]
+    return [
+        "" if pd.isna(v) else f"{100 * v:+.1f} [{100 * a:+.1f}, {100 * b:+.1f}]" for v, a, b in rows
+    ]
 
 
 def _p(values: pd.Series) -> list[str]:
@@ -101,6 +104,14 @@ _INPUT_NAME = {
     Family.MID_MATCHED: "matched mid-latitude passes",
     Family.BASELINE: "pre-storm level",
     Family.NONLINEAR: "nonlinear drivers",
+}
+
+
+_MEASURE = {
+    1: "M over B3",
+    2: "Mc over B3c",
+    3: "growth with lead time, to the equator minus to the pole",
+    4: "Mo over B3c, polar passes of the other satellite",
 }
 
 
@@ -141,6 +152,18 @@ def paper_tables(folder: Folder) -> dict[str, tuple[pd.DataFrame, str]]:
             }
         )
         out["karar"] = (shown, "The registered comparisons and what the decision rule says.")
+    asked = folder.table("sorular")
+    if asked is not None:
+        shown = pd.DataFrame(
+            {
+                "question": asked["question"].str.split(":").str[0],
+                "measure": [_MEASURE[int(q.split()[0])] for q in asked["question"]],
+                "value, %": _percent(asked, "value", "ci_low", "ci_high"),
+                "clusters": asked["n_storms"],
+                "answer": asked["answer"],
+            }
+        )
+        out["sorular"] = (shown, "The four questions, one measure each.")
     added = folder.table("added")
     if added is not None:
         shown = pd.DataFrame(
@@ -197,6 +220,13 @@ def quoted_numbers(folder: Folder, numbers: dict[str, object]) -> dict[str, str]
             out[f"{name} high percent"] = f"{100 * row['ci_high']:.1f}"
             p = _p(pd.Series([row["p_permutation"]]))[0]
             out[f"{name} p"] = p if p.startswith("<") else f"= {p}"  # the text says: p \\pp...P
+    asked = folder.table("sorular")
+    if asked is not None:
+        for number, name in ((3, "lead growth"), (4, "other satellite")):
+            found = asked[asked["question"].str.startswith(str(number))].iloc[0]
+            for part, column in (("", "value"), ("low ", "ci_low"), ("high ", "ci_high")):
+                known = np.isfinite(float(found[column]))
+                out[f"{name} {part}points"] = f"{100 * found[column]:.1f}" if known else "--"
     return out
 
 

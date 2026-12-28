@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.3",
+  "method_id": "polar_precursor.design.layers.layer_a_violations",
+  "summary": "Which columns a forecaster could not have had at the forecast time.",
+  "implementations": [
+    {
+      "symbol": "polar_precursor.design.layers.layer_a_violations"
+    },
+    {
+      "symbol": "space_environment.analysis.index_features.IndexFeatureBuilder.features_at"
+    },
+    {
+      "symbol": "space_environment.analysis.features.DriverFeatureBuilder.features_at"
+    }
+  ],
+  "citations": [],
+  "conditions": [
+    {
+      "id": "A.burst_screen",
+      "kind": "empirical",
+      "description": "The radio-burst screen of F10.7 recognises a burst day by the three days on either side of it: 12 days in 2001-2015 (plan 02).",
+      "checker": null
+    },
+    {
+      "id": "A.final_values",
+      "kind": "empirical",
+      "description": "Final index values and the OMNI time shift are used; what a forecaster saw at the time was provisional.",
+      "checker": null
+    }
+  ],
+  "limitations": [
+    "The reference density uses the centred 81-day mean of F10.7, forty days of which lie after t0: this is a hindcast."
+  ],
+  "required_claims": [
+    {
+      "claim_id": "polar_precursor.design.layers.layer_a_violations#causal",
+      "proposition": "no feature that layer A keeps changes when every index and solar-wind value after t0 is altered",
+      "scope": {
+        "t0": {
+          "set": [
+            "2003-10-28T12:00:00Z",
+            "2003-10-29T04:40:00Z",
+            "2003-10-29T06:20:00Z"
+          ]
+        }
+      },
+      "requirement": {
+        "kind": "code_test"
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.3",
+  "method_id": "space_environment.io.kyoto.latest_complete_hour",
+  "summary": "The hourly Dst that was complete at the forecast time.",
+  "implementations": [
+    {
+      "symbol": "space_environment.io.kyoto.latest_complete_hour"
+    }
+  ],
+  "citations": [],
+  "limitations": [
+    "Final Dst; the real-time series that a forecaster would read differs from it."
+  ],
+  "required_claims": [
+    {
+      "claim_id": "space_environment.io.kyoto.latest_complete_hour#main",
+      "proposition": "the value of the last hour that ended by t0, and NaN when the table does not hold that hour",
+      "scope": {
+        "t0": {
+          "set": [
+            "2003-10-30T22:59:00Z",
+            "2003-10-30T23:00:00Z",
+            "2006-04-14T05:00:00Z"
+          ]
+        }
+      },
+      "requirement": {
+        "kind": "code_test"
+      }
+    }
+  ]
+}

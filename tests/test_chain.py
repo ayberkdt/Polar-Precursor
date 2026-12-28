@@ -1,0 +1,248 @@
+"""From raw files to figures: the commands of ``scripts/ana_analiz.py`` on a synthetic year.
+
+The files are written in the formats of the data providers (``polar_precursor.twin``), so readers,
+catalogue, segmentation, caches, models, every secondary analysis, figures and packaging run as
+they will on the real folder. Takes two to three minutes: ``pytest -m chain``.
+"""
+
+from __future__ import annotations
+
+import importlib
+import json
+import re
+import sys
+import zipfile
+from dataclasses import replace
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from polar_precursor.config import ExperimentConfig, load_config
+from polar_precursor.experiment.extended import PARTS
+from polar_precursor.experiment.inputs import Paths, load_prepared
+from polar_precursor.twin import TwinConfig, write_twin
+
+for package in ("pymsis", "cdflib", "pyarrow", "openpyxl", "h5py", "matplotlib"):
+    pytest.importorskip(package)
+pytestmark = pytest.mark.chain
+ROOT = Path(__file__).resolve().parents[1]
+WORLD = TwinConfig(
+    n_storms=16, chained=0.35, polar_gain=0.6, cadence_s=60, seed=7, l1_gap_share=0.3
+)
+
+
+@pytest.fixture(scope="module")
+def script():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    try:
+        yield importlib.import_module("ana_analiz")
+    finally:
+        sys.path.remove(str(ROOT / "scripts"))
+
+
+@pytest.fixture(scope="module")
+def config(script) -> ExperimentConfig:
+    main = load_config(script.CONFIG)
+    return replace(
+        main,
+        name="chain",
+        storms=replace(main.storms, period_start="2003-01-01", period_end="2003-12-31"),
+        pool=replace(main.pool, min_rows=20),
+        cv=replace(main.cv, outer_folds=4, inner_folds=3),
+        ridge=replace(main.ridge, alphas=(1.0, 100.0)),
+        test=replace(main.test, bootstrap_resamples=200, permutation_resamples=39),
+    )
+
+
+@pytest.fixture(scope="module")
+def paths(script, config, tmp_path_factory) -> Paths:
+    root = tmp_path_factory.mktemp("world")
+    write_twin(root, WORLD)
+    where = Paths(root)
+    assert script.prepare_all(where, config, script.Log(where), magnetic="dipole") == 0
+    return where
+
+
+@pytest.fixture(scope="module")
+def run_dir(script, config, paths) -> Path:
+    """The confirmatory path; a synthetic root needs no tag."""
+    return script.confirmatory(paths, config, None, script.Log(paths))
+
+
+def test_prepared_tables_hold_every_layer(paths, config, script):
+    data = load_prepared(paths)
+    design = data.design
+    assert set(design["satellite"]) == {"CHAMP", "GRACE-A"}
+    assert data.notes["layers"] == ["aur", "heat"] and len(data.notes["models"]) == 3
+    assert data.notes["magnetic"] == ["centred dipole (stand-in)"]
+    for prefix in ("drv_", "aur_", "heat_", "emp_known_", "emp_oracle_", "info_", "polar_"):
+        columns = [c for c in design.columns if c.startswith(prefix)]
+        assert columns and design[columns].notna().any().all(), prefix
+    # storms that follow each other within hours share a cluster and no forecast time
+    rows = design.drop_duplicates("info_storm_row").groupby("group").size()
+    assert rows.max() >= 2
+    once = ["satellite", "group", "t0_utc", "info_target_segment", "target_mid_utc"]
+    assert not design.duplicated([c for c in once if c != "info_target_segment"]).any()
+    # one storm lost its solar wind; the indices of the ground stayed
+    assert design["drv_em_mv_m"].isna().any() and design["drv_dst_latest_hour_nt"].notna().all()
+    # a second build reads the caches and changes nothing
+    script.prepare_all(paths, config, script.Log(paths), magnetic="dipole")
+    again = load_prepared(paths)
+    pd.testing.assert_frame_equal(again.design, design)
+    assert again.coverage["cached"].all()
+
+
+def test_other_latitude_bands_come_from_the_kept_tracks(paths, config, script, monkeypatch):
+    monkeypatch.setattr(script, "OTHER_BANDS", {"_kutup55": script.OTHER_BANDS["_kutup55"]})
+    for file in paths.raw.glob("density/**/*.cdf"):
+        file.rename(file.with_suffix(".away"))  # nothing may be read from them again
+        file.write_bytes(b"")
+    try:
+        code = script.prepare_all(
+            paths, config, script.Log(paths), magnetic="dipole", other_bands=True
+        )
+    finally:
+        for file in paths.raw.glob("density/**/*.away"):
+            file.replace(file.with_suffix(".cdf"))
+    assert code == 0
+    wide = load_prepared(paths, suffix="_kutup55")
+    assert wide.notes["bands"][0] == "polar 55-90"
+    main = load_prepared(paths)
+    assert not np.array_equal(
+        wide.passes["target_mean"].to_numpy()[:50], main.passes["target_mean"].to_numpy()[:50]
+    )
+
+
+def test_the_registered_analysis_finds_the_built_in_signal(run_dir):
+    numbers = json.loads((run_dir / "numbers.json").read_text(encoding="utf-8"))
+    assert numbers["h1_rmse_reduction_percent"] > 10.0
+    decision = pd.read_csv(run_dir / "decision.csv")
+    assert list(decision["comparison"]) == ["M vs B3", "Mc vs B3c"]
+    report = (run_dir / "report.md").read_text(encoding="utf-8")
+    assert report.startswith("# SYNTHETIC") and "were fitted twice" in report
+
+
+def test_uncertis_repeats_the_numbers_of_the_run(script, run_dir, capsys):
+    pytest.importorskip("uncertis", reason="needs Uncertis (Python 3.11 or newer)")
+    check = importlib.import_module("capraz_denetim")
+    assert check.main([str(run_dir)]) == 0
+    text = (run_dir / "capraz_denetim.md").read_text(encoding="utf-8")
+    assert "Mc vs B3c: azalma (%)" in text and "İki uygulama uyuşuyor." in text
+
+
+def test_every_secondary_analysis_figure_and_table(script, config, paths, run_dir, monkeypatch):
+    log = script.Log(paths)
+    settings = {"trees": True, "quick": True}
+    boost = importlib.import_module("polar_precursor.experiment.extended")
+    small = replace(boost.BoostingSettings(), max_iterations=25)
+    monkeypatch.setattr(boost, "BoostingSettings", lambda: small)
+    shared = paths.prepared("passes.parquet")
+    shared.rename(shared.with_suffix(".away"))  # a finished run stands on its own tables
+    try:
+        assert script.extend(paths, config, run_dir, log, **settings) == 0
+    finally:
+        shared.with_suffix(".away").rename(shared)
+    state = json.loads((run_dir / "genis/durum.json").read_text(encoding="utf-8"))
+    assert list(state) == list(PARTS) and all(record["done"] for record in state.values())
+    added = pd.read_csv(run_dir / "genis/added.csv").set_index("baseline")
+    assert (added["relative_rmse_reduction"][["B3", "B3m", "B3c", "B3x"]] > 0.03).all()
+    lags = pd.read_csv(run_dir / "genis/travel_time.csv")
+    assert 1.5 <= lags["lag_h"].iloc[0] <= 4.0  # built in: 130 to 170 minutes
+    foreign = pd.read_csv(run_dir / "genis/cross_satellite.csv")
+    foreign = foreign[(foreign["candidate"] == "Mo") & (foreign["target_satellite"] == "both")]
+    assert foreign["relative_rmse_reduction"].iloc[0] > 0.03
+
+    started = (run_dir / "genis/durum.json").stat().st_mtime_ns
+    script.extend(paths, config, run_dir, log, parts=["power"], **settings)  # nothing to do
+    assert (run_dir / "genis/durum.json").stat().st_mtime_ns == started
+
+    assert script.draw(run_dir, paths, log) == 0
+    figures = importlib.import_module("polar_precursor.experiment.figures")
+    drawn = {f.stem for f in (run_dir / "sekiller").glob("*.png")}
+    assert drawn == set(figures.FIGURES)
+    tex = (run_dir / "makale/sayilar.tex").read_text(encoding="utf-8")
+    assert "SYNTHETIC" in tex
+    frame = (ROOT / "paper/main.tex").read_text(encoding="utf-8")
+    assert set(re.findall(r"\\pp[A-Za-z]+", frame)) <= set(re.findall(r"\\pp[A-Za-z]+", tex))
+    for name in re.findall(r"^\\tab\{(\w+)\}", frame, flags=re.MULTILINE):
+        assert (run_dir / f"makale/tablo_{name}.tex").exists(), name
+    with zipfile.ZipFile(script.pack(run_dir, paths, log)) as archive:
+        names = set(archive.namelist())
+    assert {f"{run_dir.name}/genis/rapor.md", "ana/hazirlik.json"} <= names
+    assert script.status(paths, config, "dipole") == 0
+
+
+def test_the_one_command_repeats_only_what_changed(script, config, paths, monkeypatch):
+    log = script.Log(paths)
+    data = load_prepared(paths)
+    pilot = paths.results / "pilot"
+    pilot.mkdir()
+    data.storms.to_csv(pilot / "storms.csv")
+    pd.DataFrame({"cluster": sorted(data.design["group"].unique())}).to_csv(
+        pilot / "clusters.csv", index=False
+    )
+    done: list[str] = []
+    for name in ("prepare_all", "explore"):
+        original = getattr(script, name)
+
+        def counted(*args, _name=name, _original=original, **kwargs):
+            done.append(_name)
+            return _original(*args, **kwargs)
+
+        monkeypatch.setattr(script, name, counted)
+
+    def everything(config: ExperimentConfig) -> list[str]:
+        done.clear()
+        settings = {"magnetic": "dipole", "with_dtm": False, "trees": False, "quick": True}
+        assert script.everything(paths, config, pilot, log, **settings) == 0
+        return list(done)
+
+    # The tables are current, the run is new. It has one satellite, unlike the registered one.
+    assert everything(config) == ["explore"]
+    run = script.run_folders(paths)[-1]
+    assert run.name.startswith("kesif") and set(
+        pd.read_parquet(run / "design.parquet")["satellite"]
+    ) == {"CHAMP"}
+    drawn = {f.stem for f in (run / "sekiller").glob("*.png")}
+    assert "fig05_lead_time" in drawn and "fig15_satellites" not in drawn
+    assert (run.parent / f"{run.name}_paket.zip").exists()
+    for name in ("extend", "draw", "pack"):
+        monkeypatch.setattr(script, name, lambda *args, **kwargs: 0)
+    assert everything(config) == []
+    extra = paths.raw / "density/CHAMP/note.txt"
+    extra.write_text("a file more", encoding="utf-8")
+    assert everything(config) == ["prepare_all"]  # the same tables come out: the run stands
+    other = replace(config, test=replace(config.test, bootstrap_resamples=150))
+    assert everything(other) == ["prepare_all", "explore"]
+    extra.unlink()
+
+
+def test_a_failing_part_is_reported_and_the_rest_goes_on(script, config, paths, run_dir):
+    extended = importlib.import_module("polar_precursor.experiment.extended")
+
+    def broken(material):
+        raise RuntimeError("no luck")
+
+    part = replace(PARTS["power"], run=broken)
+    original = dict(PARTS)
+    try:
+        PARTS["power"] = part
+        data = load_prepared(paths)
+        material = extended.load_material(run_dir, data.passes, data.storms, config)
+        state = extended.run_extended(
+            run_dir, material, parts=["power", "example"], again=True, title="t"
+        )
+    finally:
+        PARTS.update(original)
+    assert not state["power"]["done"] and "no luck" in str(state["power"]["error"])
+    assert state["example"]["done"]
+    report = (run_dir / "genis/rapor.md").read_text(encoding="utf-8")
+    assert "*Failed: RuntimeError: no luck" in report
+
+
+def test_real_data_are_never_overwritten_by_the_twin(script, config, tmp_path, capsys):
+    (tmp_path / "data/raw").mkdir(parents=True)
+    assert script.twin(tmp_path, config, gain=0.0, storms=8, trees=False) == 1
+    assert "gerçek verinin üstüne yazılmaz" in capsys.readouterr().out

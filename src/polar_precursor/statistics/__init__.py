@@ -25,8 +25,11 @@ from polar_precursor.statistics.secondary import (
     h2_gain_peaks_mid_lead,
     holm_adjust,
     lead_bin_tests,
+    leave_one_out,
     loss_difference_by_class,
     per_storm_losses_by,
+    satellite_tests,
+    severity_trend,
 )
 
 __all__ = [
@@ -38,8 +41,11 @@ __all__ = [
     "h2_gain_peaks_mid_lead",
     "holm_adjust",
     "lead_bin_tests",
+    "leave_one_out",
     "loss_difference_by_class",
     "per_storm_losses_by",
+    "satellite_tests",
+    "severity_trend",
     "BootstrapResult",
     "PermutationResult",
     "cluster_bootstrap",

@@ -1,0 +1,68 @@
+# Main analysis (plans/15, pre-registration). Produced from version 1 of 30 Nov 2026 plus the
+# changes PROPOSED in plans/17 (version 2). Lines marked "s2" are the proposals; the comment
+# gives what version 1 says. Nothing here is registered until plans/17 is approved and the
+# commit carries the tag below.
+
+name = "main"
+description = "CHAMP and GRACE-A, 2001-05 .. 2015-12, clusters of class moderate and above"
+ladder = ["B0", "B1", "B2", "D", "Db", "B3", "B3k", "B3t", "B3t2", "B3m", "B3c", "M", "Mm", "Mc"]
+                                   # s2 adds Db, B3m, Mm, B3c, Mc; s1: the pilot's nine steps
+required_tag = "on-kayit-v2"       # s1: "on-kayit-v1"; the run refuses to start without it
+
+[storms]
+period_start = "2001-05-01"        # item 1
+period_end = "2015-12-31"
+primary_max_symh_nt = -50.0
+satellites = ["CHAMP", "GRACE-A"]  # item 3
+min_symh_coverage = 0.8
+
+[samples]
+lead_window_min = [60.0, 270.0]    # item 4
+lead_bin_edges_min = [60.0, 105.0, 150.0, 195.0, 240.0, 270.0]
+inputs_low = 4
+inputs_polar = 4
+
+[drivers]                          # item 5: "no SYM-H", only what is known at t0
+# s1 says this, but the code of the pilot did not do it: SYM-H (6 columns), the Kp of the running
+# 3-hour interval, the Ap of the running day and the centred 81-day F10.7 were all in B3 and M.
+exclude = ["sym_h_nt", "symh_lag_*", "kp_current_3h", "ap_daily", "f107a_centred_sfu"]
+
+[pool]
+min_class = "moderate"             # item 1
+min_day_fraction = 0.7             # section D
+min_driver_fraction = 0.5          # s2: share of the last 6 h with L1 data; s1 names a flag that
+                                   # is 1 on every row (item 14)
+min_rows = 100                     # s2: a cluster of a few rows would weigh as much as any other
+
+[pool.excluded_years]
+GRACE-A = [2007, 2009]             # item 3
+
+[cv]
+outer_folds = 10                   # item 12
+inner_folds = 5
+buffer_h = 57.0
+assignment = "round_robin"
+satellite_models = "separate"      # item 18
+
+[ridge]
+alphas = [0.01, 0.1, 1.0, 10.0, 100.0, 1000.0]   # item 10
+standardise = true
+impute = "train_mean"
+
+[test]
+reference_model = "B3"             # item 7
+candidate_model = "M"
+storm_weight = "equal"             # item 2
+bootstrap_resamples = 10000
+bootstrap_seed = 20270207
+confidence_level = 0.95
+permutation_resamples = 1000       # item 8
+permutation_seed = 20270207
+permutation_unit = "storm"         # s2; s1: "row", which rejects a true null too often
+permutation_strata = ["intensity", "lead_bin"]   # used by "row" only
+one_sided = true                   # item 11
+minimum_effect = 0.03              # item 9
+# s2; s1: [["B3t", "M"], ["B3t2", "M"]] (item 15). B3c has the mid-latitude part of the same passes
+# as M's polar block and drivers that may bend: neither fresh density nor a baseline that is wrong
+# along a curve can pass for polar information. B3m -> Mm is reported beside it.
+specificity_pairs = [["B3c", "Mc"]]

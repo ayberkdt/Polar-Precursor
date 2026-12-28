@@ -18,7 +18,7 @@ import pandas as pd
 
 from polar_precursor.config import ExperimentConfig
 from polar_precursor.design.ladder import GROUP, PERSISTENCE, TARGET, ModelSpec
-from polar_precursor.models.ridge import fit_ridge
+from polar_precursor.models.ridge import fit_ridge, fit_ridge_path
 from polar_precursor.validation.folds import grouped_folds
 
 
@@ -26,7 +26,8 @@ from polar_precursor.validation.folds import grouped_folds
 class CvResult:
     predictions: pd.DataFrame  # row-aligned with the design; one column per model
     fold: np.ndarray  # outer fold id per row
-    alphas: dict[str, tuple[float, ...]] = field(default_factory=dict)  # per model, per outer fold
+    #: Per model and outer fold; keyed ``"<satellite>/<model>"`` when satellites have own models.
+    alphas: dict[str, tuple[float, ...]] = field(default_factory=dict)
 
 
 def _select_alpha(train: pd.DataFrame, columns: list[str], config: ExperimentConfig) -> float:
@@ -40,16 +41,16 @@ def _select_alpha(train: pd.DataFrame, columns: list[str], config: ExperimentCon
     errors = np.zeros(len(config.ridge.alphas))
     for k in range(inner_folds):
         fit_rows = fold != k
-        test_rows = ~fit_rows
-        for position, alpha in enumerate(config.ridge.alphas):
-            model = fit_ridge(
-                train[fit_rows],
-                columns,
-                y[fit_rows],
-                alpha=alpha,
-                standardise=config.ridge.standardise,
-            )
-            residual = y[test_rows] - model.predict(train[test_rows])
+        models = fit_ridge_path(
+            train[fit_rows],
+            columns,
+            y[fit_rows],
+            alphas=config.ridge.alphas,
+            standardise=config.ridge.standardise,
+        )
+        held_out = models[0].preprocessor.transform(train[~fit_rows])  # common to all penalties
+        for position, model in enumerate(models):
+            residual = y[~fit_rows] - (model.intercept + held_out @ model.coefficients)
             errors[position] += float(np.sum(residual**2))
     return config.ridge.alphas[int(np.argmin(errors))]
 
@@ -69,7 +70,7 @@ def predict_step(
         return test[PERSISTENCE].to_numpy(dtype=np.float64), float("nan")
     if not spec.fitted:
         raise ValueError(f"{spec.name}: unfitted step without a prediction rule.")
-    columns = spec.columns(train)
+    columns = spec.columns(train, exclude=config.drivers.exclude)
     chosen = _select_alpha(train, columns, config) if alpha is None else alpha
     model = fit_ridge(
         train,
@@ -102,6 +103,10 @@ def cross_validate(
             design[GROUP].to_numpy(), design["t0_utc"].to_numpy(), config.cv.outer_folds
         )
     n_folds = int(fold.max()) + 1
+    # Every fold copies its rows: carry only the columns that some step reads.
+    read = {c for s in specs if s.fitted for c in s.columns(design, exclude=config.drivers.exclude)}
+    read |= {GROUP, TARGET, PERSISTENCE, "t0_utc"}
+    design = design[[c for c in design.columns if c in read]]
     predictions = pd.DataFrame(
         np.full((len(design), len(specs)), np.nan), columns=[s.name for s in specs]
     )
@@ -120,4 +125,53 @@ def cross_validate(
     return CvResult(predictions, fold, {name: tuple(v) for name, v in alphas.items()})
 
 
-__all__ = ["CvResult", "cross_validate", "predict_step"]
+def alpha_key(model: str, satellite: str | None) -> str:
+    return model if satellite is None else f"{satellite}/{model}"
+
+
+def cross_validate_by_satellite(
+    design: pd.DataFrame,
+    specs: list[ModelSpec],
+    config: ExperimentConfig,
+    *,
+    fold: np.ndarray | None = None,
+    fixed_alphas: dict[str, tuple[float, ...]] | None = None,
+) -> CvResult:
+    """Own models per satellite on common cluster folds (pre-registration item 18).
+
+    Folds are dealt over all clusters before the split, so both satellites of a cluster are
+    held out together: neither model has seen the storm that the other is scored on.
+    ``fold`` and ``fixed_alphas`` (keys of :func:`alpha_key`) work as in ``cross_validate``.
+    """
+    if design.empty:
+        raise ValueError("design is empty.")
+    if fold is None:
+        fold = grouped_folds(
+            design[GROUP].to_numpy(), design["t0_utc"].to_numpy(), config.cv.outer_folds
+        )
+    satellites = design["satellite"].astype(str).to_numpy()
+    predictions = pd.DataFrame(
+        np.full((len(design), len(specs)), np.nan), columns=[s.name for s in specs]
+    )
+    alphas: dict[str, tuple[float, ...]] = {}
+    for satellite in np.unique(satellites):
+        rows = np.where(satellites == satellite)[0]
+        part = design.take(rows).reset_index(drop=True)
+        fixed = None
+        if fixed_alphas is not None:
+            keys = {spec.name: alpha_key(spec.name, str(satellite)) for spec in specs}
+            fixed = {name: fixed_alphas[key] for name, key in keys.items() if key in fixed_alphas}
+        result = cross_validate(part, specs, config, fold=fold[rows], fixed_alphas=fixed)
+        predictions.iloc[rows] = result.predictions.to_numpy()
+        for model, values in result.alphas.items():
+            alphas[alpha_key(model, str(satellite))] = values
+    return CvResult(predictions, fold, alphas)
+
+
+__all__ = [
+    "CvResult",
+    "alpha_key",
+    "cross_validate",
+    "cross_validate_by_satellite",
+    "predict_step",
+]

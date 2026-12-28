@@ -24,7 +24,7 @@ Rules (plans/04, "Geçiş bölütleme"):
   sample count, valid fraction, mean and maximum of the target quantity,
   mean altitude, mean local solar time, mean magnetic local time (if present),
   highest absolute band latitude reached, cusp fraction (polar samples with
-  10-14 MLT).
+  10-14 MLT), arithmetic means of the density and of the reference (kg/m3).
 
 The target quantity is ``log(density / reference)`` when a reference column is
 given, else ``log(density)``. Sidera destination:
@@ -37,6 +37,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 import numpy as np
+import numpy.typing as npt
 import pandas as pd
 
 Hemisphere = Literal["north", "south", "both"]
@@ -157,6 +158,12 @@ def segment_track(
     # not a valid sample even when the density flag is nominal.
     valid &= np.isfinite(target)
     target = np.where(valid, target, np.nan)
+    measured = np.where(valid, density, np.nan)
+    quiet = (
+        np.full(len(track), np.nan)
+        if reference is None
+        else np.where(valid, track[reference].to_numpy(dtype=np.float64), np.nan)
+    )
     direction = orbit_direction(geo_lat, min_turning_latitude_deg=cfg.min_turning_latitude_deg)
     orbit = orbit_numbers(geo_lat, direction)
     steps_s = np.diff(times.to_numpy()).astype("timedelta64[ns]").astype(np.int64) / 1e9
@@ -217,6 +224,8 @@ def segment_track(
                         "mlt_mean_h": mean_mlt,
                         "max_abs_band_latitude_deg": float(np.nanmax(np.abs(band_lat[sl]))),
                         "cusp_fraction": cusp,
+                        "density_mean_kg_m3": _mean(measured[sl]),
+                        "reference_mean_kg_m3": _mean(quiet[sl]),
                     }
                 )
     segments = pd.DataFrame(rows)
@@ -248,6 +257,11 @@ def _runs(member: np.ndarray, gap_break: np.ndarray) -> list[tuple[int, int]]:
     return runs
 
 
+def _mean(values: np.ndarray) -> float:
+    present = values[~np.isnan(values)]
+    return float(present.mean()) if present.size else float("nan")
+
+
 def _circular_mean_hours(hours: np.ndarray) -> float:
     present = hours[~np.isnan(hours)]
     if present.size == 0:
@@ -265,6 +279,48 @@ class SampleConfig:
     require_complete: bool = True
 
 
+@dataclass(frozen=True, slots=True)
+class _PassColumns:
+    """The columns of some passes as arrays, in the order of the table (by start time)."""
+
+    ids: npt.NDArray[np.int64]
+    start: npt.NDArray[np.datetime64]
+    end: npt.NDArray[np.datetime64]
+    mid: npt.NDArray[np.datetime64]
+    hemisphere: npt.NDArray[np.str_]
+
+    @classmethod
+    def of(cls, segments: pd.DataFrame) -> _PassColumns:
+        def times(name: str) -> npt.NDArray[np.datetime64]:
+            index = pd.DatetimeIndex(segments[name])
+            return np.asarray(index.tz_convert("UTC").tz_localize(None), dtype="datetime64[ns]")
+
+        return cls(
+            segments["segment_id"].to_numpy(dtype=np.int64),
+            times("start_utc"),
+            times("end_utc"),
+            times("mid_utc"),
+            segments["hemisphere"].to_numpy(dtype=np.str_),
+        )
+
+    def last_before(
+        self, t0: np.datetime64, count: int, hemisphere: str | None = None
+    ) -> tuple[int, ...]:
+        """Ids of the latest ``count`` passes that ended at or before ``t0``, oldest first."""
+        ended = self.end <= t0
+        if hemisphere is not None:
+            ended = ended & (self.hemisphere == hemisphere)
+        return tuple(int(i) for i in self.ids[ended][-count:]) if count > 0 else ()
+
+
+def _utc(moment: np.datetime64) -> pd.Timestamp:
+    return pd.Timestamp(moment).tz_localize("UTC")
+
+
+def _minutes(value: float) -> np.timedelta64:
+    return np.timedelta64(int(round(value * 60.0e9)), "ns")
+
+
 def build_samples(segments: pd.DataFrame, *, config: SampleConfig | None = None) -> pd.DataFrame:
     """Forecast samples: (polar pass end = t0, low-latitude target 1-4.5 h ahead).
 
@@ -273,52 +329,53 @@ def build_samples(segments: pd.DataFrame, *, config: SampleConfig | None = None)
     per hemisphere ending at or before t0 (the one ending at t0 included), and
     the last mid-latitude segment ending at or before t0. Every input ends at
     or before t0 and the target starts after t0; ``check_no_leakage`` asserts it.
+
+    ``input_mid_<hemisphere>_segments`` lists, for each of those polar passes in
+    the same order, the mid-latitude segment the satellite crossed on its way
+    in (``-1`` when that segment is missing). It gives a control block with the
+    count, hemispheres and times of the polar block, a few minutes staler.
     """
     cfg = config or SampleConfig()
     if segments.empty:
         return pd.DataFrame()
     usable = segments[segments["complete"]] if cfg.require_complete else segments
-    polar = usable[usable["band"] == "polar"]
-    low = usable[usable["band"] == "low"]
-    mid = usable[usable["band"] == "mid"]
-    lead_lo = pd.Timedelta(cfg.lead_window_min[0], unit="m")
-    lead_hi = pd.Timedelta(cfg.lead_window_min[1], unit="m")
+    tables = {name: usable[usable["band"] == name] for name in ("polar", "low", "mid")}
+    polar, low, mid = (_PassColumns.of(tables[name]) for name in ("polar", "low", "mid"))
+    target_value = tables["low"]["target_mean"].to_numpy(dtype=np.float64)
+    target_lst = tables["low"]["lst_mean_h"].to_numpy(dtype=np.float64)
+    first, last = (_minutes(edge) for edge in cfg.lead_window_min)
+    partner = mid_partners(tables["polar"], tables["mid"])
     rows: list[dict[str, object]] = []
-    for _, pass_row in polar.iterrows():
-        t0 = pass_row["end_utc"]
-        targets = low[(low["mid_utc"] >= t0 + lead_lo) & (low["mid_utc"] <= t0 + lead_hi)]
-        targets = targets[targets["start_utc"] > t0]
-        if targets.empty:
+    for k in range(len(polar.ids)):
+        t0 = polar.end[k]
+        aims = np.where((low.mid >= t0 + first) & (low.mid <= t0 + last) & (low.start > t0))[0]
+        if aims.size == 0:
             continue
-        low_inputs = low[low["end_utc"] <= t0].tail(cfg.inputs_low)
-        polar_north = polar[(polar["end_utc"] <= t0) & (polar["hemisphere"] == "north")].tail(
-            cfg.inputs_polar
-        )
-        polar_south = polar[(polar["end_utc"] <= t0) & (polar["hemisphere"] == "south")].tail(
-            cfg.inputs_polar
-        )
-        mid_inputs = mid[mid["end_utc"] <= t0].tail(1)
-        mid_after_all = mid[
-            (mid["start_utc"] >= t0) & (mid["hemisphere"] == pass_row["hemisphere"])
-        ]
-        for _, target in targets.iterrows():
+        north = polar.last_before(t0, cfg.inputs_polar, "north")
+        south = polar.last_before(t0, cfg.inputs_polar, "south")
+        newest_mid = mid.last_before(t0, 1)
+        shared: dict[str, object] = {
+            "input_low_segments": low.last_before(t0, cfg.inputs_low),
+            "input_polar_north_segments": north,
+            "input_polar_south_segments": south,
+            "input_mid_north_segments": tuple(partner[i] for i in north),
+            "input_mid_south_segments": tuple(partner[i] for i in south),
+            "input_mid_segment": newest_mid[0] if newest_mid else None,
+        }
+        later = (mid.start >= t0) & (mid.hemisphere == polar.hemisphere[k])
+        for aim in aims:
             rows.append(
                 {
-                    "t0_utc": t0,
-                    "polar_segment": int(pass_row["segment_id"]),
-                    "polar_hemisphere": pass_row["hemisphere"],
-                    "target_segment": int(target["segment_id"]),
-                    "target_mid_utc": target["mid_utc"],
-                    "lead_time_min": (target["mid_utc"] - t0) / pd.Timedelta(1, unit="m"),
-                    "target_value": target["target_mean"],
-                    "target_lst_h": target["lst_mean_h"],
-                    "input_low_segments": tuple(int(i) for i in low_inputs["segment_id"]),
-                    "input_polar_north_segments": tuple(int(i) for i in polar_north["segment_id"]),
-                    "input_polar_south_segments": tuple(int(i) for i in polar_south["segment_id"]),
-                    "input_mid_segment": None
-                    if mid_inputs.empty
-                    else int(mid_inputs["segment_id"].iloc[0]),
-                    "input_mid_after_segment": _mid_after(mid_after_all, target["start_utc"]),
+                    "t0_utc": _utc(t0),
+                    "polar_segment": int(polar.ids[k]),
+                    "polar_hemisphere": str(polar.hemisphere[k]),
+                    "target_segment": int(low.ids[aim]),
+                    "target_mid_utc": _utc(low.mid[aim]),
+                    "lead_time_min": float((low.mid[aim] - t0) / np.timedelta64(1, "m")),
+                    "target_value": float(target_value[aim]),
+                    "target_lst_h": float(target_lst[aim]),
+                    **shared,
+                    "input_mid_after_segment": _mid_after(mid, later, low.start[aim]),
                 }
             )
     samples = pd.DataFrame(rows)
@@ -327,7 +384,31 @@ def build_samples(segments: pd.DataFrame, *, config: SampleConfig | None = None)
     return samples
 
 
-def _mid_after(candidates: pd.DataFrame, target_start: pd.Timestamp) -> int | None:
+#: From the poleward edge of the 40-55 degree band to 63 degrees is about two minutes of flight;
+#: a longer wait means that the segment next to the pass is missing.
+MAX_PARTNER_GAP = np.timedelta64(20, "m")
+
+
+def mid_partners(polar: pd.DataFrame, mid: pd.DataFrame) -> dict[int, int]:
+    """Polar segment id -> id of the mid-latitude segment just before it, or -1."""
+    passes, candidates = _PassColumns.of(polar), _PassColumns.of(mid)
+    partners: dict[int, int] = {}
+    for hemisphere in ("north", "south"):
+        mine = passes.hemisphere == hemisphere
+        near = candidates.hemisphere == hemisphere
+        order = np.argsort(candidates.end[near], kind="stable")
+        ends, ids = candidates.end[near][order], candidates.ids[near][order]
+        starts = passes.start[mine]
+        position = np.searchsorted(ends, starts, side="right") - 1
+        for segment_id, start, at in zip(passes.ids[mine], starts, position, strict=True):
+            close = at >= 0 and start - ends[at] <= MAX_PARTNER_GAP
+            partners[int(segment_id)] = int(ids[at]) if close else -1
+    return partners
+
+
+def _mid_after(
+    mid: _PassColumns, later: npt.NDArray[np.bool_], target_start: np.datetime64
+) -> int | None:
     """First mid-latitude segment after the polar pass that ends before the target starts.
 
     This is the second B3t definition (plan 04): a mid-latitude measurement
@@ -335,8 +416,27 @@ def _mid_after(candidates: pd.DataFrame, target_start: pd.Timestamp) -> int | No
     exempt from the t0 rule in ``check_no_leakage`` but must end before the
     target starts.
     """
-    usable = candidates[candidates["end_utc"] < target_start]
-    return None if usable.empty else int(usable["segment_id"].iloc[0])
+    usable = mid.ids[later & (mid.end < target_start)]
+    return None if usable.size == 0 else int(usable[0])
+
+
+def _ids(value: object) -> list[int]:
+    """The segment ids in a cell: a tuple, one id, or nothing."""
+    if isinstance(value, tuple | list):
+        return [int(i) for i in value if int(i) >= 0]
+    if value is None or value != value:  # None or NaN
+        return []
+    return [int(str(value).split(".")[0])]
+
+
+_INPUT_COLUMNS = (
+    "input_low_segments",
+    "input_polar_north_segments",
+    "input_polar_south_segments",
+    "input_mid_north_segments",
+    "input_mid_south_segments",
+    "input_mid_segment",
+)
 
 
 def check_no_leakage(samples: pd.DataFrame, segments: pd.DataFrame) -> None:
@@ -345,26 +445,26 @@ def check_no_leakage(samples: pd.DataFrame, segments: pd.DataFrame) -> None:
     ``input_mid_after_segment`` is the one input allowed to end after t0 (it
     defines a later issue time); it must still end before the target starts.
     """
-    by_id = segments.set_index("segment_id")
-    for _, sample in samples.iterrows():
-        t0 = sample["t0_utc"]
-        inputs: list[int] = [
-            *sample["input_low_segments"],
-            *sample["input_polar_north_segments"],
-            *sample["input_polar_south_segments"],
-        ]
-        if not pd.isna(sample["input_mid_segment"]):
-            inputs.append(int(sample["input_mid_segment"]))
-        late = [i for i in inputs if by_id.at[i, "end_utc"] > t0]
+    table = _PassColumns.of(segments)
+    start_of = dict(zip(table.ids.tolist(), table.start, strict=True))
+    end_of = dict(zip(table.ids.tolist(), table.end, strict=True))
+    issue = np.asarray(
+        pd.DatetimeIndex(samples["t0_utc"]).tz_convert("UTC").tz_localize(None),
+        dtype="datetime64[ns]",
+    )
+    present = [c for c in (*_INPUT_COLUMNS, "input_mid_after_segment") if c in samples.columns]
+    cells = {name: samples[name].tolist() for name in present}
+    for row, (t0, target) in enumerate(zip(issue, samples["target_segment"].tolist(), strict=True)):
+        used = [i for name in _INPUT_COLUMNS if name in cells for i in _ids(cells[name][row])]
+        late = [i for i in used if end_of[i] > t0]
         if late:
-            raise AssertionError(f"inputs {late} end after t0 = {t0.isoformat()}.")
-        target_start = by_id.at[int(sample["target_segment"]), "start_utc"]
+            raise AssertionError(f"inputs {late} end after t0 = {_utc(t0).isoformat()}.")
+        target_start = start_of[int(target)]
         if target_start <= t0:
-            raise AssertionError(f"target {sample['target_segment']} starts at or before t0.")
-        mid_after = sample.get("input_mid_after_segment")
-        if mid_after is not None and not pd.isna(mid_after):
-            if by_id.at[int(mid_after), "end_utc"] >= target_start:
-                raise AssertionError(f"mid_after {int(mid_after)} ends at or after the target.")
+            raise AssertionError(f"target {target} starts at or before t0.")
+        for after in _ids(cells.get("input_mid_after_segment", [None] * len(samples))[row]):
+            if end_of[after] >= target_start:
+                raise AssertionError(f"mid_after {after} ends at or after the target.")
 
 
 __all__ = [
@@ -374,6 +474,7 @@ __all__ = [
     "SegmentationConfig",
     "build_samples",
     "check_no_leakage",
+    "mid_partners",
     "orbit_direction",
     "orbit_numbers",
     "segment_track",

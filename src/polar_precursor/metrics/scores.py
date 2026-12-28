@@ -52,13 +52,23 @@ def skill_score(mse: float, mse_reference: float) -> float:
 
 
 def per_storm_losses(
-    design: pd.DataFrame, predictions: pd.DataFrame, models: Sequence[str] | None = None
+    design: pd.DataFrame,
+    predictions: pd.DataFrame,
+    models: Sequence[str] | None = None,
+    *,
+    by_satellite: bool = False,
 ) -> pd.DataFrame:
     """MSE per storm group and model, with the sample count and class of each group.
 
     Rows where a model has no prediction (B1 without a same-sector pass) are
     skipped for that model only; ``n_samples`` counts all rows of the group.
+
+    ``by_satellite`` computes the losses per satellite first and gives a group the
+    equal-weight mean over its satellites (pre-registration item 18), so the one
+    with more passes does not decide; ``n_satellites`` says how many it had.
     """
+    if by_satellite:
+        return _satellite_mean_losses(design, predictions, models)
     names = list(predictions.columns) if models is None else list(models)
     y = design[TARGET].to_numpy(dtype=np.float64)
     groups = design[GROUP].to_numpy()
@@ -78,6 +88,40 @@ def per_storm_losses(
             )
         rows.append(row)
     return pd.DataFrame(rows).set_index(GROUP)
+
+
+def satellite_losses(
+    design: pd.DataFrame, predictions: pd.DataFrame, models: Sequence[str] | None = None
+) -> pd.DataFrame:
+    """``per_storm_losses`` of every satellite, indexed by (satellite, group)."""
+    satellites = design["satellite"].astype(str).to_numpy()
+    parts: dict[str, pd.DataFrame] = {}
+    for satellite in np.unique(satellites):
+        rows = np.where(satellites == satellite)[0]
+        parts[str(satellite)] = per_storm_losses(
+            design.take(rows).reset_index(drop=True),
+            predictions.take(rows).reset_index(drop=True),
+            models,
+        )
+    return pd.concat(parts, names=["satellite"])
+
+
+def _satellite_mean_losses(
+    design: pd.DataFrame, predictions: pd.DataFrame, models: Sequence[str] | None
+) -> pd.DataFrame:
+    table = satellite_losses(design, predictions, models)
+    grouped = table.groupby(level=GROUP)
+    names = [c for c in table.columns if c not in ("n_samples", INTENSITY)]
+    out = pd.DataFrame(
+        {
+            "n_samples": grouped["n_samples"].sum(),
+            INTENSITY: grouped[INTENSITY].first(),
+            "n_satellites": grouped.size(),
+        }
+    )
+    for name in names:
+        out[name] = grouped[name].mean()
+    return out
 
 
 def report_table(
@@ -150,4 +194,11 @@ def peak_errors(design: pd.DataFrame, predictions: pd.DataFrame, model: str) -> 
     return pd.DataFrame(rows).set_index(GROUP)
 
 
-__all__ = ["peak_errors", "per_storm_losses", "report_table", "score_summary", "skill_score"]
+__all__ = [
+    "peak_errors",
+    "per_storm_losses",
+    "report_table",
+    "satellite_losses",
+    "score_summary",
+    "skill_score",
+]

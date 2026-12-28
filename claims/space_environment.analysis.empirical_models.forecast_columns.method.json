@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.3",
+  "method_id": "space_environment.analysis.empirical_models.forecast_columns",
+  "summary": "Published density models used as forecasts, with the indices a forecaster had at t0.",
+  "implementations": [
+    {
+      "symbol": "space_environment.analysis.empirical_models.forecast_columns"
+    },
+    {
+      "symbol": "space_environment.analysis.empirical_models.StormNrlmsis.density"
+    },
+    {
+      "symbol": "space_environment.analysis.empirical_models.Jb2008Model.density"
+    }
+  ],
+  "citations": [],
+  "conditions": [
+    {
+      "id": "A.held_index",
+      "kind": "empirical",
+      "description": "The last complete value of ap and of the JB2008 temperature change is held until the target pass; an agency would issue a forecast of the index instead.",
+      "checker": null
+    },
+    {
+      "id": "A.solar_means",
+      "kind": "empirical",
+      "description": "The 81-day means of the solar indices are centred, as in the published files; they move little within a storm.",
+      "checker": null
+    }
+  ],
+  "limitations": [],
+  "required_claims": [
+    {
+      "claim_id": "space_environment.analysis.empirical_models.forecast_columns#known",
+      "proposition": "emp_known_* does not change when every ap value and every temperature change of an interval ending after t0 is altered, while emp_oracle_* does",
+      "scope": {
+        "model": {
+          "set": [
+            "msis",
+            "jb08"
+          ]
+        }
+      },
+      "requirement": {
+        "kind": "code_test"
+      }
+    }
+  ]
+}

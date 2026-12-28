@@ -1,10 +1,28 @@
 # data/ — ham ve türetilmiş veri (depoda yok)
 
-Bu klasör `.gitignore` ile dışarıda tutulur; yalnız bu README depodadır. Kod
-ağdan hiçbir şey indirmez: her dosya elle (ya da `plans/01`-`02` içindeki
-adreslerden) indirilir, SHA-256'sı kanıt çıktısına yazılır. Testlerin gerek
+Bu klasör `.gitignore` ile dışarıda tutulur; yalnız bu README depodadır. Analiz
+kodu ağdan hiçbir şey indirmez; indirme ayrı betiklerin işidir ve SHA-256
+`plans/kanit/indirme_kaydi_*.txt` dosyasına yazılır. Testlerin gerek
 duyduğu kesitler `tests/fixtures/` altında bayt-birebir saklanır; büyük dosyaya
 bağlı testler `requires_data` işaretlidir ve dosya yoksa atlanır.
+
+## Ne gerekli, ne eksik
+
+```bash
+PYTHONPATH=src .venv/Scripts/python.exe scripts/veri_denetimi.py          # diskte ne var, eksik nasıl gelir
+PYTHONPATH=src .venv/Scripts/python.exe scripts/veri_denetimi.py --ozet   # + bütün dosyaların SHA-256 listesi
+```
+
+Liste, adresler, lisanslar ve atıflar `configs/veri_kaydi.toml` içinde; ana analizin istediği klasörler:
+
+| Yol | Zorunlu | Komut |
+| --- | --- | --- |
+| `raw/density/CHAMP/**` | evet | `indir_champ_pencereleri.py 2001 2010` |
+| `raw/density/GRACE-A/**` | evet | `indir_champ_pencereleri.py 2002 2015 --satellite GRACE-A` |
+| `raw/omni/yearly_min/omni_min<YYYY>.asc` | evet | `indir_omni_yillik.py 2001 2015` |
+| `raw/kyoto/hour_dst_final_*` | evet | `indir_dst.py 2001 2015` |
+| `raw/gfz/`, `raw/catalog/` | evet | tarayıcıdan |
+| `raw/set/`, `raw/heating/` | hayır; yoksa JB2008 ve W05 karşılaştırmaları atlanır | `indir_istege_bagli.py set heating` |
 
 ## Yerleşim (6 Ekim 2026'da diskte olanlar; `find data/raw` ile okundu)
 
@@ -23,12 +41,12 @@ bağlı testler `requires_data` işaretlidir ve dosya yoksa atlanır.
 | `raw/catalog/icmetable2.xlsx` | Richardson-Cane ICME listesi | `05` | `space_environment.analysis.catalog.read_richardson_cane` |
 | `derived/champ_track_20031029_60s.csv` | 60 s'ye indirgenmiş iz (test kesiti de buradan) | bu depo | `pandas.read_csv(..., index_col="time_utc", parse_dates=True)` |
 
-## Henüz indirilmeyenler (ad biçimi plandan, diskte doğrulanmadı)
+`derived/design_cache`, `derived/track_cache` ve `derived/omni_min` önbellektir; silinirse
+`ana_analiz.py hazirla` yeniden kurar. Silmek gerekmez: sonradan inen günler ve değeri değişen
+sürücü ya da indeksler kendiliğinden fark edilir.
 
-- GFZ Hp30/ap30 tam serisi (`02`; yalnız 2003-10-27..11-01 kesiti `tests/fixtures/` altında).
-- OMNI 1 dk yıllık dosyalar 2001-2015 (≈1,5 GB; `02`).
-- CHAMP tüm görev (1,97 GB, 3496 günlük dosya) ve GRACE-A
-  (`raw/density/GRACE/Sat_1/<YYYY>/GR_OPER_DNS1ACC_2__…_0001.cdf`, `01`).
+6 Ekim'den sonra inenler `plans/kanit/indirme_kaydi_2026-10-06.txt` ve `plans/14`'te. 2006-2015 Dst
+28 Aralık'ta hâlâ eksikti.
 
 Ham veri ve önbellekler C: sürücüsüne yazılmaz; proje D: üzerindedir
 (`plans/00`). Türetilmiş her dosyanın üreten komutu ve kaynak dosya özetleri

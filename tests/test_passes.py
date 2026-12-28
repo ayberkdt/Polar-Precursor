@@ -16,6 +16,8 @@ from space_environment.analysis.passes import (
     SampleConfig,
     SegmentationConfig,
     build_samples,
+    check_no_leakage,
+    mid_partners,
     orbit_direction,
     segment_track,
 )
@@ -134,3 +136,28 @@ def test_mid_after_input_is_fresher_than_t0_and_ends_before_target():
         assert by_id.at[mid_after, "hemisphere"] == sample["polar_hemisphere"]
         if not pd.isna(sample["input_mid_segment"]):
             assert by_id.at[int(sample["input_mid_segment"]), "end_utc"] <= sample["t0_utc"]
+
+
+def test_every_polar_pass_has_the_mid_latitude_segment_before_it(segments):
+    """The control block of H1b: same count, hemisphere and time as the polar block."""
+    polar = segments[segments["band"] == "polar"]
+    mid = segments[segments["band"] == "mid"]
+    partners = mid_partners(polar, mid)
+    by_id = segments.set_index("segment_id")
+    found = {k: v for k, v in partners.items() if v >= 0}
+    assert len(found) >= len(polar) - 1  # the day may begin inside a polar pass
+    for polar_id, mid_id in found.items():
+        assert by_id.at[mid_id, "hemisphere"] == by_id.at[polar_id, "hemisphere"]
+        wait = by_id.at[polar_id, "start_utc"] - by_id.at[mid_id, "end_utc"]
+        assert pd.Timedelta(0) <= wait <= pd.Timedelta(6, unit="m")
+    lost = next(iter(found))
+    without = mid_partners(polar, mid[mid["segment_id"] != found[lost]])
+    assert without[lost] == -1  # the one before it is an orbit older and must not stand in
+
+    samples = build_samples(segments)
+    check_no_leakage(samples, segments)
+    row = samples.iloc[-1]
+    for hemisphere in ("north", "south"):
+        polar_ids = row[f"input_polar_{hemisphere}_segments"]
+        matched = row[f"input_mid_{hemisphere}_segments"]
+        assert matched == tuple(partners[i] for i in polar_ids)

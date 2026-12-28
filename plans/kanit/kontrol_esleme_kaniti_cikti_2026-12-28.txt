@@ -1,0 +1,17 @@
+40 tekrar, CrossValidation(outer_folds=5, inner_folds=3, buffer_h=57.0, assignment='round_robin', satellite_models='pooled'), (0.1, 10.0, 1000.0)
+
+yalnız kutup (H1b doğru): 103 fırtına, mid_share 0
+  H1: M, B3'e karşı                  kazanç +5.85 % (SD 0.40)   kural sağlandı: %100
+  s1: M, B3t'ye karşı (1 değer)      kazanç +5.88 % (SD 0.39)   kural sağlandı: %100
+  s1: M, B3t2'ye karşı (1 değer)     kazanç +5.88 % (SD 0.39)   kural sağlandı: %100
+  Mm, B3m'ye karşı (8 değer)         kazanç +5.85 % (SD 0.41)   kural sağlandı: %100
+  s2: Mc, B3c'ye karşı (tam)         kazanç +6.04 % (SD 1.15)   kural sağlandı: %100
+
+her iki bant (H1b yanlış): 103 fırtına, mid_share 1
+  H1: M, B3'e karşı                  kazanç +5.85 % (SD 0.40)   kural sağlandı: %100
+  s1: M, B3t'ye karşı (1 değer)      kazanç +5.07 % (SD 0.43)   kural sağlandı: %100
+  s1: M, B3t2'ye karşı (1 değer)     kazanç +4.94 % (SD 0.44)   kural sağlandı: %100
+  Mm, B3m'ye karşı (8 değer)         kazanç +0.07 % (SD 0.07)   kural sağlandı: %0
+  s2: Mc, B3c'ye karşı (tam)         kazanç +0.09 % (SD 0.09)   kural sağlandı: %0
+
+118 s

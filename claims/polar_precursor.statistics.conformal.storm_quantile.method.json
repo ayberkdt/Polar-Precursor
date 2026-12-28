@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.3",
+  "method_id": "polar_precursor.statistics.conformal.storm_quantile",
+  "summary": "The half-width that holds the forecasts of a new storm, one vote per storm.",
+  "implementations": [
+    {
+      "symbol": "polar_precursor.statistics.conformal.storm_quantile"
+    }
+  ],
+  "citations": [],
+  "conditions": [
+    {
+      "id": "A.storms_exchangeable",
+      "kind": "empirical",
+      "description": "The next storm is drawn like the earlier ones; a storm beyond the largest one seen is not covered by this.",
+      "checker": null
+    }
+  ],
+  "limitations": [
+    "Coverage is an average over new storms, not a promise for each of them."
+  ],
+  "required_claims": [
+    {
+      "claim_id": "polar_precursor.statistics.conformal.storm_quantile#main",
+      "proposition": "the half-width is the smallest score at which the storms hold the asked share, the unseen storm counted as infinite",
+      "scope": {
+        "case": {
+          "set": [
+            "equal storms",
+            "unequal storms",
+            "too few storms"
+          ]
+        }
+      },
+      "requirement": {
+        "kind": "code_test"
+      }
+    }
+  ]
+}

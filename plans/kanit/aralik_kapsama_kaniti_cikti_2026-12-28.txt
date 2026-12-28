@@ -1,0 +1,5 @@
+gerçek kazanç 6.43 %, 2000 tekrar, 1000 yeniden örnekleme
+G =  30, ortanca genişlik 6.5 puan; yüzdelik: %90.8 ± 0.6 (gerçek, altın altında: %3.0); BCa: %88.8 ± 0.7 (gerçek, altın altında: %4.6)
+G =  63, ortanca genişlik 4.8 puan; yüzdelik: %93.3 ± 0.6 (gerçek, altın altında: %2.4); BCa: %91.3 ± 0.6 (gerçek, altın altında: %3.7)
+G = 103, ortanca genişlik 3.9 puan; yüzdelik: %94.3 ± 0.5 (gerçek, altın altında: %1.9); BCa: %92.5 ± 0.6 (gerçek, altın altında: %3.2)
+60 s

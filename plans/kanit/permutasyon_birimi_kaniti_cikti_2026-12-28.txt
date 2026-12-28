@@ -1,0 +1,9 @@
+200 tekrar, 30 fırtına × 150 geçiş × 4 hedef, 199 permütasyon; kutup bandının işareti alçak enleme ulaşmıyor.
+Dünya: DenseConfig(n_storms=30, passes=150, polar_gain=0.0, polar_lag_steps=3, polar_ar=0.8, polar_sd=0.15, mid_share=0.0, low_ar=0.8, low_sd=0.12, level_sd=0.2, noise_sd=0.03, saturation=None, satellites=('CHAMP',), shared=0.5, gap_share=0.0, lead_steps=(2, 3, 4, 5), lead_bin_edges_min=(60.0, 105.0, 150.0, 195.0, 240.0, 270.0), spacing_days=20.0, start='2001-06-01T00:00:00Z')
+Gözlenen kazanç: ortalama -0.22 %, tekrarlar arası SD 0.20 %
+Sıfır dağılımının SD'si (ortanca): satır 0.016 %, fırtına 0.153 %
+
+%5 düzeyinde yanlış pozitif (± 1 standart hata):
+  satır düzeyinde permütasyon    %9.5 (± 2.1)
+  fırtına düzeyinde permütasyon  %6.5 (± 1.7)
+  küme bootstrap, alt sınır > 0  %0.0 (± 0.0)

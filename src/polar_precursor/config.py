@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import sys
+from collections.abc import Mapping
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
@@ -49,6 +50,10 @@ class CrossValidation:
     inner_folds: int = 5
     buffer_h: float = 57.0  # longest feature memory; groups closer than this must be one cluster
     assignment: str = "round_robin"  # groups sorted by epoch, dealt to folds in turn
+    #: "pooled": one model for all rows (the pilot had one satellite). "separate": every step is
+    #: fitted per satellite on common cluster folds, and a cluster's loss is the equal-weight mean
+    #: over its satellites (pre-registration item 18).
+    satellite_models: str = "pooled"
 
 
 @dataclass(frozen=True, slots=True)
@@ -74,6 +79,40 @@ class PrimaryTest:
     permutation_seed: int = 20270207
     permutation_strata: tuple[str, ...] = ("intensity", "lead_bin")
     one_sided: bool = True  # H1: M better than B3
+    #: What is exchanged under the null. "row": single samples (pre-registration v1, item 8).
+    #: "storm": the whole polar series of a cluster, so that its autocorrelation survives.
+    permutation_unit: str = "row"
+    minimum_effect: float = 0.03  # smallest relative RMSE reduction that counts (item 9)
+    #: (reference, candidate) pairs that must all pass for H1b, "the gain is specific to the
+    #: polar cap" (item 15).
+    specificity_pairs: tuple[tuple[str, str], ...] = (("B3t", "M"), ("B3t2", "M"))
+
+
+@dataclass(frozen=True, slots=True)
+class DriverLayer:
+    """Which driver features the fitted steps may use (item 5).
+
+    ``exclude`` holds feature names without the ``drv_`` / ``drv_oracle_`` prefix; a trailing
+    ``*`` matches a family. The columns stay in the design, only the ladder ignores them, so a
+    change here needs no new dataset.
+    """
+
+    exclude: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class PoolRules:
+    """Which satellite x cluster pairs and samples enter the primary test (items 1, 3, 14, D)."""
+
+    min_class: str = "moderate"  # item 1
+    min_day_fraction: float = 0.7  # section D: days found / days needed
+    #: Satellite -> [first, last] year left out of the primary test (item 3).
+    excluded_years: Mapping[str, tuple[int, int]] = field(default_factory=dict)
+    #: A sample counts as "with L1 drivers" when this share of the last six hours has a merging
+    #: field (item 14). ``solar_wind_available`` cannot serve: it is 1 wherever the OMNI frame
+    #: has a row, filled or not.
+    min_driver_fraction: float = 0.5
+    min_rows: int = 1  # rows a satellite x cluster pair must keep after the rules above
 
 
 @dataclass(frozen=True, slots=True)
@@ -86,6 +125,9 @@ class ExperimentConfig:
     cv: CrossValidation = field(default_factory=CrossValidation)
     ridge: RidgeSettings = field(default_factory=RidgeSettings)
     test: PrimaryTest = field(default_factory=PrimaryTest)
+    drivers: DriverLayer = field(default_factory=DriverLayer)
+    pool: PoolRules = field(default_factory=PoolRules)
+    required_tag: str = ""  # Git tag the confirmatory run must stand on (section E)
 
     def __post_init__(self) -> None:
         if (
@@ -99,6 +141,10 @@ class ExperimentConfig:
             raise ValueError("confidence_level must lie in (0, 1).")
         if self.test.storm_weight not in ("equal", "samples"):
             raise ValueError("storm_weight must be 'equal' or 'samples'.")
+        if self.cv.satellite_models not in ("pooled", "separate"):
+            raise ValueError("satellite_models must be 'pooled' or 'separate'.")
+        if self.test.permutation_unit not in ("row", "storm"):
+            raise ValueError("permutation_unit must be 'row' or 'storm'.")
         edges = self.samples.lead_bin_edges_min
         if list(edges) != sorted(set(edges)) or len(edges) < 2:
             raise ValueError("lead_bin_edges_min must be strictly increasing.")
@@ -107,9 +153,54 @@ class ExperimentConfig:
         return asdict(self)
 
     def digest(self) -> str:
-        """SHA-256 of the canonical field dump; identifies a configuration in manifests."""
-        text = repr(sorted(_flatten(self.to_dict()).items()))
+        """SHA-256 of the canonical field dump; identifies a configuration in manifests.
+
+        Settings that were added after the pilot count only when they differ from their
+        default, so the digest in the pilot manifests (``338f28727289``) still names
+        ``configs/pilot.toml``.
+        """
+        defaults = {
+            f"{name}.{key}": value
+            for name, section in _LATER_SECTIONS.items()
+            for key, value in _flatten(asdict(section)).items()
+        }
+        defaults["required_tag"] = ""
+        flat = {
+            key: value
+            for key, value in _flatten(self.to_dict()).items()
+            if not (_is_later(key) and defaults.get(key, _ABSENT) == value)
+        }
+        return hashlib.sha256(repr(sorted(flat.items())).encode("utf-8")).hexdigest()
+
+    def design_digest(self) -> str:
+        """Digest of the settings that shape a design row; the dataset cache is keyed on it.
+
+        Test, penalty and pool settings are left out: changing the number of permutations must
+        not rebuild hours of designs.
+        """
+        text = repr(sorted(_flatten(asdict(self.samples)).items()))
         return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+_ABSENT = object()
+_LATER_SECTIONS: dict[str, Any] = {
+    "cv": CrossValidation(),
+    "test": PrimaryTest(),
+    "drivers": DriverLayer(),
+    "pool": PoolRules(),
+}
+_LATER_KEYS = (
+    "cv.satellite_models",
+    "test.permutation_unit",
+    "test.minimum_effect",
+    "test.specificity_pairs",
+    "required_tag",
+)
+
+
+def _is_later(key: str) -> bool:
+    """Whether a flattened setting was added after the pilot."""
+    return key in _LATER_KEYS or key.startswith(("drivers.", "pool."))
 
 
 def _flatten(mapping: dict[str, Any], prefix: str = "") -> dict[str, Any]:
@@ -123,11 +214,17 @@ def _flatten(mapping: dict[str, Any], prefix: str = "") -> dict[str, Any]:
     return flat
 
 
+def _frozen(value: Any) -> Any:
+    """Lists as tuples, at any depth; tables stay mappings."""
+    if isinstance(value, list):
+        return tuple(_frozen(item) for item in value)
+    if isinstance(value, dict):
+        return {key: _frozen(item) for key, item in value.items()}
+    return value
+
+
 def _section(data: dict[str, Any], name: str, cls: type) -> Any:
-    raw = dict(data.get(name, {}))
-    for key, value in raw.items():
-        if isinstance(value, list):
-            raw[key] = tuple(value)
+    raw = {key: _frozen(value) for key, value in dict(data.get(name, {})).items()}
     try:
         return cls(**raw)
     except TypeError as error:
@@ -140,7 +237,7 @@ def load_config(path: str | Path) -> ExperimentConfig:
     with file_path.open("rb") as handle:
         data = tomllib.load(handle)
     top = {key: value for key, value in data.items() if not isinstance(value, dict)}
-    known = {"name", "description", "ladder"}
+    known = {"name", "description", "ladder", "required_tag"}
     unknown = set(top) - known
     if unknown:
         raise ValueError(f"{file_path.name}: unknown top-level keys {sorted(unknown)}.")
@@ -153,12 +250,16 @@ def load_config(path: str | Path) -> ExperimentConfig:
         cv=_section(data, "cv", CrossValidation),
         ridge=_section(data, "ridge", RidgeSettings),
         test=_section(data, "test", PrimaryTest),
+        drivers=_section(data, "drivers", DriverLayer),
+        pool=_section(data, "pool", PoolRules),
     )
 
 
 __all__ = [
     "CrossValidation",
+    "DriverLayer",
     "ExperimentConfig",
+    "PoolRules",
     "PrimaryTest",
     "RidgeSettings",
     "SampleSelection",

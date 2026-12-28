@@ -6,7 +6,7 @@ veriyor mu? CHAMP ve GRACE ivmeölçer yoğunlukları, 2001-2015 CME fırtınala
 Bu depo tezin araştırma planlarını, kanıt betiklerini ve `space_environment`
 paketini tutar.
 
-## Durum (6 Ekim 2026)
+## Durum (28 Aralık 2026)
 
 - Veri erişimi doğrulandı (ESA/TU Delft CDF, OMNI, GFZ, Kyoto, SET, SILSO,
   Richardson-Cane); okuyucular gerçek veri kesitleriyle test ediliyor.
@@ -24,15 +24,27 @@ paketini tutar.
 - Pilot koşuldu (CHAMP 2001-2005, 30 fırtına kümesi, 20 525 örnek): M vs B3 göreli
   RMSE azalması +6,0 % [+3,3, +9,9], permütasyon p = 0,001; kazanç 105-270 dk
   kutularında (`plans/14_pilot_2001_2005.md`). Statü: keşif, ön kayıt öncesi.
-- Henüz yok: 2006-2015 verisi ve GRACE, ön kayıt belgesi, ana analiz, tez metni. Durum ve kararlar: [`plans/00_genel_bakis.md`](plans/00_genel_bakis.md).
+- Ana analiz, yanındaki bütün karşılaştırmalar ve şekiller yazıldı (28 Aralık 2026); sentetik ham
+  dosyalarla baştan sona, gerçek veride yalnız **keşif** olarak koştu (CHAMP, pilotun kümelerinden 24'ü):
+  M / B3 +%9,3 [+7,0, +11,6], Mc / B3c +%2,9 [+1,2, +4,4]. Ana analiz koşulmadı. Ön kayıt sürüm 1 onaylı
+  ([`plans/15`](plans/15_on_kayit_taslagi.md)), sürüm 2 öneri ([`plans/17`](plans/17_on_kayit_surum2_onerisi.md));
+  EGU 2027 planı [`plans/16`](plans/16_egu27_plani.md), karşılaştırmalar [`plans/18`](plans/18_genisletilmis_analizler.md).
+- **Pilotun +%6'sına dikkat:** M, kutuptan hiçbir bilgi gelmediğinde de B3'ü geçiyor, çünkü daha çok
+  ölçüm görüyor ve doğrusal tabanı onarıyor (`plans/18`, ilk bölüm). Kontrolü eklendi (B3c → Mc);
+  keşifte kazancın üçte bire yakını ona karşı da kalıyor. Pilotun 20 525 satırından 471'i iki kez
+  sayılmıştı, düzeltildi.
+- Henüz yok: danışman onayı, ana analiz, tez metni. Durum ve kararlar: [`plans/00_genel_bakis.md`](plans/00_genel_bakis.md).
 
 ## Yapı
 
 ```
 00_ana_plan.md         Tez araştırma planı (kaynak belge)
-plans/                 00-13 numaralı tasarım, durum ve karar belgeleri
+plans/                 00-18 numaralı tasarım, durum ve karar belgeleri
 plans/kanit/           Ölçüm betikleri ve çıktıları; plandaki her sayının kaynağı
-configs/               Deney yapılandırmaları (ön kayıt düğmeleri; pilot.toml)
+configs/               Deney yapılandırmaları (pilot.toml, main.toml), veri kaydı, yayımlanmış skorlar
+paper/                 Makale iskeleti ve sunum planı; sayılar ve tablolar koşudan gelir
+claims/                Başlık sayısının dayandığı işlevler için YKN iddiaları (isteğe bağlı)
+scripts/               İndirme, veri denetimi, pilot ve ana analiz betikleri
 src/space_environment/ Güneş ve jeomanyetik etkinlik paketi (aşağıda; Sidera'ya gidecek)
 src/polar_precursor/   Tez hattı: merdiven, doğrulama, istatistik, sentetik, deney (plans/13)
 tests/                 Gerçek veri kesitleri ve sentetik veriyle testler (tests/fixtures)
@@ -48,8 +60,8 @@ results/               Koşu çıktıları (depoda yok; results/README.md içeri
 | Paket | İçerik | Sidera hedefi |
 | --- | --- | --- |
 | `io` | GFZ, OMNI (1 ve 5 dk), HAPI (Kyoto Dst, ACE), SET SOLFSMY/DTCFILE, Zenodo ısıtma, SILSO, ESA CDF yoğunluk okuyucuları | `sidera.io.space_weather` |
-| `physics` | NRLMSIS indeks kuralları ve sağlayıcılar (ölçülen, sakin), JB2008 girdileri, bağlaşım fonksiyonları, hafıza integrali, şok ve fırtına kuralları, L1 gecikmesi, QD koordinatlar | `sidera.physics.atmosphere.space_weather`, `sidera.physics.space_environment` |
-| `analysis` | Richardson-Cane kataloğu ve fırtına tablosu, öznitelik kurucular, geçiş bölütleme ve örnekler, güneş çevrimi bağlamı | `sidera.analysis.space_environment` |
+| `physics` | NRLMSIS indeks kuralları ve sağlayıcılar (ölçülen, sakin), JB2008 girdileri ve modeli, bağlaşım fonksiyonları, hafıza integrali, şok ve fırtına kuralları, fırtına evreleri, iz boyu hata, L1 gecikmesi, QD koordinatlar | `sidera.physics.atmosphere.space_weather`, `sidera.physics.space_environment` |
+| `analysis` | Richardson-Cane kataloğu ve fırtına tablosu, öznitelik kurucular (sürücü, indeks, AE/PC, W05 ısıtma), geçiş bölütleme ve örnekler, yayımlanmış modeller öngörü olarak, güneş çevrimi bağlamı | `sidera.analysis.space_environment` |
 | `integration` | Sidera `SpaceWeatherProvider` köprüsü | taşımada kalkar |
 
 Tasarım ilkeleri: ağdan veri çekilmez, her dosya SHA-256 ile kaydedilir;
@@ -63,12 +75,13 @@ Sidera entegrasyonu: [`plans/12_sidera_entegrasyon_tasarimi.md`](plans/12_sidera
 
 | Paket | İçerik |
 | --- | --- |
-| `config` | Ön kayıt düğmeleri (`configs/pilot.toml`), yapılandırma özeti |
-| `design` | Sütun sözleşmesi, merdiven B0 B1 B2 D B3 B3k B3t M, tasarım matrisi kurucu |
-| `models`, `metrics` | Kapalı biçim ridge; artık, RMSE, korelasyon, beceri, fırtına başına kayıp, tepe hataları |
-| `validation` | Fırtına gruplu, epok sıralı katlar; 57 saat tampon denetimi; iç içe çapraz doğrulama |
-| `statistics` | Küme bootstrap (d_s, göreli RMSE azalması), tabakalı permütasyon, güç; ikincil karşılaştırmalar ve öngörü kutusu başına Holm |
-| `synthetic`, `experiment` | Bilinen kutup katkılı sentetik fırtınalar; uçtan uca koşu, iskelet testi, koşu kaydı, fırtına penceresi veri seti kurucu, kapı raporu |
+| `config` | Ön kayıt düğmeleri (`configs/main.toml`), yapılandırma özeti |
+| `design` | Sütun sözleşmesi, merdiven B0-M ve genişletilmiş basamaklar, tasarım matrisi, gecikmeli geçmiş, doymalı sürücü terimleri |
+| `models`, `metrics` | Kapalı biçim ridge, gradient boosting; RMSE, korelasyon, beceri, fırtına başına kayıp, tepe hataları, μ ve σ |
+| `validation` | Fırtına gruplu, epok sıralı katlar; 57 saat tampon denetimi; iç içe çapraz doğrulama, satırlarla ve fırtına toplamlarıyla iki ayrı uygulama |
+| `statistics` | Küme bootstrap, bütün fırtına permütasyonu, güç, Holm, model güven kümesi, Diebold-Mariano, Clark-West, fırtına düzeyinde konformal aralık |
+| `synthetic`, `twin` | Bilinen kutup katkılı sentetik tasarım tablosu; aynı şey ham dosya biçimlerinde |
+| `experiment` | Hazırlık, ana koşu, karar kuralı, ikincil analizler, şekiller, makale tabloları |
 
 Ayrıntı ve ölçülen iskelet sonuçları: [`plans/13_deney_katmani.md`](plans/13_deney_katmani.md).
 
@@ -77,35 +90,62 @@ Ayrıntı ve ölçülen iskelet sonuçları: [`plans/13_deney_katmani.md`](plans
 Python 3.10-3.12. Ortam `uv.lock` ile sabittir:
 
 ```bash
-uv sync --locked --extra dev --extra catalog --extra density --extra heating --extra reference
+uv sync --locked --inexact --extra dev --extra catalog --extra density --extra heating --extra reference --extra run --extra boost
 ```
 
-`pip` ile de kurulur (`pip install -e ".[dev,catalog,density,heating]"`).
+`--inexact` listede olmayan paketi silmez; elle derlenmiş apexpy'yi korumak için gerekli.
+`pip` ile de kurulur (`pip install -e ".[dev,catalog,density,heating,reference,run,boost]"`).
 
-İsteğe bağlı ekler: `catalog` (openpyxl, Richardson-Cane xlsx), `density`
-(cdflib, ESA CDF), `heating` (h5py, Zenodo arşivi), `reference` (pymsis, sakin
-NRLMSIS referansı), `magnetic` (apexpy; Windows'ta kaynak derleme, tarif
-`plans/04`). Çekirdek yalnız numpy ve pandas ister.
+Ekler: `catalog` (openpyxl, Richardson-Cane xlsx), `density` (cdflib, ESA CDF), `heating` (h5py,
+Zenodo arşivi), `reference` (pymsis, sakin NRLMSIS referansı), `run` (parquet ve şekiller), `boost`
+(scikit-learn, gradient boosting), `magnetic` (apexpy; Windows'ta kaynak derleme, tarif `plans/04`).
+Çekirdek yalnız numpy ve pandas ister.
 
 ## Denetimler
 
 ```bash
-.venv/Scripts/ruff.exe check src tests examples
+.venv/Scripts/ruff.exe check src tests examples scripts
 .venv/Scripts/python.exe -m mypy
 .venv/Scripts/lint-imports.exe
 .venv/Scripts/python.exe -m pytest tests -q
+.venv/Scripts/python.exe -m pytest tests -q -m chain   # sentetik yıl: ham dosyadan şekle, ~3 dk
 ```
 
 Büyük ham dosyalara bağlı testler `requires_data` işaretlidir ve dosya yoksa
-atlanır; Sidera köprüsü testleri Sidera kurulu değilse atlanır. Aynı dört kapı
-`.github/workflows/ci.yml` ile her push'ta koşar. Son yerel koşu:
-`plans/kanit/space_environment_testler_2026-10-06j.txt`.
+atlanır; Sidera köprüsü testleri Sidera kurulu değilse atlanır. Aynı kapılar
+`.github/workflows/ci.yml` ile her push'ta koşar; zincir testi Linux ve Windows'ta.
 
 Sentetik iskelet testi (plan 07; gerçek veride birincil test bundan önce koşulmaz):
 
 ```bash
 PYTHONPATH=src .venv/Scripts/python.exe -m polar_precursor.experiment.skeleton --repeats 200 --out plans/kanit/iskelet_testi_cikti_2026-10-06.txt
 ```
+
+## Ana analiz
+
+```bash
+PYTHONPATH=src .venv/Scripts/python.exe scripts/ana_analiz.py ikiz      # sentetik yıl; veri istemez
+PYTHONPATH=src .venv/Scripts/python.exe scripts/indir_dst.py 2006 2015
+PYTHONPATH=src .venv/Scripts/python.exe scripts/indir_istege_bagli.py set heating
+PYTHONPATH=src .venv/Scripts/python.exe scripts/ana_analiz.py durum     # ne var, ne eksik
+PYTHONPATH=src .venv/Scripts/python.exe scripts/ana_analiz.py hepsi --pilot results/pilot_20261006
+```
+
+`hepsi` etiket istemeyen bütün adımları yapar (hazırlık, kör havuz sayımı, pilotun kümeleriyle
+keşif, ikincil analizler, şekiller, zip) ve yarıda kalırsa aynı komutla sürer. Sonradan inen bir
+yoğunluk günü, yenilenen bir indeks dosyası ya da değişen bir ayar varsa yalnız ona bağlı olanlar
+yeniden yapılır; elle önbellek silmek gerekmez. Onaydan sonra:
+
+```bash
+git tag on-kayit-v2
+PYTHONPATH=src .venv/Scripts/python.exe scripts/ana_analiz.py kos --pilot results/pilot_20261006
+PYTHONPATH=src .venv/Scripts/python.exe scripts/ana_analiz.py genislet results/ana_<tarih>
+PYTHONPATH=src .venv/Scripts/python.exe scripts/ana_analiz.py sekiller results/ana_<tarih>
+PYTHONPATH=src .venv/Scripts/python.exe scripts/capraz_denetim.py results/ana_<tarih>
+```
+
+`kos` yalnız ön kayıt etiketini taşıyan, değişikliksiz bir çalışma ağacında çalışır. Bütün komutlar:
+`ana_analiz.py --help`. Karşılaştırmaların ne sorduğu: [`plans/18`](plans/18_genisletilmis_analizler.md).
 
 ## Veri
 

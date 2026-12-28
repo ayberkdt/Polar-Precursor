@@ -102,7 +102,7 @@ entries:
       chapter: null
       section: null
       equations: []
-      pages: "1633-1649"
+      pages: "1633-1645"
       verification_notes: >-
         The form v*B_T*sin^2(theta/2) in mV/m (v in km/s, B in nT, factor 1e-3)
         is taken from Liu et al. 2010, which attributes it to Kan and Lee 1979;
@@ -212,7 +212,7 @@ entries:
       section: null
       equations:
         - "8"
-      pages: "1633-1649"
+      pages: "1633-1645"
       verification_notes: >-
         The equation number (8) and tau = 3 h come from an earlier session's
         notes; the PDF was not reopened in this project, so the status stays

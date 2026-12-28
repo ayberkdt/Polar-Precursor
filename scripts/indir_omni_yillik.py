@@ -39,14 +39,20 @@ def remote_size(url: str) -> int | None:
 
 
 def download(url: str, target: Path) -> None:
+    """Dosyayı indirir; bağlantı yarıda koptuysa hedefe dokunmaz ve OSError verir."""
     target.parent.mkdir(parents=True, exist_ok=True)
     partial = target.with_suffix(target.suffix + ".part")
     with urllib.request.urlopen(url, timeout=120) as response, partial.open("wb") as handle:
+        promised = response.headers.get("Content-Length")
         while True:
             chunk = response.read(1 << 20)
             if not chunk:
                 break
             handle.write(chunk)
+    arrived = partial.stat().st_size
+    if promised is not None and arrived != int(promised):
+        partial.unlink()
+        raise OSError(f"{url}: {promised} baytın {arrived} baytı geldi, dosya bırakılmadı")
     partial.replace(target)
 
 

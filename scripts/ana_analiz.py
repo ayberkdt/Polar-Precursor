@@ -1,0 +1,659 @@
+"""Ana analizin bütün adımları: denetim, veri seti, havuz, koşular, ikincil analizler, şekiller.
+
+    PYTHONPATH=src .venv/Scripts/python.exe scripts/ana_analiz.py <komut> [seçenekler]
+
+durum      Ne kurulu, hangi dosya eksik, hangi adım bitmiş. Hiçbir şeyi değiştirmez.
+prova      Kayıtlı analiz sentetik tasarım tablosuyla (2 dakika; --tam ile gerçek boyutta).
+ikiz       Bütün zincir, sentetik ham dosyalarla: CDF, OMNI, GFZ, Kyoto ... yazılır ve aşağıdaki
+           komutlar onların üstünde sırayla çalışır. Veri gerekmez; bilgisayarda ilk bunu dene.
+           --sinyal 0: kutuptan hiçbir şey taşınmaz; --yil 5: gerçek boyutta.
+hazirla    2001-2015 için katalog, tasarım ve geçiş tablosu. Hiçbir puan hesaplanmaz. Fırtına
+           başına önbellek vardır; kesilirse aynı komut kaldığı yerden sürer.
+           --bantlar: başka enlem bantlarıyla da (dayanıklılık için; iz önbelleğinden, hızlı).
+havuz      Hangi kural kaç küme götürüyor. Puan yok: koşudan önce danışmana gönderilebilir.
+kesif      Kayıtlı analiz, yalnız pilotun zaten baktığı kümelerde ve yalnız CHAMP ile
+           (--pilot results/pilot_...). Etiket istemez; sonucu keşiftir.
+kos        Doğrulayıcı koşu. Yalnız `required_tag` etiketli, değişikliksiz bir çalışma ağacında.
+genislet   Biten bir koşunun ikincil analizleri: ana_analiz.py genislet results/<koşu>
+           Karşılaştırmalar, gecikme, çapraz uydu, yörünge, dayanıklılık ... Kesilirse sürer.
+           --yalniz models,latency   --agacsiz (gradient boosting yok)   --hizli   --yeniden
+sekiller   Koşunun şekilleri ve makale tabloları: ana_analiz.py sekiller results/<koşu>
+paket      Koşunun küçük dosyaları tek zip'te (parquet yok): ana_analiz.py paket results/<koşu>
+hepsi      durum, hazirla, havuz, kesif, genislet, sekiller, paket; bitmiş adım atlanır, ham
+           dosya eklendiyse ya da ayar değiştiyse yeniden yapılır. Yeni hiçbir fırtınanın
+           puanına bakmaz (--pilot gerekir).
+
+Ortak seçenekler: --kok <klasör> (data/ ve results/ başka yerdeyse); --dtm (DTM2020, swami varsa).
+Çıktı: results/ana/ (tablolar, gunluk.txt) ve results/<koşu>_<YYYYMMDD_HHMM>/.
+"""
+
+from __future__ import annotations
+
+import argparse
+import importlib.metadata
+import json
+import platform
+import subprocess
+import sys
+import time
+import traceback
+import zipfile
+from dataclasses import replace
+from datetime import datetime
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from polar_precursor.config import ExperimentConfig, load_config
+from polar_precursor.design.expansion import PREFIX
+from polar_precursor.design.matrix import INTENSITY_ORDER
+from polar_precursor.experiment.dataset import UnreadableDay, write_parquet
+from polar_precursor.experiment.extended import PARTS, load_material, run_extended
+from polar_precursor.experiment.inputs import (
+    Paths,
+    Prepared,
+    is_current,
+    link_passes,
+    load_prepared,
+    missing_inputs,
+    optional_inputs,
+    prepare,
+    read_storms,
+)
+from polar_precursor.experiment.main_run import (
+    MainResult,
+    NotRegistered,
+    analyse,
+    check_layer_a,
+    cluster_severity,
+    clusters_of,
+    confirm_registration,
+    headline_numbers,
+    main_report,
+)
+from polar_precursor.experiment.manifest import build_manifest, write_manifest
+from polar_precursor.experiment.pool import driver_coverage_table, select_pool
+from polar_precursor.experiment.report import markdown_table, utf8_output
+from polar_precursor.synthetic import DenseConfig, dense_coverage, dense_design
+from space_environment.analysis.passes import Band
+from space_environment.common.provenance import sha256_file
+
+REPO = Path(__file__).resolve().parents[1]
+CONFIG = REPO / "configs/main.toml"
+#: Sentetik dünyanın işareti; bu dosyanın olduğu kökte etiket aranmaz, çıktı "sentetik" der.
+MARK = "data/ikiz.json"
+#: Dayanıklılık: kayıtlı 63° ve 30° yerine başka kenarlar.
+OTHER_BANDS: dict[str, tuple[Band, ...]] = {
+    "_kutup55": (Band("polar", 55.0, 90.0), Band("mid", 38.0, 52.0), Band("low", 0.0, 30.0, False)),
+    "_kutup70": (Band("polar", 70.0, 90.0), Band("mid", 40.0, 55.0), Band("low", 0.0, 30.0, False)),
+    "_alcak20": (Band("polar", 63.0, 90.0), Band("mid", 40.0, 55.0), Band("low", 0.0, 20.0, False)),
+}
+_started = time.perf_counter()
+
+
+class Log:
+    """Ekrana ve results/ana/gunluk.txt dosyasına yazar."""
+
+    def __init__(self, paths: Paths) -> None:
+        self._file = paths.prepared("gunluk.txt")
+
+    def __call__(self, text: str) -> None:
+        line = f"[{time.perf_counter() - _started:7.0f} s] {text}"
+        print(line, flush=True)
+        self._file.parent.mkdir(parents=True, exist_ok=True)
+        with self._file.open("a", encoding="utf-8") as handle:
+            handle.write(f"{datetime.now():%Y-%m-%d %H:%M:%S} {text}\n")
+
+
+def is_twin(paths: Paths) -> bool:
+    return (paths.root / MARK).exists()
+
+
+# ------------------------------------------------------------------------ durum
+
+
+def version_of(package: str) -> str:
+    try:
+        return importlib.metadata.version(package)
+    except importlib.metadata.PackageNotFoundError:
+        return "yok"
+
+
+def tag_state(config: ExperimentConfig) -> str:
+    try:
+        return f"etiketli: {confirm_registration(REPO, config)[:7]}"
+    except NotRegistered as problem:
+        return f"doğrulayıcı koşu şimdi yapılamaz: {str(problem).splitlines()[0]}"
+    except (OSError, subprocess.CalledProcessError):
+        return "git bulunamadı"
+
+
+def status(paths: Paths, config: ExperimentConfig, magnetic: str) -> int:
+    names = ("numpy", "pandas", "pymsis", "apexpy", "cdflib", "pyarrow", "scikit-learn", "h5py")
+    print(
+        f"Python {platform.python_version()}; " + ", ".join(f"{n} {version_of(n)}" for n in names)
+    )
+    print(f"kök: {paths.root}" + ("  (SENTETİK)" if is_twin(paths) else ""))
+    print(f"yapılandırma: {config.name} {config.digest()[:12]}; {tag_state(config)}")
+    absent = missing_inputs(paths, config, magnetic=magnetic)
+    print("\nzorunlu girdiler: " + ("tam" if not absent else f"{len(absent)} eksik"))
+    for line in absent:
+        print(f"  - {line}")
+    print("\nisteğe bağlı girdiler (yoksa o karşılaştırma atlanır):")
+    for name, there in optional_inputs(paths).items():
+        print(f"  {'var' if there else 'yok'}  {name}")
+    notes = paths.prepared("hazirlik.json")
+    if notes.exists():
+        found = json.loads(notes.read_text(encoding="utf-8"))
+        print(
+            f"\nhazırlanmış veri: {found['rows']} satır, {found['clusters']} küme, "
+            f"{found['created_utc']} (tasarım sürümü {found['design_version']})"
+            + ("" if is_current(paths, config) else "; ESKİ: dosyalar ya da ayarlar değişti")
+        )
+    else:
+        print("\nhazırlanmış veri: yok (hazirla)")
+    for folder in run_folders(paths):
+        state = folder / "genis/durum.json"
+        done = json.loads(state.read_text(encoding="utf-8")) if state.exists() else {}
+        finished = [name for name, record in done.items() if record.get("done")]
+        failed = [name for name, record in done.items() if not record.get("done")]
+        print(
+            f"koşu {folder.name}: ikincil {len(finished)}/{len(PARTS)}"
+            + (f", hatalı: {', '.join(failed)}" if failed else "")
+            + (", şekiller var" if (folder / "sekiller").exists() else "")
+        )
+    return 1 if absent else 0
+
+
+def run_folders(paths: Paths) -> list[Path]:
+    """Biten koşular, eskiden yeniye."""
+    if not paths.results.exists():
+        return []
+    return sorted(
+        (f.parent for f in paths.results.glob("*/predictions.parquet")),
+        key=lambda f: f.stat().st_mtime,
+    )
+
+
+# --------------------------------------------------------------------- veri seti
+
+
+def prepare_all(
+    paths: Paths,
+    config: ExperimentConfig,
+    log: Log,
+    *,
+    magnetic: str,
+    with_dtm: bool = False,
+    other_bands: bool = False,
+) -> int:
+    if absent := missing_inputs(paths, config, magnetic=magnetic):
+        print("eksik:\n  " + "\n  ".join(absent))
+        return 1
+    if other_bands:
+        for suffix, bands in OTHER_BANDS.items():
+            if paths.prepared(f"design{suffix}.parquet").exists():
+                log(f"{suffix[1:]}: var")
+                continue
+            log(f"bantlar {suffix[1:]}: " + ", ".join(f"{b.name} {b.lower_deg:g}" for b in bands))
+            prepare(paths, config, magnetic=magnetic, bands=bands, suffix=suffix, log=log)
+        return 0
+    prepare(paths, config, magnetic=magnetic, with_dtm=with_dtm, log=log)
+    log(f"hazır: {paths.work}")
+    return 0
+
+
+def show_pool(paths: Paths, config: ExperimentConfig) -> int:
+    data = load_prepared(paths)
+    check_layer_a(data.design, config)
+    pool = select_pool(data.design, data.coverage, config)
+    above = data.design[data.design["intensity"].isin(INTENSITY_ORDER[1:])]
+    text = "\n".join(
+        [
+            f"# Birincil havuz, {datetime.now():%Y-%m-%d %H:%M} (puan hesaplanmadı)",
+            "",
+            f"Yapılandırma `{config.name}` ({config.digest()[:12]}).",
+            "",
+            markdown_table(pool.funnel),
+            "",
+            "Madde 14 eşiği başka olsaydı (kural 1'den sonraki satırlar):",
+            "",
+            markdown_table(driver_coverage_table(above), floats="{:.2f}"),
+            "",
+        ]
+    )
+    paths.prepared("havuz.md").write_text(text, encoding="utf-8")
+    print(text)
+    return 0
+
+
+# ----------------------------------------------------------------------- koşular
+
+
+def pilot_disturbances(folder: Path) -> pd.Series:
+    """Pilotun baktığı fırtınaların zamanları (küme numaraları o kataloğa özgü)."""
+    storms = pd.read_csv(folder / "storms.csv")
+    times = pd.to_datetime(storms["disturbance_utc"], utc=True, format="ISO8601")
+    chosen = pd.read_csv(folder / "clusters.csv")["cluster"]
+    return times[storms["cluster"].isin(chosen)]
+
+
+def write_result(
+    out: Path,
+    result: MainResult,
+    config: ExperimentConfig,
+    *,
+    title: str,
+    extra: dict,
+    data: Prepared | None = None,
+) -> None:
+    """Koşunun klasörü. ``data`` verilirse geçişler ve fırtına tablosu da yazılır: hazırlık sonradan
+    yenilense bile ikincil analizler bu koşunun kendi tablolarını okur."""
+    out.mkdir(parents=True, exist_ok=True)
+    if data is not None:
+        data.storms.to_csv(out / "storms.csv")
+        if len(data.passes):
+            write_parquet(link_passes(data.passes, result.pool.design), out / "passes.parquet")
+    (out / "report.md").write_text(main_report(result, title=title), encoding="utf-8")
+    numbers = headline_numbers(result)
+    (out / "numbers.json").write_text(json.dumps(numbers, indent=2), encoding="utf-8")
+    result.run.per_storm.to_csv(out / "per_storm.csv")
+    result.run.scores.to_csv(out / "scores.csv", index=False)
+    result.pool.funnel.to_csv(out / "pool.csv", index=False)
+    result.decision.table().to_csv(out / "decision.csv", index=False)
+    for name, table in result.tables.items():
+        table.to_csv(out / f"{name}.csv", index=False)
+    if result.run.permutation is not None:
+        np.savetxt(out / "null.csv", result.run.permutation.null, header="relative_rmse_reduction")
+    # Doğrusal olmayan terimler sürücülerden yeniden üretilir; dosyayı iki katına çıkarmasınlar.
+    kept = [c for c in result.pool.design.columns if not c.startswith(PREFIX)]
+    result.pool.design[kept].assign(fold=result.run.cv.fold).to_parquet(
+        out / "design.parquet", index=False
+    )
+    write_manifest(out / "manifest.json", build_manifest(config, root=REPO, **extra))
+    result.run.cv.predictions.to_parquet(out / "predictions.parquet", index=False)
+
+
+def explore(paths: Paths, config: ExperimentConfig, pilot: Path, log: Log) -> Path:
+    """Pilotun kümeleri, bugünkü kurallarla. Görülmemiş hiçbir fırtınanın puanına bakılmaz."""
+    data = load_prepared(paths)
+    seen = clusters_of(data.storms, pilot_disturbances(pilot))
+    rows = data.design["group"].isin(seen) & (data.design["satellite"] == "CHAMP")
+    days = data.coverage["group"].isin(seen) & (data.coverage["satellite"] == "CHAMP")
+    log(f"keşif: pilotun gördüğü {len(seen)} küme")
+    result = analyse(
+        data.design[rows].reset_index(drop=True),
+        data.coverage[days].reset_index(drop=True),
+        config,
+        severity=cluster_severity(data.storms),
+    )
+    out = paths.results / f"kesif_{datetime.now():%Y%m%d_%H%M}"
+    title = "EXPLORATORY: the pilot's clusters under the current rules, CHAMP only"
+    write_result(
+        out,
+        result,
+        config,
+        title=("SYNTHETIC. " if is_twin(paths) else "") + title,
+        extra={
+            "data_files": [CONFIG, paths.prepared("design.parquet")],
+            "extra": {"clusters": seen, "synthetic": is_twin(paths)},
+        },
+        data=data,
+    )
+    log(f"KEŞİF, doğrulama değil. {result.run.primary_line()}")
+    log(f"rapor: {out / 'report.md'}")
+    return out
+
+
+def confirmatory(paths: Paths, config: ExperimentConfig, pilot: Path | None, log: Log) -> Path:
+    """Doğrulayıcı koşu; sentetik kökte etiket aranmaz çünkü bakılacak gerçek fırtına yoktur."""
+    twin = is_twin(paths)
+    commit = "sentetik" if twin else confirm_registration(REPO, config)
+    data = load_prepared(paths)
+    seen = clusters_of(data.storms, pilot_disturbances(pilot)) if pilot is not None else []
+    log(f"kayıtlı sürüm {commit[:8]}; pilotun gördüğü küme: {len(seen)}")
+    result = analyse(
+        data.design,
+        data.coverage,
+        config,
+        severity=cluster_severity(data.storms),
+        pilot_clusters=seen,
+    )
+    out = paths.results / f"ana_{datetime.now():%Y%m%d_%H%M}"
+    names = ("design.parquet", "passes.parquet", "coverage.csv", "storms.csv")
+    write_result(
+        out,
+        result,
+        config,
+        title="SYNTHETIC files: these numbers are not findings" if twin else "Main analysis",
+        extra={
+            "data_files": [CONFIG, *(paths.prepared(n) for n in names)],
+            "extra": {"pilot_clusters": seen, "synthetic": twin},
+        },
+        data=data,
+    )
+    log(result.decision.reading())
+    log(result.run.primary_line())
+    log(f"rapor: {out / 'report.md'}")
+    return out
+
+
+def rehearsal(paths: Paths, config: ExperimentConfig, *, full: bool, log: Log) -> Path:
+    """Kayıtlı analizi sentetik tasarım tablosuyla dener. Sayıları bulgu değildir."""
+    world = DenseConfig(
+        n_storms=140 if full else 40,
+        polar_gain=0.4,
+        satellites=("CHAMP", "GRACE-A"),
+        gap_share=0.25,
+        spacing_days=5400 / (140 if full else 40),
+    )
+    design = dense_design(world, seed=1)
+    coverage = dense_coverage(design, seed=1)
+    log(f"sentetik: {len(design)} satır, {design['group'].nunique()} küme")
+    if not full:
+        test = replace(config.test, bootstrap_resamples=1_000, permutation_resamples=99)
+        config = replace(config, test=test)
+    result = analyse(
+        design,
+        coverage,
+        config,
+        severity=-design.groupby("group")["target_value"].max(),
+        pilot_clusters=range(0, 30, 2),
+    )
+    out = paths.results / f"prova_{datetime.now():%Y%m%d_%H%M}"
+    write_result(
+        out,
+        result,
+        config,
+        title="REHEARSAL on synthetic storms: these numbers are not findings",
+        extra={"extra": {"synthetic": str(world)}},
+    )
+    log(result.decision.reading())
+    log(f"{result.run.primary_line()}; rapor: {out / 'report.md'}")
+    return out
+
+
+# --------------------------------------------------------------- koşudan sonrası
+
+
+def extend(
+    paths: Paths,
+    config: ExperimentConfig,
+    run_dir: Path,
+    log: Log,
+    *,
+    parts: list[str] | None = None,
+    trees: bool = True,
+    quick: bool = False,
+    again: bool = False,
+) -> int:
+    material = load_material(
+        run_dir,
+        pd.read_parquet(run_dir / "passes.parquet"),
+        read_storms(run_dir / "storms.csv"),
+        config,
+        trees=trees,
+        null_resamples=99 if quick else 999,
+        refits=19 if quick else 99,
+        simulations=100 if quick else 1_000,
+        crossed=not quick,
+        log=log,
+    )
+    manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
+    title = f"Secondary analyses of {run_dir.name}"
+    if manifest.get("synthetic"):
+        title = f"SYNTHETIC. {title}"
+    elif run_dir.name.startswith("kesif"):
+        title = f"EXPLORATORY. {title}"
+    state = run_extended(run_dir, material, parts=parts or list(PARTS), again=again, title=title)
+    failed = [name for name, record in state.items() if not record.get("done")]
+    log(f"ikincil rapor: {run_dir / 'genis/rapor.md'}")
+    if failed:
+        log(f"HATALI PARÇA: {', '.join(failed)} (genis/hata_*.txt)")
+    return 1 if failed else 0
+
+
+def draw(run_dir: Path, paths: Paths, log: Log) -> int:
+    from polar_precursor.experiment.assets import write_assets
+    from polar_precursor.experiment.figures import draw_all
+
+    drawn, failed = draw_all(run_dir)
+    written = write_assets(run_dir)
+    log(f"{len(drawn)} şekil: {run_dir / 'sekiller'}; {len(written)} tablo: {run_dir / 'makale'}")
+    if failed:
+        log(f"HATALI ŞEKİL: {', '.join(failed)} (sekiller/hata_*.txt)")
+    return 1 if failed else 0
+
+
+def pack(run_dir: Path, paths: Paths, log: Log) -> Path:
+    """Küçük dosyalar: raporlar, tablolar, şekiller, hazırlık notları ve günlük."""
+    target = run_dir.parent / f"{run_dir.name}_paket.zip"
+    small = {".csv", ".json", ".md", ".txt", ".png", ".pdf", ".tex"}
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
+        for path in sorted(run_dir.rglob("*")):
+            if path.is_file() and path.suffix in small:
+                archive.write(path, f"{run_dir.name}/{path.relative_to(run_dir).as_posix()}")
+        for path in sorted(paths.work.glob("*")):
+            if path.is_file() and path.suffix in small:
+                archive.write(path, f"ana/{path.name}")
+    log(f"paket: {target} ({target.stat().st_size / 1e6:.1f} MB)")
+    return target
+
+
+def made_from(run_dir: Path, paths: Paths, config: ExperimentConfig) -> bool:
+    """Koşu bugünkü tasarım tablosundan ve bugünkü ayarlarla mı çıkmış?"""
+    manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
+    design = sha256_file(paths.prepared("design.parquet"))
+    return (
+        manifest["config_digest"] == config.digest()
+        and design in manifest["data_files_sha256"].values()
+    )
+
+
+def everything(
+    paths: Paths,
+    config: ExperimentConfig,
+    pilot: Path,
+    log: Log,
+    *,
+    magnetic: str,
+    with_dtm: bool,
+    trees: bool,
+    quick: bool,
+) -> int:
+    """Etiket istemeyen bütün adımlar; bitmiş ve girdisi değişmemiş olan atlanır."""
+    status(paths, config, magnetic)
+    if not is_current(paths, config):
+        code = prepare_all(paths, config, log, magnetic=magnetic, with_dtm=with_dtm)
+        if code:
+            return code
+    show_pool(paths, config)
+    done = [
+        folder
+        for folder in run_folders(paths)
+        if folder.name.startswith("kesif") and made_from(folder, paths, config)
+    ]
+    run_dir = done[-1] if done else explore(paths, config, pilot, log)
+    code = extend(paths, config, run_dir, log, trees=trees, quick=quick)
+    code = draw(run_dir, paths, log) or code
+    pack(run_dir, paths, log)
+    return code
+
+
+def twin_period(config: ExperimentConfig, first: int, years: int) -> ExperimentConfig:
+    period = replace(
+        config.storms, period_start=f"{first}-01-01", period_end=f"{first + years - 1}-12-31"
+    )
+    return replace(config, name="ikiz", storms=period)
+
+
+def twin(
+    root: Path,
+    config: ExperimentConfig,
+    *,
+    gain: float,
+    storms: int,
+    trees: bool,
+    years: int = 1,
+    quick: bool = True,
+) -> int:
+    """Sentetik ham dosyalar yazar ve komutları gerçek veri gibi onların üstünde çalıştırır."""
+    from polar_precursor.twin import PILOT_LIKE, write_twin
+
+    paths = Paths(root)
+    if paths.raw.exists() and not is_twin(paths):
+        print(f"durdu: {paths.raw} var ama sentetik işareti yok; gerçek verinin üstüne yazılmaz.")
+        return 1
+    log = Log(paths)
+    first = 2003 if years == 1 else 2002  # both satellites flew from 2002 to 2010
+    world = replace(
+        PILOT_LIKE,
+        year=first,
+        years=years,
+        polar_gain=gain,
+        n_storms=storms * years,
+        chained=0.4,
+    )
+    config = twin_period(config, first, years)
+    if not is_twin(paths):
+        log(f"sentetik ham dosyalar yazılıyor: {root}")
+        write_twin(root, world)
+    if prepare_all(paths, config, log, magnetic="dipole"):
+        return 1
+    data = load_prepared(paths)
+    pilot = paths.results / "pilot_sentetik"
+    pilot.mkdir(parents=True, exist_ok=True)
+    data.storms.to_csv(pilot / "storms.csv")
+    clusters = sorted(data.design["group"].unique())[: max(12, len(data.storms) // 2)]
+    pd.DataFrame({"cluster": clusters}).to_csv(pilot / "clusters.csv", index=False)
+    show_pool(paths, config)
+    explore(paths, config, pilot, log)
+    run_dir = confirmatory(paths, config, pilot, log)
+    code = extend(paths, config, run_dir, log, trees=trees, quick=quick)
+    code = draw(run_dir, paths, log) or code
+    pack(run_dir, paths, log)
+    log(f"doğru yanıt: kutuptan ekvatora aktarım {gain:g} (0 ise H1b desteklenmemeli)")
+    return code
+
+
+# ------------------------------------------------------------------------- giriş
+
+
+def parse(argv: list[str]) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    commands = (
+        "durum", "prova", "ikiz", "hazirla", "havuz", "kesif", "kos", "genislet", "sekiller",
+        "paket", "hepsi",
+    )  # fmt: skip
+    parser.add_argument("komut", choices=commands)
+    parser.add_argument("kosu", nargs="?", type=Path, help="koşu klasörü (genislet/sekiller/paket)")
+    parser.add_argument("--kok", type=Path, default=REPO, help="data/ ve results/ klasörünün kökü")
+    parser.add_argument("--pilot", type=Path, help="pilotun sonuç klasörü")
+    parser.add_argument("--tam", action="store_true", help="prova: gerçek boyutta")
+    parser.add_argument("--bantlar", action="store_true", help="hazirla: başka enlem bantları")
+    parser.add_argument("--dtm", action="store_true", help="hazirla: DTM2020 (swami paketi)")
+    parser.add_argument("--yalniz", help=f"genislet: {','.join(PARTS)}")
+    parser.add_argument("--agacsiz", action="store_true", help="genislet: gradient boosting yok")
+    parser.add_argument("--hizli", action="store_true", help="genislet: az yineleme")
+    parser.add_argument("--yeniden", action="store_true", help="genislet: biten parçaları da")
+    parser.add_argument("--sinyal", type=float, default=0.25, help="ikiz: kutuptan aktarılan pay")
+    parser.add_argument("--firtina", type=int, default=40, help="ikiz: yılda kaç fırtına")
+    parser.add_argument("--yil", type=int, default=1, help="ikiz: kaç yıl (5: gerçek boyut)")
+    return parser.parse_args(argv)
+
+
+def run_command(args: argparse.Namespace, paths: Paths, config: ExperimentConfig) -> int:
+    if args.komut == "ikiz":
+        return twin(
+            paths.root,
+            config,
+            gain=args.sinyal,
+            storms=args.firtina,
+            trees=not args.agacsiz,
+            years=args.yil,
+            quick=args.yil == 1 or args.hizli,
+        )
+    if is_twin(paths):
+        truth = json.loads((paths.root / MARK).read_text(encoding="utf-8"))
+        config = twin_period(config, truth["year"], truth.get("years", 1))
+    magnetic = "dipole" if is_twin(paths) else "quasi-dipole"
+    if args.komut == "durum":
+        return status(paths, config, magnetic)
+    log = Log(paths)
+    log(f"{args.komut}: yapılandırma {config.name} {config.digest()[:12]}")
+    needs_run = args.komut in ("genislet", "sekiller", "paket")
+    if needs_run and (args.kosu is None or not (args.kosu / "predictions.parquet").exists()):
+        found = "\n  ".join(str(f) for f in run_folders(paths)) or "(yok)"
+        print(f"{args.komut} için bir koşu klasörü ver. Var olanlar:\n  {found}")
+        return 2
+    if args.komut in ("kesif", "hepsi") and args.pilot is None:
+        print(f"{args.komut} için --pilot <pilot klasörü> gerekli")
+        return 2
+    trees = not args.agacsiz
+    if args.komut == "prova":
+        rehearsal(paths, config, full=args.tam, log=log)
+    elif args.komut == "hazirla":
+        return prepare_all(
+            paths,
+            config,
+            log,
+            magnetic=magnetic,
+            with_dtm=args.dtm,
+            other_bands=args.bantlar,
+        )
+    elif args.komut == "havuz":
+        return show_pool(paths, config)
+    elif args.komut == "kesif":
+        explore(paths, config, args.pilot, log)
+    elif args.komut == "kos":
+        confirmatory(paths, config, args.pilot, log)
+    elif args.komut == "genislet":
+        parts = args.yalniz.split(",") if args.yalniz else None
+        return extend(
+            paths,
+            config,
+            args.kosu,
+            log,
+            parts=parts,
+            trees=trees,
+            quick=args.hizli,
+            again=args.yeniden,
+        )
+    elif args.komut == "sekiller":
+        return draw(args.kosu, paths, log)
+    elif args.komut == "paket":
+        pack(args.kosu, paths, log)
+    else:
+        return everything(
+            paths,
+            config,
+            args.pilot,
+            log,
+            magnetic=magnetic,
+            with_dtm=args.dtm,
+            trees=trees,
+            quick=args.hizli,
+        )
+    return 0
+
+
+def main(argv: list[str]) -> int:
+    """Beklenen bir engel tek satırla biter; beklenmeyen hata, izi günlüğe de yazılarak."""
+    utf8_output()
+    args = parse(argv)
+    root = args.kok.resolve()
+    paths = Paths(REPO / "results/ikiz" if args.komut == "ikiz" and root == REPO else root)
+    try:
+        return run_command(args, paths, load_config(CONFIG))
+    except (NotRegistered, FileNotFoundError, UnreadableDay) as problem:
+        Log(paths)(f"durdu: {problem}")
+    except Exception:  # noqa: BLE001 - the trace belongs in the file that a user can send
+        Log(paths)(f"HATA, {args.komut} yarım kaldı:\n{traceback.format_exc()}")
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

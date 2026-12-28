@@ -1,0 +1,69 @@
+# Scores that other studies report for the models compared here (experiment/benchmark.py puts them
+# beside ours). mu = exp(mean ln(observed/model)); sigma = 100 (exp(SD ln(observed/model)) - 1) %.
+# Only values that were read in the source or in its abstract page; "note" says what differs.
+
+[[score]]
+source = "Wang et al. 2026, Space Weather 24(4), 151 storms"
+doi = "10.1029/2025SW004782"
+model = "NRLMSIS 2.0"
+phase = "onset"
+mu = 1.00
+sigma = 18.5
+note = "all latitudes, several satellites, debiased by the pre-storm ratio"
+
+[[score]]
+source = "Wang et al. 2026, Space Weather 24(4), 151 storms"
+doi = "10.1029/2025SW004782"
+model = "DTM2020"
+phase = "onset"
+sigma = 18.46
+note = "as above"
+
+[[score]]
+source = "Wang et al. 2026, Space Weather 24(4), 151 storms"
+doi = "10.1029/2025SW004782"
+model = "JB2008"
+phase = "main and recovery"
+mu = 1.02
+sigma = 16.9
+note = "as above; MSIS models are 20-30 % too low in this phase"
+
+[[score]]
+source = "Wang et al. 2026, Space Weather 24(4), 151 storms"
+doi = "10.1029/2025SW004782"
+model = "DTM2013"
+phase = "main and recovery"
+mu = 1.02
+sigma = 14.5
+note = "as above"
+
+[[score]]
+source = "Wang et al. 2026, Space Weather 24(4), 151 storms"
+doi = "10.1029/2025SW004782"
+model = "DTM2020"
+phase = "main and recovery"
+sigma = 20.76
+note = "as above"
+
+[[score]]
+source = "Wang et al. 2026, Space Weather 24(4), 151 storms"
+doi = "10.1029/2025SW004782"
+model = "DTM2020"
+phase = "post-storm"
+sigma = 13.87
+note = "as above"
+
+[[score]]
+source = "Bruinsma et al. 2021, J. Space Weather Space Clim. 11, 12, 13 storms"
+doi = "10.1051/swsc/2021002"
+model = "DTM2013"
+phase = "all"
+sigma = 25.5
+note = "four phases around minimum Dst, 600 km smoothing; plain SD of the ratio"
+
+[[score]]
+source = "Liu et al. 2010, Ann. Geophys. 28, 22-28 July 2004"
+doi = "10.5194/angeo-28-1633-2010"
+model = "Liu et al. 2010"
+phase = "all"
+note = "R 0.83-0.95, relative SD 17-32 %, peaks 15-20 % too high; one storm sequence"

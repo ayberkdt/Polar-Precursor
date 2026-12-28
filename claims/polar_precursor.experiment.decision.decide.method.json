@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.3",
+  "method_id": "polar_precursor.experiment.decision.decide",
+  "summary": "Section C of the pre-registration, applied by code.",
+  "implementations": [
+    {
+      "symbol": "polar_precursor.experiment.decision.decide"
+    }
+  ],
+  "citations": [],
+  "required_claims": [
+    {
+      "claim_id": "polar_precursor.experiment.decision.decide#rule",
+      "proposition": "supported only if the gain is at least 3 %, its 95 % interval lies above zero and the permutation p is below 0.05; no effect of that size only if the interval ends below 3 %; else inconclusive",
+      "scope": {
+        "case": {
+          "set": [
+            "all met",
+            "permutation fails",
+            "small and certain",
+            "small and uncertain"
+          ]
+        }
+      },
+      "requirement": {
+        "kind": "code_test"
+      }
+    }
+  ]
+}

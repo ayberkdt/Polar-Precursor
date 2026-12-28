@@ -3,7 +3,7 @@
 % landing page before adding). Status per record is stated in a comment.
 % Emmert2021NRLMSIS2 already exists in Sidera's bibliography.
 
-% Liu et al. 2010 — DOI from the journal (Annales Geophysicae 28, 1633-1649);
+% Liu et al. 2010 — DOI from the journal (Annales Geophysicae 28, 1633-1645);
 % article text not reopened in this project (see registry notes).
 @article{Liu2010ThermosphereDensityEm,
   author  = {Liu, R. and L{\"u}hr, H. and Doornbos, E. and Ma, S.-Y.},
@@ -12,7 +12,7 @@
   journal = {Annales Geophysicae},
   volume  = {28},
   number  = {9},
-  pages   = {1633--1649},
+  pages   = {1633--1645},
   year    = {2010},
   doi     = {10.5194/angeo-28-1633-2010}
 }

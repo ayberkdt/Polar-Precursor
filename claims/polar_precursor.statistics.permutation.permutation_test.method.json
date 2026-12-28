@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.3",
+  "method_id": "polar_precursor.statistics.permutation.permutation_test",
+  "summary": "What the gain would look like if polar passes told nothing of their own storm.",
+  "implementations": [
+    {
+      "symbol": "polar_precursor.statistics.permutation.permutation_test"
+    },
+    {
+      "symbol": "polar_precursor.statistics.exchange.StormExchange.losses"
+    }
+  ],
+  "citations": [],
+  "conditions": [
+    {
+      "id": "A.storms_exchangeable",
+      "kind": "empirical",
+      "description": "Under the null hypothesis the polar series of two storms of one class, seen by the same satellites, could change places.",
+      "checker": null
+    },
+    {
+      "id": "A.fixed_penalty",
+      "kind": "analytic",
+      "description": "The ridge penalty chosen on the real data is reused for every rearrangement.",
+      "checker": null
+    }
+  ],
+  "limitations": [
+    "A cluster without a second one of its class and satellites keeps its own series; the report counts these."
+  ],
+  "required_claims": [
+    {
+      "claim_id": "polar_precursor.statistics.permutation.permutation_test#refit",
+      "proposition": "the losses of an exchange, taken from stored sums, are those of cross-validation on the exchanged design, within 1e-7 (relative)",
+      "scope": {
+        "satellites": {
+          "points": [
+            1,
+            2
+          ]
+        }
+      },
+      "requirement": {
+        "kind": "code_test"
+      }
+    },
+    {
+      "claim_id": "polar_precursor.statistics.permutation.permutation_test#level",
+      "proposition": "when polar passes carry nothing, the whole-storm test at 5 % finds a gain in fewer than 10 % of repeats",
+      "scope": {
+        "storms": {
+          "points": [
+            24
+          ]
+        },
+        "repeats": {
+          "points": [
+            150
+          ]
+        }
+      },
+      "requirement": {
+        "kind": "code_test"
+      }
+    }
+  ]
+}

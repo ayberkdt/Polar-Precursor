@@ -9,6 +9,7 @@ main plan is applied by hand.
 
 from __future__ import annotations
 
+import sys
 from collections.abc import Sequence
 
 import numpy as np
@@ -25,6 +26,28 @@ from polar_precursor.statistics.secondary import (
 )
 
 
+def utf8_output() -> None:
+    """Print in UTF-8: a redirected Windows console has no ``≥``, ``σ`` or ``→`` otherwise."""
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(encoding="utf-8")
+
+
+def _written(values: pd.Series, floats: str) -> list[str]:
+    """Numbers as text: counts without decimals, no p-value of exactly zero."""
+    known = values[np.isfinite(values)]
+    if len(known) and bool((known == known.round()).all()) and float(known.abs().max()) >= 10.0:
+        floats = "{:.0f}"
+    texts = ["" if pd.isna(v) else floats.format(v) for v in values]
+    if str(values.name) == "p" or str(values.name).startswith("p_"):
+        texts = [
+            f"< {text[:-1]}1" if text and v > 0.0 and float(text) == 0.0 else text
+            for text, v in zip(texts, values, strict=True)
+        ]
+    return texts
+
+
 def markdown_table(frame: pd.DataFrame, *, floats: str = "{:.4f}") -> str:
     """A data frame as a Markdown table; missing numbers are left blank."""
     if frame.empty:
@@ -32,7 +55,7 @@ def markdown_table(frame: pd.DataFrame, *, floats: str = "{:.4f}") -> str:
     cells = frame.copy()
     for column in cells.columns:
         if pd.api.types.is_float_dtype(cells[column]):
-            cells[column] = cells[column].map(lambda v: "" if pd.isna(v) else floats.format(v))
+            cells[column] = _written(cells[column], floats)
     header = "| " + " | ".join(str(c) for c in cells.columns) + " |"
     rule = "|" + "|".join(" --- " for _ in cells.columns) + "|"
     body = ["| " + " | ".join(str(v) for v in row) + " |" for row in cells.itertuples(index=False)]

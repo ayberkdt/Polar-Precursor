@@ -18,7 +18,7 @@ import pandas as pd
 
 from polar_precursor.config import ExperimentConfig
 from polar_precursor.design.ladder import GROUP, PERSISTENCE, TARGET, ModelSpec
-from polar_precursor.models.ridge import fit_ridge
+from polar_precursor.models.ridge import fit_ridge, fit_ridge_path
 from polar_precursor.validation.folds import grouped_folds
 
 
@@ -41,16 +41,16 @@ def _select_alpha(train: pd.DataFrame, columns: list[str], config: ExperimentCon
     errors = np.zeros(len(config.ridge.alphas))
     for k in range(inner_folds):
         fit_rows = fold != k
-        test_rows = ~fit_rows
-        for position, alpha in enumerate(config.ridge.alphas):
-            model = fit_ridge(
-                train[fit_rows],
-                columns,
-                y[fit_rows],
-                alpha=alpha,
-                standardise=config.ridge.standardise,
-            )
-            residual = y[test_rows] - model.predict(train[test_rows])
+        models = fit_ridge_path(
+            train[fit_rows],
+            columns,
+            y[fit_rows],
+            alphas=config.ridge.alphas,
+            standardise=config.ridge.standardise,
+        )
+        held_out = models[0].preprocessor.transform(train[~fit_rows])  # common to all penalties
+        for position, model in enumerate(models):
+            residual = y[~fit_rows] - (model.intercept + held_out @ model.coefficients)
             errors[position] += float(np.sum(residual**2))
     return config.ridge.alphas[int(np.argmin(errors))]
 
@@ -103,6 +103,10 @@ def cross_validate(
             design[GROUP].to_numpy(), design["t0_utc"].to_numpy(), config.cv.outer_folds
         )
     n_folds = int(fold.max()) + 1
+    # Every fold copies its rows: carry only the columns that some step reads.
+    read = {c for s in specs if s.fitted for c in s.columns(design, exclude=config.drivers.exclude)}
+    read |= {GROUP, TARGET, PERSISTENCE, "t0_utc"}
+    design = design[[c for c in design.columns if c in read]]
     predictions = pd.DataFrame(
         np.full((len(design), len(specs)), np.nan), columns=[s.name for s in specs]
     )

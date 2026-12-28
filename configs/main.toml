@@ -5,8 +5,8 @@
 
 name = "main"
 description = "CHAMP and GRACE-A, 2001-05 .. 2015-12, clusters of class moderate and above"
-ladder = ["B0", "B1", "B2", "D", "Db", "B3", "B3k", "B3t", "B3t2", "B3m", "M", "Mm"]
-                                   # s2 adds Db, B3m, Mm; s1: the pilot's nine steps
+ladder = ["B0", "B1", "B2", "D", "Db", "B3", "B3k", "B3t", "B3t2", "B3m", "B3c", "M", "Mm", "Mc"]
+                                   # s2 adds Db, B3m, Mm, B3c, Mc; s1: the pilot's nine steps
 required_tag = "on-kayit-v2"       # s1: "on-kayit-v1"; the run refuses to start without it
 
 [storms]
@@ -62,4 +62,7 @@ permutation_unit = "storm"         # s2; s1: "row", which rejects a true null to
 permutation_strata = ["intensity", "lead_bin"]   # used by "row" only
 one_sided = true                   # item 11
 minimum_effect = 0.03              # item 9
-specificity_pairs = [["B3m", "Mm"]]   # s2; s1: [["B3t", "M"], ["B3t2", "M"]] (item 15)
+# s2; s1: [["B3t", "M"], ["B3t2", "M"]] (item 15). B3c has the mid-latitude part of the same passes
+# as M's polar block and drivers that may bend: neither fresh density nor a baseline that is wrong
+# along a curve can pass for polar information. B3m -> Mm is reported beside it.
+specificity_pairs = [["B3c", "Mc"]]

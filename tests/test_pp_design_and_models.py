@@ -134,7 +134,8 @@ def test_build_design_on_real_champ_day_is_causal_and_complete():
     assert (design["group"] == 7).all() and (design["intensity"] == "extreme").all()
     assert (design["t0_utc"] >= pd.Timestamp("2003-10-29T06:00:00Z")).all()
     assert all(t.second == 0 for t in captured)
-    assert all(t <= s for t, s in zip(captured, design["t0_utc"], strict=False) if True)
+    # asked once per forecast time, at the time itself floored to the minute
+    assert sorted(captured) == sorted({t.floor("min") for t in samples["t0_utc"]})
     assert np.allclose(
         design["low_same_lag1"].to_numpy(), design["persistence"].to_numpy(), equal_nan=True
     )

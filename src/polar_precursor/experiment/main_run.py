@@ -18,11 +18,15 @@ import numpy as np
 import pandas as pd
 
 from polar_precursor.config import ExperimentConfig
-from polar_precursor.design.ladder import GROUP, INTENSITY, LADDER, LEAD_BIN, Family
+from polar_precursor.design.ladder import GROUP, INTENSITY, LADDER, LEAD_BIN, Family, ladder
 from polar_precursor.design.layers import layer_a_violations
 from polar_precursor.design.matrix import INTENSITY_ORDER
 from polar_precursor.experiment.decision import Comparison, Decision, compare, decide
-from polar_precursor.experiment.pipeline import ExperimentResult, run_experiment
+from polar_precursor.experiment.pipeline import (
+    ExperimentResult,
+    run_experiment,
+    with_needed_terms,
+)
 from polar_precursor.experiment.pool import Pool, driver_coverage_table, select_pool
 from polar_precursor.experiment.report import markdown_table
 from polar_precursor.metrics.scores import per_storm_losses, satellite_losses
@@ -35,6 +39,7 @@ from polar_precursor.statistics.secondary import (
     satellite_tests,
     severity_trend,
 )
+from polar_precursor.validation.crossval import cross_validate, cross_validate_by_satellite
 
 
 class NotRegistered(RuntimeError):
@@ -104,14 +109,16 @@ def analyse(
     the pilot has already looked at; the primary comparison is repeated without them.
     """
     check_layer_a(design, config)
+    design = with_needed_terms(design, config.ladder)
     pool = select_pool(design, coverage, config)
-    run = run_experiment(pool.design, config)
+    run = run_experiment(pool.design, config, engine="moments")
     specificity = {
         pair: permutation_test(pool.design, run.cv, config, reference=pair[0], candidate=pair[1])
         for pair in config.test.specificity_pairs
         if adds_only_the_polar_block(*pair)
     }
     decision = decide(run.per_storm, config, permutation=run.permutation, specificity=specificity)
+    checked = _second_opinion(run, pool.design, config)
     tables, notes = _secondary(
         design,
         coverage,
@@ -121,7 +128,30 @@ def analyse(
         severity=severity,
         pilot_clusters=pilot_clusters,
     )
-    return MainResult(config, pool, run, specificity, decision, tables, tuple(notes))
+    return MainResult(config, pool, run, specificity, decision, tables, (checked, *notes))
+
+
+def _second_opinion(run: ExperimentResult, design: pd.DataFrame, config: ExperimentConfig) -> str:
+    """The two models of H1 fitted again by the other cross-validation code, row by row."""
+    names = [config.test.reference_model, config.test.candidate_model]
+    by_satellite = config.cv.satellite_models == "separate"
+    validate = cross_validate_by_satellite if by_satellite else cross_validate
+    again = validate(design, ladder(names), config)
+    gap = float((again.predictions - run.cv.predictions[names]).abs().max().max())
+    same = all(
+        np.array_equal(values, run.cv.alphas[key], equal_nan=True)
+        for key, values in again.alphas.items()
+    )
+    if gap < 1e-6 and same:
+        return (
+            f"{names[0]} and {names[1]} were fitted twice, by two separate implementations: same "
+            f"penalties, forecasts equal to {gap:.0e}."
+        )
+    return (
+        f"WARNING: the two implementations of the cross-validation DISAGREE on {names[0]} or "
+        f"{names[1]} (largest difference of a forecast {gap:.2e}, penalties "
+        f"{'equal' if same else 'different'}). Do not use this run before the cause is known."
+    )
 
 
 def _secondary(
@@ -164,6 +194,16 @@ def _secondary(
         ),
         "drivers": driver_coverage_table(design[design[INTENSITY].isin(_classes(config))]),
     }
+    for control, on_top in test.specificity_pairs[:1]:
+        tables["lead_control"] = lead_bin_tests(
+            pool.design,
+            run.cv.predictions,
+            weight=test.storm_weight,
+            by_satellite=separate,
+            reference=control,
+            candidate=on_top,
+            **shared,
+        )
     without = leave_one_out(run.per_storm, weight=test.storm_weight, **pair).sort_values()
     lowest, highest = without.index[0], without.index[-1]
     notes.append(
@@ -192,7 +232,7 @@ def _secondary(
         wider = replace(config, pool=replace(config.pool, excluded_years={}))
         extra = select_pool(design, coverage, wider)
         if len(extra.design) > len(pool.design):
-            rerun = run_experiment(extra.design, wider, with_permutation=False)
+            rerun = run_experiment(extra.design, wider, with_permutation=False, engine="moments")
             subsets.append(again("with the excluded years", rerun.per_storm))
     gap = _without_drivers(config, pool, pair)
     if gap is not None:
@@ -220,7 +260,9 @@ def _without_drivers(
     gap = marked.pop("_gap").to_numpy(dtype=bool)
     models = tuple(pair.values())
     small = replace(config, ladder=models)
-    run = run_experiment(marked, small, with_permutation=False, bootstrap_resamples=200)
+    run = run_experiment(
+        marked, small, with_permutation=False, bootstrap_resamples=200, engine="moments"
+    )
     return per_storm_losses(
         marked[gap].reset_index(drop=True),
         run.cv.predictions[gap].reset_index(drop=True),
@@ -273,6 +315,11 @@ def main_report(result: MainResult, *, title: str) -> str:
         "H2 (gain highest in the 105-195 min bins): "
         f"{'yes' if h2_gain_peaks_mid_lead(tables['lead']) else 'no'} (descriptive).",
         "",
+        *(
+            ["The same over the control of H1b:", "", markdown_table(tables["lead_control"]), ""]
+            if "lead_control" in tables
+            else []
+        ),
         "## Ladder and controls (secondary)",
         "",
         markdown_table(tables["pairs"]),

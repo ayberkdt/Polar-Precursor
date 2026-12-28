@@ -25,16 +25,16 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from functools import partial
 
 import numpy as np
 import pandas as pd
 
 from polar_precursor.config import ExperimentConfig
-from polar_precursor.design.ladder import GROUP, INTENSITY, LADDER, TARGET, polar_columns
+from polar_precursor.design.ladder import GROUP, INTENSITY, TARGET, polar_columns, step
 from polar_precursor.metrics.scores import per_storm_losses
 from polar_precursor.models.ridge import column_statistics
 from polar_precursor.statistics.bootstrap import relative_rmse_reduction
+from polar_precursor.statistics.exchange import StormExchange
 from polar_precursor.validation.crossval import (
     CvResult,
     alpha_key,
@@ -194,10 +194,10 @@ def refit_losses(
 ) -> np.ndarray:
     """MSE per rearrangement, satellite and cluster of the candidate refitted on each.
 
-    The same fit as ``cross_validate`` with fixed penalties. Only the polar columns change
-    between rearrangements, so everything else is prepared once per fold.
+    The same fit as ``cross_validate`` with fixed penalties, on the rows. The tests compare
+    ``exchange.StormExchange``, which does the work of the permutation test, with this function.
     """
-    spec = LADDER[candidate]
+    spec = step(candidate)
     polar = set(polar_columns(design))
     columns = spec.columns(design, exclude=config.drivers.exclude)
     if not polar <= set(columns):
@@ -269,8 +269,18 @@ def _storm_null(
     rng = np.random.default_rng(seed)
     identity = np.arange(len(series.clusters))
     orders = [identity, *(series.donors(rng) for _ in range(n))]
-    draws = [partial(series.rows, order) for order in orders]
-    losses = refit_losses(design, series, draws, cv_result, config, candidate)
+    exchange = StormExchange(
+        design,
+        spec=step(candidate),
+        cluster=series.cluster,
+        satellite=series.satellite,
+        step=series.step,
+        values=series.values,
+        strata=series.strata,
+        cv_result=cv_result,
+        config=config,
+    )
+    losses = np.stack([exchange.losses(order) for order in orders])
     by_satellite = config.cv.satellite_models == "separate"
     table = observed.reindex(series.clusters)
     weights = (
@@ -342,7 +352,7 @@ def permutation_test(
         )
     reference_losses = observed_losses[reference]
     rng = np.random.default_rng(used_seed)
-    spec = LADDER[candidate]
+    spec = step(candidate)
     refit_all = cross_validate_by_satellite if by_satellite else cross_validate
     strata = (*(("satellite",) if by_satellite else ()), *config.test.permutation_strata)
     null = np.empty(n)

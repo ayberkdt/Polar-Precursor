@@ -32,6 +32,7 @@ PAIRS_SECONDARY: tuple[tuple[str, str, str], ...] = (
     ("B3k", "M", "control: polar vs oracle drivers"),
     ("B3m", "M", "control: polar block vs as many mid-latitude values"),
     ("B3m", "Mm", "control: polar block on top of the mid-latitude values"),
+    ("B3c", "Mc", "control: polar block on top of mid-latitude values and nonlinear drivers (H1b)"),
     ("Db", "B3", "H4 with a fair opponent: drivers that know the pre-storm level"),
     ("B1", "B2", "ladder: autoregression over persistence"),
     ("B2", "B3", "ladder: drivers over own history"),
@@ -116,7 +117,7 @@ def comparison_table(
     return pd.DataFrame(rows)
 
 
-def holm_adjust(p_values: Sequence[float]) -> np.ndarray:
+def holm_adjust(p_values: Sequence[float] | np.ndarray) -> np.ndarray:
     """Holm step-down adjusted p-values (monotone, capped at 1)."""
     p = np.asarray(p_values, dtype=np.float64)
     m = len(p)
@@ -132,6 +133,14 @@ def holm_adjust(p_values: Sequence[float]) -> np.ndarray:
     return adjusted
 
 
+def _by_time(level: str) -> tuple[float, str]:
+    """Sorts bins such as ``60-105`` by their lower edge and any other label by its letters."""
+    try:
+        return float(level.split("-")[0]), level
+    except ValueError:
+        return float("inf"), level
+
+
 def per_storm_losses_by(
     design: pd.DataFrame,
     predictions: pd.DataFrame,
@@ -142,7 +151,7 @@ def per_storm_losses_by(
 ) -> dict[str, pd.DataFrame]:
     """Per-storm loss tables restricted to each level of ``by`` (e.g. lead-time bin)."""
     tables: dict[str, pd.DataFrame] = {}
-    for level in sorted(design[by].astype(str).unique()):
+    for level in sorted(design[by].astype(str).unique(), key=_by_time):
         member = (design[by].astype(str) == level).to_numpy()
         subset = design[member].reset_index(drop=True)
         subset_predictions = predictions[member].reset_index(drop=True)

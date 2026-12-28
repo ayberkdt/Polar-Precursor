@@ -11,6 +11,7 @@ inside each fold).
 from __future__ import annotations
 
 import warnings
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -70,7 +71,19 @@ def fit_ridge(
     standardise: bool = True,
 ) -> RidgeModel:
     """Minimise ||y − b0 − Zβ||² + α||β||² with Z the standardised features."""
-    if alpha < 0.0:
+    return fit_ridge_path(frame, columns, target, alphas=(alpha,), standardise=standardise)[0]
+
+
+def fit_ridge_path(
+    frame: pd.DataFrame,
+    columns: list[str],
+    target: np.ndarray,
+    *,
+    alphas: Sequence[float],
+    standardise: bool = True,
+) -> list[RidgeModel]:
+    """One fit per penalty; preprocessing and the products of the features are shared."""
+    if min(alphas) < 0.0:
         raise ValueError("alpha must be non-negative.")
     y = np.asarray(target, dtype=np.float64)
     if np.any(~np.isfinite(y)):
@@ -79,9 +92,16 @@ def fit_ridge(
     z = preprocessor.transform(frame)
     intercept = float(y.mean())
     centred = y - intercept
-    gram = z.T @ z + alpha * np.eye(z.shape[1])
-    beta = np.linalg.solve(gram, z.T @ centred)
-    return RidgeModel(preprocessor, intercept, beta, alpha)
+    products, moments = z.T @ z, z.T @ centred
+    return [
+        RidgeModel(
+            preprocessor,
+            intercept,
+            np.linalg.solve(products + alpha * np.eye(z.shape[1]), moments),
+            alpha,
+        )
+        for alpha in alphas
+    ]
 
 
-__all__ = ["Preprocessor", "RidgeModel", "column_statistics", "fit_ridge"]
+__all__ = ["Preprocessor", "RidgeModel", "column_statistics", "fit_ridge", "fit_ridge_path"]

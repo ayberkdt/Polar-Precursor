@@ -87,8 +87,8 @@ def test_main_configuration_is_the_version_2_proposal():
     assert main.required_tag == "on-kayit-v2"
     assert set(main.drivers.exclude) == set(LAYER_A_EXCLUDED)
     assert main.cv.satellite_models == "separate" and main.test.permutation_unit == "storm"
-    assert main.test.specificity_pairs == (("B3m", "Mm"),)
-    assert {"Db", "B3m", "Mm"} <= set(main.ladder)
+    assert main.test.specificity_pairs == (("B3c", "Mc"),)
+    assert {"Db", "B3m", "Mm", "B3c", "Mc"} <= set(main.ladder)
     assert main.pool.excluded_years == {"GRACE-A": (2007, 2009)}
     # the design rows do not depend on any of this, so the pilot's cache stays valid
     assert main.design_digest() == load_config(ROOT / "configs/pilot.toml").design_digest()
@@ -291,7 +291,10 @@ def test_analysis_runs_from_rows_to_report():
     assert subsets[:2] == ["primary pool", "clusters the pilot never saw"]
     assert "outcome" not in result.tables["subsets"].columns
     assert set(result.tables["satellites"]["satellite"]) == {"CHAMP", "GRACE-A"}
+    edges = [float(b.split("-")[0]) for b in result.tables["lead"]["lead_bin"]]
+    assert edges == sorted(edges) and edges[0] == 60.0
     text = main_report(result, title="Rehearsal")
+    assert f"| B3 | {len(result.pool.design)} |" in text  # a count, without decimals
     for heading in ("Decision", "Pool, rule by rule", "Each satellite alone", "storm strength"):
         assert heading in text
     assert "Leaving out any one storm" in text

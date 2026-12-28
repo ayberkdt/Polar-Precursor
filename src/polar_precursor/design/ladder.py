@@ -14,12 +14,20 @@ A design frame has one row per forecast sample and these column families:
                             before the target: fresher than the polar pass (B3t2)
 ``mid_north_lag1 … N``, ``mid_south_lag1 … N``  the mid-latitude segment each polar pass of
                             the polar block came through on its way in: same passes, same
-                            hemispheres, same count as the polar block (B3m, Mm)
+                            hemispheres, same count as the polar block (B3m, Mm, B3c, Mc)
 ``base_same_sector``, ``base_other_sector``  low-latitude level before the storm, per sector
                             (Db: what a driver-only model gets from a routine calibration)
 ``drv_*``                   driver features known at t0 (layer A, causal)
 ``drv_oracle_*``            driver features up to the target time (B3k only)
+``nl_*``                    nonlinear terms of the drivers, ``design.expansion`` (B3c, Mc)
+``aur_*``                   auroral indices AE, AL, PC(N) known at t0 (B3a, Ma)
+``heat_*``                  W05 heating and its integrated temperature change at t0 (B3h, Mh)
+``emp_known_*``, ``emp_last_*``  published models with the indices known at t0, on the target
+                            pass and on the latest pass of its sector (B3e, Me)
+``emp_oracle_*``            the same models with measured indices; never a feature
+``other_*``                 polar passes of the other satellite (Mo, Mb)
 ``geo_*``                   geometry: lead time, target local time, day of year, altitude
+``info_*``                  facts for breakdowns and links; never a feature
 ``group``                   storm cluster id (the independent unit)
 ``intensity``               storm class label; ``lead_bin`` lead-time bin label
 ``t0_utc``, ``target_mid_utc``, ``satellite``, ``target_direction``  bookkeeping
@@ -61,6 +69,11 @@ class Family(str, Enum):
     MID_AFTER = "mid_after"
     MID_MATCHED = "mid_matched"
     BASELINE = "baseline"
+    NONLINEAR = "nonlinear"
+    AURORAL = "auroral"
+    HEATING = "heating"
+    EMPIRICAL = "empirical"
+    POLAR_OTHER = "polar_other"
     DRIVERS = "drivers"
     ORACLE = "oracle"
     GEOMETRY = "geometry"
@@ -73,6 +86,11 @@ _PREFIX: dict[Family, tuple[str, ...]] = {
     Family.MID_AFTER: ("mid_after",),
     Family.MID_MATCHED: ("mid_north_lag", "mid_south_lag"),
     Family.BASELINE: ("base_",),
+    Family.NONLINEAR: ("nl_",),
+    Family.AURORAL: ("aur_",),
+    Family.HEATING: ("heat_",),
+    Family.EMPIRICAL: ("emp_known_", "emp_last_"),
+    Family.POLAR_OTHER: ("other_north_lag", "other_south_lag"),
     Family.DRIVERS: ("drv_",),
     Family.ORACLE: ("drv_oracle_",),
     Family.GEOMETRY: ("geo_",),
@@ -104,12 +122,26 @@ class ModelSpec:
             raise ValueError(f"{self.name}: none of {self.families} present in the frame.")
         return wanted
 
+    def missing(self, frame: pd.DataFrame) -> list[str]:
+        """Families without a single value in ``frame``; such a step answers another question."""
+        return [
+            family.value
+            for family in self.families
+            if not any(_belongs(c, family) and frame[c].notna().any() for c in frame.columns)
+        ]
+
 
 def is_excluded_driver(column: str, exclude: Sequence[str]) -> bool:
-    """Whether a ``drv_`` / ``drv_oracle_`` column is named by ``exclude`` (``*`` = family)."""
-    if not exclude or not column.startswith("drv_"):
+    """Whether a driver column is named by ``exclude`` (``*`` = family).
+
+    Holds for ``drv_``, ``drv_oracle_`` and the nonlinear terms ``nl_<driver>__<term>``.
+    """
+    if not exclude or not column.startswith(("drv_", "nl_")):
         return False
-    name = column.removeprefix("drv_").removeprefix("oracle_")
+    if column.startswith("nl_"):
+        name = column.removeprefix("nl_").split("__", 1)[0]
+    else:
+        name = column.removeprefix("drv_").removeprefix("oracle_")
     return any(
         name.startswith(pattern[:-1]) if pattern.endswith("*") else name == pattern
         for pattern in exclude
@@ -161,9 +193,84 @@ LADDER: dict[str, ModelSpec] = {
     "Mm": ModelSpec(
         "Mm",
         (Family.LOW, Family.DRIVERS, Family.MID_MATCHED, Family.POLAR, Family.GEOMETRY),
-        question="polar passes on top of the matched mid-latitude values (H1b, nested)",
+        question="polar passes on top of the matched mid-latitude values",
+    ),
+    "B3c": ModelSpec(
+        "B3c",
+        (Family.LOW, Family.DRIVERS, Family.NONLINEAR, Family.MID_MATCHED, Family.GEOMETRY),
+        question="full control: as much fresh density as M and drivers that may bend",
+    ),
+    "Mc": ModelSpec(
+        "Mc",
+        (
+            Family.LOW,
+            Family.DRIVERS,
+            Family.NONLINEAR,
+            Family.MID_MATCHED,
+            Family.POLAR,
+            Family.GEOMETRY,
+        ),
+        question="polar passes on top of the full control (H1b, nested)",
     ),
 }
+
+
+_BASE = (Family.LOW, Family.DRIVERS, Family.GEOMETRY)
+_CONTROL = LADDER["B3c"].families
+_ALL = (*_CONTROL, Family.AURORAL, Family.HEATING, Family.EMPIRICAL)
+
+#: Steps beyond the registered ladder. Each pair asks whether polar passes still add something
+#: when the baseline already has another view of the high latitudes, or everything at once.
+EXTENDED: dict[str, ModelSpec] = {
+    spec.name: spec
+    for spec in (
+        ModelSpec(
+            "B2p",
+            (Family.LOW, Family.POLAR, Family.GEOMETRY),
+            question="density only: what is left when L1 is lost",
+        ),
+        ModelSpec(
+            "B3n", (*_BASE, Family.NONLINEAR), question="nonlinear drivers, nothing else added"
+        ),
+        ModelSpec(
+            "Mn",
+            (*_BASE, Family.NONLINEAR, Family.POLAR),
+            question="polar beyond nonlinear drivers",
+        ),
+        ModelSpec("B3a", (*_BASE, Family.AURORAL), question="auroral indices added"),
+        ModelSpec(
+            "Ma", (*_BASE, Family.AURORAL, Family.POLAR), question="polar beyond auroral indices"
+        ),
+        ModelSpec("B3h", (*_BASE, Family.HEATING), question="modelled polar heating added"),
+        ModelSpec(
+            "Mh", (*_BASE, Family.HEATING, Family.POLAR), question="polar beyond modelled heating"
+        ),
+        ModelSpec("B3e", (*_BASE, Family.EMPIRICAL), question="published models added"),
+        ModelSpec(
+            "Me", (*_BASE, Family.EMPIRICAL, Family.POLAR), question="polar beyond published models"
+        ),
+        ModelSpec("B3x", _ALL, question="the strongest baseline without polar passes"),
+        ModelSpec("Mx", (*_ALL, Family.POLAR), question="polar beyond everything else"),
+        ModelSpec(
+            "Mo",
+            (*_CONTROL, Family.POLAR_OTHER),
+            question="full control plus the polar passes of the other satellite only",
+        ),
+        ModelSpec(
+            "Mb",
+            (*_CONTROL, Family.POLAR, Family.POLAR_OTHER),
+            question="full control plus the polar passes of both satellites",
+        ),
+    )
+}
+
+
+def step(name: str) -> ModelSpec:
+    """A step of the registered or the extended ladder."""
+    found = LADDER.get(name) or EXTENDED.get(name)
+    if found is None:
+        raise ValueError(f"unknown step {name!r}; known: {[*LADDER, *EXTENDED]}.")
+    return found
 
 
 def ladder(names: tuple[str, ...] | list[str]) -> list[ModelSpec]:
@@ -178,6 +285,7 @@ def polar_columns(frame: pd.DataFrame) -> list[str]:
 
 
 __all__ = [
+    "EXTENDED",
     "GROUP",
     "INTENSITY",
     "LADDER",
@@ -190,4 +298,5 @@ __all__ = [
     "is_excluded_driver",
     "ladder",
     "polar_columns",
+    "step",
 ]

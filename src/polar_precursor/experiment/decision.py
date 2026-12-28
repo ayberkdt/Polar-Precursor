@@ -90,12 +90,13 @@ class Decision:
             )
         if self.h1b_supported:
             return (
-                "H1 and H1b supported: polar passes carry information that is specific to the "
-                "polar cap, beyond the mid-latitude control."
+                "H1 and H1b supported: polar passes carry information that neither as many "
+                "mid-latitude passes nor drivers with a nonlinear answer have."
             )
         return (
-            "H1 supported, H1b not: a further density measurement helps; a part specific to the "
-            "polar cap is not shown."
+            "H1 supported, H1b not: polar passes improve the linear model, as they can without any "
+            "information from the polar cap (more density measurements, a repaired baseline); a "
+            "part specific to the polar cap is not shown."
         )
 
 

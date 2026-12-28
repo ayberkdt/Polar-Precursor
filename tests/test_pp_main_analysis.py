@@ -270,10 +270,13 @@ def test_decision_rule(gain, spread, p_small, outcome):
 
 
 def test_h1_without_h1b_reads_as_one_more_measurement():
-    losses = _losses(0.06, 0.05).assign(Mm=1.0)
-    decision = decide(losses, SMALL, permutation=_null(True))
-    assert decision.h1.outcome == "supported" and not decision.h1b_supported
-    assert "not shown" in decision.reading()
+    losses = _losses(0.06, 0.05)
+    nothing = decide(losses.assign(Mm=1.0), SMALL, permutation=_null(True))
+    assert nothing.h1.outcome == "supported" and not nothing.h1b_supported
+    assert nothing.reading().endswith("smaller than 3%.")
+    wide = decide(losses.assign(Mm=_losses(0.02, 0.15)["M"]), SMALL, permutation=_null(True))
+    assert [c.outcome for c in wide.h1b] == ["inconclusive"]
+    assert wide.reading().endswith("smaller than 3% or uncertain.")  # section C, second case
 
 
 # ----------------------------------------------------------- whole chain

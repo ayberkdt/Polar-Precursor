@@ -93,10 +93,12 @@ class Decision:
                 "H1 and H1b supported: polar passes carry information that neither as many "
                 "mid-latitude passes nor drivers with a nonlinear answer have."
             )
+        excluded = bool(self.h1b) and all(c.outcome == "no effect of that size" for c in self.h1b)
         return (
             "H1 supported, H1b not: polar passes improve the linear model, as they can without any "
-            "information from the polar cap (more density measurements, a repaired baseline); a "
-            "part specific to the polar cap is not shown."
+            "information from the polar cap (more density measurements, a repaired baseline); the "
+            f"part specific to the polar cap is smaller than {self.h1.minimum_effect:.0%}"
+            + ("." if excluded else " or uncertain.")
         )
 
 

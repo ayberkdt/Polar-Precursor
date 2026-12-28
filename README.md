@@ -6,7 +6,7 @@ veriyor mu? CHAMP ve GRACE ivmeölçer yoğunlukları, 2001-2015 CME fırtınala
 Bu depo tezin araştırma planlarını, kanıt betiklerini ve `space_environment`
 paketini tutar.
 
-## Durum (6 Ekim 2026)
+## Durum (28 Aralık 2026)
 
 - Veri erişimi doğrulandı (ESA/TU Delft CDF, OMNI, GFZ, Kyoto, SET, SILSO,
   Richardson-Cane); okuyucular gerçek veri kesitleriyle test ediliyor.
@@ -24,7 +24,10 @@ paketini tutar.
 - Pilot koşuldu (CHAMP 2001-2005, 30 fırtına kümesi, 20 525 örnek): M vs B3 göreli
   RMSE azalması +6,0 % [+3,3, +9,9], permütasyon p = 0,001; kazanç 105-270 dk
   kutularında (`plans/14_pilot_2001_2005.md`). Statü: keşif, ön kayıt öncesi.
-- Henüz yok: 2006-2015 verisi ve GRACE, ön kayıt belgesi, ana analiz, tez metni. Durum ve kararlar: [`plans/00_genel_bakis.md`](plans/00_genel_bakis.md).
+- Ana analizin kodu yazıldı (28 Aralık 2026) ve sentetik fırtınalarla baştan sona denendi; gerçek
+  veride **koşulmadı**. Ön kayıt sürüm 1 onaylı ([`plans/15`](plans/15_on_kayit_taslagi.md)), sürüm 2 öneri
+  ([`plans/17`](plans/17_on_kayit_surum2_onerisi.md)); EGU 2027 planı [`plans/16`](plans/16_egu27_plani.md).
+- Henüz yok: danışman onayı, ana analiz, tez metni. Durum ve kararlar: [`plans/00_genel_bakis.md`](plans/00_genel_bakis.md).
 
 ## Yapı
 
@@ -32,7 +35,9 @@ paketini tutar.
 00_ana_plan.md         Tez araştırma planı (kaynak belge)
 plans/                 00-13 numaralı tasarım, durum ve karar belgeleri
 plans/kanit/           Ölçüm betikleri ve çıktıları; plandaki her sayının kaynağı
-configs/               Deney yapılandırmaları (ön kayıt düğmeleri; pilot.toml)
+configs/               Deney yapılandırmaları (ön kayıt düğmeleri; pilot.toml, main.toml)
+claims/                Başlık sayısının dayandığı işlevler için YKN iddiaları (isteğe bağlı)
+scripts/               İndirme, pilot ve ana analiz betikleri
 src/space_environment/ Güneş ve jeomanyetik etkinlik paketi (aşağıda; Sidera'ya gidecek)
 src/polar_precursor/   Tez hattı: merdiven, doğrulama, istatistik, sentetik, deney (plans/13)
 tests/                 Gerçek veri kesitleri ve sentetik veriyle testler (tests/fixtures)
@@ -106,6 +111,23 @@ Sentetik iskelet testi (plan 07; gerçek veride birincil test bundan önce koşu
 ```bash
 PYTHONPATH=src .venv/Scripts/python.exe -m polar_precursor.experiment.skeleton --repeats 200 --out plans/kanit/iskelet_testi_cikti_2026-10-06.txt
 ```
+
+## Ana analiz
+
+```bash
+PYTHONPATH=src .venv/Scripts/python.exe scripts/ana_analiz.py prova     # sentetik; veri istemez
+PYTHONPATH=src .venv/Scripts/python.exe scripts/indir_dst.py 2006 2015
+PYTHONPATH=src .venv/Scripts/python.exe scripts/ana_analiz.py hazirla   # yaklaşık 1,5 saat, önbellekli
+PYTHONPATH=src .venv/Scripts/python.exe scripts/ana_analiz.py havuz     # kör sayım
+PYTHONPATH=src .venv/Scripts/python.exe scripts/epok_dogrulama.py CHAMP
+PYTHONPATH=src .venv/Scripts/python.exe scripts/ana_analiz.py kesif --pilot results/pilot_20261006
+PYTHONPATH=src .venv/Scripts/python.exe scripts/ana_analiz.py kos --pilot results/pilot_20261006
+```
+
+`kos` yalnız ön kayıt etiketini taşıyan, değişikliksiz bir çalışma ağacında çalışır. `hazirla`
+eksik paket ve dosyaları uzun koşudan önce listeler. Parquet için `run` eki gerekir; `uv sync`
+listede olmayan paketleri kaldırdığından, elle derlenmiş apexpy'yi korumak için `--inexact` ile:
+`uv sync --locked --inexact --extra ... --extra run`.
 
 ## Veri
 

@@ -17,6 +17,10 @@ Bir koşu klasörünün içeriği:
 | `peaks.csv` | `polar_precursor.metrics.peak_errors` | fırtına başına tepe genliği ve zamanlama hatası |
 | `primary.txt` | `ExperimentResult.primary_line` | tek satır: göreli RMSE azalması, %95 aralık, permütasyon p, G |
 
+`scripts/ana_analiz.py` koşuları (`ana_*`, `kesif_*`, `prova_*`) ayrıca `numbers.json` (metne girebilecek
+sayılar), `pool.csv`, `pairs.csv`, `lead.csv`, `satellites.csv`, `subsets.csv`, `severity.csv` ve
+`null.csv` yazar; `prova_*` sentetiktir ve bulgu değildir.
+
 Yeniden üretme kuralı: aynı `manifest.json` içindeki commit'e dönüp aynı
 yapılandırma dosyasıyla koşmak aynı sayıları vermelidir (tohumlar
 yapılandırmada; bootstrap ve permütasyon `numpy.random.default_rng(seed)`).

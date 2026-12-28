@@ -110,6 +110,13 @@ class ModelSpec:
         ``exclude`` names driver features the pre-registered layer leaves out
         (``config.DriverLayer``); it applies to the oracle copies as well.
         """
+        absent = [f.value for f in self.families if not any(_belongs(c, f) for c in frame.columns)]
+        if self.fitted and absent:
+            raise ValueError(
+                f"{self.name}: the design has no {', '.join(absent)} columns, so this step would "
+                "silently answer another question"
+                + (" (nonlinear terms: add_driver_terms)." if "nonlinear" in absent else ".")
+            )
         wanted: list[str] = []
         for column in frame.columns:
             if is_excluded_driver(column, exclude):

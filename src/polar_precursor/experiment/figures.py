@@ -238,6 +238,13 @@ def _epoch(folder: Folder, plt: Any) -> Any | None:
     return figure
 
 
+def _with_holes(part: pd.DataFrame, limit_h: float = 4.0) -> pd.DataFrame:
+    """The rows and an empty one inside every gap, so that no line crosses missing days."""
+    late = part["target_mid_utc"].diff() > pd.Timedelta(limit_h, unit="h")
+    hole = part.loc[late, ["target_mid_utc"]] - pd.Timedelta(1, unit="min")
+    return pd.concat([part, hole]).sort_values("target_mid_utc")
+
+
 def _storm(folder: Folder, plt: Any) -> Any | None:
     table = folder.table("example_storm")
     if table is None:
@@ -249,7 +256,7 @@ def _storm(folder: Folder, plt: Any) -> Any | None:
         constrained_layout=True,
     )  # fmt: skip
     for ax, side in zip(axes[:, 0], sides, strict=True):
-        part = table[table["target_direction"] == side]
+        part = _with_holes(table[table["target_direction"] == side])
         when = part["target_mid_utc"].dt.tz_localize(None)
         ax.plot(when, np.exp(part["target_value"]), color=INK, linewidth=0.9, alpha=0.45)
         ax.plot(

@@ -70,6 +70,7 @@ def confirm_registration(root: Path, config: ExperimentConfig) -> str:
 
 def check_layer_a(design: pd.DataFrame, config: ExperimentConfig) -> None:
     """Refuse to fit a step on a feature that was not known, or not available, at t0."""
+    design = with_needed_terms(design, config.ladder)
     for name in config.ladder:
         used = LADDER[name].columns(design, exclude=config.drivers.exclude)
         found = layer_a_violations(used, config.drivers.exclude)
@@ -108,8 +109,8 @@ def analyse(
     ``severity`` is the minimum SYM-H per cluster (H3). ``pilot_clusters`` are the clusters that
     the pilot has already looked at; the primary comparison is repeated without them.
     """
-    check_layer_a(design, config)
     design = with_needed_terms(design, config.ladder)
+    check_layer_a(design, config)
     pool = select_pool(design, coverage, config)
     run = run_experiment(pool.design, config, engine="moments")
     specificity = {

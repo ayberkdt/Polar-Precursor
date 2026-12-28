@@ -116,6 +116,16 @@ def test_nonlinear_terms_are_bounded_and_follow_their_driver():
     assert more == set(terms) | {c for c in wide.columns if c.startswith(("mid_n", "mid_so"))}
 
 
+def test_a_step_without_one_of_its_families_is_refused():
+    """A stored design has no nonlinear terms; B3c fitted on it would quietly be B3m."""
+    design = dense_design(DenseConfig(n_storms=2, passes=20), seed=0)
+    with pytest.raises(ValueError, match="no nonlinear columns.*add_driver_terms"):
+        step("B3c").columns(design)
+    assert "nl_em_mem_3h__bent" in step("B3c").columns(add_driver_terms(design))
+    with pytest.raises(ValueError, match="no heating columns"):
+        step("B3h").columns(design)
+
+
 def test_extended_steps_say_what_they_lack():
     design = dense_design(DenseConfig(n_storms=2, passes=20), seed=0)
     assert step("B3h").missing(design) == ["heating"] and step("M").missing(design) == []

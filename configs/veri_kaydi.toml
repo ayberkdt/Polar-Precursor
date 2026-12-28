@@ -1,0 +1,102 @@
+# Ham verinin kaydı: hangi dosya nereden, hangi koşulla, hangi komutla gelir ve neye yarar.
+# `scripts/veri_denetimi.py` bu listeyi diskle karşılaştırır. Adres ve koşullar plans/01, 02, 05 ve
+# 06'da okunduğu gibidir; yayımdan önce sayfalarından yeniden doğrula.
+
+[[veri]]
+ad = "Yoğunluk, CHAMP"
+yol = "density/CHAMP/**/CH_OPER_DNS_ACC_2__*.cdf"
+zorunlu = true
+en_az = 400
+kaynak = "https://swarm-diss.eo.esa.int (Multimission/CHAMP/DNS)"
+komut = "scripts/indir_champ_pencereleri.py 2001 2010"
+kosul = "CC BY 4.0 (TU Delft); ESA sayfasındaki lisans metni yayımdan önce okunacak"
+atif = "ESA/TU Delft TOLEOS, SW-TN-DUT-GS-129_01 rev. 3"
+isi = "hedef, kendi geçmişi ve kutup geçişleri"
+
+[[veri]]
+ad = "Yoğunluk, GRACE-A"
+yol = "density/GRACE-A/**/GR_OPER_DNS1ACC_2__*.cdf"
+zorunlu = true
+en_az = 400
+kaynak = "https://swarm-diss.eo.esa.int (Multimission/GRACE/DNS/Sat_1)"
+komut = "scripts/indir_champ_pencereleri.py 2002 2015 --satellite GRACE-A"
+kosul = "CHAMP ile aynı"
+atif = "CHAMP ile aynı"
+isi = "ikinci uydu: tekrar, çapraz uydu denetimi"
+
+[[veri]]
+ad = "OMNI 1 dakika, yıllık"
+yol = "omni/yearly_min/omni_min*.asc"
+zorunlu = true
+en_az = 15
+kaynak = "https://spdf.gsfc.nasa.gov/pub/data/omni/high_res_omni/"
+komut = "scripts/indir_omni_yillik.py 2001 2015"
+kosul = "NASA SPDF, serbest; teşekkür istenir"
+atif = "OMNI HRO, NASA/GSFC SPDF"
+isi = "güneş rüzgarı, SYM-H (katalog), AE, AL, PC (karşılaştırma)"
+
+[[veri]]
+ad = "GFZ Kp, ap, F10.7"
+yol = "gfz/Kp_ap_Ap_SN_F107_since_1932.txt"
+zorunlu = true
+en_az = 1
+kaynak = "https://kp.gfz.de/app/files/Kp_ap_Ap_SN_F107_since_1932.txt"
+komut = "tarayıcıdan"
+kosul = "CC BY 4.0 (güneş lekesi sayısı CC BY-NC 4.0)"
+atif = "Matzka ve ark. 2021, doi 10.1029/2020SW002641"
+isi = "referans yoğunluk, NRLMSIS fırtına kipi, fırtına evresi"
+
+[[veri]]
+ad = "GFZ Hp30, ap30"
+yol = "gfz/Hp30_ap30_complete_series.txt"
+zorunlu = true
+en_az = 1
+kaynak = "https://kp.gfz.de/app/files/Hp30_ap30_complete_series.txt"
+komut = "tarayıcıdan"
+kosul = "CC BY 4.0"
+atif = "Yamazaki ve ark. 2022, doi 10.1029/2022GL098860; veri 10.5880/Hpo.0003"
+isi = "sürücü katmanı A"
+
+[[veri]]
+ad = "Kyoto Dst, kesin"
+yol = "kyoto/hour_dst_final_*_*.csv"
+zorunlu = true
+en_az = 3
+kaynak = "https://wdc.kugi.kyoto-u.ac.jp/hapi/"
+komut = "scripts/indir_dst.py 2001 2015"
+kosul = "bilimsel kullanım serbest; ticari kullanım izinle"
+atif = "doi 10.17593/14515-74000"
+isi = "sürücü katmanı A"
+
+[[veri]]
+ad = "Richardson-Cane ICME listesi"
+yol = "catalog/icmetable2.xlsx"
+zorunlu = true
+en_az = 1
+kaynak = "https://doi.org/10.7910/DVN/C2MHTH (Harvard Dataverse, sürüm 5.1)"
+komut = "tarayıcıdan"
+kosul = "CC0"
+atif = "Richardson ve Cane, doi 10.7910/DVN/C2MHTH"
+isi = "fırtına kataloğu"
+
+[[veri]]
+ad = "JB2008 indeksleri (SOLFSMY, DTCFILE)"
+yol = "set/*.TXT"
+zorunlu = false
+en_az = 2
+kaynak = "https://sol.spacenvironment.net/JB2008/indices/"
+komut = "scripts/indir_istege_bagli.py set"
+kosul = "serbest dağıtım, teşekkür şartı; veriyi değiştirme yasağı (plans/02)"
+atif = "Space Environment Technologies; Bowman ve ark. 2008, AIAA 2008-6438"
+isi = "JB2008 karşılaştırması"
+
+[[veri]]
+ad = "W05 ısıtma ve ΔT"
+yol = "heating/Heating_DeltaT.h5"
+zorunlu = false
+en_az = 1
+kaynak = "https://zenodo.org/records/7667515"
+komut = "scripts/indir_istege_bagli.py heating"
+kosul = "CC BY 4.0"
+atif = "Weimer ve ark. 2023, doi 10.1029/2022SW003410; veri 10.5281/zenodo.7667515"
+isi = "B katmanı: modellenmiş kutup ısınması"

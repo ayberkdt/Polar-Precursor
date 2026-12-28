@@ -1,12 +1,17 @@
-# Four gates on every push and pull request, same commands as README "Denetimler".
+# Four gates on every push and pull request, same commands as README "Denetimler", and the whole
+# chain from raw files to figures on a synthetic year.
 # apexpy (extra "magnetic") needs a Fortran build and is left out; its tests skip
-# when the package is absent. requires_data tests skip without data/raw.
+# when the package is absent. requires_data tests skip without data/raw. The claims
+# (tests/test_ykn_claims.py) skip as well: YKN and Uncertis are not in the lock file.
 name: ci
 
 on:
   push:
     branches: [main]
   pull_request:
+
+env:
+  EXTRAS: --extra dev --extra catalog --extra density --extra heating --extra reference --extra run --extra boost
 
 jobs:
   gates:
@@ -21,12 +26,38 @@ jobs:
         with:
           enable-cache: true
       - name: Install from the lock file
-        run: uv sync --locked --python ${{ matrix.python }} --extra dev --extra catalog --extra density --extra heating
+        run: uv sync --locked --python ${{ matrix.python }} $EXTRAS
       - name: ruff
-        run: uv run ruff check src tests examples
+        run: |
+          uv run --no-sync ruff check src tests examples scripts
+          uv run --no-sync ruff format --check src tests scripts
       - name: mypy
-        run: uv run python -m mypy
+        run: uv run --no-sync python -m mypy
       - name: import-linter
-        run: uv run lint-imports
+        run: uv run --no-sync lint-imports
       - name: pytest
-        run: uv run python -m pytest tests -q
+        run: uv run --no-sync python -m pytest tests -q
+
+  chain:
+    # Raw files in the formats of the providers, every command, every figure; about four minutes.
+    # Windows as well: the real runs happen there.
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    env:
+      MPLBACKEND: Agg
+      PYTHONUTF8: "0"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Install from the lock file
+        run: uv sync --locked --python 3.12 $EXTRAS
+      - name: chain
+        run: uv run --no-sync python -m pytest tests -q -m chain

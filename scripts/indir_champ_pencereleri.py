@@ -84,6 +84,7 @@ def download_day(satellite: str, day: pd.Timestamp) -> tuple[str, Path | None]:
     partial = target.with_suffix(".part")
     try:
         with urllib.request.urlopen(url, timeout=180) as response, partial.open("wb") as handle:
+            promised = response.headers.get("Content-Length")
             while True:
                 chunk = response.read(1 << 20)
                 if not chunk:
@@ -92,6 +93,9 @@ def download_day(satellite: str, day: pd.Timestamp) -> tuple[str, Path | None]:
     except urllib.error.HTTPError as error:
         partial.unlink(missing_ok=True)
         return f"HTTP {error.code}", None
+    if promised is not None and partial.stat().st_size != int(promised):
+        partial.unlink()
+        return "yarım geldi", None
     partial.replace(target)
     return "ok", target
 

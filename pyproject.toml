@@ -17,6 +17,7 @@ heating = ["h5py>=3.10"]      # Weimer et al. 2023 HDF5 archive
 magnetic = ["apexpy>=2.1"]    # quasi-dipole coordinates (source build on Windows, see plans/04)
 reference = ["pymsis>=0.11"]  # quiet NRLMSIS reference density along tracks (no network: indices are passed)
 run = ["pyarrow>=15", "matplotlib>=3.8"]  # parquet files of the runs, figures
+boost = ["scikit-learn>=1.4"]  # gradient-boosted trees, the second model class
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -31,7 +32,7 @@ src = ["src", "tests"]
 select = ["E", "F", "W", "I", "UP", "B", "G004", "SIM105", "SIM114", "SIM910"]
 
 [tool.mypy]
-python_version = "3.10"
+# No python_version: the stubs of numpy 2.5 (Python 3.12) do not parse as 3.10. CI checks both.
 ignore_missing_imports = true
 warn_unused_ignores = true
 check_untyped_defs = true
@@ -45,8 +46,9 @@ markers = [
     "requires_data: needs a large raw file under data/raw (skipped when absent)",
     "slow: a repeated experiment, minutes; run by `ykn test` or with -m slow",
     "ykn_claim: the test behind a claim in claims/ (YKN, optional)",
+    "chain: raw files to figures on a synthetic year, two to three minutes; -m chain",
 ]
-addopts = "-m 'not slow'"
+addopts = "-m 'not slow and not chain'"
 
 # What is said of the steps behind the headline number, and which test shows it: `ykn test`.
 # YKN needs Python 3.11 and is not in uv.lock; claims/README.md says how to install it.
@@ -76,7 +78,7 @@ layers = [
   "polar_precursor.experiment",
   "polar_precursor.statistics",
   "polar_precursor.validation",
-  "polar_precursor.models | polar_precursor.metrics | polar_precursor.synthetic",
+  "polar_precursor.models | polar_precursor.metrics | polar_precursor.synthetic | polar_precursor.twin",
   "polar_precursor.design",
   "polar_precursor.config",
 ]

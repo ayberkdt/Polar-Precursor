@@ -1,0 +1,365 @@
+"""Every secondary analysis of one finished run, part by part.
+
+A run of the registered analysis leaves a folder with its pool and its forecasts. This module
+takes that folder and nothing else that holds scores, so its scope is that of the run: an
+exploratory folder gives exploratory tables, and the storms that the pilot has not seen can only
+be reached through the folder of the confirmatory run, which needs the registered tag.
+
+Each part writes its tables to ``<run>/genis/`` and notes in ``durum.json`` that it is done. An
+interrupted call goes on where it stopped; one failing part does not take the others with it, and
+its error is in the report.
+"""
+
+from __future__ import annotations
+
+import json
+import time
+import traceback
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from polar_precursor.config import ExperimentConfig
+from polar_precursor.design.ladder import INTENSITY
+from polar_precursor.experiment.application import intervals, orbit_effect
+from polar_precursor.experiment.benchmark import run_benchmark
+from polar_precursor.experiment.conditions import (
+    breakdown,
+    cross_satellite,
+    innovation_lags,
+    latency_curve,
+    travel_time,
+)
+from polar_precursor.experiment.epochs import EPOCHS, arrival_hours, epoch_curves, example_storm
+from polar_precursor.experiment.inputs import link_passes
+from polar_precursor.experiment.pipeline import with_needed_terms
+from polar_precursor.experiment.report import markdown_table
+from polar_precursor.experiment.robustness import (
+    curve_summary,
+    injection_recovery,
+    null_tests,
+    power_curve,
+    specification_curve,
+)
+from polar_precursor.models.boosting import BoostingSettings, boosting_available
+from space_environment.physics.storm_phase import PHASES
+
+Tables = dict[str, pd.DataFrame]
+PAIRS: tuple[tuple[str, str], ...] = (("B3", "M"), ("B3m", "Mm"), ("B3c", "Mc"))
+
+
+@dataclass(frozen=True, slots=True)
+class Material:
+    """What the parts work on."""
+
+    design: pd.DataFrame
+    predictions: pd.DataFrame
+    per_storm: pd.DataFrame
+    passes: pd.DataFrame
+    storms: pd.DataFrame
+    config: ExperimentConfig
+    trees: bool = True
+    null_resamples: int = 999
+    refits: int = 99
+    simulations: int = 1_000
+    crossed: bool = True
+    log: Callable[[str], None] = print
+
+
+@dataclass(frozen=True, slots=True)
+class Part:
+    title: str
+    question: str
+    run: Callable[[Material], tuple[Tables, list[str]]]
+    #: Tables shown in the report (others are only written as files).
+    show: tuple[str, ...] = field(default=())
+
+
+def _models(m: Material) -> tuple[Tables, list[str]]:
+    trees = BoostingSettings() if m.trees and boosting_available() else None
+    result = run_benchmark(m.design, m.passes, m.storms, m.config, boosting=trees)
+    tables = dict(result.tables)
+    if "phases" in tables:
+        wide = tables["phases"].pivot(index="model", columns="phase", values="sigma_percent")
+        wide = wide[[name for name in (*PHASES, "all") if name in wide.columns]]
+        tables["phases_sigma"] = wide.reset_index()
+    note = (
+        "Clark-West asks whether the larger model knows anything more at all. In synthetic worlds "
+        "without any transfer from the polar cap it says yes too (the polar cap shows how the "
+        "thermosphere answers its drivers), so it is listed and decides nothing."
+    )
+    return tables, [*result.notes, note]
+
+
+def _conditions(m: Material) -> tuple[Tables, list[str]]:
+    pairs = [p for p in PAIRS if set(p) <= set(m.predictions.columns)]
+    table = breakdown(m.design, m.predictions, m.storms, m.config, pairs=pairs)
+    main = table[table["baseline"] == "B3"] if not table.empty else table
+    return {"conditions": table, "conditions_h1": main}, []
+
+
+def _latency(m: Material) -> tuple[Tables, list[str]]:
+    table = latency_curve(m.design, m.passes, m.config)
+    main = table[(table["baseline"] == "B3") & (table["candidate"] == "M")]
+    return {"latency": table, "latency_h1": main}, []
+
+
+def _satellites(m: Material) -> tuple[Tables, list[str]]:
+    table = cross_satellite(m.design, m.passes, m.config)
+    if table.empty:
+        return {}, ["Needs two satellites in the pool with enough common storms; not run."]
+    return {"cross_satellite": table}, []
+
+
+def _travel(m: Material) -> tuple[Tables, list[str]]:
+    lags = innovation_lags(m.design, m.config)
+    found = travel_time(lags)
+    note = "No positive lag has a correlation."
+    if np.isfinite(found["lag_h"]):
+        note = (
+            f"The correlation is largest {found['lag_h']:.1f} h after the polar pass, "
+            f"r = {found['correlation']:.2f}; at the opposite lag it is "
+            f"{found['correlation_at_minus_lag']:.2f}. Over 5300 km the lag means "
+            f"{found['speed_m_s']:.0f} m/s."
+        )
+    return {"travel_lags": lags, "travel_time": pd.DataFrame([found])}, [note]
+
+
+def _epochs(m: Material) -> tuple[Tables, list[str]]:
+    curves, arrivals = [], []
+    for epoch, label in EPOCHS.items():
+        if epoch not in m.storms.columns or m.storms[epoch].notna().sum() < 5:
+            continue
+        table = epoch_curves(m.passes, m.storms, epoch=epoch)
+        if table.empty:
+            continue
+        curves.append(table)
+        arrivals.append(arrival_hours(table).assign(epoch=label))
+    if not curves:
+        return {}, ["Fewer than five storms have an epoch."]
+    return {
+        "epoch_curves": pd.concat(curves, ignore_index=True),
+        "epoch_arrival": pd.concat(arrivals, ignore_index=True),
+    }, ["The polar cap answering first is expected and is no evidence for a gain in forecasts."]
+
+
+def _orbit(m: Material) -> tuple[Tables, list[str]]:
+    table, shifts = orbit_effect(m.design, m.predictions, m.passes, m.config)
+    return {"orbit": table, "orbit_shifts": shifts}, [
+        "Only errors on low-latitude passes 1 to 4.5 h ahead count; the whole error is larger."
+    ]
+
+
+def _intervals(m: Material) -> tuple[Tables, list[str]]:
+    return {"intervals": intervals(m.design, m.predictions, models=("B1", "B3", "M", "Mc"))}, []
+
+
+def _choices(m: Material) -> tuple[Tables, list[str]]:
+    single = specification_curve(m.design, m.config)
+    tables = {"choices": single, "choices_summary": curve_summary(single).assign(set="one change")}
+    if m.crossed:
+        pairs = (("B3", "M"), ("B3c", "Mc"))
+        full = specification_curve(m.design, m.config, crossed=True, pairs=pairs, log=m.log)
+        tables["choices_crossed"] = full
+        tables["choices_summary"] = pd.concat(
+            [tables["choices_summary"], curve_summary(full).assign(set="all combinations")],
+            ignore_index=True,
+        )
+    return tables, []
+
+
+def _nulls(m: Material) -> tuple[Tables, list[str]]:
+    table = null_tests(m.design, m.config, n_resamples=m.null_resamples, n_refits=m.refits)
+    return {"nulls": table}, [
+        "The registered test is the first of each block; the others ask whether it depends on "
+        "how the null world is made."
+    ]
+
+
+def _injection(m: Material) -> tuple[Tables, list[str]]:
+    return {"injection": injection_recovery(m.design, m.passes, m.config)}, []
+
+
+def _power(m: Material) -> tuple[Tables, list[str]]:
+    counts = sorted({len(m.per_storm), 60, 103})
+    table = power_curve(m.per_storm, m.config, storm_counts=counts, n_simulations=m.simulations)
+    return {"power": table}, []
+
+
+def _example(m: Material) -> tuple[Tables, list[str]]:
+    table = example_storm(m.design, m.predictions, m.per_storm)
+    cluster = int(table["cluster"].iloc[0])
+    return {"example_storm": table}, [
+        f"Cluster {cluster} ({m.per_storm.loc[cluster, INTENSITY]}): the severe or extreme storm "
+        "whose gain is closest to the median of such storms."
+    ]
+
+
+PARTS: dict[str, Part] = {
+    "models": Part(
+        "Against other models",
+        "Does the polar block still help a stronger or a different baseline, and how do the "
+        "published models do?",
+        _models,
+        ("added", "models", "model_set", "phases_sigma", "nowcast"),
+    ),
+    "conditions": Part(
+        "When and where",
+        "Storm phase, local time, hemisphere, season.",
+        _conditions,
+        ("conditions_h1",),
+    ),
+    "latency": Part(
+        "How late may the data be",
+        "Gain against the delay between measurement and use.",
+        _latency,
+        ("latency_h1",),
+    ),
+    "satellites": Part(
+        "Polar passes of the other satellite",
+        "Thermosphere or instrument?",
+        _satellites,
+        ("cross_satellite",),
+    ),
+    "travel": Part(
+        "Travel time",
+        "How long after a surprise in the polar cap does it appear near the equator?",
+        _travel,
+        ("travel_time",),
+    ),
+    "epochs": Part(
+        "Mean storm", "Response of the three bands after the epoch.", _epochs, ("epoch_arrival",)
+    ),
+    "orbit": Part("Along the track", "Metres after 4.5 hours.", _orbit, ("orbit",)),
+    "intervals": Part(
+        "Forecast intervals",
+        "Coverage for a new storm, and the width it takes.",
+        _intervals,
+        ("intervals",),
+    ),
+    "choices": Part(
+        "Other choices",
+        "The comparison under other defensible analyses.",
+        _choices,
+        ("choices_summary",),
+    ),
+    "nulls": Part("Null tests", "Four ways to make a world without a gain.", _nulls, ("nulls",)),
+    "injection": Part(
+        "Signals of known size",
+        "What gain does a polar signal of a given size produce?",
+        _injection,
+        ("injection",),
+    ),
+    "power": Part("Power", "Chance that the rule says supported.", _power, ("power",)),
+    "example": Part("One storm", "Forecasts beside measurements.", _example, ()),
+}
+
+
+def load_material(
+    run_dir: Path,
+    passes: pd.DataFrame,
+    storms: pd.DataFrame,
+    config: ExperimentConfig,
+    **settings: object,
+) -> Material:
+    """The pool, forecasts and losses of a finished run, with the passes of its storms."""
+    design = pd.read_parquet(run_dir / "design.parquet")
+    predictions = pd.read_parquet(run_dir / "predictions.parquet")
+    per_storm = pd.read_csv(run_dir / "per_storm.csv", index_col=0)
+    if "fold" in design.columns:
+        design = design.drop(columns="fold")
+    steps = [c for pair in PAIRS for c in pair]
+    return Material(
+        with_needed_terms(design, steps),
+        predictions,
+        per_storm,
+        link_passes(passes, design),
+        storms,
+        config,
+        **settings,  # type: ignore[arg-type]
+    )
+
+
+def run_extended(
+    run_dir: Path,
+    material: Material,
+    *,
+    parts: Iterable[str] = tuple(PARTS),
+    again: bool = False,
+    title: str = "",
+) -> dict[str, dict[str, object]]:
+    """Run the missing parts, write their tables and the report; returns the state per part."""
+    out = run_dir / "genis"
+    out.mkdir(parents=True, exist_ok=True)
+    state_file = out / "durum.json"
+    state: dict[str, dict[str, object]] = (
+        json.loads(state_file.read_text(encoding="utf-8")) if state_file.exists() else {}
+    )
+    wanted = list(parts)
+    unknown = [p for p in wanted if p not in PARTS]
+    if unknown:
+        raise ValueError(f"unknown parts {unknown}; known: {list(PARTS)}.")
+    for name in wanted:
+        if state.get(name, {}).get("done") and not again:
+            material.log(f"{name}: already done")
+            continue
+        started = time.perf_counter()
+        record: dict[str, object] = {"done": False}
+        try:
+            tables, notes = PARTS[name].run(material)
+            for label, table in tables.items():
+                table.to_csv(out / f"{label}.csv", index=False)
+            record = {"done": True, "tables": list(tables), "notes": notes}
+        except Exception as problem:  # noqa: BLE001 - one part must not take the others with it
+            record |= {"error": f"{type(problem).__name__}: {problem}"}
+            (out / f"hata_{name}.txt").write_text(traceback.format_exc(), encoding="utf-8")
+        record["seconds"] = round(time.perf_counter() - started, 1)
+        record["finished_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        state[name] = record
+        state_file.write_text(json.dumps(state, indent=2, ensure_ascii=False), encoding="utf-8")
+        verdict = "done" if record["done"] else str(record["error"])
+        material.log(f"{name}: {verdict} ({record['seconds']} s)")
+    (out / "rapor.md").write_text(extended_report(out, state, title=title), encoding="utf-8")
+    return state
+
+
+def extended_report(out: Path, state: dict[str, dict[str, object]], *, title: str) -> str:
+    """All parts in one Markdown file, in the order of ``PARTS``."""
+    lines = [f"# {title or 'Secondary analyses'}", ""]
+    lines += [
+        "Everything here is secondary. Gains are relative reductions of the RMSE of ln density; "
+        "0.05 means 5 percent. Intervals resample storm clusters.",
+        "",
+    ]
+    for name, part in PARTS.items():
+        record = state.get(name)
+        lines += [f"## {part.title}", "", part.question, ""]
+        if record is None:
+            lines += ["*Not run.*", ""]
+            continue
+        if not record.get("done"):
+            lines += [f"*Failed: {record.get('error')} (see hata_{name}.txt).*", ""]
+            continue
+        notes = record.get("notes")
+        lines += [str(note) for note in notes] if isinstance(notes, list) else []
+        lines += [""] if notes else []
+        for label in part.show:
+            path = out / f"{label}.csv"
+            tables = record.get("tables")
+            if not isinstance(tables, list) or label not in tables or not path.exists():
+                continue
+            try:
+                table = pd.read_csv(path)
+            except pd.errors.EmptyDataError:
+                continue
+            if table.empty:
+                continue
+            lines += [f"`{label}.csv`", "", markdown_table(table, floats="{:.3f}"), ""]
+    return "\n".join(lines)
+
+
+__all__ = ["PAIRS", "PARTS", "Material", "Part", "extended_report", "load_material", "run_extended"]

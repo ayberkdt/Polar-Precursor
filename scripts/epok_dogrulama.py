@@ -24,11 +24,12 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from ana_analiz import GFZ, RAW, SATELLITE_YEARS, WORK, lap, missing_inputs
 
+from polar_precursor.config import load_config
 from polar_precursor.design.matrix import INTENSITY_ORDER
 from polar_precursor.experiment.dataset import daily_file, load_storm_track, storm_days
-from polar_precursor.experiment.report import markdown_table
+from polar_precursor.experiment.inputs import SATELLITE_YEARS, Paths, missing_inputs
+from polar_precursor.experiment.report import markdown_table, utf8_output
 from space_environment.analysis.reference_density import REFERENCE_COLUMN, QuietNrlmsisReference
 from space_environment.analysis.superposed_epoch import (
     BandCurve,
@@ -40,6 +41,7 @@ from space_environment.analysis.superposed_epoch import (
 from space_environment.physics.space_weather import GfzIndexProvider
 
 ROOT = Path(__file__).resolve().parents[1]
+PATHS = Paths(ROOT)
 BANDS = {
     "yüksek (63-90°)": (63.0, 90.0),
     "orta (42-54°)": (42.0, 54.0),
@@ -102,29 +104,31 @@ def summary(curves: dict[str, BandCurve], n_storms: int, title: str) -> str:
 
 
 def main(argv: list[str]) -> int:
+    utf8_output()
     names = [a for a in argv if a in SATELLITE_YEARS]
     satellite = names[0] if names else "CHAMP"
     weakest = argv[argv.index("--siddet") + 1] if "--siddet" in argv else "moderate"
-    if not (WORK / "storms.csv").exists():
+    if not PATHS.prepared("storms.csv").exists():
         print("önce: scripts/ana_analiz.py hazirla")
         return 1
-    if absent := missing_inputs():
+    if absent := missing_inputs(PATHS, load_config(ROOT / "configs/main.toml")):
         print("eksik:\n  " + "\n  ".join(absent))
         return 1
-    storms = pd.read_csv(WORK / "storms.csv", parse_dates=["onset_utc"])
+    storms = pd.read_csv(PATHS.prepared("storms.csv"))
+    storms["onset_utc"] = pd.to_datetime(storms["onset_utc"], utc=True, format="ISO8601")
     first, last = SATELLITE_YEARS[satellite]
     wanted = INTENSITY_ORDER[INTENSITY_ORDER.index(weakest) :]
     storms = storms[storms["intensity"].isin(wanted) & storms["onset_utc"].notna()]
     storms = storms[storms["onset_utc"].dt.year.between(first, last)]
-    reference = QuietNrlmsisReference(GfzIndexProvider.from_file(GFZ, geomagnetic="measured"))
-    folder = RAW / "density" / satellite
+    reference = QuietNrlmsisReference(GfzIndexProvider.from_file(PATHS.gfz, geomagnetic="measured"))
+    folder = PATHS.density(satellite)
     grid = EpochGrid()
     grids = []
     for epoch in storms["onset_utc"]:
         cells = one_storm(epoch, folder, satellite, reference, grid)
         if cells is not None:
             grids.append(cells)
-    lap(f"{satellite}: {len(grids)} / {len(storms)} fırtına")
+    print(f"{satellite}: {len(grids)} / {len(storms)} fırtına", flush=True)
     if len(grids) < 5:
         print("beşten az fırtına; özet yazılmadı")
         return 1

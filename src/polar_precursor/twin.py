@@ -1,0 +1,553 @@
+"""Synthetic years in the raw file formats, for running the real commands end to end.
+
+``synthetic.py`` makes design frames; it cannot show that the reader of a file, the segmentation,
+the cache or a path works. ``write_twin`` writes what the download scripts leave on disk: daily
+density files (CDF), yearly OMNI files, the GFZ, Kyoto, Richardson-Cane and SET files and the
+heating archive. The unmodified commands then run on that folder.
+
+What is true in this world is known, and that is the point:
+
+- the thermosphere answers the merging field with a lag that grows from the poles to the equator.
+  By default ln density follows a bounded field; ``saturation=None, additive=True`` is the law of
+  Liu et al. (2010), density linear in the field, and leaves ln density curved as well;
+- the polar cap also carries a signal of its own that no driver shows. A share ``polar_gain`` of
+  it reaches low latitudes about two and a half hours later. With ``polar_gain = 0`` polar passes
+  are useless beyond the drivers, and the analysis must say so;
+- with ``own_sd`` above zero low and middle latitudes vary on their own as well, unforeseeable by
+  drivers and polar passes; it sets how large the errors are;
+- each satellite has a slow calibration drift that all its latitudes share;
+- some storms have no L1 data in their main phase, some density records are flagged or missing.
+
+Densities, drivers and storms are invented. Nothing computed from this folder is a finding.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from space_environment.analysis.reference_density import QuietNrlmsisReference
+from space_environment.io.omni import _HRO_FIELDS
+from space_environment.physics.astronomy import modified_julian_date, sun_position
+from space_environment.physics.coupling import merging_electric_field_mv_m
+from space_environment.physics.magnetic_coordinates import add_centred_dipole
+from space_environment.physics.space_weather import GfzIndexProvider
+
+_AP = np.array(
+    [0, 2, 3, 4, 5, 6, 7, 9, 12, 15, 18, 22, 27, 32, 39, 48, 56, 67, 80, 94, 111, 132, 154, 179,
+     207, 236, 300, 400]
+)  # fmt: skip
+_FILL = -1.0e31
+#: inclination (deg), altitude (km), period (min), drift of the local time (h/day), first LTAN (h)
+_ORBITS = {
+    "CHAMP": (87.25, 400.0, 92.6, -0.0915, 14.0),
+    "GRACE-A": (89.0, 480.0, 94.3, -0.0745, 5.0),
+}
+_PRODUCT = {
+    "CHAMP": ("CH_OPER_DNS_ACC_2__", "CHAMP"),
+    "GRACE-A": ("GR_OPER_DNS1ACC_2__", "GRACE-A/{year}"),
+}
+
+
+@dataclass(frozen=True, slots=True)
+class TwinConfig:
+    year: int = 2003  # the first one
+    years: int = 1
+    n_storms: int = 28
+    polar_gain: float = 0.25
+    storm_scale: float = 1.0  # field of the ejecta; smaller: more moderate storms
+    response_scale: float = 1.0  # how strongly density answers the merging field
+    mid_share: float = 0.2
+    hidden_sd: float = 0.16
+    own_sd: float = 0.0  # low and middle latitudes: variability that nothing else shows
+    l1_gap_share: float = 0.15  # storms that lose the solar wind for 6 to 22 hours
+    drift_sd: float = 0.08  # slow calibration drift of an instrument, common to all latitudes
+    saturation: float | None = 7.0  # level (mV/m) at which the response bends; None: linear
+    additive: bool = False  # True: density, not its logarithm, follows the field (Liu et al. 2010)
+    cadence_s: int = 30
+    satellites: tuple[str, ...] = ("CHAMP", "GRACE-A")
+    seed: int = 1
+
+    @property
+    def last_year(self) -> int:
+        return self.year + self.years - 1
+
+
+#: Errors of the size the pilot found (plans/14: B1 13.5, B2 12.9, D 26.4, B3 11.2, in 1/100 of ln
+#: density; here about 13.5, 12.5, 22, 11), with the law of Liu et al. (2010).
+PILOT_LIKE = TwinConfig(own_sd=0.10, drift_sd=0.22, storm_scale=0.8, saturation=None, additive=True)
+
+
+def _red(rng: np.random.Generator, n: int, tau: float) -> np.ndarray:
+    """Stationary first-order noise of unit variance with memory ``tau`` steps."""
+    return _memory(rng.normal(size=n), tau) / np.sqrt(
+        (1 - np.exp(-1 / tau)) / (1 + np.exp(-1 / tau))
+    )
+
+
+def _memory(x: np.ndarray, tau: float, lag: int = 0) -> np.ndarray:
+    """Causal exponential mean with memory ``tau`` steps, ``lag`` steps late."""
+    size = 2 * len(x)
+    kernel = np.exp(-np.arange(len(x)) / tau) * (1.0 - np.exp(-1.0 / tau))
+    out = np.fft.irfft(np.fft.rfft(x, size) * np.fft.rfft(kernel, size), size)[: len(x)]
+    return out if lag == 0 else np.concatenate([np.full(lag, out[0]), out[:-lag]])
+
+
+@dataclass(frozen=True, slots=True)
+class World:
+    """Everything that is true, on a regular minute grid."""
+
+    config: TwinConfig
+    minutes: pd.DatetimeIndex
+    solar_wind: pd.DataFrame
+    merging: np.ndarray
+    symh: np.ndarray
+    hidden: np.ndarray
+    own: np.ndarray  # (2, n): low and middle latitudes
+    forcing: dict[str, np.ndarray]  # the field as each band remembers it
+    storms: pd.DataFrame
+
+
+def make_world(config: TwinConfig) -> World:
+    rng = np.random.default_rng(config.seed)
+    begin, stop = f"{config.year}-01-01", f"{config.last_year + 1}-01-01"
+    minutes = pd.date_range(begin, stop, freq="min", tz="UTC", inclusive="left")
+    n = len(minutes)
+    speed = 410.0 + 55.0 * _red(rng, n, 2 * 1440.0)
+    by, bz = 2.6 * _red(rng, n, 70.0), 2.2 * _red(rng, n, 60.0)
+    density = np.exp(1.6 + 0.35 * _red(rng, n, 400.0))
+    storms = _storm_times(config, rng)
+    since = (minutes - minutes[0]) / pd.Timedelta(1, unit="m")
+    gap = np.zeros(n, dtype=bool)
+    for _, storm in storms.iterrows():
+        a, b, c = (
+            int((storm[k] - minutes[0]) / pd.Timedelta(1, unit="m"))
+            for k in ("disturbance", "icme_start", "icme_end")
+        )
+        t = np.asarray(since)
+        sheath, cloud = (t >= a) & (t < b), (t >= b) & (t < c)
+        jump = float(rng.uniform(80.0, 380.0)) * storm["strength"] ** 0.5
+        speed += np.where(t >= a, jump * np.exp(-np.clip(t - a, 0, None) / (1.6 * 1440)), 0.0)
+        for field in (by, bz):
+            field[sheath] *= 3.2
+        density[sheath] *= 3.0
+        phase = np.clip((t - b) / max(c - b, 1), 0.0, 1.0)
+        turn = float(rng.uniform(0.45, 0.8))
+        south = np.where(phase < turn, -np.sin(np.pi * phase / turn), 0.5 * np.sin(phase * 3.0))
+        bz[cloud] = (9.0 * storm["strength"] * south + 0.6 * bz)[cloud]
+        by[cloud] = (4.0 * storm["strength"] * np.cos(3.0 * phase) + 0.7 * by)[cloud]
+        if rng.random() < config.l1_gap_share:
+            start = a + int(rng.integers(0, 240))
+            gap[start : start + int(rng.integers(360, 1300))] = True
+    merging = np.asarray(merging_electric_field_mv_m(speed, by, bz))
+    symh = _ring_current(speed, bz, density)
+    activity = 0.35 + np.minimum(_memory(merging, 360.0) / 3.0, 1.3)
+    hidden = config.hidden_sd * activity * _red(rng, n, 330.0)
+    # A generator of its own: the rest of the world stays the same whatever own_sd is.
+    extra = np.random.default_rng([config.seed, 2])
+    own = config.own_sd * activity * np.stack([_red(extra, n, 330.0) for _ in range(2)])
+    wind = pd.DataFrame(
+        {
+            "flow_speed_km_s": speed,
+            "by_gsm_nt": by,
+            "bz_gsm_nt": bz,
+            "b_magnitude_nt": np.sqrt(by**2 + bz**2 + 9.0),
+            "proton_density_cm3": density,
+            "flow_pressure_npa": 1.6726e-6 * density * speed**2,
+            "gap": gap,
+        },
+        index=minutes,
+    )
+    forcing = {}
+    for band, memory in (("polar", 120.0), ("middle", 200.0), ("low", 240.0)):
+        level, field = config.saturation, _memory(merging, memory)
+        forcing[band] = field if level is None else level * np.tanh(field / level)
+    return World(config, minutes, wind, merging, symh, hidden, own, forcing, storms)
+
+
+def _storm_times(config: TwinConfig, rng: np.random.Generator) -> pd.DataFrame:
+    first = pd.Timestamp(f"{config.year}-01-14", tz="UTC")
+    spacing = (346.0 + 365.25 * (config.years - 1)) / config.n_storms
+    rows: list[dict[str, object]] = []
+    previous_end = first
+    for k in range(config.n_storms):
+        begin = first + pd.Timedelta(k * spacing + rng.uniform(0.0, 0.2 * spacing), unit="D")
+        if k == 1:  # one pair close enough to be merged into a cluster
+            begin = previous_end + pd.Timedelta(30, unit="h")
+        begin = begin.floor("min")
+        start = begin + pd.Timedelta(int(rng.integers(360, 840)), unit="m")
+        end = start + pd.Timedelta(int(rng.integers(1080, 1980)), unit="m")
+        previous_end = end
+        strength = config.storm_scale * float(np.clip(rng.lognormal(0.25, 0.55), 0.55, 4.5))
+        rows.append(
+            {"disturbance": begin, "icme_start": start, "icme_end": end, "strength": strength}
+        )
+    return pd.DataFrame(rows)
+
+
+def _ring_current(speed: np.ndarray, bz: np.ndarray, density: np.ndarray) -> np.ndarray:
+    """SYM-H-like index: O'Brien and McPherron (2000) at five-minute steps."""
+    vbs = np.maximum(-bz, 0.0) * speed * 1.0e-3
+    source = np.where(vbs > 0.49, -4.4 * (vbs - 0.49), 0.0)[::5] / 12.0
+    decay = 2.40 * np.exp(9.74 / (4.69 + vbs[::5]))
+    out = np.empty(len(source))
+    value = 0.0
+    for i, (q, tau) in enumerate(zip(source, decay, strict=True)):
+        value += q - value / (12.0 * tau)
+        out[i] = value
+    pressure = 1.6726e-6 * density * speed**2
+    return np.repeat(out, 5)[: len(speed)] + 7.26 * np.sqrt(pressure) - 11.0
+
+
+# --------------------------------------------------------------------- raw files
+
+
+def write_twin(root: Path, config: TwinConfig | None = None) -> World:
+    """Write the raw files of the world under ``root/data/raw`` and return the truth."""
+    cfg = config or TwinConfig()
+    raw = root / "data/raw"
+    world = make_world(cfg)
+    rng = np.random.default_rng(cfg.seed + 1)
+    _write_omni(world, raw / "omni/yearly_min", rng)
+    gfz = raw / "gfz/Kp_ap_Ap_SN_F107_since_1932.txt"
+    flux = _write_gfz(world, gfz, raw / "gfz/Hp30_ap30_complete_series.txt", rng)
+    _write_kyoto(world, raw / "kyoto")
+    _write_catalogue(world, raw / "catalog/icmetable2.xlsx")
+    _write_jb2008(world, flux, raw / "set")
+    _write_heating(world, raw / "heating/Heating_DeltaT.h5")
+    reference = QuietNrlmsisReference(GfzIndexProvider.from_file(gfz))
+    for satellite in cfg.satellites:
+        _write_density(world, satellite, reference, raw / "density", rng)
+    truth = {**asdict(cfg), "note": "synthetic world; nothing computed from it is a finding"}
+    (root / "data/ikiz.json").write_text(json.dumps(truth, indent=2), encoding="utf-8")
+    return world
+
+
+def _write_omni(world: World, folder: Path, rng: np.random.Generator) -> None:
+    import pyarrow as pa
+    from pyarrow import csv
+
+    n = len(world.minutes)
+    wind = world.solar_wind
+    ae = 70.0 + 170.0 * _memory(world.merging, 15.0, 25) * np.exp(0.12 * _red(rng, n, 30.0))
+    values: dict[str, np.ndarray] = {
+        "year": np.asarray(world.minutes.year),
+        "day_of_year": np.asarray(world.minutes.dayofyear),
+        "hour": np.asarray(world.minutes.hour),
+        "minute": np.asarray(world.minutes.minute),
+        "ae_nt": np.round(ae),
+        "al_nt": -np.round(0.65 * ae),
+        "au_nt": np.round(0.35 * ae),
+        "sym_h_nt": np.round(world.symh),
+        "pc_n": 0.3 + 0.8 * _memory(world.merging, 10.0, 20) + 0.2 * _red(rng, n, 20.0),
+    }
+    for name in wind.columns.drop("gap"):
+        values[name] = np.where(wind["gap"], np.nan, wind[name])
+    columns = {}
+    for name, fill in _HRO_FIELDS:
+        column = np.asarray(values.get(name, np.full(n, np.nan)), dtype=np.float64)
+        if fill is not None:
+            column = np.where(np.isnan(column), float(fill), np.round(column, 2))
+        whole = fill is None or (isinstance(fill, int) and np.all(column == np.round(column)))
+        columns[name] = column.astype(np.int64) if whole else column
+    folder.mkdir(parents=True, exist_ok=True)
+    options = csv.WriteOptions(include_header=False, delimiter=" ", quoting_style="none")
+    for year in range(world.config.year, world.config.last_year + 1):
+        mine = values["year"] == year
+        table = pa.table({name: column[mine] for name, column in columns.items()})
+        csv.write_csv(table, folder / f"omni_min{year}.asc", options)
+
+
+def _kp_step(merging: np.ndarray) -> np.ndarray:
+    """Position in the table of 28 Kp steps."""
+    kp = np.minimum(0.7 + 1.9 * np.maximum(merging, 0.0) ** 0.75, 9.0)
+    return np.asarray(np.round(3.0 * kp), dtype=np.int64)
+
+
+def _write_gfz(world: World, daily: Path, half_hourly: Path, rng: np.random.Generator) -> pd.Series:
+    first, last = world.config.year, world.config.last_year
+    days = pd.date_range(f"{first - 1}-10-01", f"{last + 1}-03-31", freq="D", tz="UTC")
+    flux = (
+        125.0
+        + 18.0 * np.sin(2 * np.pi * np.arange(len(days)) / 27.0)
+        + 6.0 * _red(rng, len(days), 5.0)
+    )
+    lagged = _memory(world.merging, 40.0, 20)
+    by_slot = pd.Series(lagged, index=world.minutes)
+    three = (
+        by_slot.resample("3h")
+        .mean()
+        .reindex(pd.date_range(days[0], periods=8 * len(days), freq="3h"), fill_value=0.8)
+    )
+    steps = _kp_step(three.to_numpy()).reshape(-1, 8)
+    lines = ["# synthetic, not GFZ data"]
+    for i, day in enumerate(days):
+        kp = " ".join(f"{s / 3:6.3f}" for s in steps[i])
+        ap = " ".join(f"{_AP[s]:4d}" for s in steps[i])
+        number = (day - pd.Timestamp("1932-01-01", tz="UTC")).days
+        lines.append(
+            f"{day:%Y %m %d} {number} {number}.5 2300  1 {kp} {ap} "
+            f"{round(float(_AP[steps[i]].mean())):5d} {40:3d} {flux[i]:8.1f} {flux[i]:8.1f} 2"
+        )
+    daily.parent.mkdir(parents=True, exist_ok=True)
+    daily.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    half = (
+        by_slot.resample("30min")
+        .mean()
+        .reindex(pd.date_range(days[0], periods=48 * len(days), freq="30min"), fill_value=0.8)
+    )
+    half_steps = _kp_step(half.to_numpy())
+    rows = ["# synthetic, not GFZ data"]
+    for when, step in zip(pd.DatetimeIndex(half.index), half_steps, strict=True):
+        hour = when.hour + when.minute / 60.0
+        rows.append(
+            f"{when:%Y %m %d} {hour:4.1f} {hour + 0.25:5.2f} 0.0 0.0 {step / 3:6.3f} "
+            f"{_AP[step]:4d} 2"
+        )
+    half_hourly.write_text("\n".join(rows) + "\n", encoding="utf-8")
+    return pd.Series(flux, index=days)
+
+
+def _write_kyoto(world: World, folder: Path) -> None:
+    folder.mkdir(parents=True, exist_ok=True)
+    first, last = world.config.year, world.config.last_year
+    info = {
+        "HAPI": "3.3.1",
+        "status": {"code": 1200, "message": "OK"},
+        "startDate": f"{first}-01-01T00:29:30Z",
+        "stopDate": f"{last + 1}-01-01T00:29:30Z",
+        "cadence": "PT1H",
+        "timeStampLocation": "center",
+        "parameters": [
+            {"name": "Time", "type": "isotime", "units": "UTC", "fill": None, "length": 24},
+            {"name": "dstValue", "type": "integer", "units": "nT", "fill": "99999"},
+            {"name": "versionCode", "type": "integer", "units": None, "fill": None},
+        ],
+    }
+    (folder / "hour_dst_final_info.json").write_text(json.dumps(info), encoding="utf-8")
+    hourly = pd.Series(world.symh, index=world.minutes).resample("h").mean()
+    lines = [f"{t:%Y-%m-%dT%H}:29:30Z,{round(v)},20" for t, v in hourly.items()]
+    name = f"hour_dst_final_{first}0101_{last + 1}0101.csv"
+    (folder / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def _write_catalogue(world: World, path: Path) -> None:
+    import openpyxl
+
+    book = openpyxl.Workbook()
+    sheet = book.active
+    header = ["Disturbance Y/M/D (UT)", "ICME Start", "ICME End", *(f"c{k}" for k in range(3, 17))]
+    sheet.append(header)
+    for _, storm in world.storms.iterrows():
+        times = [f"{storm[k]:%Y/%m/%d %H%M}" for k in ("disturbance", "icme_start", "icme_end")]
+        sheet.append([*times, *(["..."] * 6), 1, 100, 500, 550, 12, 2, -100, 700])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    book.save(path)
+
+
+def _write_jb2008(world: World, flux: pd.Series, folder: Path) -> None:
+    folder.mkdir(parents=True, exist_ok=True)
+    smooth = flux.rolling(81, center=True, min_periods=20).mean()
+    lines = ["# synthetic, not SET data"]
+    for day, value in flux.items():
+        when = pd.Timestamp(str(day))
+        mean = float(smooth.loc[when])
+        pairs = " ".join(f"{k * value:5.1f} {k * mean:5.1f}" for k in (1.0, 0.95, 0.97, 0.99))
+        julian = 2400000.5 + (when - pd.Timestamp("1858-11-17", tz="UTC")).days + 0.5
+        lines.append(f"  {when.year} {when.dayofyear:3d}   {julian:.1f} {pairs}  1111")
+    (folder / "SOLFSMY.TXT").write_text("\n".join(lines) + "\n", encoding="ascii")
+    change = 45.0 + 95.0 * 5.0 * np.tanh(_memory(world.merging, 180.0, 60) / 5.0)
+    hourly = pd.Series(change, index=world.minutes).resample("3h").mean().resample("h").ffill()
+    hourly = hourly.reindex(world.minutes[::60]).ffill()
+    rows = []
+    for stamp, part in hourly.groupby(world.minutes[::60].floor("D")):
+        when = pd.Timestamp(str(stamp))
+        values = "".join(f" {round(v):4d}" for v in part)
+        rows.append(f"DTC {when.year} {when.dayofyear:3d}{values}")
+    (folder / "DTCFILE.TXT").write_text("\n".join(rows) + "\n", encoding="ascii")
+
+
+def _write_heating(world: World, path: Path) -> None:
+    import h5py
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    stamps = world.minutes[::4]
+    power = 60.0 * _memory(world.merging, 10.0, 20)[::4]
+    with h5py.File(path, "w") as handle:
+        handle["MJTIMES"] = modified_julian_date(stamps)
+        handle["JHNORTH"] = power
+        handle["JHSOUTH"] = 0.8 * power
+        handle["DELTAT"] = 55.0 * _memory(world.merging, 500.0, 40)[::4]
+        handle["OKFLAG"] = (~world.solar_wind["gap"].to_numpy()[::4]).astype(np.int64)
+
+
+def density_field(world: World, track: pd.DataFrame, *, gain: float | None = None) -> np.ndarray:
+    """``ln(rho / rho_ref)`` of the thermosphere along a track, without instrument errors."""
+    cfg = world.config
+    share = cfg.polar_gain if gain is None else gain
+    second = np.asarray(
+        (pd.DatetimeIndex(track.index) - world.minutes[0]) / pd.Timedelta(1, unit="m")
+    )
+    grid = np.arange(len(world.minutes), dtype=np.float64)
+
+    def at(series: np.ndarray, lag: np.ndarray | float) -> np.ndarray:
+        return np.interp(second - lag, grid, series)
+
+    def response(x: np.ndarray) -> np.ndarray:
+        return np.log1p(np.maximum(x, 0.0)) if cfg.additive else x
+
+    local = track["local_solar_time_h"].to_numpy(dtype=np.float64)
+    latitude = np.abs(track["qd_latitude_deg"].to_numpy(dtype=np.float64))
+    slow = 1.0 - np.exp(-(((local - 7.0 + 12.0) % 24.0 - 12.0) ** 2) / 8.0)  # dawn answers first
+    cusp = 0.12 * np.exp(-(((track["mlt_h"].to_numpy(dtype=np.float64) - 12.0) / 1.5) ** 2))
+    scale = cfg.response_scale
+    polar = response(0.15 * scale * at(world.forcing["polar"], 30.0)) + at(world.hidden, 0.0) + cusp
+    middle = response(0.13 * scale * at(world.forcing["middle"], 60.0))
+    middle = middle + cfg.mid_share * at(world.hidden, 45.0) + at(world.own[1], 0.0)
+    low = response(0.11 * scale * at(world.forcing["low"], 60.0 + 100.0 * slow))
+    low = low + share * at(world.hidden, 130.0 + 40.0 * slow) + at(world.own[0], 0.0)
+    w_polar = 1.0 / (1.0 + np.exp(-(latitude - 59.0) / 2.5))
+    w_low = 1.0 / (1.0 + np.exp((latitude - 36.0) / 2.5))
+    shape = 0.08 * np.cos(2.0 * np.pi * (local - 15.0) / 24.0)
+    return np.asarray(
+        shape + w_polar * polar + w_low * low + np.clip(1.0 - w_polar - w_low, 0.0, 1.0) * middle
+    )
+
+
+def orbit(satellite: str, times: pd.DatetimeIndex) -> pd.DataFrame:
+    """Circular orbit whose local time drifts like that of the named satellite."""
+    inclination, altitude, period, drift, first = _ORBITS[satellite]
+    mjd = modified_julian_date(times)
+    start = float(modified_julian_date(pd.DatetimeIndex([pd.Timestamp("2001-01-01", tz="UTC")]))[0])
+    day = mjd - start
+    u = 2.0 * np.pi * day * 1440.0 / period
+    i = np.radians(inclination)
+    latitude = np.degrees(np.arcsin(np.sin(i) * np.sin(u)))
+    along = np.degrees(np.arctan2(np.cos(i) * np.sin(u), np.cos(u)))
+    local = (first + drift * day + along / 15.0) % 24.0
+    hours = (mjd % 1.0) * 24.0
+    longitude = ((local - hours) * 15.0 + 180.0) % 360.0 - 180.0
+    decay = altitude - 12.0 * (day - day[0]) / 365.0
+    return pd.DataFrame(
+        {
+            "latitude_deg": latitude,
+            "longitude_deg": longitude,
+            "altitude_m": 1000.0 * (decay + 8.0 * np.sin(u) ** 2),
+            "local_solar_time_h": local,
+        },
+        index=times,
+    )
+
+
+def _write_density(
+    world: World,
+    satellite: str,
+    reference: QuietNrlmsisReference,
+    folder: Path,
+    rng: np.random.Generator,
+) -> None:
+    cfg = world.config
+    prefix, sub = _PRODUCT[satellite]
+    days: set[pd.Timestamp] = set()
+    for _, storm in world.storms.iterrows():
+        first = (storm["disturbance"] - pd.Timedelta(6, unit="h")).floor("D")
+        last = (storm["icme_end"] + pd.Timedelta(24, unit="h")).floor("D")
+        days.update(pd.date_range(first, last, freq="D"))
+    span = 400 + 366 * (cfg.years - 1)
+    drift = cfg.drift_sd * (_red(rng, span, 25.0) + float(rng.normal(0.0, 1.0)))
+    per_day = 86400 // cfg.cadence_s
+    for day in sorted(days):
+        inside = cfg.year <= day.year <= cfg.last_year
+        if not inside or rng.random() < 0.01:  # the archive has holes too
+            continue
+        times = pd.date_range(day, periods=per_day, freq=f"{cfg.cadence_s}s")
+        track = add_centred_dipole(orbit(satellite, times))
+        nodes = np.unique(
+            np.append(np.arange(0, per_day, max(1, 120 // cfg.cadence_s)), per_day - 1)
+        )
+        quiet = reference.density(
+            times[nodes],
+            *(track[c].to_numpy()[nodes] for c in ("latitude_deg", "longitude_deg", "altitude_m")),
+        )
+        log_ref = np.interp(np.arange(per_day), nodes, np.log(quiet))
+        since = (day - world.minutes[0]).days + 1
+        bias = float(np.interp(since, np.arange(span), drift))
+        noise = 0.035 * _red(rng, per_day, 90.0 / cfg.cadence_s) + rng.normal(0, 0.008, per_day)
+        density = np.exp(log_ref + density_field(world, track) + bias + noise)
+        flag = np.zeros(per_day, dtype=np.int8)
+        if rng.random() < 0.15:
+            start = int(rng.integers(0, per_day - 1))
+            flag[start : start + int(rng.integers(600, 2400) // cfg.cadence_s)] = 1
+        holes = rng.random(per_day) < 0.0005
+        density[holes] = _FILL
+        flag[holes] = 127
+        out = folder / sub.format(year=day.year)
+        out.mkdir(parents=True, exist_ok=True)
+        stamp = f"{day:%Y%m%d}"
+        _write_cdf(
+            out / f"{prefix}{stamp}T000000_{stamp}T235959_0001.cdf", satellite, track, density, flag
+        )
+
+
+def _write_cdf(
+    path: Path, satellite: str, track: pd.DataFrame, density: np.ndarray, flag: np.ndarray
+) -> None:
+    from cdflib import cdfepoch
+    from cdflib.cdfwrite import CDF
+
+    parts = np.array([[t.year, t.month, t.day, t.hour, t.minute, t.second, 0] for t in track.index])
+    path.unlink(missing_ok=True)
+    cdf = CDF(path, cdf_spec={"Compressed": False}, delete=True)
+    cdf.write_globalattrs(
+        {
+            "TIME SYSTEM": {0: "UTC"},
+            "SATELLITE": {0: satellite},
+            "PROCESSING_TIME": {0: "synthetic"},
+            "SOFTWARE_VERSION": {0: "polar_precursor.twin"},
+        }
+    )
+
+    def put(name: str, kind: int, data: np.ndarray, fill: float) -> None:
+        spec = {
+            "Variable": name,
+            "Data_Type": kind,
+            "Num_Elements": 1,
+            "Rec_Vary": True,
+            "Dim_Sizes": [],
+        }
+        cdf.write_var(spec, var_attrs={"FILLVAL": [fill, _KINDS[kind]]}, var_data=data)
+
+    put("time", 31, np.asarray(cdfepoch.compute_epoch(parts), dtype=np.float64), _FILL)
+    for name, column in (
+        ("altitude", "altitude_m"),
+        ("latitude", "latitude_deg"),
+        ("longitude", "longitude_deg"),
+        ("local_solar_time", "local_solar_time_h"),
+    ):
+        put(name, 45, track[column].to_numpy(dtype=np.float64), _FILL)
+    put("density", 45, density, _FILL)
+    put("density_orbitmean", 45, density, _FILL)
+    put("validity_flag", 41, flag, 127)
+    put("validity_flag_orbitmean", 41, flag, 127)
+    cdf.close()
+
+
+_KINDS = {31: "CDF_EPOCH", 45: "CDF_DOUBLE", 41: "CDF_BYTE"}
+
+
+def solar_declination(times: pd.DatetimeIndex) -> np.ndarray:
+    return sun_position(modified_julian_date(times))[1]
+
+
+__all__ = [
+    "TwinConfig",
+    "World",
+    "density_field",
+    "make_world",
+    "orbit",
+    "write_twin",
+]

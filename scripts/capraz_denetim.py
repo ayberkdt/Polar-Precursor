@@ -6,10 +6,11 @@ Bildiriye giren sayılar numpy ile hesaplanır; Uncertis (github.com/ayberkdt/un
 standart kitaplık, Python 3.11+) aynı sayıları kendi koduyla üretir. Girdi: koşu klasöründeki
 per_storm.csv, lead.csv ve numbers.json. Çıktı: aynı klasöre capraz_denetim.md.
 
-Karşılaştırılan: göreli RMSE azalması, yüzdelik bootstrap aralığı, öngörü kutularının Holm
-düzeltmesi. Eklenen: Wilcoxon işaretli sıra ve işaret testi; ikisi de büyük fırtınaların
-ağırlığına bağlı değildir ve karar kuralına girmez. BCa aralığı bilerek yok: bu istatistikte
-gerçek değeri yüzdelikten daha seyrek içeriyor (plans/kanit/aralik_kapsama_kaniti_cikti_*.txt).
+Karşılaştırılan: H1 ve H1b çiftlerinin göreli RMSE azalması ile yüzdelik bootstrap aralığı, öngörü
+kutularının Holm düzeltmesi, fırtına düzeyinde t sınaması. Eklenen: Wilcoxon işaretli sıra ve
+işaret testi; ikisi de büyük fırtınaların ağırlığına bağlı değildir ve karar kuralına girmez.
+BCa aralığı bilerek yok: bu istatistikte gerçek değeri yüzdelikten daha seyrek içeriyor
+(plans/kanit/aralik_kapsama_kaniti_cikti_*.txt).
 İki uygulama aynı veriyi ve aynı tanımı kullanır: yazım hatasını yakalar, yanlış kurulmuş bir
 soruyu yakalamaz.
 """
@@ -25,15 +26,18 @@ from pathlib import Path
 import pandas as pd
 from uncertis.stats.inference.testing.ksample import sign_test
 from uncertis.stats.inference.testing.multiple_testing import adjust_p_values
+from uncertis.stats.inference.testing.parametric import one_sample_t_test
 from uncertis.stats.inference.testing.rank_tests import wilcoxon_signed_rank_test
 from uncertis.stats.inference.testing.resampling import bootstrap_confidence_interval
 
-from polar_precursor.experiment.report import markdown_table
+from polar_precursor.experiment.report import markdown_table, utf8_output
+from polar_precursor.statistics.nested import storm_t_test
 
 RESAMPLES = 10_000
 SEED = 20270412
-#: İki bağımsız 10 000'lik çekimin %2,5'lik uçları birbirinden bu kadar ayrılabilir (yüzde puan).
-TOLERANCE_POINTS = 0.25
+#: İki bağımsız 10 000'lik çekimin %2,5'lik uçları arasındaki farkın standart hatası, normal bir
+#: dağılımda aralık genişliğinin yaklaşık %1'i kadardır; dört katına kadar fark uyuşma sayılır.
+TOLERANCE_OF_WIDTH = 0.04
 
 
 def reduction(pairs: Sequence[tuple[float, float]]) -> float:
@@ -41,17 +45,20 @@ def reduction(pairs: Sequence[tuple[float, float]]) -> float:
     return 1.0 - math.sqrt(math.fsum(c for _, c in pairs) / math.fsum(r for r, _ in pairs))
 
 
-def cross_check(
-    per_storm: pd.DataFrame, lead: pd.DataFrame, numbers: dict[str, float]
-) -> tuple[pd.DataFrame, bool]:
-    pairs = [
+def losses_of(per_storm: pd.DataFrame, reference: str, candidate: str) -> list[tuple[float, float]]:
+    return [
         (float(r), float(c))
-        for r, c in zip(per_storm["B3"], per_storm["M"], strict=True)
+        for r, c in zip(per_storm[reference], per_storm[candidate], strict=True)
         if math.isfinite(r) and math.isfinite(c)
     ]
-    interval = bootstrap_confidence_interval(
-        reduction, pairs, method="percentile", replicates=RESAMPLES, seed=SEED
-    ).interval
+
+
+def cross_check(
+    per_storm: pd.DataFrame,
+    lead: pd.DataFrame,
+    numbers: dict[str, float],
+    decision: pd.DataFrame | None = None,
+) -> tuple[pd.DataFrame, bool]:
     rows: list[dict[str, object]] = []
 
     def compared(name: str, ours: float, theirs: float, tolerance: float) -> None:
@@ -64,19 +71,33 @@ def cross_check(
             }
         )
 
-    compared("azalma (%)", numbers["h1_rmse_reduction_percent"], 100.0 * reduction(pairs), 0.0051)
-    for name, ours, theirs in (
-        ("aralık altı (%)", numbers["h1_ci_low_percent"], interval.lower),
-        ("aralık üstü (%)", numbers["h1_ci_high_percent"], interval.upper),
-    ):
-        compared(name, ours, 100.0 * theirs, TOLERANCE_POINTS)
+    def pair(reference: str, candidate: str, ours: tuple[float, float, float], label: str) -> None:
+        pairs = losses_of(per_storm, reference, candidate)
+        interval = bootstrap_confidence_interval(
+            reduction, pairs, method="percentile", replicates=RESAMPLES, seed=SEED
+        ).interval
+        chance = TOLERANCE_OF_WIDTH * (ours[2] - ours[1]) + 0.0051  # son terim yuvarlama
+        compared(f"{label}azalma (%)", ours[0], 100.0 * reduction(pairs), 0.0051)
+        compared(f"{label}aralık altı (%)", ours[1], 100.0 * interval.lower, chance)
+        compared(f"{label}aralık üstü (%)", ours[2], 100.0 * interval.upper, chance)
+
+    head = tuple(numbers[f"h1_{name}_percent"] for name in ("rmse_reduction", "ci_low", "ci_high"))
+    pair("B3", "M", (head[0], head[1], head[2]), "")
+    if decision is not None:
+        for row in decision[decision["hypothesis"] == "H1b"].itertuples():
+            candidate, reference = str(row.comparison).split(" vs ")
+            ours = (row.relative_rmse_reduction, row.ci_low, row.ci_high)
+            shown = tuple(round(100.0 * float(value), 2) for value in ours)
+            pair(reference, candidate, (shown[0], shown[1], shown[2]), f"{row.comparison}: ")
     adjusted = adjust_p_values([float(p) for p in lead["p_raw"]], method="holm")
     for level, ours, theirs in zip(
         lead["lead_bin"], lead["p_holm"], adjusted.adjusted_p_values, strict=True
     ):
         compared(f"Holm p, {level} dk", float(ours), float(theirs), 1e-9)
+    gains = [r - c for r, c in losses_of(per_storm, "B3", "M")]
+    student = one_sample_t_test(gains, alternative="greater")
+    compared("t sınaması p (tek yönlü)", storm_t_test(gains)["p_one_sided"], student.p_value, 1e-9)
     agree = all(row["sonuç"] == "uyuşuyor" for row in rows)
-    gains = [r - c for r, c in pairs]
     extra = {
         "Wilcoxon p (tek yönlü)": wilcoxon_signed_rank_test(gains, alternative="greater").p_value,
         "işaret testi p (tek yönlü)": sign_test(gains, alternative="greater").p_value,
@@ -89,6 +110,7 @@ def cross_check(
 
 
 def main(argv: list[str]) -> int:
+    utf8_output()
     if len(argv) != 1:
         print(__doc__)
         return 2
@@ -97,6 +119,7 @@ def main(argv: list[str]) -> int:
         pd.read_csv(folder / "per_storm.csv"),
         pd.read_csv(folder / "lead.csv"),
         json.loads((folder / "numbers.json").read_text(encoding="utf-8")),
+        pd.read_csv(folder / "decision.csv") if (folder / "decision.csv").exists() else None,
     )
     text = "\n".join(
         [

@@ -18,7 +18,7 @@ from polar_precursor.design.ladder import is_excluded_driver
 from polar_precursor.design.layers import NOT_KNOWN_AT_T0
 from space_environment.analysis.features import DriverFeatureBuilder
 from space_environment.analysis.index_features import IndexFeatureBuilder
-from space_environment.io.gfz import read_gfz_hpo
+from space_environment.io.gfz import GfzDailyTable, read_gfz_hpo
 from space_environment.io.kyoto import latest_complete_hour, read_kyoto_dst_hapi
 from space_environment.io.omni import read_omni_hro
 from space_environment.physics.space_weather import GfzIndexProvider
@@ -57,8 +57,19 @@ def _altered_after(t0: pd.Timestamp, sources: dict) -> dict:
     """The same sources with every value that belongs to a time after t0 replaced."""
     omni = sources["omni"].copy()
     omni.loc[omni.index > t0] = -1.0
+    hpo = [
+        dataclasses.replace(r, ap30=0) if r.start + timedelta(minutes=30) > t0 else r
+        for r in sources["hpo"]
+    ]
+    dst = sources["dst"].copy()
+    dst.loc[dst.index + pd.Timedelta(1, "h") > t0, "dst_nt"] = 0.0
+    return {"omni": omni, "daily": altered_daily(t0, sources["daily"]), "hpo": hpo, "dst": dst}
+
+
+def altered_daily(t0: pd.Timestamp, table: GfzDailyTable, *, solar: bool = True) -> GfzDailyTable:
+    """The table with Kp, ap (and F10.7) of every interval that ends after t0 replaced."""
     records = []
-    for record in sources["daily"].records:
+    for record in table.records:
         day = pd.Timestamp(record.day)
         kp, ap = list(record.kp), list(record.ap)
         for slot in range(8):
@@ -66,17 +77,11 @@ def _altered_after(t0: pd.Timestamp, sources: dict) -> dict:
                 kp[slot], ap[slot] = 0.0, 0
         changed = {"kp": tuple(kp), "ap": tuple(ap)}
         if day + pd.Timedelta(1, "D") > t0:
-            # 10 % only: a jump would make the day before look like a radio burst (next test).
-            changed |= {"ap_daily": 0, "f107_obs_sfu": 0.9 * (record.f107_obs_sfu or 0.0)}
+            changed["ap_daily"] = 0
+            if solar:  # 10 % only: a jump would make the day before look like a radio burst
+                changed["f107_obs_sfu"] = 0.9 * (record.f107_obs_sfu or 0.0)
         records.append(dataclasses.replace(record, **changed))
-    hpo = [
-        dataclasses.replace(r, ap30=0) if r.start + timedelta(minutes=30) > t0 else r
-        for r in sources["hpo"]
-    ]
-    dst = sources["dst"].copy()
-    dst.loc[dst.index + pd.Timedelta(1, "h") > t0, "dst_nt"] = 0.0
-    daily = dataclasses.replace(sources["daily"], records=tuple(records))
-    return {"omni": omni, "daily": daily, "hpo": hpo, "dst": dst}
+    return dataclasses.replace(table, records=tuple(records))
 
 
 def moved_features(epoch: str) -> tuple[set[str], set[str]]:

@@ -1,0 +1,128 @@
+% Frame of the paper: sections, tables, figures and quoted numbers, no sentences of the author.
+% Tables, figures and numbers come from one run folder; change \run and compile again.
+% Grey text says what belongs in a place and where its basis is. It must not survive.
+% Build: latexmk -pdf main.tex     (paper/README.md)
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,booktabs,graphicx,xcolor}
+\usepackage[export]{adjustbox}
+\usepackage[round]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\providecommand{\run}{../results/ana_YYYYMMDD_HHMM}
+\graphicspath{{\run/sekiller/}}
+\input{\run/makale/sayilar.tex}
+\newcommand{\slot}[1]{{\color{gray}\itshape [#1]}}
+\newcommand{\fig}[3]{\begin{figure}[t]\centering
+  \includegraphics[max width=\linewidth]{#1}\caption{\slot{#2}}\label{#3}\end{figure}}
+\newcommand{\tab}[1]{{\footnotesize\setlength{\tabcolsep}{4pt}\input{\run/makale/tablo_#1.tex}}}
+
+\title{\slot{Title. Not ``polar information'' unless H1b holds}}
+\author{\slot{Authors}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\slot{Written last, by the author. Question; data; the registered comparison with its interval; the
+two controls; what it is worth; the limit that matters most.}
+\end{abstract}
+
+\section{Introduction}
+\slot{Density errors in storms and orbit prediction.}
+\slot{Heating at high latitudes reaches the equator hours later \citep{Weimer2023Delays}; measured
+delays: plans/09, ``Fizik''.}
+\slot{Forecast models use drivers, or the whole history of the satellite, without asking what the
+polar part adds: plans/09, ``Yak\i{}n \c{c}al\i{}\c{s}malar''.}
+\slot{Question and hypotheses, as registered: plans/15 and 17, section A.}
+
+\section{Data}
+\subsection{Neutral density}
+\slot{CHAMP and GRACE-A, version 2 \citep{Siemes2023Densities}; flags; plans/01.}
+\subsection{Drivers and indices}
+\slot{OMNI, Kp and ap \citep{Matzka2021Kp}, ap30, Dst; which values are known at $t_0$: plans/06.}
+\subsection{Storms}
+\slot{Catalogue, clusters, classes, epochs: plans/05. Rules of the pool and what each removes:
+Table~\ref{tab:havuz}.}
+\tab{havuz}
+
+\section{Method}
+\subsection{Target and reference}
+\slot{$y=\ln(\rho/\rho_{\mathrm{ref}})$, NRLMSIS~2.1 \citep{Emmert2022Msis21} with ap~=~4: plans/03.}
+\subsection{Samples and issue time}
+\slot{A forecast is issued at the end of a polar pass; targets 60 to 270 min ahead; nothing after
+$t_0$ enters: plans/04, configs/main.toml.}
+\subsection{Models}
+\slot{Ridge regression, one model per satellite. Why the control B3c exists: plans/17, item 15,
+and plans/18.}
+\tab{merdiven}
+\subsection{Cross-validation}
+\slot{Storm clusters kept whole; 10 outer and 5 inner folds; 57~h buffer: plans/07.}
+\subsection{Decision rule}
+\slot{Three conditions, equal weight of storms, bootstrap over clusters, exchange of whole polar
+series: plans/17. Tag and date of the registration.}
+\subsection{Secondary analyses}
+\slot{List them here and say that they are secondary: plans/18.}
+
+\section{Results}
+\subsection{Storms as the satellites saw them}
+\fig{fig01_mean_storm}{Mean storm}{fig:mean}
+\fig{fig02_one_storm}{One storm: the severe or extreme one with the median gain}{fig:one}
+\subsection{The registered comparison}
+\slot{H1: \ppMOverBThreePercent\,\% [\ppMOverBThreeLowPercent, \ppMOverBThreeHighPercent],
+p~\ppMOverBThreeP, \ppClusters{} clusters, \ppSamples{} samples.}
+\tab{karar}
+\fig{fig10_null}{Exchange of whole polar series}{fig:null}
+\fig{fig05_lead_time}{Gain by lead time}{fig:lead}
+\subsection{Is it the polar cap?}
+\slot{H1b, over the full control: \ppMcOverBThreecPercent\,\% [\ppMcOverBThreecLowPercent,
+\ppMcOverBThreecHighPercent], p~\ppMcOverBThreecP. Table~\ref{tab:ek_kazanc} says which part of the
+control takes the gain away.}
+\tab{ek_kazanc}
+\fig{fig04_added_value}{Gain over every baseline}{fig:added}
+\fig{fig15_satellites}{Polar passes of the other satellite}{fig:satellites}
+\subsection{Against published models}
+\slot{Scores of other studies are for other latitudes and storms: configs/published\_scores.toml.}
+\tab{modeller}
+\fig{fig03_models}{All forecasts}{fig:models}
+\subsection{When and where}
+\fig{fig08_conditions}{Gain by condition}{fig:conditions}
+\fig{fig07_travel_time}{Travel time}{fig:travel}
+
+\section{What it is worth}
+\fig{fig06_latency}{Gain against the delay of the data}{fig:latency}
+\fig{fig11_along_track}{Error along the track}{fig:track}
+\tab{yorunge}
+\fig{fig12_intervals}{Forecast intervals for a new storm}{fig:intervals}
+
+\section{Robustness}
+\fig{fig09_choices}{Other defensible analyses}{fig:choices}
+\fig{fig14_injection}{Signals of known size}{fig:injection}
+\fig{fig13_power}{Power of the decision rule}{fig:power}
+
+\section{Discussion}
+\slot{What a gain of this size means and what it does not: hindcast with final indices; two
+satellites near 400 and 480 km; other latitudes of target; the polar cap answers the same drivers.}
+
+\section{Conclusions}
+\slot{At most three sentences, each with a number of this paper.}
+
+\paragraph{Code and data availability.}
+\slot{Repository, commit and tag of the run (manifest.json); data sources and licences:
+configs/veri\_kaydi.toml. JB2008 only after SET has agreed.}
+\paragraph{Author contributions.} \slot{CRediT}
+\paragraph{Competing interests.} \slot{Statement}
+\paragraph{Use of AI tools.} \slot{As the journal asks; the code was written with Claude.}
+\paragraph{Acknowledgements.} \slot{ESA and TU Delft, NASA SPDF, GFZ, WDC Kyoto, T\"UB\.ITAK if it
+applies.}
+
+\appendix
+\section{Deviations from the registration}
+\slot{plans/17: what version 2 changed, when, and what had been seen by then.}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

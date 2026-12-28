@@ -148,6 +148,24 @@ def storm_window(
     return start, pd.Timestamp(storm["window_end_utc"])
 
 
+def reach_beyond(storm: pd.Series, storms: pd.DataFrame, lead_max_min: float) -> pd.Timedelta:
+    """How far past its window a storm is read: far enough for the targets of the last forecasts
+    when another storm of the cluster takes over there, not at all when none does.
+
+    A forecast issued in the last hours of a window has its targets after the end. Within a
+    cluster those hours are measured (they belong to the next storm); after the last storm of a
+    cluster they are not part of the study.
+    """
+    end = pd.Timestamp(storm["window_end_utc"])
+    later = storms[
+        (storms["cluster"] == storm["cluster"])
+        & (storms["disturbance_utc"] > storm["disturbance_utc"])
+        & (storms["disturbance_utc"] <= end + pd.Timedelta(PRE_HOURS, unit="h"))
+    ]
+    # half an hour more, so that the last target pass is complete
+    return pd.Timedelta(lead_max_min + 30.0 if len(later) else 0.0, unit="min")
+
+
 def storm_days(start: pd.Timestamp, end: pd.Timestamp) -> list[pd.Timestamp]:
     first = start.tz_convert("UTC").floor("D")
     last = end.tz_convert("UTC").floor("D")
@@ -346,11 +364,16 @@ def build_storm(
     start, end = storm_window(storm, pre_hours)
     group = int(storm["cluster"])
     days = storm_days(start, end)
-    if files is None:
-        looked_up = [daily_file(cdf_dir, satellite, day) for day in days]
-    else:
-        looked_up = [files.get(day.strftime("%Y%m%d")) for day in days]
-    found = [path for path in looked_up if path is not None]
+    last_read = end + reach_beyond(storm, storms, config.samples.lead_window_min[1])
+
+    def on_disk(day: pd.Timestamp) -> Path | None:
+        if files is None:
+            return daily_file(cdf_dir, satellite, day)
+        return files.get(day.strftime("%Y%m%d"))
+
+    looked_up = {day: on_disk(day) for day in storm_days(start, last_read)}
+    present = [path for path in looked_up.values() if path is not None]
+    found = [looked_up[day] for day in days if looked_up[day] is not None]
 
     def coverage(found: int, magnetic: str, *, cached: bool, **counts: float) -> StormCoverage:
         return StormCoverage(
@@ -375,7 +398,7 @@ def build_storm(
         key = _cache_key(
             config,
             satellite,
-            pd.Timestamp(storm["disturbance_utc"]).isoformat(),
+            f"{pd.Timestamp(storm['disturbance_utc']).isoformat()}/{last_read.isoformat()}",
             reference_stride,
             has_drivers=drivers is not None,
             has_oracle=oracle_drivers is not None,
@@ -388,7 +411,7 @@ def build_storm(
         stored = None
         if cache_file.exists() and passes_file.exists() and not force:
             stored = pd.read_parquet(cache_file)
-        if stored is not None and {p.name for p in found} <= set(stored.attrs.get("files", [])):
+        if stored is not None and {p.name for p in present} <= set(stored.attrs.get("files", [])):
             design, meta = stored, stored.attrs
             # The catalogue may have been renumbered since; the passes follow the storm.
             passes = pd.read_parquet(passes_file).assign(storm_row=storm_row, group=group)
@@ -412,9 +435,9 @@ def build_storm(
     if not found:
         return StormBuild(nothing, nothing, coverage(0, "none", cached=False))
     track, band_latitude, mlt, magnetic = load_storm_track(
-        found,
+        present,
         start - pd.Timedelta(6, unit="h"),
-        end,
+        last_read,
         reference_model=reference_model,
         reference_stride=reference_stride,
         magnetic=extra.magnetic,
@@ -467,8 +490,13 @@ def build_storm(
         inputs_polar=config.samples.inputs_polar,
         keep_outside_storms=True,
     )
-    design = design[design["group"] == group]  # t0 inside this storm's window only
+    # A forecast time belongs to the one storm whose window holds it. The hours read before this
+    # window can lie in the window of the storm before, and that storm builds them itself. Until
+    # version 5 the samples of the last hours before a second storm of a cluster counted twice
+    # (471 of the pilot's 20525 rows).
     # ``assign_storms`` numbers rows by position; everything else uses the catalogue's own label.
+    position = int(np.flatnonzero(storms.index == storm.name)[0])
+    design = design[design["info_storm_row"] == position]
     design = design.assign(info_storm_row=float(storm_row)).reset_index(drop=True)
     design.attrs.update(
         {
@@ -480,7 +508,7 @@ def build_storm(
             "magnetic": magnetic,
             "reference_model": reference_model.label,
             "reference_stride": reference_stride,
-            "files": [path.name for path in found],
+            "files": [path.name for path in present],
         }
     )
     if cache_file is not None and passes_file is not None:
@@ -664,6 +692,7 @@ __all__ = [
     "cluster_prestorm_level",
     "daily_file",
     "daily_files",
+    "reach_beyond",
     "load_storm_track",
     "storm_days",
     "storm_window",

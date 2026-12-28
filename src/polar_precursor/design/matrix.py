@@ -24,7 +24,7 @@ DriverFunction = Callable[[pd.Timestamp], Mapping[str, float]]
 #: 2: sector-aware low lags; 3: mid_after (second B3t definition); 4: matched mid-latitude lags
 #: (``mid_north_lag*``, ``mid_south_lag*``) and the pre-storm level (``base_*``); 5: forecasts of
 #: published models (``emp_*``), further layers (``aur_*``, ``heat_*``) and facts (``info_*``).
-DESIGN_VERSION = 5
+DESIGN_VERSION = 6
 
 #: Storm classes from the weakest up (space_environment.physics.storm_intensity).
 INTENSITY_ORDER: tuple[str, ...] = ("weak", "moderate", "strong", "severe", "extreme")

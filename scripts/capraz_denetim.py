@@ -35,9 +35,10 @@ from polar_precursor.statistics.nested import storm_t_test
 
 RESAMPLES = 10_000
 SEED = 20270412
-#: İki bağımsız 10 000'lik çekimin %2,5'lik uçları arasındaki farkın standart hatası, normal bir
-#: dağılımda aralık genişliğinin yaklaşık %1'i kadardır; dört katına kadar fark uyuşma sayılır.
-TOLERANCE_OF_WIDTH = 0.04
+#: n çekimle bulunan %2,5'lik ucun standart hatası, aralık genişliği cinsinden bunun 1/√n katıdır
+#: (normal dağılım: √(0,025·0,975) / (φ(1,96)·3,92)). Dört standart hataya kadar fark uyuşma
+#: sayılır; iki taraf da 10 000 çekerse bu, genişliğin %4'üdür.
+END_ERROR_IN_WIDTHS = 0.68
 
 
 def reduction(pairs: Sequence[tuple[float, float]]) -> float:
@@ -58,8 +59,11 @@ def cross_check(
     lead: pd.DataFrame,
     numbers: dict[str, float],
     decision: pd.DataFrame | None = None,
+    resamples: int = RESAMPLES,
 ) -> tuple[pd.DataFrame, bool]:
+    """``resamples``: koşunun kendi yeniden örnekleme sayısı."""
     rows: list[dict[str, object]] = []
+    end_error = END_ERROR_IN_WIDTHS * math.sqrt(1.0 / resamples + 1.0 / RESAMPLES)
 
     def compared(name: str, ours: float, theirs: float, tolerance: float) -> None:
         rows.append(
@@ -76,7 +80,7 @@ def cross_check(
         interval = bootstrap_confidence_interval(
             reduction, pairs, method="percentile", replicates=RESAMPLES, seed=SEED
         ).interval
-        chance = TOLERANCE_OF_WIDTH * (ours[2] - ours[1]) + 0.0051  # son terim yuvarlama
+        chance = 4.0 * end_error * (ours[2] - ours[1]) + 0.0051  # son terim yuvarlama
         compared(f"{label}azalma (%)", ours[0], 100.0 * reduction(pairs), 0.0051)
         compared(f"{label}aralık altı (%)", ours[1], 100.0 * interval.lower, chance)
         compared(f"{label}aralık üstü (%)", ours[2], 100.0 * interval.upper, chance)
@@ -115,11 +119,13 @@ def main(argv: list[str]) -> int:
         print(__doc__)
         return 2
     folder = Path(argv[0])
+    manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
     table, agree = cross_check(
         pd.read_csv(folder / "per_storm.csv"),
         pd.read_csv(folder / "lead.csv"),
         json.loads((folder / "numbers.json").read_text(encoding="utf-8")),
         pd.read_csv(folder / "decision.csv") if (folder / "decision.csv").exists() else None,
+        int(manifest["config"]["test"]["bootstrap_resamples"]),
     )
     text = "\n".join(
         [

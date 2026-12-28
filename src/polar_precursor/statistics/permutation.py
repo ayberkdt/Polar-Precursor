@@ -146,6 +146,11 @@ class PolarSeries:
                 _, first, inverse = np.unique(times[rows], return_index=True, return_inverse=True)
                 step[rows] = inverse
                 series[sat, position] = block[rows[first]]
+                if not np.array_equal(block[rows], block[rows[first]][inverse], equal_nan=True):
+                    raise ValueError(
+                        f"cluster {clusters[position]}, {names[sat]}: rows of one forecast time "
+                        "carry different polar passes, so the storm has no single polar series."
+                    )
         longest = max(len(part) for part in series.values())
         values = np.full((len(names), len(clusters), longest, len(columns)), np.nan)
         for (sat, position), part in series.items():

@@ -25,12 +25,14 @@ paketini tutar.
   RMSE azalması +6,0 % [+3,3, +9,9], permütasyon p = 0,001; kazanç 105-270 dk
   kutularında (`plans/14_pilot_2001_2005.md`). Statü: keşif, ön kayıt öncesi.
 - Ana analiz, yanındaki bütün karşılaştırmalar ve şekiller yazıldı (28 Aralık 2026); sentetik ham
-  dosyalarla baştan sona denendi, gerçek veride **koşulmadı**. Ön kayıt sürüm 1 onaylı
+  dosyalarla baştan sona, gerçek veride yalnız **keşif** olarak koştu (CHAMP, pilotun kümelerinden 24'ü):
+  M / B3 +%9,3 [+7,0, +11,6], Mc / B3c +%2,9 [+1,2, +4,4]. Ana analiz koşulmadı. Ön kayıt sürüm 1 onaylı
   ([`plans/15`](plans/15_on_kayit_taslagi.md)), sürüm 2 öneri ([`plans/17`](plans/17_on_kayit_surum2_onerisi.md));
   EGU 2027 planı [`plans/16`](plans/16_egu27_plani.md), karşılaştırmalar [`plans/18`](plans/18_genisletilmis_analizler.md).
 - **Pilotun +%6'sına dikkat:** M, kutuptan hiçbir bilgi gelmediğinde de B3'ü geçiyor, çünkü daha çok
-  ölçüm görüyor ve doğrusal tabanı onarıyor. Kontrolü eklendi (B3c → Mc), pilotta henüz koşulmadı
-  (`plans/18`, ilk bölüm).
+  ölçüm görüyor ve doğrusal tabanı onarıyor (`plans/18`, ilk bölüm). Kontrolü eklendi (B3c → Mc);
+  keşifte kazancın üçte bire yakını ona karşı da kalıyor. Pilotun 20 525 satırından 471'i iki kez
+  sayılmıştı, düzeltildi.
 - Henüz yok: danışman onayı, ana analiz, tez metni. Durum ve kararlar: [`plans/00_genel_bakis.md`](plans/00_genel_bakis.md).
 
 ## Yapı

@@ -291,7 +291,9 @@ def nowcast_table(passes: pd.DataFrame, storms: pd.DataFrame) -> pd.DataFrame:
     model is driven wrongly here.
     """
     window = storms.groupby("cluster")[["ap80_first_utc", "ap80_last_utc"]].first()
-    good = passes[passes["complete"].to_numpy(dtype=bool)].reset_index(drop=True)
+    good = passes[passes["complete"].to_numpy(dtype=bool)]
+    # Storms of one cluster overlap by the hours read before and after each window.
+    good = good.drop_duplicates(["satellite", "group", "start_utc"]).reset_index(drop=True)
     mine = window.reindex(good["group"].to_numpy())
     phase = threshold_phase(
         pd.DatetimeIndex(good["mid_utc"]),

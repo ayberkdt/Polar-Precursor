@@ -507,7 +507,14 @@ def twin(
         return 1
     log = Log(paths)
     first = 2003 if years == 1 else 2002  # both satellites flew from 2002 to 2010
-    world = replace(PILOT_LIKE, year=first, years=years, polar_gain=gain, n_storms=storms * years)
+    world = replace(
+        PILOT_LIKE,
+        year=first,
+        years=years,
+        polar_gain=gain,
+        n_storms=storms * years,
+        chained=0.4,
+    )
     config = twin_period(config, first, years)
     if not is_twin(paths):
         log(f"sentetik ham dosyalar yazılıyor: {root}")
@@ -553,7 +560,7 @@ def parse(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--hizli", action="store_true", help="genislet: az yineleme")
     parser.add_argument("--yeniden", action="store_true", help="genislet: biten parçaları da")
     parser.add_argument("--sinyal", type=float, default=0.25, help="ikiz: kutuptan aktarılan pay")
-    parser.add_argument("--firtina", type=int, default=28, help="ikiz: yılda kaç fırtına")
+    parser.add_argument("--firtina", type=int, default=40, help="ikiz: yılda kaç fırtına")
     parser.add_argument("--yil", type=int, default=1, help="ikiz: kaç yıl (5: gerçek boyut)")
     return parser.parse_args(argv)
 

@@ -1,6 +1,6 @@
 # 18 — Karşılaştırmalar ve dayanıklılık analizleri
 
-28 Aralık 2026. Ana analizin (`17`) yanında koşulan her şey burada. Hepsi **ikincil**: karar kuralına girmez, makalede ve posterde "ikincil" ya da "keşif" diye yazılır. Buradaki sayıların tamamı sentetik; gerçek fırtınada hiçbiri koşulmadı.
+28 Aralık 2026. Ana analizin (`17`) yanında koşulan her şey burada. Hepsi **ikincil**: karar kuralına girmez, makalede ve posterde "ikincil" ya da "keşif" diye yazılır. Buradaki sayılar, yanında "keşif" yazanlar dışında sentetik. Keşif: CHAMP, pilotun gördüğü kümelerden 24'ü, 28 Aralık.
 
 ## Önce şunu bil: M'nin B3'ü geçmesi kutup bilgisi demek değil
 
@@ -30,7 +30,7 @@ Bu yüzden:
 
 1. Merdivene **B3c** eklendi: B3 + M'nin sekiz kutup geçişinin hemen önündeki sekiz orta enlem parçası + dört sürücünün eğrilebilen terimleri (3 ve 6 saatlik Em hafızası, son üç saatin ap30'u, son Dst; 16 sütun, sabitleri önceden belli). **Mc** = B3c + kutup. Kontrol, M'nin kutup olmayan her üstünlüğünü alıyor.
 2. `17`'de H1b artık Mc'nin B3c'yi geçmesini istiyor.
-3. Pilotun +%6,0'ı bu kontrole karşı ölçülmedi. Sahte kazançların hepsinden büyük ve payı 0,25 olan dünyalarınkine yakın, yani içinde gerçek bir katkı olabilir; ama ölçülene kadar "kutup bilgisi" diye anlatma.
+3. **Keşifte** M, B3'ü +%9,3 [+7,0, +11,6] geçiyor; Mc, B3c'yi +%2,9 [+1,2, +4,4]. İkincisi sıfır dünyalarının hepsinden büyük ama %3 eşiğinin hemen altında: kurala göre karar verilemedi. Kazancın üçte ikisi kutba özgü değil, üçte biri bu kontrole dayanıyor.
 4. Gerçek veride ucuz bir denetim daha var: `latency.csv` içinde "polar passes only" satırının 24 saatlik ucu. Bir gün önceki kutup geçişi hâlâ kazandırıyorsa, o pay fırtınanın zamanlamasından gelmiyor.
 
 Terim sayısı bilerek az. Bütün sürücülerden 86 terim üretilince zayıf fırtınalı bir dünyada kontrolün hatası 12,7'den 13,5'e çıkıyor ve kutup bloğu +%8,5 [−0,0, +19,2] kazandırıyor görünüyor; 16 terimle hata 12,4, kazanç +%1,3 [−0,7, +3,0] (`kanit/terim_sayisi_2026-12-28.py`).

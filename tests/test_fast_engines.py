@@ -42,7 +42,9 @@ def design() -> pd.DataFrame:
     table = table[~((table["satellite"] == "GRACE-A") & (table["group"] % 4 == 0))]
     table = table.reset_index(drop=True)
     rng = np.random.default_rng(0)
-    table.loc[rng.random(len(table)) < 0.05, "polar_north_lag2"] = np.nan
+    issue = table.groupby(["satellite", "group", "t0_utc"]).ngroup().to_numpy()
+    lost = rng.random(issue.max() + 1) < 0.05  # a missing pass is missing at every lead time
+    table.loc[lost[issue], "polar_north_lag2"] = np.nan
     table["low_lag4"] = 1.0  # a constant column has no scale
     return table
 
@@ -64,6 +66,13 @@ def test_both_cross_validations_give_the_same_forecasts(design, models):
         np.testing.assert_allclose(again[name], losses[name], rtol=1e-8)
     assert list(again["n_samples"]) == list(losses["n_samples"])
     assert assert_engines_agree(design, slow, losses, specs, config) < 1e-8
+
+
+def test_a_forecast_time_with_two_polar_histories_is_refused(design):
+    """The mark of a storm read twice: the same forecast, once with a shorter history."""
+    again = design.head(1).assign(polar_north_lag1=np.nan)
+    with pytest.raises(ValueError, match="rows of one forecast time"):
+        PolarSeries.of(pd.concat([design, again], ignore_index=True))
 
 
 def test_a_disagreement_is_not_passed_over(design):

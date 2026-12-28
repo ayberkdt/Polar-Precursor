@@ -58,6 +58,9 @@ class TwinConfig:
     year: int = 2003  # the first one
     years: int = 1
     n_storms: int = 28
+    #: Share of storms that follow within hours of the one before and join its cluster. In the
+    #: list of Richardson and Cane 148 ejecta of 2001-2005 form 74 clusters.
+    chained: float = 0.0
     polar_gain: float = 0.25
     storm_scale: float = 1.0  # field of the ejecta; smaller: more moderate storms
     response_scale: float = 1.0  # how strongly density answers the merging field
@@ -178,6 +181,8 @@ def _storm_times(config: TwinConfig, rng: np.random.Generator) -> pd.DataFrame:
         begin = first + pd.Timedelta(k * spacing + rng.uniform(0.0, 0.2 * spacing), unit="D")
         if k == 1:  # one pair close enough to be merged into a cluster
             begin = previous_end + pd.Timedelta(30, unit="h")
+        elif k > 1 and config.chained > 0.0 and rng.random() < config.chained:
+            begin = previous_end + pd.Timedelta(float(rng.uniform(3.0, 20.0)), unit="h")
         begin = begin.floor("min")
         start = begin + pd.Timedelta(int(rng.integers(360, 840)), unit="m")
         end = start + pd.Timedelta(int(rng.integers(1080, 1980)), unit="m")

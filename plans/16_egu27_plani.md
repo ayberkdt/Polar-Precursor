@@ -61,7 +61,7 @@ Veri D: diskindeki bilgisayarda; koşular orada yapılacak. Süreler makine sür
 
 ## Kod
 
-Hepsi yazıldı ve sentetik ham dosyalarla baştan sona koşuldu (dal `egu27-ana-analiz`). Gerçek veriyle yalnız 29 Ekim 2003 CHAMP günü denendi.
+Hepsi yazıldı (dal `egu27-ana-analiz`); sentetik ham dosyalarla baştan sona, gerçek dosyalarla pilotun gördüğü kümelerde keşif olarak koşuldu (CHAMP 2001-2005).
 
 | Dosya | İş |
 | --- | --- |
@@ -74,7 +74,7 @@ Hepsi yazıldı ve sentetik ham dosyalarla baştan sona koşuldu (dal `egu27-ana
 | `paper/` | Makale iskeleti ve sunum planı; cümleler sende |
 | `claims/`, `tests/test_ykn_claims.py` | On bir işlev için YKN iddiaları (`ykn test`) |
 
-**Denetim (28 Aralık).** Python 3.10 ve 3.12'de ruff, mypy, katman denetimi ve testler temiz; ham dosyadan şekle zincir testi ve YKN'nin on üç iddiası da geçiyor. Uncertis iki sentetik provanın bütün sayılarını doğruladı. Pilot betiği eski ve yeni kodla, aynı sentetik dosyalarda aynı sonucu veriyor. `hepsi`, 2001-2015'in tamamını taklit eden sentetik dosyalarla ve gerçek apexpy ile 14 dakikada bitti (`kanit/tam_donem_provasi_cikti_2026-12-28.txt`). Koşulmayanlar: gerçek fırtınalar, indirmeler, Windows, DTM2020.
+**Denetim (28 Aralık).** Python 3.10 ve 3.12'de ruff, mypy, katman denetimi ve testler temiz; ham dosyadan şekle zincir testi ve YKN'nin on üç iddiası da geçiyor. Uncertis iki sentetik provanın bütün sayılarını doğruladı. Pilot betiği eski ve yeni kodla, aynı sentetik dosyalarda aynı sonucu veriyor. `hepsi`, 2001-2015'in tamamını taklit eden sentetik dosyalarla ve gerçek apexpy ile 14 dakikada bitti (`kanit/tam_donem_provasi_cikti_2026-12-28.txt`). Koşulmayanlar: ana analiz, GRACE-A ve 2006-2015, indirmeler, Windows, DTM2020.
 
 **Düzeltme.** Bu planın ilk sürümü "doğrusal modelin eksiği sahte kutup kazancı üretmedi, en çok +%0,11" diyordu. O deneme fazla basitti: kutup ve ekvator aynı biçimde, aynı anda yanıt veriyordu. Ham dosyalardan kurulan sentetik yılda sahte kazanç var; sayılar `18`'in başında.
 

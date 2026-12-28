@@ -28,7 +28,9 @@ for package in ("pymsis", "cdflib", "pyarrow", "openpyxl", "h5py", "matplotlib")
     pytest.importorskip(package)
 pytestmark = pytest.mark.chain
 ROOT = Path(__file__).resolve().parents[1]
-WORLD = TwinConfig(n_storms=11, polar_gain=0.6, cadence_s=60, seed=7, l1_gap_share=0.3)
+WORLD = TwinConfig(
+    n_storms=16, chained=0.35, polar_gain=0.6, cadence_s=60, seed=7, l1_gap_share=0.3
+)
 
 
 @pytest.fixture(scope="module")
@@ -78,6 +80,11 @@ def test_prepared_tables_hold_every_layer(paths, config, script):
     for prefix in ("drv_", "aur_", "heat_", "emp_known_", "emp_oracle_", "info_", "polar_"):
         columns = [c for c in design.columns if c.startswith(prefix)]
         assert columns and design[columns].notna().any().all(), prefix
+    # storms that follow each other within hours share a cluster and no forecast time
+    rows = design.drop_duplicates("info_storm_row").groupby("group").size()
+    assert rows.max() >= 2
+    once = ["satellite", "group", "t0_utc", "info_target_segment", "target_mid_utc"]
+    assert not design.duplicated([c for c in once if c != "info_target_segment"]).any()
     # one storm lost its solar wind; the indices of the ground stayed
     assert design["drv_em_mv_m"].isna().any() and design["drv_dst_latest_hour_nt"].notna().all()
     # a second build reads the caches and changes nothing

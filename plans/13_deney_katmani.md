@@ -10,6 +10,8 @@ Yeni bir üst paket: `src/polar_precursor/`. Gerekçe: deney kodu Sidera'ya taş
 
 ## Yapı ve katmanlar
 
+Aşağısı 6 Ekim'deki yapıdır. 28 Aralık'ta eklenenler (hızlı çapraz doğrulama, bütün fırtına permütasyonu, tam kontrol B3c, gecikmeli geçmiş, ikincil analizler, şekiller, sentetik ham veri) README'nin paket tablosunda ve `18`'de.
+
 ```
 polar_precursor/
   config.py          ExperimentConfig: ön kayıt düğmeleri; configs/*.toml okuyucu; SHA-256 özet
@@ -94,7 +96,7 @@ Eksik olan: B3t'nin iki tanımıyla sonuç (bugün tek tanım: aynı geçişin o
 
 ## Fırtına penceresi veri seti kurucu (6 Eki 2026 akşam)
 
-`experiment/dataset.py`: her katalog satırı için `[rahatsızlık − 6 sa, pencere sonu]` aralığını kapsayan günlük CDF'ler bulunur (`daily_file`, sürüm eki en yüksek olan; GRACE adları plan 01'den, diskte doğrulanmadı), tek iz olarak birleştirilir, QD (apexpy varsa; yoksa coğrafi, kapsam satırında yazar), referans (adım 6), parçalar, örnekler, tasarım; yalnız t0'ı fırtına penceresinde olan satırlar kalır (`group == küme`). Fırtına başına parquet önbelleği (anahtar: yapılandırma özeti + uydu + satır + adım). `build_dataset` tüm fırtınaları birleştirir ve **kapsam tablosu** üretir (gün gereken/bulunan, kayıt, geçerli oran, parça, örnek, satır). 29 Eki 2003 gününde test: 2 gün gerekli 1 bulundu, 8640 kayıt, 98 tasarım satırı; önbellekten ikinci okuma birebir aynı (`tests/test_pp_dataset.py`, `requires_data`).
+`experiment/dataset.py`: her katalog satırı için `[rahatsızlık − 6 sa, pencere sonu]` aralığını kapsayan günlük CDF'ler bulunur (`daily_file`, sürüm eki en yüksek olan; GRACE adları plan 01'den, diskte doğrulanmadı), tek iz olarak birleştirilir, QD (apexpy varsa; yoksa coğrafi, kapsam satırında yazar), referans (adım 6), parçalar, örnekler, tasarım; yalnız t0'ı fırtına penceresinde olan satırlar kalır (`group == küme`). Fırtına başına parquet önbelleği (anahtar: yapılandırma özeti, uydu, fırtınanın başlangıcı, adım, eklenen katmanlar, sürücü ve indeks değerlerinin özeti); sonradan inen bir gün varsa fırtına yeniden kurulur. `build_dataset` tüm fırtınaları birleştirir ve **kapsam tablosu** üretir (gün gereken/bulunan, kayıt, geçerli oran, parça, örnek, satır). 29 Eki 2003 gününde test: 2 gün gerekli 1 bulundu, 8640 kayıt, 98 tasarım satırı; önbellekten ikinci okuma birebir aynı (`tests/test_pp_dataset.py`, `requires_data`).
 
 ## Test ve kapı durumu (6 Eki 2026)
 
@@ -110,6 +112,6 @@ Eksik olan: B3t'nin iki tanımıyla sonuç (bugün tek tanım: aynı geçişin o
 | 4 | Ön kayıt belgesi → `configs/pilot.toml` güncellemesi, 9. madde pilottan sonra | `07` |
 | 3a | ~~B3t ikinci tanımı~~ 6 Eki gece: `input_mid_after_segment` (kutup geçişinden sonraki ilk orta enlem parçası, hedeften önce biter; `passes._mid_after`), tasarımda `mid_after` + `mid_after_lead_h`, merdivende `B3t2`, ikincil çiftlerde B3t2→M; `DESIGN_VERSION = 3`; sızıntı denetimi bu girdiyi t0 kuralından muaf tutar ama hedef başlangıcıyla sınırlar | ön kayıt madde 15 |
 | 3b | Pilot koşusu artık tek komutluk: `build_dataset` → `run_experiment` → `gate_report`; eksik olan veri | `01` |
-| 5 | Gradient boosting basamağı (ana plan "Model sınıfı" 2); bugün yalnız ridge | — |
-| 6 | Diebold-Mariano / Clark-West ikincil testleri; koşullu karşılıklı bilgi eki (isteğe bağlı) | — |
-| 7 | Permütasyonda alfa yeniden ayarı (bugün sabit); maliyet 5× | — |
+| 5 | ~~Gradient boosting basamağı~~ 28 Ara: `models/boosting.py`, `validation/flexible.py`; kayıtlı katlarla, ikincil (`18`) | — |
+| 6 | ~~Diebold-Mariano / Clark-West ikincil testleri~~ 28 Ara: `statistics/nested.py`; koşullu karşılıklı bilgi yapılmadı | — |
+| 7 | ~~Permütasyonda alfa yeniden ayarı~~ 28 Ara: `genislet` içindeki `nulls` parçası sabit ve yeniden ayarlı cezayı yan yana verir | — |

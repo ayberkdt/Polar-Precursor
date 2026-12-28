@@ -8,8 +8,9 @@ dünya var, ikisinde de M, B3'ü aynı ölçüde geçer:
   yalnız kutup   alçak enleme inen işareti yalnız kutup bandı görür: H1b DOĞRU
   her iki bant   orta enlem bandı aynı işareti aynı gürültüyle görür: H1b YANLIŞ
 Bir kontrol işe yarıyorsa ilkinde kabul, ikincisinde ret vermeli. Kural: nokta tahmini ≥ %3 ve
-%95 alt sınır > 0. Eşlenmiş kontrol (öneri s2): B3m, M'nin kutup geçişlerinin hemen öncesindeki
-sekiz orta enlem parçasını alır; sınanan fark Mm (B3m + kutup) ile B3m arasındadır.
+%95 alt sınır > 0. Eşlenmiş kontrol: B3m, M'nin kutup geçişlerinin hemen öncesindeki sekiz orta
+enlem parçasını alır; sınanan fark Mm (B3m + kutup) ile B3m arasındadır. Tam kontrol (öneri s2):
+B3c = B3m + eğrilebilen sürücü terimleri (buradaki sentetik sürücülerden ikisine uygulanır).
 """
 
 from __future__ import annotations
@@ -22,14 +23,15 @@ import pandas as pd
 
 from polar_precursor.config import CrossValidation, ExperimentConfig, RidgeSettings
 from polar_precursor.design.ladder import ladder
+from polar_precursor.experiment.pipeline import with_needed_terms
 from polar_precursor.metrics import per_storm_losses
 from polar_precursor.statistics import cluster_bootstrap
 from polar_precursor.synthetic import DenseConfig, dense_design
-from polar_precursor.validation import cross_validate
+from polar_precursor.validation.moments import fast_cross_validate
 
 CONFIG = ExperimentConfig(
     name="control",
-    ladder=("B3", "B3t", "B3t2", "B3m", "M", "Mm"),
+    ladder=("B3", "B3t", "B3t2", "B3m", "B3c", "M", "Mm", "Mc"),
     cv=CrossValidation(outer_folds=5, inner_folds=3),
     ridge=RidgeSettings(alphas=(0.1, 10.0, 1000.0)),
 )
@@ -41,7 +43,8 @@ PAIRS = {
     "H1: M, B3'e karşı": ("B3", "M"),
     "s1: M, B3t'ye karşı (1 değer)": ("B3t", "M"),
     "s1: M, B3t2'ye karşı (1 değer)": ("B3t2", "M"),
-    "s2: Mm, B3m'ye karşı (8 değer)": ("B3m", "Mm"),
+    "Mm, B3m'ye karşı (8 değer)": ("B3m", "Mm"),
+    "s2: Mc, B3c'ye karşı (tam)": ("B3c", "Mc"),
 }
 
 
@@ -52,8 +55,8 @@ def main(argv: list[str]) -> int:
     for label, world in WORLDS.items():
         rows = []
         for seed in range(repeats):
-            design = dense_design(world, seed=seed)
-            cv = cross_validate(design, ladder(CONFIG.ladder), CONFIG)
+            design = with_needed_terms(dense_design(world, seed=seed), CONFIG.ladder)
+            cv = fast_cross_validate(design, ladder(CONFIG.ladder), CONFIG)
             losses = per_storm_losses(design, cv.predictions)
             row = {}
             for name, (reference, candidate) in PAIRS.items():

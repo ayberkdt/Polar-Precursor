@@ -5,6 +5,9 @@
   "implementations": [
     {
       "symbol": "polar_precursor.statistics.permutation.permutation_test"
+    },
+    {
+      "symbol": "polar_precursor.statistics.exchange.StormExchange.losses"
     }
   ],
   "citations": [],
@@ -28,7 +31,7 @@
   "required_claims": [
     {
       "claim_id": "polar_precursor.statistics.permutation.permutation_test#refit",
-      "proposition": "the fast refit gives the losses of cross-validation on the exchanged design, within 1e-7 (relative)",
+      "proposition": "the losses of an exchange, taken from stored sums, are those of cross-validation on the exchanged design, within 1e-7 (relative)",
       "scope": {
         "satellites": {
           "points": [

@@ -1,22 +1,19 @@
-<!-- Üreten: PYTHONPATH=src python scripts/ana_analiz.py prova --tam; ardından scripts/capraz_denetim.py.
-     Sentetik fırtınalar: sayılar bulgu değildir, zincirin çalıştığını gösterir. -->
-
 # REHEARSAL on synthetic storms: these numbers are not findings
 
-Configuration `main` (digest `99e4cadc63ec`), 111 storm clusters, 101160 samples, separate model per satellite.
+Configuration `main` (digest `ffa991affad0`), 111 storm clusters, 101160 samples, separate model per satellite.
 
 ## Decision (pre-registration, section C)
 
-H1 and H1b supported: polar passes carry information that is specific to the polar cap, beyond the mid-latitude control.
+H1 and H1b supported: polar passes carry information that neither as many mid-latitude passes nor drivers with a nonlinear answer have.
 
 | hypothesis | comparison | n_storms | relative_rmse_reduction | ci_low | ci_high | p_permutation | failed | outcome |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | H1 | M vs B3 | 111 | 0.0540 | 0.0478 | 0.0600 | 0.0010 | none | supported |
-| H1b | Mm vs B3m | 111 | 0.0537 | 0.0475 | 0.0596 | 0.0010 | none | supported |
+| H1b | Mc vs B3c | 111 | 0.0542 | 0.0480 | 0.0602 | 0.0010 | none | supported |
 
 M vs B3: relative RMSE reduction +5.40% [+4.78%, +6.00%] (95% cluster bootstrap, 10000 resamples, seed 20270207, G = 111); storms improved 94%, bootstrap p 0.0001; permutation (one-sided, 1000 resamples, seed 20270207, whole storms exchanged): observed +5.40%, null mean -0.03% (SD 0.05%), p = 0.0010; clusters without an exchange partner: 1
 
-Mm vs B3m: permutation (one-sided, 1000 resamples, seed 20270207, whole storms exchanged): observed +5.37%, null mean -0.03% (SD 0.05%), p = 0.0010; clusters without an exchange partner: 1
+Mc vs B3c: permutation (one-sided, 1000 resamples, seed 20270207, whole storms exchanged): observed +5.42%, null mean -0.03% (SD 0.05%), p = 0.0010; clusters without an exchange partner: 1
 
 ## Pool, rule by rule
 
@@ -66,6 +63,15 @@ Rows and clusters at other driver-coverage thresholds:
 
 H2 (gain highest in the 105-195 min bins): yes (descriptive).
 
+The same over the control of H1b:
+
+| reference | candidate | lead_bin | n_storms | relative_rmse_reduction | ci_low | ci_high | mean_loss_difference | fraction_storms_improved | p_raw | p_holm | significant_holm |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| B3c | Mc | 105-150 | 111 | 0.0733 | 0.0666 | 0.0798 | 0.0028 | 0.9640 | 0.0001 | 0.0004 | True |
+| B3c | Mc | 150-195 | 111 | 0.0485 | 0.0420 | 0.0548 | 0.0020 | 0.9009 | 0.0001 | 0.0004 | True |
+| B3c | Mc | 195-240 | 111 | 0.0321 | 0.0256 | 0.0384 | 0.0015 | 0.8018 | 0.0001 | 0.0004 | True |
+| B3c | Mc | 60-105 | 111 | 0.0701 | 0.0627 | 0.0773 | 0.0023 | 0.9459 | 0.0001 | 0.0004 | True |
+
 ## Ladder and controls (secondary)
 
 | reference | candidate | label | subset | n_storms | relative_rmse_reduction | ci_low | ci_high | mean_loss_difference | fraction_storms_improved | p_one_sided |
@@ -77,6 +83,7 @@ H2 (gain highest in the 105-195 min bins): yes (descriptive).
 | B3k | M | control: polar vs oracle drivers | all | 111 | 0.0491 | 0.0428 | 0.0552 | 0.0019 | 0.9279 | 0.0001 |
 | B3m | M | control: polar block vs as many mid-latitude values | all | 111 | 0.0547 | 0.0484 | 0.0606 | 0.0022 | 0.9369 | 0.0001 |
 | B3m | Mm | control: polar block on top of the mid-latitude values | all | 111 | 0.0537 | 0.0475 | 0.0596 | 0.0021 | 0.9369 | 0.0001 |
+| B3c | Mc | control: polar block on top of mid-latitude values and nonlinear drivers (H1b) | all | 111 | 0.0542 | 0.0480 | 0.0602 | 0.0021 | 0.9369 | 0.0001 |
 | Db | B3 | H4 with a fair opponent: drivers that know the pre-storm level | all | 111 | 0.0872 | 0.0603 | 0.1131 | 0.0041 | 0.6306 | 0.0001 |
 | B1 | B2 | ladder: autoregression over persistence | all | 111 | 0.0887 | 0.0826 | 0.0946 | 0.0050 | 0.9910 | 0.0001 |
 | B2 | B3 | ladder: drivers over own history | all | 111 | 0.0838 | 0.0678 | 0.1005 | 0.0039 | 0.9099 | 0.0001 |
@@ -93,8 +100,10 @@ H2 (gain highest in the 105-195 min bins): yes (descriptive).
 | B3t | 101160.0000 | 0.0001 | 0.1440 | 0.1440 | 0.8782 | 0.2972 | -0.0027 |
 | B3t2 | 101160.0000 | 0.0000 | 0.1440 | 0.1440 | 0.8782 | 0.2972 | -0.0026 |
 | B3m | 101160.0000 | 0.0000 | 0.1439 | 0.1439 | 0.8782 | 0.2974 | -0.0024 |
+| B3c | 101160.0000 | 0.0000 | 0.1433 | 0.1433 | 0.8793 | 0.3032 | 0.0059 |
 | M | 101160.0000 | 0.0002 | 0.1358 | 0.1358 | 0.8924 | 0.3746 | 0.1078 |
 | Mm | 101160.0000 | 0.0002 | 0.1360 | 0.1360 | 0.8920 | 0.3727 | 0.1051 |
+| Mc | 101160.0000 | 0.0002 | 0.1354 | 0.1354 | 0.8931 | 0.3787 | 0.1137 |
 
 ## Gain against storm strength (H3, two-sided, secondary)
 
@@ -103,22 +112,5 @@ H2 (gain highest in the 105-195 min bins): yes (descriptive).
 | relative gain of the storm | 111 | 0.1056 | 0.2757 |
 | difference of squared errors | 111 | 0.1254 | 0.1924 |
 
+B3 and M were fitted twice, by two separate implementations: same penalties, forecasts equal to 2e-13.
 Leaving out any one storm moves the gain between +5.33% (without cluster 67, extreme) and +5.47% (without cluster 123, strong).
-
-# Çapraz denetim: prova_20261228_1529
-
-Uncertis ile 10000 yeniden örnekleme, tohum 20270412.
-
-| sayı | polar_precursor | uncertis | sonuç |
-| --- | --- | --- | --- |
-| azalma (%) | 5.4000 | 5.4007 | uyuşuyor |
-| aralık altı (%) | 4.7800 | 4.7806 | uyuşuyor |
-| aralık üstü (%) | 6.0000 | 6.0223 | uyuşuyor |
-| Holm p, 105-150 dk | 0.0004 | 0.0004 | uyuşuyor |
-| Holm p, 150-195 dk | 0.0004 | 0.0004 | uyuşuyor |
-| Holm p, 195-240 dk | 0.0004 | 0.0004 | uyuşuyor |
-| Holm p, 60-105 dk | 0.0004 | 0.0004 | uyuşuyor |
-| Wilcoxon p (tek yönlü) |  | 0.0000 | ek bilgi |
-| işaret testi p (tek yönlü) |  | 0.0000 | ek bilgi |
-
-İki uygulama uyuşuyor.

@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.3",
+  "method_id": "polar_precursor.validation.moments.moment_cross_validate",
+  "summary": "Storm losses of the ridge ladder from sums of products, without going back to the rows.",
+  "implementations": [
+    {
+      "symbol": "polar_precursor.validation.moments.moment_cross_validate"
+    }
+  ],
+  "citations": [],
+  "conditions": [
+    {
+      "id": "A.rows_agree",
+      "kind": "analytic",
+      "description": "The rows of a storm enter ridge regression only through sums of products; gaps are filled with the training mean, which three such sums reproduce.",
+      "checker": null
+    }
+  ],
+  "limitations": [
+    "Losses are differences of large sums: a model whose error is below about 1e-7 of the target's spread is not resolved."
+  ],
+  "required_claims": [
+    {
+      "claim_id": "polar_precursor.validation.moments.moment_cross_validate#rows",
+      "proposition": "the storm losses are those of the row-wise cross-validation within 1e-8 (relative), with gaps in the inputs and one satellite missing in some storms",
+      "scope": {
+        "satellite_models": {
+          "set": [
+            "separate",
+            "pooled"
+          ]
+        }
+      },
+      "requirement": {
+        "kind": "code_test"
+      }
+    }
+  ]
+}

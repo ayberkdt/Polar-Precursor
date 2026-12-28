@@ -1,0 +1,161 @@
+Tam dönem provası, 28 Aralık 2026. SENTETİK DOSYALAR: buradaki hiçbir sayı bulgu değildir.
+
+polar_precursor.twin ile 2001-2015 için 15 yıllık ham dosya yazıldı (PILOT_LIKE, 150 fırtına, kutup payı
+0,25, yoğunluk 30 s aralıklı), 4 Eylül 2010'dan sonraki CHAMP ve Ağustos 2002'den önceki GRACE-A günleri
+silindi, üç GRACE-A günü saklandı, sentetik işareti kaldırıldı. Yani klasör, gerçek verinin duracağı gibi.
+Pilot, depodaki 8eeaa52 sürümünün kendi pilot_kos.py betiğiyle koşuldu (2001-2005, 25 küme):
+M / B3 +8,49 [+5,78, +11,26]. Koordinatlar gerçek apexpy 2.1.1 ile. Linux, Python 3.12, tek çekirdek.
+
+=== 1. ana_analiz.py durum, Dst yalnız 2001-2005 için varken
+zorunlu girdiler: 1 eksik
+  - data Dst lacks 87648 hours (2006-01-01 to 2015-12-31). Download them with scripts/indir_dst.py 2006 2015.
+
+=== 2. ana_analiz.py hepsi --pilot ..., Dst tamamlandıktan sonra, sıfırdan
+
+[      0 s] hepsi: yapılandırma main ffa991affad0
+Python 3.12.3; numpy 2.5.3, pandas 2.3.3, pymsis 0.13.0, apexpy 2.1.1, cdflib 1.3.14, pyarrow 27.0.0, scikit-learn 1.10.0, h5py 3.16.0
+kök: <kök>
+yapılandırma: main ffa991affad0; doğrulayıcı koşu şimdi yapılamaz: HEAD does not carry the tag 'on-kayit-v2'. The confirmatory run stands on the registered code: tag it first, or try the chain with 'prova'.
+
+zorunlu girdiler: tam
+
+isteğe bağlı girdiler (yoksa o karşılaştırma atlanır):
+  var  JB2008 (raw/set)
+  var  W05 heating (raw/heating)
+  yok  DTM2020 (package swami)
+  var  gradient boosting (package scikit-learn)
+
+hazırlanmış veri: yok (hazirla)
+[     63 s] catalogue: 150 ICMEs, 149 clusters
+[     63 s] CHAMP: 350 of 364 storm days on disk; absent: 2004 (1), 2005 (1), 2006 (1), 2010 (11). scripts/indir_champ_pencereleri.py 2004 2010 --satellite CHAMP fetches them; a day without a product stays absent
+[     63 s] GRACE-A: 478 of 508 storm days on disk; absent: 2002 (24), 2006 (1), 2007 (1), 2011 (1), 2012 (3). scripts/indir_champ_pencereleri.py 2002 2012 --satellite GRACE-A fetches them; a day without a product stays absent
+[     90 s] CHAMP 2001-2002: 20 storms
+[    118 s]   20/20 storms, last 2002-12-08
+[    118 s] GRACE-A 2001-2002: 10 storms
+[    147 s] CHAMP 2003-2004: 20 storms
+[    175 s]   20/20 storms, last 2004-12-07
+[    175 s] GRACE-A 2003-2004: 20 storms
+[    204 s]   20/20 storms, last 2004-12-07
+[    228 s] CHAMP 2005-2006: 19 storms
+[    255 s]   19/19 storms, last 2006-12-07
+[    256 s] GRACE-A 2005-2006: 19 storms
+[    284 s]   19/19 storms, last 2006-12-07
+[    310 s] CHAMP 2007-2008: 18 storms
+[    340 s]   18/18 storms, last 2008-10-26
+[    340 s] GRACE-A 2007-2008: 18 storms
+[    367 s]   18/18 storms, last 2008-10-26
+[    391 s] CHAMP 2009-2010: 20 storms
+[    417 s]   20/20 storms, last 2010-11-27
+[    417 s] GRACE-A 2009-2010: 20 storms
+[    449 s]   20/20 storms, last 2010-11-27
+[    485 s] GRACE-A 2011-2012: 20 storms
+[    513 s]   20/20 storms, last 2012-11-23
+[    539 s] GRACE-A 2013-2014: 19 storms
+[    567 s]   19/19 storms, last 2014-12-27
+[    582 s] GRACE-A 2015-2015: 9 storms
+[    595 s]   9/9 storms, last 2015-11-25
+[    595 s] hazır: <kök>/results/ana
+# Birincil havuz, 2026-12-28 22:26 (puan hesaplanmadı)
+
+Yapılandırma `main` (ffa991affad0).
+
+| rule | clusters | two_satellites | rows | weak | moderate | strong | severe | extreme |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| all clusters with samples | 144 | 78 | 80950 | 0 | 72 | 47 | 21 | 4 |
+| cluster class at least moderate | 144 | 78 | 80950 | 0 | 72 | 47 | 21 | 4 |
+| from 2001-05-01 to 2015-12-31 | 142 | 78 | 79896 | 0 | 72 | 46 | 20 | 4 |
+| without GRACE-A 2007-2009 | 142 | 50 | 69733 | 0 | 72 | 46 | 20 | 4 |
+| days found at least 70% | 141 | 49 | 69354 | 0 | 72 | 45 | 20 | 4 |
+| L1 drivers in 50% of the last 6 h | 141 | 49 | 66466 | 0 | 72 | 45 | 20 | 4 |
+| at least 100 rows per satellite | 141 | 49 | 66466 | 0 | 72 | 45 | 20 | 4 |
+
+Madde 14 eşiği başka olsaydı (kural 1'den sonraki satırlar):
+
+| min_driver_fraction | rows | share_of_rows | clusters | pairs_below_100_rows |
+| --- | --- | --- | --- | --- |
+| 0.25 | 78391 | 0.97 | 144 | 0 |
+| 0.50 | 77797 | 0.96 | 144 | 0 |
+| 0.75 | 77188 | 0.95 | 144 | 0 |
+| 0.90 | 76801 | 0.95 | 144 | 0 |
+
+[    596 s] keşif: pilotun gördüğü 25 küme
+[    610 s] KEŞİF, doğrulama değil. M vs B3: relative RMSE reduction +11.79% [+7.27%, +16.94%] (95% cluster bootstrap, 10000 resamples, seed 20270207, G = 24); storms improved 88%, bootstrap p 0.0001; permutation (one-sided, 1000 resamples, seed 20270207, whole storms exchanged): observed +11.79%, null mean +0.77% (SD 0.55%), p = 0.0010
+[    610 s] rapor: <kök>/results/kesif_20261228_2227/report.md
+[    702 s] models: done (91.3 s)
+[    703 s] conditions: done (1.6 s)
+[    710 s] latency: done (6.4 s)
+[    710 s] satellites: done (0.0 s)
+[    710 s] travel: done (0.1 s)
+[    710 s] epochs: done (0.2 s)
+[    710 s] orbit: done (0.4 s)
+[    711 s] intervals: done (0.3 s)
+[    781 s] choices: done (70.1 s)
+[    828 s] nulls: done (47.5 s)
+[    830 s] injection: done (2.1 s)
+[    836 s] power: done (5.5 s)
+[    836 s] example: done (0.0 s)
+[    836 s] ikincil rapor: <kök>/results/kesif_20261228_2227/genis/rapor.md
+[    843 s] 14 şekil: <kök>/results/kesif_20261228_2227/sekiller; 13 tablo: <kök>/results/kesif_20261228_2227/makale
+[    843 s] paket: <kök>/results/kesif_20261228_2227_paket.zip (1.9 MB)
+(çıkış 0; 844 s sürdü, 828 s işlemci, en çok bellek 2.02 GB)
+
+=== 3. Aynı komut, hiçbir şey değişmeden
+[      0 s] hepsi: yapılandırma main ffa991affad0
+[      2 s] models: already done
+[      2 s] conditions: already done
+[      2 s] latency: already done
+[      2 s] satellites: already done
+[      2 s] travel: already done
+[      2 s] epochs: already done
+[      2 s] orbit: already done
+[      2 s] intervals: already done
+[      2 s] choices: already done
+[      2 s] nulls: already done
+[      2 s] injection: already done
+[      2 s] power: already done
+[      2 s] example: already done
+[      2 s] ikincil rapor: <kök>/results/kesif_20261228_2227/genis/rapor.md
+[      9 s] 14 şekil: <kök>/results/kesif_20261228_2227/sekiller; 13 tablo: <kök>/results/kesif_20261228_2227/makale
+[      9 s] paket: <kök>/results/kesif_20261228_2227_paket.zip (1.9 MB)
+(çıkış 0; 11 s sürdü, 9 s işlemci, en çok bellek 0.92 GB)
+
+=== 4. Aynı komut (--hizli --agacsiz), saklanan üç gün geri konunca: yalnız o iki fırtına yeniden kuruldu
+[      3 s] CHAMP: 350 of 364 storm days on disk; absent: 2004 (1), 2005 (1), 2006 (1), 2010 (11). scripts/indir_champ_pencereleri.py 2004 2010 --satellite CHAMP fetches them; a day without a product stays absent
+[      3 s] GRACE-A: 481 of 508 storm days on disk; absent: 2002 (24), 2006 (1), 2007 (1), 2011 (1). scripts/indir_champ_pencereleri.py 2002 2011 --satellite GRACE-A fetches them; a day without a product stays absent
+[    215 s] hazır: <kök>/results/ana
+[    226 s] KEŞİF, doğrulama değil. M vs B3: relative RMSE reduction +11.79% [+7.27%, +16.94%] (95% cluster bootstrap, 10000 resamples, seed 20270207, G = 24); storms improved 88%, bootstrap p 0.0001; permutation (one-sided, 1000 resamples, seed 20270207, whole storms exchanged): observed +11.79%, null mean +0.77% (SD 0.55%), p = 0.0010
+[    267 s] paket: <kök>/results/kesif_20261228_2235_paket.zip (1.8 MB)
+(çıkış 0; 268 s sürdü, 261 s işlemci, en çok bellek 1.98 GB)
+
+=== 5. kos, genislet, sekiller: sentetik işareti geri konmuş kökte, bütün kümeler ve iki uydu
+[      0 s] kos: yapılandırma ikiz 2d14e141636b
+[      0 s] kayıtlı sürüm sentetik; pilotun gördüğü küme: 25
+[     75 s] H1 and H1b supported: polar passes carry information that neither as many mid-latitude passes nor drivers with a nonlinear answer have.
+[     75 s] M vs B3: relative RMSE reduction +8.13% [+6.87%, +9.40%] (95% cluster bootstrap, 10000 resamples, seed 20270207, G = 144); storms improved 85%, bootstrap p 0.0001; permutation (one-sided, 1000 resamples, seed 20270207, whole storms exchanged): observed +8.13%, null mean -0.08% (SD 0.08%), p = 0.0010; clusters without an exchange partner: 1
+[     75 s] rapor: <kök>/results/ana_20261228_2237/report.md
+(çıkış 0; 76 s sürdü, 74 s işlemci, en çok bellek 1.33 GB)
+[      0 s] genislet: yapılandırma ikiz 2d14e141636b
+[    336 s] models: done (335.4 s)
+[    346 s] conditions: done (10.0 s)
+[    378 s] latency: done (32.2 s)
+[    381 s] satellites: done (3.1 s)
+[    382 s] travel: done (0.4 s)
+[    383 s] epochs: done (0.8 s)
+[    387 s] orbit: done (4.7 s)
+[    395 s] intervals: done (7.8 s)
+[    691 s] choices: done (296.0 s)
+[    938 s] nulls: done (247.4 s)
+[    949 s] injection: done (10.2 s)
+[    956 s] power: done (7.3 s)
+[    956 s] example: done (0.0 s)
+[    956 s] ikincil rapor: <kök>/results/ana_20261228_2237/genis/rapor.md
+(çıkış 0; 957 s sürdü, 946 s işlemci, en çok bellek 1.25 GB)
+[      0 s] sekiller: yapılandırma ikiz 2d14e141636b
+[      7 s] 15 şekil: <kök>/results/ana_20261228_2237/sekiller; 13 tablo: <kök>/results/ana_20261228_2237/makale
+(çıkış 0; 8 s sürdü, 7 s işlemci, en çok bellek 0.21 GB)
+
+hypothesis,comparison,n_storms,relative_rmse_reduction,ci_low,ci_high,p_permutation,failed,outcome
+H1,M vs B3,144,0.08130398536871364,0.06866224046277407,0.09396645549044395,0.000999000999000999,none,supported
+H1b,Mc vs B3c,144,0.04936418019035582,0.03905776911381614,0.059563420341128236,0.000999000999000999,none,supported
+
+capraz_denetim.py: iki uygulama uyuşuyor.

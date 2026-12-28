@@ -98,6 +98,17 @@ Hiçbiri bir enlemdeki ölçülmüş yoğunlukla başka bir enlemi önceden tahm
 
 Yöntem öncülü: arXiv 2206.13992, manyetosfer-iyonosferde aktarım entropisi (açılmadı; Bz'den indekslere, yoğunluğa değil).
 
+## Model değerlendirme ölçütleri ve gecikme (28 Ara 2026)
+
+| Çalışma | Ne buldu | Bizim için |
+| --- | --- | --- |
+| Wang ve ark. 2026, Space Weather 24(4), doi 10.1029/2025SW004782 `[ÖZET + TU Delft kopyası]` | CCMC modelleri, 2001-2023 arası 151 fırtına. DTM2020 en iyi, ardından JB2008 ve DTM2013; **sürüklenme için ölçüt olarak MSIS yerine DTM2020 ve JB2008'i öneriyor** | "Neden NRLMSIS?" sorusu gelecek. Referansımız yalnız irtifa ve yerel zamanı kaldırıyor; JB2008 ayrıca yarıştırılıyor, DTM2020 isteğe bağlı (`18`). μ, σ ve evre tanımı (ap ≥ 80) buradan alındı |
+| Bruinsma ve Laurens 2024, JSWSC 14, 28, doi 10.1051/swsc/2024027 `[ÖZET]` | 152 fırtına, ap ≥ 80 ile seçilmiş; fırtına öncesiyle sapma giderme | Aynı ölçü |
+| Bruinsma ve ark. 2021, JSWSC 11, 12, doi 10.1051/swsc/2021002 `[ÖZET]` | 13 fırtına, dört evre | Aynı ölçünün ilk sürümü |
+| Constant ve ark. 2026, doi 10.1029/2025EA004914 `[ÖZET]` | Yoğunluk ürünleri ölçümden yaklaşık 45 dk ile 2 gün sonra | `latency` parçasının ekseni |
+
+Skorlar `configs/published_scores.toml` içinde; enlem ve uydu karışımları bizimkinden farklı.
+
 ## Konumlama cümlesi (taslak, tam metin okumalarından sonra kesinleşir)
 
 Fiziksel gecikme iyi belgelenmiş (ekvatora ortalama 3 saat, aşırı fırtınada 1,5 saat). Makine öğrenmesi modelleri ya ölçülmüş yoğunluğu hiç kullanmıyor ya da uydunun tüm geçmişini enlem ayırmadan kullanıyor. Açık kalan soru: yüksek enlem ölçümünün, sürücüler ve alçak enlem geçmişi bilinirken, kattığı ek tahmin değeri.

@@ -18,8 +18,21 @@ Bir koşu klasörünün içeriği:
 | `primary.txt` | `ExperimentResult.primary_line` | tek satır: göreli RMSE azalması, %95 aralık, permütasyon p, G |
 
 `scripts/ana_analiz.py` koşuları (`ana_*`, `kesif_*`, `prova_*`) ayrıca `numbers.json` (metne girebilecek
-sayılar), `pool.csv`, `pairs.csv`, `lead.csv`, `satellites.csv`, `subsets.csv`, `severity.csv` ve
-`null.csv` yazar; `prova_*` sentetiktir ve bulgu değildir.
+sayılar), `decision.csv` (kayıtlı karşılaştırmalar ve karar), `pool.csv`, `pairs.csv`, `lead.csv`,
+`satellites.csv`, `subsets.csv`, `severity.csv` ve `null.csv` yazar; `prova_*` ve `ikiz/` sentetiktir
+ve bulgu değildir. `ana_*` ve `kesif_*` kendi geçişlerini (`passes.parquet`) ve fırtına tablosunu
+(`storms.csv`) da taşır: hazırlık sonradan yenilense bile ikincil analizler o koşunun verisini okur.
+Koşudan sonraki komutlar aynı klasöre ekler:
+
+| Klasör | Komut | İçerik |
+| --- | --- | --- |
+| `genis/` | `ana_analiz.py genislet <koşu>` | ikincil analizlerin tabloları, `rapor.md`, `durum.json`; hatalı parça `hata_*.txt` (`plans/18`) |
+| `sekiller/` | `ana_analiz.py sekiller <koşu>` | 15 şekil, PDF ve PNG |
+| `makale/` | aynı komut | `sayilar.tex` (her sayı bir komut) ve LaTeX/Markdown tabloları (`paper/README.md`) |
+| `capraz_denetim.md` | `capraz_denetim.py <koşu>` | aynı sayılar Uncertis'in koduyla |
+| `../<koşu>_paket.zip` | `ana_analiz.py paket <koşu>` | küçük dosyaların hepsi; paylaşılacak olan bu |
+
+`results/ana/` hazırlanmış veridir (tasarım, geçişler, iz önbelleği, günlük), koşu değildir.
 
 Yeniden üretme kuralı: aynı `manifest.json` içindeki commit'e dönüp aynı
 yapılandırma dosyasıyla koşmak aynı sayıları vermelidir (tohumlar

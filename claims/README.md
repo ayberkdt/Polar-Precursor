@@ -1,6 +1,19 @@
 # İddialar (YKN)
 
-Bildiriye giren sayının dayandığı işlevler için neyin, hangi durumlarda gösterildiği. İddia `*.method.json` dosyasında, testi `tests/test_ykn_claims.py` içinde.
+Bildiriye giren sayıların dayandığı işlevler için neyin, hangi durumlarda gösterildiği. İddia `*.method.json` dosyasında, testi `tests/test_ykn_claims.py` içinde.
+
+| İşlev | Ne iddia ediliyor | Beklenen değer nereden |
+| --- | --- | --- |
+| `relative_rmse_reduction` | Başlık sayısının formülü | elle |
+| `layer_a_violations` | A katmanı t0'dan sonrasını görmüyor | t0 sonrası veri değiştirilip bakılır |
+| `permutation_test` | Hızlı değiş tokuş, yeniden uydurmayla aynı; yanlış pozitif oranı | satır satır çapraz doğrulama; 150 sentetik tekrar |
+| `decide`, `holm_adjust` | Karar kuralı, Holm | elle |
+| `latest_complete_hour` | t0'da bilinen son Dst | veri dosyasının kendisi |
+| `moment_cross_validate` | Toplamlarla çözülen ridge, satırlarla çözülenle aynı | ikinci uygulama |
+| `lagged_blocks` | Gecikmesiz geçmiş tasarımdakiyle aynı; geç veri t0 - gecikmeden sonrasını görmüyor | `build_design`; değiştirilmiş veri |
+| `storm_quantile` | Yeni fırtına için aralık genişliği | elle |
+| `jb2008_density` | pyatmos ile aynı yoğunluk | pyatmos 1.2.7'nin saklı değerleri |
+| `forecast_columns` | Yayımlanmış model öngörüsü t0'dan sonraki indeksi görmüyor | değiştirilmiş veri |
 
 ```bash
 python -m pip install "git+https://github.com/ayberkdt/YKN@369285cdce2e6f6f46a3d71a939377ec3ac234f7"

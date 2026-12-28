@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.3",
+  "method_id": "polar_precursor.design.history.lagged_blocks",
+  "summary": "The history blocks of a design for data that arrive late or come from the other satellite.",
+  "implementations": [
+    {
+      "symbol": "polar_precursor.design.history.lagged_blocks"
+    }
+  ],
+  "citations": [],
+  "conditions": [
+    {
+      "id": "A.latency",
+      "kind": "empirical",
+      "description": "One latency is counted from the end of a pass; a real product arrives in files of an orbit or a day.",
+      "checker": null
+    }
+  ],
+  "limitations": [
+    "Final density files are used; a fast product would also be noisier."
+  ],
+  "required_claims": [
+    {
+      "claim_id": "polar_precursor.design.history.lagged_blocks#design",
+      "proposition": "without latency the rebuilt blocks equal, bit for bit, those that build_design wrote",
+      "scope": {
+        "day": {
+          "set": [
+            "2003-10-29"
+          ]
+        }
+      },
+      "requirement": {
+        "kind": "code_test"
+      }
+    },
+    {
+      "claim_id": "polar_precursor.design.history.lagged_blocks#late",
+      "proposition": "altering every pass that ended after t0 minus the latency changes no value of the blocks",
+      "scope": {
+        "latency_min": {
+          "points": [
+            0,
+            50,
+            300
+          ]
+        }
+      },
+      "requirement": {
+        "kind": "code_test"
+      }
+    }
+  ]
+}

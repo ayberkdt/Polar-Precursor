@@ -1,0 +1,12 @@
+Kutup payı 0. RMSE: 100 x ln yoğunluk; kazanç: Mc / B3c, yüzde [%95 küme aralığı]
+
+| dünya | küme | terim | B3 | B3c | Mc / B3c |
+| --- | --- | --- | --- | --- | --- |
+| pilota ayarlı, tohum 1 | 26 | 16 | 11.0 | 10.7 | +0.5 [-0.7, +1.5] |
+| pilota ayarlı, tohum 1 | 26 | 86 | 11.0 | 10.6 | +0.2 [-1.6, +1.6] |
+| pilota ayarlı, tohum 2 | 27 | 16 | 10.4 | 10.0 | -0.2 [-0.6, +0.2] |
+| pilota ayarlı, tohum 2 | 27 | 86 | 10.4 | 10.0 | -0.3 [-0.8, +0.3] |
+| zayıf fırtınalar, tohum 1 | 23 | 16 | 12.7 | 12.4 | +1.3 [-0.7, +3.0] |
+| zayıf fırtınalar, tohum 1 | 23 | 86 | 12.7 | 13.5 | +8.5 [-0.0, +19.2] |
+| zayıf fırtınalar, tohum 2 | 25 | 16 | 11.7 | 11.6 | -0.4 [-1.0, +0.3] |
+| zayıf fırtınalar, tohum 2 | 25 | 86 | 11.7 | 11.6 | -0.3 [-0.8, +0.2] |

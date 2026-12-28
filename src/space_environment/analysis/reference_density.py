@@ -40,7 +40,9 @@ REFERENCE_COLUMN = "reference_density_kg_m3"
 
 
 class ReferenceModel(Protocol):
-    label: str
+    @property
+    def label(self) -> str:
+        """Names the model and its inputs; part of the cache identity."""
 
     def density(
         self,
@@ -141,7 +143,7 @@ def add_reference_density(
     longitude = track["longitude_deg"].to_numpy(dtype=np.float64)
     altitude = track["altitude_m"].to_numpy(dtype=np.float64)
     finite = np.isfinite(latitude) & np.isfinite(longitude) & np.isfinite(altitude)
-    picks = np.arange(0, n, stride)
+    picks: np.ndarray = np.arange(0, n, stride)
     if picks[-1] != n - 1:
         picks = np.append(picks, n - 1)
     # Records with a missing position (fill values in the product) cannot be

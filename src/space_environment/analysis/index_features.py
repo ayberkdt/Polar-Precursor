@@ -74,9 +74,8 @@ class IndexFeatureBuilder:
         self.daily = daily
         self.dst = dst
         self.config = config or IndexFeatureConfig()
-        if hpo is None:
-            self._ap30 = None
-        else:
+        self._ap30: tuple[np.ndarray, np.ndarray] | None = None
+        if hpo is not None:
             starts = pd.DatetimeIndex([record.start for record in hpo], name="start_utc")
             if not starts.is_monotonic_increasing or starts.has_duplicates:
                 raise ValueError("Hp30/ap30 records must be in strictly increasing order.")
@@ -84,7 +83,8 @@ class IndexFeatureBuilder:
                 [np.nan if record.ap30 is None else float(record.ap30) for record in hpo]
             )
             # Index the series by interval END: the value is known from then on.
-            self._ap30 = pd.Series(values, index=starts + HALF_HOUR)
+            ends = pd.DatetimeIndex(starts + HALF_HOUR).tz_convert("UTC").tz_localize(None)
+            self._ap30 = (np.asarray(ends, dtype="datetime64[ns]"), values)
 
     @property
     def feature_names(self) -> list[str]:
@@ -127,20 +127,26 @@ class IndexFeatureBuilder:
         out = {"ap30_latest": float("nan"), **{name: float("nan") for name in names}}
         if self._ap30 is None:
             return out
-        known = self._ap30.loc[:t0]  # intervals that ended at or before t0
-        if known.empty or t0 - known.index[-1] >= HALF_HOUR:
+        ends, values = self._ap30
+        now = np.datetime64(t0.tz_convert("UTC").tz_localize(None), "ns")
+        known = int(np.searchsorted(ends, now, side="right"))  # intervals over by t0
+        if known == 0 or now - ends[known - 1] >= np.timedelta64(30, "m"):
             return out  # the series does not reach t0; an older value is not a substitute
-        out["ap30_latest"] = float(known.iloc[-1])
+        out["ap30_latest"] = float(values[known - 1])
         for name, (near, far) in zip(names, zip(edges[:-1], edges[1:], strict=True), strict=True):
-            start = t0 - pd.Timedelta(far, unit="h")
-            stop = t0 - pd.Timedelta(near, unit="h")
-            window = known.loc[known.index > start].loc[:stop]
+            start, stop = (
+                int(np.searchsorted(ends, now - np.timedelta64(int(h * 3600), "s"), side="right"))
+                for h in (far, near)
+            )
+            window = values[start:stop]
+            present = window[~np.isnan(window)]
             expected = int(round((far - near) * 2))  # half-hour intervals in the window
             if (
                 expected > 0
-                and window.notna().sum() >= self.config.ap30_min_valid_fraction * expected
+                and present.size > 0
+                and present.size >= self.config.ap30_min_valid_fraction * expected
             ):
-                out[name] = float(window.mean())
+                out[name] = float(present.mean())
         return out
 
     def table(self, epochs: Sequence[pd.Timestamp]) -> pd.DataFrame:

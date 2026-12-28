@@ -33,7 +33,8 @@ _MJD_AT_UNIX_EPOCH = 40587.0  # 1970-01-01 00:00 UTC
 def mjd_to_utc(mjd: np.ndarray) -> pd.DatetimeIndex:
     """Modified Julian Date (days) to a UTC DatetimeIndex, rounded to the second."""
     seconds = np.round((np.asarray(mjd, dtype=np.float64) - _MJD_AT_UNIX_EPOCH) * 86400.0)
-    return pd.DatetimeIndex(pd.to_datetime(seconds, unit="s", utc=True), name="time_utc")
+    index = pd.DatetimeIndex(seconds.astype("datetime64[s]").astype("datetime64[ns]"))
+    return index.tz_localize("UTC").rename("time_utc")
 
 
 def read_heating_deltat(

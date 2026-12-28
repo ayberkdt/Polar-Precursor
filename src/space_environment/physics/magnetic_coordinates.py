@@ -10,6 +10,11 @@ An ``Apex`` object holds one epoch. The field changes slowly, so one epoch
 per calendar month is enough (plans/04); ``add_quasi_dipole`` groups the
 track by month and sets the epoch to the month's decimal year.
 
+``add_centred_dipole`` is a stand-in for machines without apexpy: the tilted centred dipole of
+IGRF. It fills the same columns, is off by several degrees at high latitudes, and says so in
+``track.attrs``. It exists so that the whole chain can run on synthetic files in CI; results on
+real data need the quasi-dipole version.
+
 Sidera destination: ``sidera.physics.space_environment.magnetic_coordinates``
 (or ``sidera.physics.geomagnetism`` next to the IGRF model).
 """
@@ -94,4 +99,53 @@ def add_quasi_dipole(
     return out
 
 
-__all__ = ["add_quasi_dipole", "apexpy_available", "decimal_year"]
+#: Degree-one Gauss coefficients g10, g11, h11 in nT (IGRF-13, definitive for these epochs).
+_DIPOLE_NT: dict[int, tuple[float, float, float]] = {
+    2000: (-29619.4, -1728.2, 5186.1),
+    2005: (-29554.63, -1669.05, 5077.99),
+    2010: (-29496.57, -1586.42, 4944.26),
+    2015: (-29441.46, -1501.77, 4795.99),
+}
+
+
+def add_centred_dipole(
+    track: pd.DataFrame,
+    *,
+    latitude: str = "latitude_deg",
+    longitude: str = "longitude_deg",
+) -> pd.DataFrame:
+    """``track`` with the columns of ``add_quasi_dipole``, from the tilted centred dipole."""
+    if not isinstance(track.index, pd.DatetimeIndex) or track.index.tz is None:
+        raise ValueError("track must have a tz-aware (UTC) DatetimeIndex.")
+    years = np.array(sorted(_DIPOLE_NT))
+    middle = decimal_year(track.index[len(track) // 2])
+    g10, g11, h11 = (
+        float(np.interp(middle, years, [_DIPOLE_NT[int(y)][k] for y in years])) for k in range(3)
+    )
+    pole_colatitude = np.arctan2(np.hypot(g11, h11), -g10)
+    pole_longitude = np.arctan2(-h11, -g11)
+
+    def to_dipole(lat: np.ndarray, lon: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Dipole latitude and longitude (rad) of geographic angles (rad)."""
+        lon = lon - pole_longitude
+        x, y, z = np.cos(lat) * np.cos(lon), np.cos(lat) * np.sin(lon), np.sin(lat)
+        c, s = np.cos(pole_colatitude), np.sin(pole_colatitude)
+        return np.arcsin(np.clip(s * x + c * z, -1.0, 1.0)), np.arctan2(y, c * x - s * z)
+
+    lat, lon = (
+        np.radians(track[name].to_numpy(dtype=np.float64)) for name in (latitude, longitude)
+    )
+    dipole_lat, dipole_lon = to_dipole(lat, lon)
+    hours = track.index.hour + track.index.minute / 60.0 + track.index.second / 3600.0
+    day = np.asarray(track.index.dayofyear, dtype=np.float64)
+    declination = np.radians(23.44) * np.sin(2.0 * np.pi * (day - 80.0) / 365.25)
+    _, sun_lon = to_dipole(declination, np.radians(180.0 - 15.0 * np.asarray(hours)))
+    out = track.copy()
+    out["qd_latitude_deg"] = np.degrees(dipole_lat)
+    out["qd_longitude_deg"] = np.degrees(dipole_lon)
+    out["mlt_h"] = (12.0 + np.degrees(dipole_lon - sun_lon) / 15.0) % 24.0
+    out.attrs["magnetic_coordinates"] = "centred dipole (stand-in, not for results)"
+    return out
+
+
+__all__ = ["add_centred_dipole", "add_quasi_dipole", "apexpy_available", "decimal_year"]

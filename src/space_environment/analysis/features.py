@@ -39,7 +39,7 @@ from space_environment.physics.coupling import (
     newell_coupling,
     saturated_merging_field_mv_m,
 )
-from space_environment.physics.memory import exponential_memory, lagged_window_means
+from space_environment.physics.memory import exponential_memory
 from space_environment.physics.shock import ShockCandidate, hours_since_last_shock
 
 _INSTANT_COLUMNS = (
@@ -109,6 +109,19 @@ class DriverFeatureBuilder:
                 )
         self._frame = frame
         self._memory_columns = [column for column in frame.columns if "_mem_" in column]
+        self._index = pd.DatetimeIndex(frame.index)
+        self._at_epoch = [
+            *_INSTANT_COLUMNS,
+            "em_mv_m",
+            "em_saturated_mv_m",
+            "newell",
+            *self._memory_columns,
+        ]
+        self._now = frame[self._at_epoch].to_numpy(dtype=np.float64)
+        self._windows = {
+            prefix: frame[source].to_numpy(dtype=np.float64)
+            for prefix, source in (("em", "em_mv_m"), ("bz", "bz_gsm_nt"), ("symh", "sym_h_nt"))
+        }
 
     @property
     def feature_names(self) -> list[str]:
@@ -129,6 +142,12 @@ class DriverFeatureBuilder:
             "hours_since_shock",
         ]
 
+    def memory(self, name: str) -> pd.Series:
+        """One causal memory column as a series (``em_mem_3h`` for the model of Liu et al.)."""
+        if name not in self._memory_columns:
+            raise ValueError(f"no memory column {name!r}; have {self._memory_columns}.")
+        return self._frame[name]
+
     def features_at(self, t0: pd.Timestamp) -> dict[str, float]:
         """Feature values for a forecast issued at ``t0`` (must be a frame sample time)."""
         if t0 not in self._frame.index:
@@ -136,28 +155,24 @@ class DriverFeatureBuilder:
                 f"{t0.isoformat()} is not a sample time of the OMNI frame "
                 f"({self._frame.index[0].isoformat()} to {self._frame.index[-1].isoformat()})."
             )
-        past = self._frame.loc[:t0]
-        row = past.iloc[-1]
-        features: dict[str, float] = {
-            column: float(row[column])
-            for column in (*_INSTANT_COLUMNS, "em_mv_m", "em_saturated_mv_m", "newell")
-        }
-        for column in self._memory_columns:
-            features[column] = float(row[column])
+        # Regular minutes: everything known at t0 is what lies at or before its position.
+        position = int(self._index.get_indexer(pd.DatetimeIndex([t0]))[0])
+        features = dict(zip(self._at_epoch, map(float, self._now[position]), strict=True))
         edges = self.config.lag_edges_h
-        for prefix, source in (("em", "em_mv_m"), ("bz", "bz_gsm_nt"), ("symh", "sym_h_nt")):
-            means = lagged_window_means(
-                past[source],
-                t0,
-                edges_h=edges,
-                min_valid_fraction=self.config.lag_min_valid_fraction,
-            )
-            windows = zip(edges[:-1], edges[1:], strict=True)
-            for (near, far), value in zip(windows, means, strict=True):
-                features[f"{prefix}_lag_{_label(near)}_{_label(far)}h"] = float(value)
-        six_hours_ago = t0 - pd.Timedelta(6, unit="h") + pd.Timedelta(1, unit="m")
-        six_hours = past["em_mv_m"].loc[six_hours_ago:]
-        features["em_valid_6h"] = float(six_hours.notna().sum() / 360.0)
+        share = self.config.lag_min_valid_fraction
+        for prefix, values in self._windows.items():
+            for near, far in zip(edges[:-1], edges[1:], strict=True):
+                # (t0 - far, t0 - near], as in physics.memory.lagged_window_means
+                stop = position + 1 - int(round(near * 60.0))
+                start = max(position + 1 - int(round(far * 60.0)), 0)
+                window = values[start : max(stop, 0)]
+                present = window[~np.isnan(window)]
+                enough = present.size > 0 and present.size >= share * window.size
+                features[f"{prefix}_lag_{_label(near)}_{_label(far)}h"] = (
+                    float(present.mean()) if enough else float("nan")
+                )
+        recent = self._windows["em"][max(position + 1 - 360, 0) : position + 1]
+        features["em_valid_6h"] = float(np.count_nonzero(~np.isnan(recent)) / 360.0)
         features["hours_since_shock"] = hours_since_last_shock(self.shocks, t0)
         return features
 

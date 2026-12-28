@@ -273,6 +273,11 @@ def build_samples(segments: pd.DataFrame, *, config: SampleConfig | None = None)
     per hemisphere ending at or before t0 (the one ending at t0 included), and
     the last mid-latitude segment ending at or before t0. Every input ends at
     or before t0 and the target starts after t0; ``check_no_leakage`` asserts it.
+
+    ``input_mid_<hemisphere>_segments`` lists, for each of those polar passes in
+    the same order, the mid-latitude segment the satellite crossed on its way
+    in (``-1`` when that segment is missing). It gives a control block with the
+    count, hemispheres and times of the polar block, a few minutes staler.
     """
     cfg = config or SampleConfig()
     if segments.empty:
@@ -283,6 +288,7 @@ def build_samples(segments: pd.DataFrame, *, config: SampleConfig | None = None)
     mid = usable[usable["band"] == "mid"]
     lead_lo = pd.Timedelta(cfg.lead_window_min[0], unit="m")
     lead_hi = pd.Timedelta(cfg.lead_window_min[1], unit="m")
+    partner = mid_partners(polar, mid)
     rows: list[dict[str, object]] = []
     for _, pass_row in polar.iterrows():
         t0 = pass_row["end_utc"]
@@ -315,6 +321,12 @@ def build_samples(segments: pd.DataFrame, *, config: SampleConfig | None = None)
                     "input_low_segments": tuple(int(i) for i in low_inputs["segment_id"]),
                     "input_polar_north_segments": tuple(int(i) for i in polar_north["segment_id"]),
                     "input_polar_south_segments": tuple(int(i) for i in polar_south["segment_id"]),
+                    "input_mid_north_segments": tuple(
+                        partner[int(i)] for i in polar_north["segment_id"]
+                    ),
+                    "input_mid_south_segments": tuple(
+                        partner[int(i)] for i in polar_south["segment_id"]
+                    ),
                     "input_mid_segment": None
                     if mid_inputs.empty
                     else int(mid_inputs["segment_id"].iloc[0]),
@@ -325,6 +337,27 @@ def build_samples(segments: pd.DataFrame, *, config: SampleConfig | None = None)
     if not samples.empty:
         check_no_leakage(samples, segments)
     return samples
+
+
+#: From the poleward edge of the 40-55 degree band to 63 degrees is about two minutes of flight;
+#: a longer wait means that the segment next to the pass is missing.
+MAX_PARTNER_GAP = pd.Timedelta(20, unit="m")
+
+
+def mid_partners(polar: pd.DataFrame, mid: pd.DataFrame) -> dict[int, int]:
+    """Polar segment id -> id of the mid-latitude segment just before it, or -1."""
+    partners: dict[int, int] = {}
+    for hemisphere in ("north", "south"):
+        passes = polar[polar["hemisphere"] == hemisphere]
+        band = mid[mid["hemisphere"] == hemisphere].sort_values("end_utc")
+        ends = band["end_utc"].to_numpy()
+        ids = band["segment_id"].to_numpy()
+        starts = passes["start_utc"].to_numpy()
+        position = np.searchsorted(ends, starts, side="right") - 1
+        for segment_id, start, at in zip(passes["segment_id"], starts, position, strict=True):
+            near = at >= 0 and start - ends[at] <= MAX_PARTNER_GAP
+            partners[int(segment_id)] = int(ids[at]) if near else -1
+    return partners
 
 
 def _mid_after(candidates: pd.DataFrame, target_start: pd.Timestamp) -> int | None:
@@ -352,6 +385,8 @@ def check_no_leakage(samples: pd.DataFrame, segments: pd.DataFrame) -> None:
             *sample["input_low_segments"],
             *sample["input_polar_north_segments"],
             *sample["input_polar_south_segments"],
+            *(i for i in sample.get("input_mid_north_segments", ()) if i >= 0),
+            *(i for i in sample.get("input_mid_south_segments", ()) if i >= 0),
         ]
         if not pd.isna(sample["input_mid_segment"]):
             inputs.append(int(sample["input_mid_segment"]))
@@ -374,6 +409,7 @@ __all__ = [
     "SegmentationConfig",
     "build_samples",
     "check_no_leakage",
+    "mid_partners",
     "orbit_direction",
     "orbit_numbers",
     "segment_track",

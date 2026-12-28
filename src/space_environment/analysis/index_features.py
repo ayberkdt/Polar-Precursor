@@ -128,8 +128,8 @@ class IndexFeatureBuilder:
         if self._ap30 is None:
             return out
         known = self._ap30.loc[:t0]  # intervals that ended at or before t0
-        if known.empty:
-            return out
+        if known.empty or t0 - known.index[-1] >= HALF_HOUR:
+            return out  # the series does not reach t0; an older value is not a substitute
         out["ap30_latest"] = float(known.iloc[-1])
         for name, (near, far) in zip(names, zip(edges[:-1], edges[1:], strict=True), strict=True):
             start = t0 - pd.Timedelta(far, unit="h")

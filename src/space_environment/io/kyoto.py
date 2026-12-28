@@ -45,11 +45,14 @@ def latest_complete_hour(frame: pd.DataFrame, at: pd.Timestamp, column: str = "d
 
     An hourly mean is only known once the hour is over, so a forecast issued
     at 07:04 UT may use the 06:00-07:00 value and not the 07:00-08:00 one.
-    Returns NaN when no complete hour is available.
+    Returns NaN when that hour is not in the table. An older value is never
+    handed out in its place: a file that ends in 2005 would otherwise give
+    every later storm the Dst of its last hour.
     """
-    cutoff = at - pd.Timedelta(1, unit="h")
-    position = frame.index.searchsorted(cutoff, side="right")
-    if position == 0:
+    hour = pd.Timedelta(1, unit="h")
+    cutoff = at - hour
+    position = int(frame.index.searchsorted(cutoff, side="right"))
+    if position == 0 or cutoff - frame.index[position - 1] >= hour:
         return float("nan")
     return float(frame[column].iloc[position - 1])
 

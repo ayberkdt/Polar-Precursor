@@ -290,8 +290,13 @@ def test_analysis_runs_from_rows_to_report():
         data, dense_coverage(data, seed=2), SMALL, severity=-storms, pilot_clusters=[0, 2, 4]
     )
     assert result.decision.h1.outcome == "supported"
-    subsets = result.tables["subsets"]["subset"].tolist()
-    assert subsets[:2] == ["primary pool", "clusters the pilot never saw"]
+    subsets = result.tables["subsets"].set_index("subset")["comparison"]
+    assert list(dict.fromkeys(subsets.index))[:2] == [
+        "primary pool",
+        "clusters the pilot never saw",
+    ]
+    for label in set(subsets.index):  # both questions, also where only new storms count
+        assert list(subsets[label]) == ["M vs B3", "Mm vs B3m"]
     assert "outcome" not in result.tables["subsets"].columns
     assert set(result.tables["satellites"]["satellite"]) == {"CHAMP", "GRACE-A"}
     edges = [float(b.split("-")[0]) for b in result.tables["lead"]["lead_bin"]]
@@ -304,6 +309,9 @@ def test_analysis_runs_from_rows_to_report():
     numbers = headline_numbers(result)
     assert numbers["clusters"] == len(result.run.per_storm)
     assert numbers["h1_rmse_reduction_percent"] == round(100 * result.decision.h1.reduction, 2)
+    (control,) = result.decision.h1b
+    assert numbers["h1b_ci_low_percent"] == round(100 * control.ci_low, 2)
+    assert numbers["h1b_outcome"] == control.outcome
 
 
 def test_matched_control_tells_a_polar_signal_from_more_measurements():

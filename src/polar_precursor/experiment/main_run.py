@@ -9,7 +9,7 @@ is tried before the data are looked at.
 from __future__ import annotations
 
 import subprocess
-from collections.abc import Collection
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
@@ -218,26 +218,33 @@ def _secondary(
             run.per_storm, severity, n_permutations=9_999, seed=test.permutation_seed, **pair
         )
 
-    def again(label: str, per_storm: pd.DataFrame) -> dict[str, object]:
-        part: Comparison = compare(per_storm, config, permutation=None, **pair)
-        verdict = ("p_permutation", "failed", "outcome")  # a secondary row passes no judgement
-        row = {k: v for k, v in part.row().items() if k not in verdict}
-        return {"subset": label, **row}
+    questions = [pair, *({"reference": r, "candidate": c} for r, c in test.specificity_pairs)]
 
-    subsets = [again("primary pool", run.per_storm)]
+    def again(label: str, per_storm: pd.DataFrame) -> list[dict[str, object]]:
+        """H1 and H1b on other storms; a secondary row passes no judgement."""
+        parts: list[Comparison] = [
+            compare(per_storm, config, permutation=None, **question)
+            for question in questions
+            if set(question.values()) <= set(per_storm.columns)
+        ]
+        verdict = ("p_permutation", "failed", "outcome")
+        rows = [{k: v for k, v in part.row().items() if k not in verdict} for part in parts]
+        return [{"subset": label, **row} for row in rows]
+
+    subsets = again("primary pool", run.per_storm)
     if len(pilot_clusters):
         fresh = run.per_storm[~run.per_storm.index.isin(list(pilot_clusters))]
         if len(fresh) >= 2:
-            subsets.append(again("clusters the pilot never saw", fresh))
+            subsets += again("clusters the pilot never saw", fresh)
     if config.pool.excluded_years:
         wider = replace(config, pool=replace(config.pool, excluded_years={}))
         extra = select_pool(design, coverage, wider)
         if len(extra.design) > len(pool.design):
             rerun = run_experiment(extra.design, wider, with_permutation=False, engine="moments")
-            subsets.append(again("with the excluded years", rerun.per_storm))
-    gap = _without_drivers(config, pool, pair)
+            subsets += again("with the excluded years", rerun.per_storm)
+    gap = _without_drivers(config, pool, questions)
     if gap is not None:
-        subsets.append(again("samples without L1 drivers only", gap))
+        subsets += again("samples without L1 drivers only", gap)
     else:
         notes.append("Too few clusters have samples without L1 drivers for item 14.")
     tables["subsets"] = pd.DataFrame(subsets)
@@ -249,7 +256,7 @@ def _classes(config: ExperimentConfig) -> tuple[str, ...]:
 
 
 def _without_drivers(
-    config: ExperimentConfig, pool: Pool, pair: dict[str, str]
+    config: ExperimentConfig, pool: Pool, questions: Sequence[dict[str, str]]
 ) -> pd.DataFrame | None:
     """Item 14: train on all rows, score only those that the driver rule removed."""
     if pool.without_drivers[GROUP].nunique() < 5:
@@ -259,7 +266,7 @@ def _without_drivers(
         ignore_index=True,
     ).sort_values(["satellite", "t0_utc", "lead_time_min"], ignore_index=True)
     gap = marked.pop("_gap").to_numpy(dtype=bool)
-    models = tuple(pair.values())
+    models = tuple(dict.fromkeys(name for pair in questions for name in pair.values()))
     small = replace(config, ladder=models)
     run = run_experiment(
         marked, small, with_permutation=False, bootstrap_resamples=200, engine="moments"
@@ -341,18 +348,24 @@ def main_report(result: MainResult, *, title: str) -> str:
 
 def headline_numbers(result: MainResult) -> dict[str, float | int | str]:
     """The numbers a text may quote, with the names they are quoted under."""
-    h1 = result.decision.h1
+    decision = result.decision
     lead = result.tables["lead"].set_index(LEAD_BIN)
     out: dict[str, float | int | str] = {
-        "clusters": h1.n_storms,
+        "clusters": decision.h1.n_storms,
         "samples": len(result.pool.design),
-        "h1_outcome": h1.outcome,
-        "h1_rmse_reduction_percent": round(100 * h1.reduction, 2),
-        "h1_ci_low_percent": round(100 * h1.ci_low, 2),
-        "h1_ci_high_percent": round(100 * h1.ci_high, 2),
-        "h1_p_permutation": float("nan") if h1.p_value is None else round(h1.p_value, 4),
-        "h1b_supported": str(result.decision.h1b_supported),
+        "h1b_supported": str(decision.h1b_supported),
     }
+    several = len(decision.h1b) > 1
+    named = {"h1": decision.h1} | {
+        f"h1b_{c.candidate}_over_{c.reference}" if several else "h1b": c for c in decision.h1b
+    }
+    for name, found in named.items():
+        p = found.p_value
+        out[f"{name}_outcome"] = found.outcome
+        out[f"{name}_rmse_reduction_percent"] = round(100 * found.reduction, 2)
+        out[f"{name}_ci_low_percent"] = round(100 * found.ci_low, 2)
+        out[f"{name}_ci_high_percent"] = round(100 * found.ci_high, 2)
+        out[f"{name}_p_permutation"] = float("nan") if p is None else round(p, 4)
     for level, row in lead.iterrows():
         out[f"lead_{level}_percent"] = round(100 * float(row["relative_rmse_reduction"]), 2)
         out[f"lead_{level}_p_holm"] = round(float(row["p_holm"]), 4)

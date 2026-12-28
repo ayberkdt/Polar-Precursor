@@ -1,12 +1,21 @@
 # Polar Precursor
 
-Yüksek enlem termosfer yoğunluğu, alçak enlem yoğunluğunu 1-4 saat önceden
-kestirmeye güneş rüzgarı sürücülerinin ve kendi geçmişinin ötesinde katkı
-veriyor mu? CHAMP ve GRACE ivmeölçer yoğunlukları, 2001-2015 CME fırtınaları.
-Bu depo tezin araştırma planlarını, kanıt betiklerini ve `space_environment`
+CME fırtınalarında bir uydunun kutup geçişleri, alçak enlem termosfer yoğunluğunun
+1-4,5 saat sonraki değerini, sürücülerin ve alçak enlemin kendi geçmişinin ötesinde ne
+kadar iyi öngörtür, ve bu kazanç nereden gelir? CHAMP ve GRACE ivmeölçer yoğunlukları,
+2001-2015. Bu depo tezin araştırma planlarını, kanıt betiklerini ve `space_environment`
 paketini tutar.
 
-## Durum (28 Aralık 2026)
+| Araştırma sorusu ([`plans/19`](plans/19_arastirma_sorulari.md)) | Keşif: CHAMP, 24 küme |
+| --- | --- |
+| **1. Değer.** Öngörü hatası ne kadar azalıyor? | +%9,3 [+7,0, +11,6] |
+| **2. Kutba özgülük.** Aynı geçişlerin orta enlemi de bilinince ne kalıyor? | +%2,9 [+1,2, +4,4] |
+| **3. Öncülük.** Kutup önden mi gidiyor, yoksa bütün enlemler birlikte mi oynuyor? | Önde: kazanç süreyle büyüyor, +2,7 puan [+0,8, +4,6] |
+| **4. Atmosfer mi, alet mi?** Kutbu başka bir uydu ölçünce kazanç kalıyor mu? | Bakılmadı |
+
+Keşif, pilotun gördüğü fırtınalardır; doğrulama ana koşuyla gelecek.
+
+## Durum (29 Aralık 2026)
 
 - Veri erişimi doğrulandı (ESA/TU Delft CDF, OMNI, GFZ, Kyoto, SET, SILSO,
   Richardson-Cane); okuyucular gerçek veri kesitleriyle test ediliyor.
@@ -22,24 +31,25 @@ paketini tutar.
   parçalar → örnekler → fırtına tablosu → tasarım matrisi ve koşu kaydı, 29 Ekim
   2003 gününde ölçüldü (`plans/kanit/uctan_uca_2003_10_29_cikti.txt`).
 - Pilot koşuldu (CHAMP 2001-2005, 30 fırtına kümesi, 20 525 örnek): M vs B3 göreli
-  RMSE azalması +6,0 % [+3,3, +9,9], permütasyon p = 0,001; kazanç 105-270 dk
+  RMSE azalması +6,0 % [+3,3, +9,9], bugünkü kodla +8,4 % [+6,6, +10,2]; kazanç 105-270 dk
   kutularında (`plans/14_pilot_2001_2005.md`). Statü: keşif, ön kayıt öncesi.
 - Ana analiz, yanındaki bütün karşılaştırmalar ve şekiller yazıldı (28 Aralık 2026); sentetik ham
   dosyalarla baştan sona, gerçek veride yalnız **keşif** olarak koştu (CHAMP, pilotun kümelerinden 24'ü):
   M / B3 +%9,3 [+7,0, +11,6], Mc / B3c +%2,9 [+1,2, +4,4]. Ana analiz koşulmadı. Ön kayıt sürüm 1 onaylı
   ([`plans/15`](plans/15_on_kayit_taslagi.md)), sürüm 2 öneri ([`plans/17`](plans/17_on_kayit_surum2_onerisi.md));
   EGU 2027 planı [`plans/16`](plans/16_egu27_plani.md), karşılaştırmalar [`plans/18`](plans/18_genisletilmis_analizler.md).
-- **Pilotun +%6'sına dikkat:** M, kutuptan hiçbir bilgi gelmediğinde de B3'ü geçiyor, çünkü daha çok
-  ölçüm görüyor ve doğrusal tabanı onarıyor (`plans/18`, ilk bölüm). Kontrolü eklendi (B3c → Mc);
-  keşifte kazancın üçte bire yakını ona karşı da kalıyor. Pilotun 20 525 satırından 471'i iki kez
-  sayılmıştı, düzeltildi.
+- **M / B3 kazancı tek başına "kutup bilgisi" demek değil:** M, kutuptan hiçbir bilgi gelmediğinde de
+  B3'ü geçiyor, çünkü daha çok ölçüm görüyor ve doğrusal tabanı onarıyor (`plans/18`). Kontrolü
+  B3c → Mc; keşifte kazancın üçte bire yakını ona karşı da kalıyor.
+- Ekimdeki pilotta 20 525 satırın 501'i yinelenmişti ve F10.7 taraması yoktu; ikisi de düzeldi
+  (`plans/14`, son bölüm).
 - Henüz yok: danışman onayı, ana analiz, tez metni. Durum ve kararlar: [`plans/00_genel_bakis.md`](plans/00_genel_bakis.md).
 
 ## Yapı
 
 ```
 00_ana_plan.md         Tez araştırma planı (kaynak belge)
-plans/                 00-18 numaralı tasarım, durum ve karar belgeleri
+plans/                 00-19 numaralı tasarım, durum ve karar belgeleri
 plans/kanit/           Ölçüm betikleri ve çıktıları; plandaki her sayının kaynağı
 configs/               Deney yapılandırmaları (pilot.toml, main.toml), veri kaydı, yayımlanmış skorlar
 paper/                 Makale iskeleti ve sunum planı; sayılar ve tablolar koşudan gelir

@@ -22,4 +22,4 @@ Sayıyı elle yazma: `\ppMOverBThreePercent` gibi komutlar `makale/sayilar.tex` 
 - **EGU özeti**: metnin içeriğini yapay zeka yazamaz, dil düzeltmesi serbest (`plans/16`). Bu klasördeki gri notlar da özet metnine kopyalanmaz.
 - **Dergi**: yapay zeka kullanımını nasıl istediğine gönderimden önce bakılır; iskelette yeri ayrılı. Kod Claude ile yazıldı, bu söylenir.
 - **Başlık**: "kutup bilgisi" ancak H1b (Mc, B3c'ye karşı) geçerse kullanılır (`plans/17`).
-- **JB2008 kodu**: SET'in izni netleşmeden yayımlanan depoda olmaz (`plans/18`).
+- **JB2008 kodu**: SET'in izni netleşmedi; kod 29 Aralık 2026'dan beri herkese açık depoda. Makale gönderilmeden ya izin alınır ya da kod çıkarılır (`plans/18`, "Lisans").

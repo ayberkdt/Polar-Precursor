@@ -8,7 +8,7 @@ EGU tam bildiri almıyor; **100-500 kelimelik özet** ve kabul edilirse sözlü,
 
 | Ne | Değer |
 | --- | --- |
-| Son gün | **12 Ocak 2027 Salı 13:00 CET** (İstanbul 15:00) |
+| Son gün | **12 Ocak 2027 Salı 13:00 CET** (İstanbul 15:00, ABD doğu kıyısı 07:00) |
 | Hak | Birinci yazar olarak tek olağan özet |
 | Özet ücreti | 50 €, iade yok. Birinci yazar 2027 EGU üyesi olmalı (öğrenci 10 €) |
 | Kayıt | Lisans/yüksek lisans öğrencisi yerinde 160 €, çevrimiçi ücretsiz; belge onayı iki iş gününe kadar |
@@ -23,39 +23,44 @@ EGU tam bildiri almıyor; **100-500 kelimelik özet** ve kabul edilirse sözlü,
 
 ## Takvim
 
-Veri D: diskindeki bilgisayarda; koşular orada yapılacak. Süreler makine süresi.
+Veri D: diskindeki bilgisayarda; koşular orada yapılacak. Süreler makine süresi. Bilgisayarın başında olamayacağın günler varsa PC satırlarını öne al.
 
 | Gün | İş | Kim |
 | --- | --- | --- |
-| 28-29 Ara | `17`: üç değişiklik ve üç tanım için evet/hayır | Ayberk |
-| 29 Ara | `17` danışmana | Ayberk |
-| 29 Ara | `indir_dst.py 2006 2015`; `indir_istege_bagli.py set heating`; `ana_analiz.py durum` | PC |
-| 29-30 Ara | `ana_analiz.py hepsi --pilot …`: hazırlık, kör havuz, pilotun kümeleriyle keşif, ikincil analizler, şekiller, zip (sentetik tam dönemle burada 14 dk). `durum` ya da `hepsi` eksik gün söylerse önce onu indir, sonra aynı komutu yeniden çalıştır. Danışman onayı gerekmez. Ardından `epok_dogrulama.py CHAMP` | PC |
-| 2-3 Oca | Onay geldiyse indirme kaydını commit et, `on-kayit-v2` ile etiketle, tek koşu: `kos`; ardından `genislet`, `sekiller`, `capraz_denetim.py`. Çalışma ağacında commit edilmemiş dosya varsa `kos` başlamaz | PC |
-| 4-8 Oca | Özet metni, ortak yazar onayı, oturum seçimi | Ayberk |
-| **9-10 Oca** | Gönderim; 12 Ocak yedek gün | Ayberk |
+| 29 Ara | `19`'u ve `17`'yi oku: dört soru, üç değişiklik, üç tanım, ara sonucun adı. Sonra danışmana | Ayberk |
+| 29 Ara | Dalı al; `indir_dst.py 2006 2015`; `ana_analiz.py durum`; `ikiz` (Windows denemesi) | PC |
+| 30 Ara | `ana_analiz.py hepsi --pilot …`: hazırlık, kör havuz, keşif, ikincil analizler, şekiller, zip. Keşif satırı `18`'dekini tekrarlamalı (+9,3 ve +2,9). Danışman onayı gerekmez. Ardından `epok_dogrulama.py CHAMP` | PC |
+| en geç 2 Oca | Onay geldiyse indirme kaydını commit et, `on-kayit-v2` ile etiketle, tek koşu: `kos`; ardından `genislet`, `sekiller`, `capraz_denetim.py`. Commit edilmemiş dosya varsa `kos` başlamaz | PC |
+| 3-8 Oca | Özet metni, ortak yazar onayı, oturum seçimi | Ayberk |
+| **9-10 Oca** | Gönderim; 11 Ocak yedek gün | Ayberk |
 
-`kesif` klasöründeki iki satır özetin konusunu belirler (`decision.csv`). Eşik ikisinde de aynı: kazanç en az %3 ve aralık sıfırın üstünde.
+## Özetin konusu
+
+`decision.csv`'deki iki satır belirler. Eşik ikisinde de aynı: kazanç en az %3 ve aralık sıfırın üstünde.
 
 | M / B3 (H1) | Mc / B3c (H1b) | Özetin konusu |
 | --- | --- | --- |
 | geçti | geçti | Kutup geçişlerinin, sürücülerde ve öteki enlemlerde olmayan katkısı |
-| geçti | geçmedi | Görünen kazancın kaynağı: fazladan yoğunluk ölçümü ve doğrusal taban. Öncül arayan başka çalışmalar için de geçerli bir uyarı, kendi başına bir özet konusu. Hangisi olduğunu `genis/added.csv` söyler (B3m, B3n satırları) |
-| geçmedi | — | Uydunun kendi geçmişinin değeri (H4, Db'ye karşı). Pilotun +%6,0'ı bu kurallara dayanmamış demektir |
+| **geçti** | **geçmedi: keşif burada** | Görünen kazanç nereden geliyor. Üç sayı taşır: M / B3; tam kontrolden sonra kalan (Mc / B3c); kalanın öngörü süresiyle büyümesi (`19`, 3. soru). Öncül arayan başka çalışmalar için de bir uyarı |
+| geçmedi | — | Uydunun kendi geçmişinin değeri (H4, Db'ye karşı) |
 
-30 küme H1b için az: aralık geniş çıkarsa "karar verilemedi" yaz, "kutba özgü değil" deme.
+Keşifte H1b'nin aralığı sıfırın üstünde, nokta tahmini %2,9: "karar verilemedi" yaz, "kutba özgü değil" deme.
 
-**Onay yetişmezse ön kaydı aceleye getirme.** Özet `kesif` sayısıyla, "keşif, tek uydu, en çok 24 küme" diye yazılır ve ön kayıtlı doğrulamanın nisanda sunulacağı söylenir. Bu dürüst bir özettir; ana analizi onaysız koşmak ise ön kaydı boşa çıkarır.
+**Onay yetişmezse ön kaydı aceleye getirme.** Özet keşif sayılarıyla, "keşif, tek uydu, 24 küme" diye yazılır ve ön kayıtlı doğrulamanın nisanda sunulacağı söylenir. Sayılar hazır, yani 12 Ocak ana analize bağlı değil. Ana analizi onaysız koşmak ise ön kaydı boşa çıkarır.
 
 ## Ne söylenebilir
 
 | Cümle | Durum |
 | --- | --- |
-| Kutup geçişleri 60-270 dk öngörü hatasını azaltıyor (sayı + aralık) | Pilotta +%6,0 [+3,3, +9,9], keşif. `kesif` sayısı çıkınca onu kullan: pilotta t0'dan sonrasını gören sütunlar vardı. Yanına Mc / B3c'yi de yaz: kutuptan hiçbir şey gelmeyen sentetik yıllarda da M, B3'ü %3'e yakın geçebiliyor (`18`) |
-| Kazanç 105 dakikadan sonra | Pilotta öyle; keşif |
-| Bilgi kutba özgü | **Söyleme, başlığı da buna kurma**, H1b (Mc / B3c) geçmedikçe. Eski kontrol bunu sınayamıyor (`17`, madde 15). Pilotta tek bir orta enlem değeri bile kazancı +%6,0'dan +%2,9'a indirmişti; sekiz değerlik kontrolde %3'ün altında kalması şaşırtıcı olmaz |
-| Pilotun p = 0,001'i | Söyleme; `kesif`in fırtına düzeyindeki p'sini yaz. Pilotunki yaklaşık on kat dar bir sıfır dağılımından geliyor (`17`, madde 8). Kazanç %6'ya yakın kalırsa yeni p de küçük çıkar |
-| Kendi geçmişi sürücülerden %56 iyi | Söyleme. Rakip model fırtına öncesi seviyeyi bilmiyor (`17`, H4) |
+| Kutup geçişleri 60-270 dk öngörü hatasını azaltıyor (sayı + aralık) | Keşif: +%9,3 [+7,0, +11,6], CHAMP, 24 küme. Yanına Mc / B3c'yi de yaz: kutuptan hiçbir şey gelmeyen sentetik yıllarda da M, B3'ü %3'e yakın geçebiliyor (`18`) |
+| Pilotun +%6,0'ı | Artık yazma. 501 satır yinelenmişti, F10.7 taraması yoktu ve t0'dan sonrasını gören sütunlar vardı (`14`, son bölüm) |
+| Kazancın çoğunu fazladan taze yoğunluk ölçümü açıklıyor | Söylenebilir, keşif: aynı geçişlerin orta enlemi tabana girince +%9,3, +%3,4'e [+2,0, +4,6] iniyor |
+| Kutup önden gidiyor | Keşif: kazanç öngörü süresiyle büyüyor, ters yönde büyümüyor; fark +2,7 puan [+0,8, +4,6] (`19`, 3. soru). "Öncü" sözcüğünü başlığa ancak görülmemiş fırtınalarda da çıkarsa koy |
+| Dalgayı gördük, hızını ölçtük | Söyleme. Gecikme eğrisi hiçbir şey taşınmayan sentetik yıllarda da iki saat dolayında tepe yapıyor (`19`) |
+| Kazanç 105 dakikadan önce yok | Söyleme. Tek modelin bütün sürelere aynı katsayıyı vermesinden geliyordu; süreye ayrı modelle ilk kutuda da +%2,5 [+0,6, +4,1] |
+| Bilgi kutba özgü | **Söyleme, başlığı da buna kurma**, H1b geçmedikçe. Keşifte +%2,9 [+1,2, +4,4]. Eski kontrol bunu sınayamıyor (`17`, madde 15) |
+| p değeri | `kesif`in fırtına düzeyindeki p'si: iki çiftte de 0,001. Pilotunkini yazma, yaklaşık on kat dar bir sıfır dağılımından geliyor (`17`, madde 8) |
+| Uydunun kendi geçmişi sürücülerden iyi | Keşif: fırtına öncesi düzeyi bilen doğrusal sürücü modeline (Db) karşı +%50 [+42, +56]. Pilotun %56'sı bu bilgisi olmayan D'ye karşıydı |
 | Gerçek zamanlı öngörü | Söyleme. Kesin indeksler ve ortalanmış F10.7 ile geriye dönük kestirim (hindcast) |
 | Bunu ilk biz yaptık | Söyleme. Birkaç aramada kutup yoğunluğunu gecikmeli öngörücü olarak kendi geçmişe karşı sınayan bir çalışma çıkmadı; sistemli tarama değil |
 
@@ -68,15 +73,15 @@ Hepsi yazıldı (dal `egu27-ana-analiz`); sentetik ham dosyalarla baştan sona, 
 | `configs/main.toml` | Ana analizin bütün düğmeleri; sürüm 1'den ayrılan satırlar `s2` |
 | `scripts/ana_analiz.py` | Tek komut: `durum`, `hazirla`, `havuz` (kör), `kesif`, `kos` (etiket olmadan çalışmaz), `genislet`, `sekiller`, `paket`, `hepsi`, `ikiz` (sentetik yıl) |
 | `scripts/veri_denetimi.py`, `indir_dst.py`, `indir_istege_bagli.py` | Ne eksik, nereden gelir. Sunuculara buradan erişilemedi, indirme adımları denenmedi |
-| `scripts/epok_dogrulama.py` | Hat doğrulaması: kutup ekvatordan önce mi yükseliyor (`07`; hiç koşulmamıştı) |
+| `scripts/epok_dogrulama.py` | Hat doğrulaması: kutup ve ekvator beklenen saatlerde mi yükseliyor (`07`). Pilotun CHAMP günleriyle ilk kez koşuldu, dört zamanlamadan üçü tutuyor |
 | `scripts/capraz_denetim.py` | Başlıktaki sayılar Uncertis'in koduyla ikinci kez |
-| `polar_precursor.experiment` | Hazırlık, ana koşu, karar kuralı, ikincil analizler, 15 şekil, makale tabloları (`18`) |
+| `polar_precursor.experiment` | Hazırlık, ana koşu, karar kuralı, dört sorunun yanıtı (`19`), ikincil analizler, 16 şekil, makale tabloları (`18`) |
 | `paper/` | Makale iskeleti ve sunum planı; cümleler sende |
 | `claims/`, `tests/test_ykn_claims.py` | On bir işlev için YKN iddiaları (`ykn test`) |
 
-**Denetim (28 Aralık).** Python 3.10 ve 3.12'de ruff, mypy, katman denetimi ve testler temiz; ham dosyadan şekle zincir testi ve YKN'nin on üç iddiası da geçiyor. Uncertis iki sentetik provanın bütün sayılarını doğruladı. Pilot betiği eski ve yeni kodla, aynı sentetik dosyalarda aynı sonucu veriyor. `hepsi`, 2001-2015'in tamamını taklit eden sentetik dosyalarla ve gerçek apexpy ile 14 dakikada bitti (`kanit/tam_donem_provasi_cikti_2026-12-28.txt`). Koşulmayanlar: ana analiz, GRACE-A ve 2006-2015, indirmeler, Windows, DTM2020.
+**Denetim.** Python 3.10 ve 3.12'de ruff, mypy, katman denetimi ve testler temiz; ham dosyadan şekle zincir testi ve YKN'nin on üç iddiası da geçiyor. Yeni çapraz doğrulama kodu ekimdeki pilotun sayısını, ekimdeki tasarımdan aynen üretiyor (+5,99 [+3,27, +9,85]). Uncertis gerçek keşfin ve iki sentetik provanın bütün sayılarını doğruladı. Gerçek dosyalar, sentetiklerin göstermediği bir hatayı ortaya çıkardı (yinelenen örnekler, `17`); sentetik yıllara o yüzden art arda gelen fırtınalar eklendi. `hepsi`, 2001-2015'in tamamını taklit eden sentetik dosyalarla ve gerçek apexpy ile 14 dakikada bitti (`kanit/tam_donem_provasi_cikti_2026-12-28.txt`). Koşulmayanlar: ana analiz, GRACE-A ve 2006-2015, indirmeler, Windows, DTM2020.
 
-**Düzeltme.** Bu planın ilk sürümü "doğrusal modelin eksiği sahte kutup kazancı üretmedi, en çok +%0,11" diyordu. O deneme fazla basitti: kutup ve ekvator aynı biçimde, aynı anda yanıt veriyordu. Ham dosyalardan kurulan sentetik yılda sahte kazanç var; sayılar `18`'in başında.
+**Düzeltme.** Bu planın ilk sürümü "doğrusal modelin eksiği sahte kutup kazancı üretmedi, en çok +%0,11" diyordu. O deneme fazla basitti: kutup ve ekvator aynı biçimde, aynı anda yanıt veriyordu. Ham dosyalardan kurulan sentetik yılda sahte kazanç var; sayılar `18`'de.
 
 ## YKN ve Uncertis nerede kullanıldı
 

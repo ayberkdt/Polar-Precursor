@@ -15,9 +15,13 @@
 \graphicspath{{\run/sekiller/}}
 \input{\run/makale/sayilar.tex}
 \newcommand{\slot}[1]{{\color{gray}\itshape [#1]}}
+% An exploratory run has one satellite and so no fig15; what a run lacks is named in its place.
 \newcommand{\fig}[3]{\begin{figure}[t]\centering
-  \includegraphics[max width=\linewidth]{#1}\caption{\slot{#2}}\label{#3}\end{figure}}
-\newcommand{\tab}[1]{{\footnotesize\setlength{\tabcolsep}{4pt}\input{\run/makale/tablo_#1.tex}}}
+  \IfFileExists{\run/sekiller/#1.pdf}{\includegraphics[max width=\linewidth]{#1}}%
+  {\slot{This run has no \detokenize{#1}}}\caption{\slot{#2}}\label{#3}\end{figure}}
+\newcommand{\tab}[1]{\IfFileExists{\run/makale/tablo_#1.tex}%
+  {{\footnotesize\setlength{\tabcolsep}{4pt}\input{\run/makale/tablo_#1.tex}}}%
+  {\slot{This run has no table \detokenize{#1}}}}
 
 \title{\slot{Title. Not ``polar information'' unless H1b holds}}
 \author{\slot{Authors}}
@@ -91,7 +95,8 @@ control takes the gain away.}
 \tab{ek_kazanc}
 \fig{fig04_added_value}{Gain over every baseline}{fig:added}
 \subsection{Question 3: ahead, or together?}
-\slot{Growth of the gain with lead time, pole to equator minus equator to pole:
+\slot{Growth of the gain with lead time (150 to 195 min minus 60 to 105 min), pole to equator
+minus equator to pole:
 \ppLeadGrowthPoints{} points [\ppLeadGrowthLowPoints, \ppLeadGrowthHighPoints]. Not a speed.}
 \fig{fig16_direction}{Gain each way against lead time, over the full control}{fig:direction}
 \fig{fig07_travel_time}{Agreement of the two surprises against their lag}{fig:travel}

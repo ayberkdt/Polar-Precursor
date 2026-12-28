@@ -1,6 +1,31 @@
 # 18 — Karşılaştırmalar ve dayanıklılık analizleri
 
-28 Aralık 2026. Ana analizin (`17`) yanında koşulan her şey burada. Hepsi **ikincil**: karar kuralına girmez, makalede ve posterde "ikincil" ya da "keşif" diye yazılır. Buradaki sayılar, yanında "keşif" yazanlar dışında sentetik. Keşif: CHAMP, pilotun gördüğü kümelerden 24'ü, 28 Aralık.
+28 Aralık 2026. Ana analizin (`17`) yanında koşulan her şey burada. Hepsi **ikincil**: karar kuralına girmez, makalede ve posterde "ikincil" ya da "keşif" diye yazılır. Gerçek fırtınalardaki ilk sonuç hemen aşağıda; "Keşif" bölümü ve "keşif" yazan satırlar dışındaki bütün sayılar sentetik.
+
+## Keşif: gerçek fırtınalarda ilk koşu
+
+CHAMP 2001-2005, pilotun kümelerinden orta ve üstü 24'ü, 17 081 örnek, 28 Aralık. Bu fırtınaları pilot görmüştü: **keşiftir, doğrulama değildir**. Raporlar: `kanit/kesif_rapor_2026-12-29.md`, `kanit/kesif_ikincil_2026-12-29.md`. Yüzdeler RMSE azalması, köşeli ayraç %95 aralık.
+
+| Soru | Sonuç |
+| --- | --- |
+| H1: M / B3 | **+9,3 [+7,0, +11,6]**, p = 0,001 |
+| H1b: Mc / B3c (tam kontrol) | **+2,9 [+1,2, +4,4]**, p = 0,001. %3 eşiğinin hemen altında: kurala göre karar verilemedi |
+| Kazancı hangi kontrol alıyor | Orta enlem parçaları: B3m → Mm +3,4 [+2,0, +4,6]. Eğrilebilen sürücüler almıyor: B3n → Mn +9,1 [+6,8, +11,2] |
+| En güçlü taban, B3x → Mx | +1,8 [+0,2, +3,2] |
+| Aynı soru ağaçlarla | B3 → M +6,8 [+3,2, +10,5]; B3m → Mm +2,4 [+0,1, +4,5] |
+| Enerji ölçüleri de tabandayken, B3g → Mg | +2,7 [+1,3, +4,1]: AE, AL, PC ve modellenmiş ısıtma kazancı almıyor |
+| Öngörü süresi, Mc / B3c, süreye ayrı model | Beş kutu: +2,5, +3,1, +5,5, +4,0, +3,5. Kayıtlı tek modelle ilk kutu −2,3 çıkıyor, çünkü bütün sürelere aynı katsayıyı veriyor |
+| Kutup önden mi gidiyor (3. soru) | Kazancın süreyle büyümesi, kutuptan ekvatora eksi ekvatordan kutba: +2,7 puan [+0,8, +4,6] (`19`) |
+| Yalnız kutup geçişi geç gelirse, Mc / B3c | 45 dk: +2,8. 90 dk: +2,6. 3 saat: −0,3. 24 saat: −0,3 |
+| Kutuptaki sapma ekvatorda ne zaman | En çok 2,2 saat sonra uyuşuyor [0,8, 3,0]. Hız ölçümü değil: hiçbir şey taşınmayan sentetik yıllarda da böyle tepe çıkıyor (`19`) |
+| 144 seçenek bileşimi, Mc / B3c | Ortanca +3,6; %98'inde kazanç var, %73'ünde aralık sıfırın üstünde |
+| H4: kendi geçmişi, adil rakibe (Db) karşı | +50 [+42, +56] |
+| Hata, 100 × ln yoğunluk | Mc 8,1; M 8,6; B3 9,5; Liu 2010 ayarlı 10,1; NRLMSIS 2.1 ayarlı 11,9; JB2008 ayarlı 12,3 |
+
+- **Kazancın üçte ikisine yakını kutba özgü değil.** Aynı geçişlerin orta enlemi tabana girince gidiyor. Örüntü, aşağıdaki sentetik yıllarınkiyle aynı.
+- **Kalan payın kaynağını büyüklüğü değil, zamanla davranışı söylüyor.** Büyüklüğü sınırda: alt uç (+1,2), kutuptan hiçbir şey gelmeyen dünyaların en kötüsü (+1,3) düzeyinde. Süreyle büyümesi ise o dünyaların hiçbirinde görülmüyor; ayrıntı ve sınırları `19`'da.
+- **%3 eşiğinde H1b yazı tura.** Gerçek pay %3 ise kural 24, 60 ve 103 kümede %45-47 olasılıkla "desteklendi" diyor (`power.csv`); daha çok fırtına bunu değiştirmiyor. İlk koşuda örneklerin %2'si bir hata yüzünden eksikti ve H1b +3,1 [+1,5, +4,7] ile "desteklendi" çıkmıştı; tamamlanınca +2,9. Ne yapılacağı `17`'de soruldu.
+- Pencere sonunda kesilen hedef geçişler (42 örnek) çıkarılınca sonuç aynı: +9,4 ve +2,9.
 
 ## Önce şunu bil: M'nin B3'ü geçmesi kutup bilgisi demek değil
 
@@ -16,7 +41,7 @@ Sentetik yıllarda, kutuptan ekvatora **hiçbir şey taşınmıyorken** de M, B3
 
 RMSE azalması, yüzde. "Beş yıl" ana analizin boyutu.
 
-B3'e karşı %2 dolayında bir kazanç hiçbir şey söylemiyor; ana analiz boyutunda aralığı bile sıfırın üstünde. B3c'ye karşı aynı dünyalar +%0,4'te kalıyor, gerçek sinyal +%4,9 veriyor: %3 eşiği ikisinin ortasına düşüyor. Otuz kümeyle ise H1b çoğu zaman karar veremez.
+B3'e karşı %2 dolayında bir kazanç hiçbir şey söylemiyor; ana analiz boyutunda aralığı bile sıfırın üstünde. B3c'ye karşı aynı dünyalar +%0,4'te kalıyor, eklenen sinyal +%4,9 veriyor: %3 eşiği ikisinin ortasına düşüyor. Otuz kümeyle ise H1b çoğu zaman karar veremez.
 
 **Neden.** Kutup yoğunluğu, atmosferin sürücülere verdiği yanıtın ölçülmüş hali. B3 bu yanıtı kusurlu modelliyor (eğrilik, yerel zaman, gecikme, o günkü düzey); aynı yanıtın başka bir enlemde ölçülmüş olması tabanı onarıyor. Bunun için kutuptan ekvatora bir şey taşınması gerekmiyor.
 
@@ -24,14 +49,14 @@ B3'e karşı %2 dolayında bir kazanç hiçbir şey söylemiyor; ana analiz boyu
 - Eğriliği elle eklemek yetmiyor (B3n), aynı geçişlerin orta enlemini eklemek yetiyor (B3m). İkisini birden taşıyan B3c en güvenlisi.
 - Gradient boosting kurtarmıyor: ağaçlar eğitim aralığının dışındaki fırtınada takılıyor ve kutup bloğuna daha da çok kazanç yazıyor (düz yanıtta +%8,9).
 - Fırtına sayısını artırmak sahte kazancı küçültmüyor, kesinleştiriyor (beş yıllık satırlar).
+- Permütasyon da kurtarmıyor: beş yıllık iki dünyada Mc / B3c'nin p'si 0,005, kazanç +%0,4 iken. Kutbun sürücülerle bağını koruyan koşullu permütasyon da aynısını veriyor (`19`).
 - Eğrilik, doyma varsayımından gelmiyor: Liu ve ark. (2010) yoğunluğun kendisini birleşme alanıyla doğrusal buldu, doymasız (B yasası). Hedefimiz logaritma olduğu için yine eğri.
 
 Bu yüzden:
 
 1. Merdivene **B3c** eklendi: B3 + M'nin sekiz kutup geçişinin hemen önündeki sekiz orta enlem parçası + dört sürücünün eğrilebilen terimleri (3 ve 6 saatlik Em hafızası, son üç saatin ap30'u, son Dst; 16 sütun, sabitleri önceden belli). **Mc** = B3c + kutup. Kontrol, M'nin kutup olmayan her üstünlüğünü alıyor.
 2. `17`'de H1b artık Mc'nin B3c'yi geçmesini istiyor.
-3. **Keşifte** M, B3'ü +%9,3 [+7,0, +11,6] geçiyor; Mc, B3c'yi +%2,9 [+1,2, +4,4]. İkincisi sıfır dünyalarının hepsinden büyük ama %3 eşiğinin hemen altında: kurala göre karar verilemedi. Kazancın üçte ikisi kutba özgü değil, üçte biri bu kontrole dayanıyor.
-4. Gerçek veride ucuz bir denetim daha var: `latency.csv` içinde "polar passes only" satırının 24 saatlik ucu. Bir gün önceki kutup geçişi hâlâ kazandırıyorsa, o pay fırtınanın zamanlamasından gelmiyor.
+3. Gerçek veride ucuz bir denetim daha var: `latency.csv` içinde "polar passes only" satırının 24 saatlik ucu. Bir gün önceki kutup geçişi hâlâ kazandırıyorsa, o pay fırtınanın zamanlamasından gelmiyor. Keşifte bu uç sıfır (−0,3).
 
 Terim sayısı bilerek az. Bütün sürücülerden 86 terim üretilince zayıf fırtınalı bir dünyada kontrolün hatası 12,7'den 13,5'e çıkıyor ve kutup bloğu +%8,5 [−0,0, +19,2] kazandırıyor görünüyor; 16 terimle hata 12,4, kazanç +%1,3 [−0,7, +3,0] (`kanit/terim_sayisi_2026-12-28.py`).
 
@@ -48,7 +73,7 @@ PYTHONPATH=src .venv/Scripts/python.exe scripts/ana_analiz.py hepsi --pilot resu
 
 ## Parçalar
 
-Her biri `<koşu>/genis/` altına tablo yazar; hepsi `rapor.md` içinde toplanır.
+Her biri `<koşu>/genis/` altına tablo yazar; hepsi `rapor.md` içinde toplanır. En üstte dört araştırma sorusunun yanıtı durur (`sorular.csv`, `19`).
 
 | Parça | Soru | Bakılacak tablo |
 | --- | --- | --- |
@@ -56,12 +81,13 @@ Her biri `<koşu>/genis/` altına tablo yazar; hepsi `rapor.md` içinde toplanı
 | `conditions` | Fırtına evresi, yerel zaman, yarımküre, mevsim, şiddet | `conditions.csv` |
 | `latency` | Veri 45 dk ile 1 gün geç gelirse kazançtan ne kalıyor | `latency.csv` |
 | `satellites` | Kazanç termosferden mi, aletten mi: öteki uydunun kutup geçişleri | `cross_satellite.csv` (iki uydulu koşuda) |
-| `travel` | Kutuptaki sapma ekvatora kaç saatte geliyor | `travel_time.csv` |
+| `travel` | Kutuptaki sapma ekvatordakiyle kaç saat arayla uyuşuyor (hız ölçümü değil) | `travel_time.csv` |
+| `mechanism` | Kutup önden mi gidiyor, yoksa bütün enlemler aynı durumu mu paylaşıyor | `timing.csv`, `direction.csv`, `direction_lead.csv` |
 | `epochs`, `example` | Ortalama fırtına ve ortanca kazançlı tek fırtına | `epoch_curves.csv` |
 | `orbit` | 4,5 saat sonra iz boyunca kaç metre | `orbit.csv` |
 | `intervals` | Yeni bir fırtına için %50, 80, 90 aralığı: kapsama ve genişlik | `intervals.csv` |
 | `choices` | Başka savunulabilir seçimlerle sonuç değişir miydi (bu fırtınalarda hiçbir şeyi değiştirmeyen seçenek sayılmaz) | `choices_summary.csv` |
-| `nulls` | Sıfır dünyası başka türlü kurulsa p değişir miydi: dört yol | `nulls.csv` |
+| `nulls` | Sıfır dünyası başka türlü kurulsa p değişir miydi: beş yol, biri kutbun sürücülerle bağını koruyor | `nulls.csv` |
 | `injection` | Bilinen boyda bir kutup sinyali eklenince analiz ne kadarını buluyor | `injection.csv` |
 | `power` | Gerçek kazanç %x ise karar kuralı kaç koşuda "desteklendi" der | `power.csv` |
 
@@ -76,6 +102,7 @@ Her biri `<koşu>/genis/` altına tablo yazar; hepsi `rapor.md` içinde toplanı
 | B3a → Ma | AE, AL, PC | Kutup indeksleri yetiyor mu |
 | B3h → Mh | W05 ısıtması ve ΔT | Modellenmiş kutup ısınması yetiyor mu |
 | B3e → Me | NRLMSIS 2.1, JB2008, Liu tahminleri | Yayımlanmış model yetiyor mu |
+| B3g → Mg | B3c + AE, AL, PC + W05 ısıtması ve ΔT | Kutba giren enerjinin eldeki bütün ölçüleri yetiyor mu |
 | B3x → Mx | Yukarıdakilerin hepsi | En güçlü taban |
 | B2 → B2p | Sürücüler çıkarılır | L1 kesilirse kutup ne kadar kurtarır |
 | Ağaçlar | Aynı öznitelikler, gradient boosting | Model sınıfına bağlı mı |
@@ -93,7 +120,7 @@ Bütün satırlar aynı katlarla ve fırtınalar eşit ağırlıkla puanlanır; 
 
 Her biri üç biçimde: olduğu gibi; aynı sektörün son geçişine göre ayarlanmış; hedef anının **ölçülmüş** indeksleriyle (öngörü değil, üst sınır). Wang ve ark. 2026 ile Bruinsma ve ark. 2021'in bildirdiği değerler `configs/published_scores.toml` içinde ve tabloda yan yana; onların enlem ve uydu karışımı bizimkinden farklı, doğrudan yarıştırma.
 
-**Lisans, sen karar vereceksin.** JB2008'in asıl Fortran koduna Space Environment Technologies değiştirme yasağı koyuyor (`02`). Depodaki dosya MIT lisanslı pyatmos'tan geliyor, ama o da aynı kodun çevirisi. Depo herkese açılmadan ya da kod makaleyle yayımlanmadan önce SET'e bir e-postayla sor; izin çıkmazsa `physics/jb2008.py` testi ve iddiasıyla silinir, yalnız JB2008 satırı düşer (bu durum test ediliyor). DTM2020'nin lisansını da kurmadan önce okuyup kabul etmen gerekir.
+**Lisans, sen karar vereceksin.** JB2008'in asıl Fortran koduna Space Environment Technologies değiştirme yasağı koyuyor (`02`). Depodaki dosya MIT lisanslı pyatmos'tan geliyor, ama o da aynı kodun çevirisi. Depo herkese açık ve ara sürümle birlikte kod da orada (29 Aralık): SET'e bir e-postayla sor; izin çıkmazsa `physics/jb2008.py` testi ve iddiasıyla silinir, yalnız JB2008 satırı düşer (bu durum test ediliyor). DTM2020'nin lisansını da kurmadan önce okuyup kabul etmen gerekir.
 
 ## Hesabın doğruluğu
 

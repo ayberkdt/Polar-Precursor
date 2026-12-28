@@ -9,8 +9,8 @@ per_storm.csv, lead.csv ve numbers.json; varsa genis/timing.csv ve genis/directi
 
 Karşılaştırılan: H1 ve H1b çiftlerinin göreli RMSE azalması ile yüzdelik bootstrap aralığı, 3.
 araştırma sorusunun ölçüsü (plans/19) ve aralığı, öngörü kutularının Holm düzeltmesi, fırtına
-düzeyinde t sınaması. Eklenen: Wilcoxon işaretli sıra ve
-işaret testi; ikisi de büyük fırtınaların ağırlığına bağlı değildir ve karar kuralına girmez.
+düzeyinde t sınaması. Eklenen: Wilcoxon işaretli sıra ve işaret testi; ikisi de büyük fırtınaların
+ağırlığına bağlı değildir ve karar kuralına girmez.
 BCa aralığı bilerek yok: bu istatistikte gerçek değeri yüzdelikten daha seyrek içeriyor
 (plans/kanit/aralik_kapsama_kaniti_cikti_*.txt).
 İki uygulama aynı veriyi ve aynı tanımı kullanır: yazım hatasını yakalar, yanlış kurulmuş bir

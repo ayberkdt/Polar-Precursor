@@ -22,6 +22,7 @@ import pandas as pd
 
 from polar_precursor.config import ExperimentConfig
 from polar_precursor.experiment.decision import ALPHA
+from polar_precursor.experiment.mechanism import EARLY, LATE, span
 
 #: Question 2, below the smallest effect that counts: from this lower bound on a small share is
 #: called specific to the polar cap. In worlds of the size of the main analysis in which nothing
@@ -93,7 +94,7 @@ def answers(run_dir: Path, config: ExperimentConfig) -> pd.DataFrame:
     value = _one(decision, gain, p, hypothesis="H1")
     specific = _one(decision, gain, p, hypothesis="H1b")
     leads = _one(timing, "difference", baseline="B3c", with_polar="Mc", direction=APART)
-    other = _one(foreign, gain, reference="B3c", candidate="Mo", target_satellite="both")
+    other = _one(foreign, gain, baseline="B3c", candidate="Mo", target_satellite="both")
     size = f"at least {effect:.0%}, interval above zero, p < {ALPHA:g}"
     rows = [
         (
@@ -112,7 +113,7 @@ def answers(run_dir: Path, config: ExperimentConfig) -> pd.DataFrame:
         ),
         (
             "3 Lead: does the polar cap run ahead, or do all latitudes share a state?",
-            "Mc over B3c, (150-240 min minus 60-105 min), pole to equator minus equator to pole",
+            f"Mc over B3c, ({span(LATE)} min minus {span(EARLY)} min), {APART}",
             leads,
             "interval above zero",
             _sign(leads, "the polar cap leads", "it does not lead"),

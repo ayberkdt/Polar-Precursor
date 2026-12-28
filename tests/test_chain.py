@@ -154,8 +154,8 @@ def test_every_secondary_analysis_figure_and_table(script, config, paths, run_di
     ways = pd.read_csv(run_dir / "genis/direction.csv").set_index("with_polar")
     assert ways["ci_low"]["Mc"] > 0.0  # the signal runs one way only
     questions = pd.read_csv(run_dir / "genis/sorular.csv")
-    assert questions["answer"].tolist()[:2] == ["better", "specific"]
-    assert questions["answer"].iloc[3] == "it survives" and questions["n_storms"].min() > 5
+    built_in = ["better", "specific", "the polar cap leads", "it survives"]
+    assert questions["answer"].tolist() == built_in and questions["n_storms"].min() > 5
     foreign = pd.read_csv(run_dir / "genis/cross_satellite.csv")
     foreign = foreign[(foreign["candidate"] == "Mo") & (foreign["target_satellite"] == "both")]
     assert foreign["relative_rmse_reduction"].iloc[0] > 0.03
@@ -178,6 +178,15 @@ def test_every_secondary_analysis_figure_and_table(script, config, paths, run_di
         names = set(archive.namelist())
     assert {f"{run_dir.name}/genis/rapor.md", "ana/hazirlik.json"} <= names
     assert script.status(paths, config, "dipole") == 0
+
+
+def test_uncertis_repeats_the_third_question(run_dir):
+    """Needs the tables of the test above."""
+    pytest.importorskip("uncertis", reason="needs Uncertis (Python 3.11 or newer)")
+    check = importlib.import_module("capraz_denetim")
+    assert check.main([str(run_dir)]) == 0
+    text = (run_dir / "capraz_denetim.md").read_text(encoding="utf-8")
+    assert "3. soru: büyüme farkı" in text
 
 
 def test_the_one_command_repeats_only_what_changed(script, config, paths, monkeypatch):

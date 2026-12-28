@@ -14,15 +14,18 @@ question is decided by the second comparison.
 *Growth with lead time.* Fresh knowledge of a common state is worth most at the shortest lead time
 and fades. If the pole leads by some hours, the low latitudes' own history holds what the pole
 showed up to that long ago; the further ahead the forecast, the less this history says and the more
-the pole adds, until the lead time reaches the delay. The measure is the gain at 150-240 minutes
+the pole adds, until the lead time reaches the delay. The measure is the gain at 150-195 minutes
 minus the gain at 60-105 minutes, from pole to equator, minus the same from equator to pole, which
 takes away whatever fades or grows for reasons that have no direction. Published delays below 30
 degrees latitude are 180 to 300 minutes (Weimer et al. 2023).
 
+The late window is one bin and not two because the gain falls again beyond the delay. In synthetic
+years with 130 to 170 minutes built in, the wider window of 150-240 minutes misses the lead or
+nearly does; in years without a lead neither window finds one (``plans/19``).
+
 The measure is one-sided evidence. Above zero, the pole leads by hours. At zero or below, it may
-still lead by less: with a delay of an hour or two the gain falls with lead time as a common state
-does. How long the delay must be depends on how long a disturbance lasts: about 2.5 hours in the
-synthetic years of ``plans/kanit/mekanizma_*``, up to 4 in storms whose disturbances fade fast.
+still lead by less, or by signals that fade within an hour or two: the gain then falls with lead
+time as that of a common state does.
 
 Every lead time gets its own model here. The registered model has one set of coefficients for all
 lead times; a polar block that is right for three hours is then wrong for one, and the gain at the
@@ -48,7 +51,12 @@ from space_environment.analysis.passes import SampleConfig, build_samples
 PAIRS: tuple[tuple[str, str], ...] = (("B3", "M"), ("B3c", "Mc"))
 #: Lead-time bins well short of the published delays, and those that come near them.
 EARLY: tuple[str, ...] = ("60-105",)
-LATE: tuple[str, ...] = ("150-195", "195-240")
+LATE: tuple[str, ...] = ("150-195",)
+
+
+def span(bins: Sequence[str]) -> str:
+    """The minutes that neighbouring lead-time bins cover: 60-105 and 105-150 make 60-150."""
+    return f"{bins[0].split('-')[0]}-{bins[-1].split('-')[1]}"
 
 
 # ----------------------------------------------------------------- roles exchanged
@@ -222,6 +230,7 @@ def mechanism(
     ``timing``          late minus early gain each way, one model per lead time. The row ``pole to
                         equator minus equator to pole`` is the measure of research question 3.
     ``direction_lead``  the gain each way per lead-time bin, one model per bin.
+    ``direction_storms``  the per-storm losses behind ``timing``, to compute it again elsewhere.
     """
     turned = reversed_design(design, passes, storms, config)
     if turned.empty or turned[GROUP].nunique() < config.cv.outer_folds:
@@ -275,10 +284,16 @@ def mechanism(
             for way in ways
             for row in _per_bin(per_bin[way], reference, candidate, n_resamples, seed)
         ]
+    behind = [
+        table[way].loc[common, list(models)].reset_index().assign(direction=way, lead_time=label)
+        for way in ways
+        for label, table in ((span(LATE), late), (span(EARLY), early))
+    ]
     return {
         "direction": pd.DataFrame(direction),
         "timing": pd.DataFrame(timing),
         "direction_lead": pd.DataFrame(by_lead),
+        "direction_storms": pd.concat(behind, ignore_index=True),
     }
 
 
@@ -318,7 +333,7 @@ def _per_bin(
 
 
 _DIRECTION = {"first": "pole_to_equator", "second": "equator_to_pole"}
-_LEAD = {"first": "150-240_min", "second": "60-105_min"}
+_LEAD = {"first": f"{span(LATE)}_min", "second": f"{span(EARLY)}_min"}
 
 
 def _named(found: Mapping[str, float], names: Mapping[str, str]) -> dict[str, object]:
@@ -338,4 +353,5 @@ __all__ = [
     "exchanged_roles",
     "mechanism",
     "reversed_design",
+    "span",
 ]

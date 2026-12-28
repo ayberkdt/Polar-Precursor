@@ -351,6 +351,9 @@ def test_cross_check_accepts_our_numbers_and_notices_a_wrong_one(script):
     wrong = decision.assign(relative_rmse_reduction=boot.relative_rmse_reduction + 0.001)
     _, agree = check.cross_check(losses, lead, numbers, wrong)
     assert not agree
+    # question 3: a gain that grows from 10 to 20 percent one way and stays at 10 the other way
+    storms = [(1.0, 0.64, 2.0, 1.62, 1.0, 0.81, 3.0, 2.43), (2.0, 1.28, 1.0, 0.81) * 2]
+    assert check.growth(storms[:1]) == pytest.approx(0.1)
 
 
 def test_dst_download_is_checked_against_the_calendar(script):

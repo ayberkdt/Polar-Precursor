@@ -17,6 +17,7 @@ from polar_precursor.experiment.mechanism import (
     contrast,
     exchanged_roles,
     reversed_design,
+    span,
 )
 from polar_precursor.experiment.questions import APART, answers
 from polar_precursor.synthetic import DenseConfig, dense_design
@@ -158,3 +159,21 @@ def test_the_questions_follow_their_rules(tmp_path, control, p, answer):
     found = answers(tmp_path, CONFIG)
     assert found["answer"].tolist() == ["better", answer, "not decided", "not run"]
     assert found["value"].iloc[2] == 0.01  # the difference of the two directions, not one of them
+    _write(
+        tmp_path / "genis",
+        "cross_satellite.csv",
+        target_satellite=["both", "both", "CHAMP"],
+        baseline=["B3c"] * 3,
+        candidate=["Mc", "Mo", "Mo"],
+        n_storms=[20, 20, 20],
+        relative_rmse_reduction=[0.05, 0.04, 0.01],
+        ci_low=[0.02, 0.01, -0.02],
+        ci_high=[0.08, 0.07, 0.04],
+    )
+    other = answers(tmp_path, CONFIG).iloc[3]
+    assert other["answer"] == "it survives" and other["value"] == 0.04
+
+
+def test_neighbouring_bins_are_named_by_the_minutes_they_cover():
+    assert span(("150-195",)) == "150-195"
+    assert span(("60-105", "105-150")) == "60-150"

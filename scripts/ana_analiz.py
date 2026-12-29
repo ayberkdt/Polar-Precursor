@@ -516,7 +516,7 @@ def blind_rehearsal(
     code = draw(run_dir, paths, log) or code
     pack(run_dir, paths, log)
     log(f"konan yanıt: kutup değişkenliğinin {gain:g} kadarı 130-170 dk sonra alçak enlemde")
-    log(f"dört sorunun yanıtları: {run_dir / 'genis/sorular.csv'}")
+    log(f"araştırma sorularının yanıtları: {run_dir / 'genis/sorular.csv'}")
     return code
 
 

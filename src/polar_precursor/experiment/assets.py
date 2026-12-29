@@ -112,6 +112,7 @@ _MEASURE = {
     2: "Mc over B3c",
     3: "growth with lead time, to the equator minus to the pole",
     4: "Mo over B3c, polar passes of the other satellite",
+    5: "share of 2 left when AE, AL, PC and modelled heating are known",
 }
 
 
@@ -163,7 +164,7 @@ def paper_tables(folder: Folder) -> dict[str, tuple[pd.DataFrame, str]]:
                 "answer": asked["answer"],
             }
         )
-        out["sorular"] = (shown, "The four questions, one measure each.")
+        out["sorular"] = (shown, "The research questions, one measure each.")
     added = folder.table("added")
     if added is not None:
         shown = pd.DataFrame(
@@ -222,7 +223,7 @@ def quoted_numbers(folder: Folder, numbers: dict[str, object]) -> dict[str, str]
             out[f"{name} p"] = p if p.startswith("<") else f"= {p}"  # the text says: p \\pp...P
     asked = folder.table("sorular")
     if asked is not None:
-        for number, name in ((3, "lead growth"), (4, "other satellite")):
+        for number, name in ((3, "lead growth"), (4, "other satellite"), (5, "missed energy")):
             found = asked[asked["question"].str.startswith(str(number))].iloc[0]
             for part, column in (("", "value"), ("low ", "ci_low"), ("high ", "ci_high")):
                 known = np.isfinite(float(found[column]))

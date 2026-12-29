@@ -13,7 +13,7 @@ CHAMP 2001-2005, pilotun kümelerinden orta ve üstü 24'ü, 17 081 örnek, 28 A
 | Kazancı hangi kontrol alıyor | Orta enlem parçaları: B3m → Mm +3,4 [+2,0, +4,6]. Eğrilebilen sürücüler almıyor: B3n → Mn +9,1 [+6,8, +11,2] |
 | En güçlü taban, B3x → Mx | +1,8 [+0,2, +3,2] |
 | Aynı soru ağaçlarla | B3 → M +6,8 [+3,2, +10,5]; B3m → Mm +2,4 [+0,1, +4,5] |
-| Enerji ölçüleri de tabandayken, B3g → Mg | +2,7 [+1,3, +4,1]: AE, AL, PC ve modellenmiş ısıtma kazancı almıyor |
+| Enerji ölçüleri de tabandayken, B3g → Mg (5. soru) | +2,7 [+1,3, +4,1]: AE, AL, PC ve modellenmiş ısıtma kazancı almıyor; %96'sı kalıyor [%74, %138] (`19`) |
 | Öngörü süresi, Mc / B3c, süreye ayrı model | Beş kutu: +2,5, +3,1, +5,5, +4,0, +3,5. Kayıtlı tek modelle ilk kutu −2,3 çıkıyor, çünkü bütün sürelere aynı katsayıyı veriyor |
 | Kutup önden mi gidiyor (3. soru) | Kazancın süreyle büyümesi, kutuptan ekvatora eksi ekvatordan kutba: +2,7 puan [+0,8, +4,6] (`19`) |
 | Yalnız kutup geçişi geç gelirse, Mc / B3c | 45 dk: +2,8. 90 dk: +2,6. 3 saat: −0,3. 24 saat: −0,3 |
@@ -73,7 +73,7 @@ PYTHONPATH=src .venv/Scripts/python.exe scripts/ana_analiz.py hepsi --pilot resu
 
 ## Parçalar
 
-Her biri `<koşu>/genis/` altına tablo yazar; hepsi `rapor.md` içinde toplanır. En üstte dört araştırma sorusunun yanıtı durur (`sorular.csv`, `19`).
+Her biri `<koşu>/genis/` altına tablo yazar; hepsi `rapor.md` içinde toplanır. En üstte beş araştırma sorusunun yanıtı durur (`sorular.csv`, `19`).
 
 | Parça | Soru | Bakılacak tablo |
 | --- | --- | --- |

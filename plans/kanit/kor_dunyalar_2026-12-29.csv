@@ -1,0 +1,202 @@
+world,seed,number,measure,value,ci_low,ci_high,n_storms,answer
+bos,1000,1,M over B3,0.03494,0.01298,0.05927,24,better
+bos,1000,2,Mc over B3c,0.00604,-0.00599,0.01734,24,less than 3%
+bos,1000,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.02336,-0.00503,0.06151,24,not decided
+bos,1001,1,M over B3,0.00582,-0.01231,0.02496,24,less than 3%
+bos,1001,2,Mc over B3c,-0.00202,-0.00821,0.00463,24,less than 3%
+bos,1001,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.0117,-0.00221,0.02632,24,not decided
+bos,1002,1,M over B3,0.02175,0.00518,0.03686,24,not decided
+bos,1002,2,Mc over B3c,0.0015,-0.00951,0.01223,24,less than 3%
+bos,1002,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.00922,-0.00446,0.02251,24,not decided
+bos,1003,1,M over B3,0.03074,0.00753,0.05791,24,better
+bos,1003,2,Mc over B3c,0.00071,-0.00758,0.00946,24,less than 3%
+bos,1003,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.01284,-0.00489,0.03816,24,not decided
+bos,1004,1,M over B3,0.02213,0.00477,0.04059,24,not decided
+bos,1004,2,Mc over B3c,0.00645,-0.00324,0.01534,24,less than 3%
+bos,1004,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.00423,-0.00418,0.01217,24,not decided
+bos,1005,1,M over B3,0.02215,0.00522,0.04041,24,not decided
+bos,1005,2,Mc over B3c,0.00354,-0.00618,0.01682,24,less than 3%
+bos,1005,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",-0.00321,-0.00902,0.00222,24,not decided
+bos,1006,1,M over B3,0.0346,0.01442,0.05263,24,better
+bos,1006,2,Mc over B3c,-0.00245,-0.009,0.0034,24,less than 3%
+bos,1006,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.01173,-0.01948,0.04885,24,not decided
+bos,1007,1,M over B3,0.03642,0.01495,0.05656,24,better
+bos,1007,2,Mc over B3c,0.01,-0.0009,0.01924,24,less than 3%
+bos,1007,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.00328,-0.00251,0.0086,24,not decided
+bos,1008,1,M over B3,0.01544,-0.00622,0.03299,24,not decided
+bos,1008,2,Mc over B3c,0.00046,-0.0127,0.01163,24,less than 3%
+bos,1008,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",-0.00988,-0.02359,0.00128,24,not decided
+bos,1009,1,M over B3,0.00653,-0.00736,0.02233,24,less than 3%
+bos,1009,2,Mc over B3c,-0.00139,-0.00601,0.00294,24,less than 3%
+bos,1009,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",-0.00535,-0.01479,0.00476,24,not decided
+bos,1010,1,M over B3,0.02068,0.00356,0.03802,24,not decided
+bos,1010,2,Mc over B3c,-0.00322,-0.00803,0.00154,24,less than 3%
+bos,1010,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",-0.00614,-0.01637,0.00366,24,not decided
+bos,1011,1,M over B3,0.01503,-0.00223,0.03175,24,not decided
+bos,1011,2,Mc over B3c,0.00225,-0.00697,0.01071,24,less than 3%
+bos,1011,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",-0.00361,-0.01197,0.00527,24,not decided
+bos,1012,1,M over B3,0.03727,0.01111,0.06171,24,better
+bos,1012,2,Mc over B3c,0.00042,-0.01441,0.01265,24,less than 3%
+bos,1012,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.03215,-0.01351,0.09654,24,not decided
+bos,1013,1,M over B3,0.02001,-0.00165,0.04082,24,not decided
+bos,1013,2,Mc over B3c,-0.00022,-0.00941,0.00758,24,less than 3%
+bos,1013,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",-0.01126,-0.03686,0.00684,24,not decided
+bos,1014,1,M over B3,0.01584,-0.00011,0.03016,24,not decided
+bos,1014,2,Mc over B3c,0.00094,-0.01023,0.01061,24,less than 3%
+bos,1014,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.00836,-0.01016,0.0317,24,not decided
+bos,1015,1,M over B3,0.05128,0.02607,0.07409,24,better
+bos,1015,2,Mc over B3c,0.01271,0.00073,0.0242,24,less than 3%
+bos,1015,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.00872,-0.00289,0.01847,24,not decided
+bos,1016,1,M over B3,0.02521,0.00532,0.04468,24,not decided
+bos,1016,2,Mc over B3c,-0.00506,-0.00941,-0.00028,24,less than 3%
+bos,1016,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.00426,-0.00397,0.01253,24,not decided
+bos,1017,1,M over B3,0.00994,-0.00286,0.02127,24,less than 3%
+bos,1017,2,Mc over B3c,-0.00847,-0.01464,-0.00331,24,less than 3%
+bos,1017,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",-0.00725,-0.01716,0.00242,24,not decided
+bos,1018,1,M over B3,0.03565,0.01171,0.05415,24,better
+bos,1018,2,Mc over B3c,0.00922,-0.00525,0.02161,24,less than 3%
+bos,1018,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.00493,-0.0077,0.01636,24,not decided
+bos,1019,1,M over B3,0.02047,0.00025,0.04303,24,not decided
+bos,1019,2,Mc over B3c,0.00557,-0.00341,0.01714,24,less than 3%
+bos,1019,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.00496,-0.00652,0.01825,24,not decided
+bos,1020,1,M over B3,0.01201,-0.00682,0.03079,24,not decided
+bos,1020,2,Mc over B3c,0.00209,-0.00676,0.01197,24,less than 3%
+bos,1020,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",-0.00036,-0.0088,0.00735,24,not decided
+bos,1021,1,M over B3,0.0354,0.00681,0.06368,24,better
+bos,1021,2,Mc over B3c,0.01297,-0.00202,0.02649,24,less than 3%
+bos,1021,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",-0.00066,-0.00882,0.00735,24,not decided
+bos,1022,1,M over B3,0.00586,-0.00739,0.02004,24,less than 3%
+bos,1022,2,Mc over B3c,-0.00715,-0.01373,-0.00076,24,less than 3%
+bos,1022,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.00642,-0.00485,0.01863,24,not decided
+bos,1023,1,M over B3,0.04075,0.01778,0.06072,24,better
+bos,1023,2,Mc over B3c,0.00081,-0.00995,0.0107,24,less than 3%
+bos,1023,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.00376,-0.00897,0.01646,24,not decided
+bos,1024,1,M over B3,0.02082,0.00827,0.03368,24,not decided
+bos,1024,2,Mc over B3c,0.0023,-0.00398,0.0087,24,less than 3%
+bos,1024,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.00694,-0.00687,0.01873,24,not decided
+bos,1025,1,M over B3,0.03165,0.01745,0.04899,24,better
+bos,1025,2,Mc over B3c,0.00033,-0.00397,0.00515,24,less than 3%
+bos,1025,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",-0.00858,-0.0278,0.00658,24,not decided
+bos,1026,1,M over B3,0.03705,0.01908,0.05474,24,better
+bos,1026,2,Mc over B3c,0.00811,-0.00534,0.02085,24,less than 3%
+bos,1026,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.00896,-0.00077,0.01817,24,not decided
+bos,1027,1,M over B3,0.02943,0.01286,0.04948,24,not decided
+bos,1027,2,Mc over B3c,0.00367,-0.0056,0.01394,24,less than 3%
+bos,1027,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.00431,-0.01789,0.03372,24,not decided
+bos,1028,1,M over B3,0.01719,0.00023,0.03535,24,not decided
+bos,1028,2,Mc over B3c,-0.00069,-0.00668,0.00512,24,less than 3%
+bos,1028,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.00991,-0.00223,0.027,24,not decided
+bos,1029,1,M over B3,0.03446,0.02038,0.04776,24,better
+bos,1029,2,Mc over B3c,0.01168,0.00048,0.02225,24,less than 3%
+bos,1029,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",-0.00132,-0.01755,0.0183,24,not decided
+bos,1030,1,M over B3,0.01832,-0.00328,0.03875,24,not decided
+bos,1030,2,Mc over B3c,-0.00114,-0.01142,0.00679,24,less than 3%
+bos,1030,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",-0.01527,-0.03658,0.00421,24,not decided
+bos,1031,1,M over B3,0.00561,-0.01017,0.02014,24,less than 3%
+bos,1031,2,Mc over B3c,-0.00155,-0.00838,0.00534,24,less than 3%
+bos,1031,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",-0.004,-0.01742,0.00907,24,not decided
+bos,1032,1,M over B3,0.01466,0.00248,0.02859,24,less than 3%
+bos,1032,2,Mc over B3c,0.0015,-0.00252,0.00577,24,less than 3%
+bos,1032,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",-0.01412,-0.02441,-0.00335,24,it does not lead
+bos,1033,1,M over B3,0.02482,0.0084,0.04083,24,not decided
+bos,1033,2,Mc over B3c,-0.00692,-0.01574,0.00237,24,less than 3%
+bos,1033,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",-0.00841,-0.02585,0.00548,24,not decided
+bos,1034,1,M over B3,0.02495,0.00978,0.04437,24,not decided
+bos,1034,2,Mc over B3c,-0.00105,-0.00608,0.00389,24,less than 3%
+bos,1034,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.00224,-0.00294,0.00755,24,not decided
+bos,1035,1,M over B3,0.0058,-0.00522,0.01774,24,less than 3%
+bos,1035,2,Mc over B3c,0.00266,-0.00652,0.01275,24,less than 3%
+bos,1035,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.00427,-0.00361,0.01196,24,not decided
+bos,1036,1,M over B3,0.01378,-0.00054,0.02615,24,less than 3%
+bos,1036,2,Mc over B3c,0.00357,-0.00291,0.00923,24,less than 3%
+bos,1036,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",-0.0075,-0.01823,0.00238,24,not decided
+bos,1037,1,M over B3,0.00409,-0.00513,0.01476,24,less than 3%
+bos,1037,2,Mc over B3c,-0.00358,-0.00684,-0.00047,24,less than 3%
+bos,1037,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",-0.00117,-0.00866,0.00652,24,not decided
+bos,1038,1,M over B3,0.03161,0.01311,0.04799,24,better
+bos,1038,2,Mc over B3c,0.00158,-0.00648,0.009,24,less than 3%
+bos,1038,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",-0.00574,-0.01894,0.00731,24,not decided
+bos,1039,1,M over B3,0.01799,0.00296,0.03154,24,not decided
+bos,1039,2,Mc over B3c,0.00068,-0.0106,0.01079,24,less than 3%
+bos,1039,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.00856,-0.00387,0.02164,24,not decided
+l1_hatasi,1000,1,M over B3,0.15444,0.12334,0.18276,24,better
+l1_hatasi,1000,2,Mc over B3c,0.04858,0.02956,0.06512,24,specific
+l1_hatasi,1000,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.02699,0.01181,0.04071,24,the polar cap leads
+l1_hatasi,1001,1,M over B3,0.08325,0.05478,0.11041,24,better
+l1_hatasi,1001,2,Mc over B3c,0.02011,0.00834,0.03069,24,not decided
+l1_hatasi,1001,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.01915,0.00433,0.03522,24,the polar cap leads
+l1_hatasi,1002,1,M over B3,0.10011,0.06743,0.12636,24,better
+l1_hatasi,1002,2,Mc over B3c,0.03251,0.01485,0.04641,24,specific
+l1_hatasi,1002,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.02105,-0.00118,0.0416,24,not decided
+l1_hatasi,1003,1,M over B3,0.08147,0.05428,0.10596,24,better
+l1_hatasi,1003,2,Mc over B3c,0.02319,0.012,0.03507,24,a small share is specific
+l1_hatasi,1003,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.02234,-0.00718,0.0652,24,not decided
+l1_hatasi,1004,1,M over B3,0.09755,0.06025,0.12521,24,better
+l1_hatasi,1004,2,Mc over B3c,0.02946,0.01407,0.0406,24,a small share is specific
+l1_hatasi,1004,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.03472,0.01637,0.05435,24,the polar cap leads
+l1_hatasi,1005,1,M over B3,0.10591,0.08658,0.12708,24,better
+l1_hatasi,1005,2,Mc over B3c,0.03481,0.02324,0.0474,24,specific
+l1_hatasi,1005,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.01882,0.00735,0.0309,24,the polar cap leads
+l1_hatasi,1006,1,M over B3,0.11393,0.07342,0.14542,24,better
+l1_hatasi,1006,2,Mc over B3c,0.0283,0.01369,0.04033,24,a small share is specific
+l1_hatasi,1006,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.02627,0.00783,0.04292,24,the polar cap leads
+l1_hatasi,1007,1,M over B3,0.14277,0.1046,0.17441,24,better
+l1_hatasi,1007,2,Mc over B3c,0.04853,0.02943,0.06753,24,specific
+l1_hatasi,1007,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.03386,0.01906,0.04746,24,the polar cap leads
+l1_hatasi,1008,1,M over B3,0.09967,0.07035,0.12502,24,better
+l1_hatasi,1008,2,Mc over B3c,0.03352,0.01844,0.0468,24,specific
+l1_hatasi,1008,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.02113,0.00613,0.03599,24,the polar cap leads
+l1_hatasi,1009,1,M over B3,0.11418,0.08022,0.14439,24,better
+l1_hatasi,1009,2,Mc over B3c,0.03391,0.01677,0.04918,24,specific
+l1_hatasi,1009,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.02623,0.01341,0.0384,24,the polar cap leads
+l1_hatasi,1010,1,M over B3,0.08927,0.06629,0.11097,24,better
+l1_hatasi,1010,2,Mc over B3c,0.03103,0.01859,0.04242,24,specific
+l1_hatasi,1010,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.00827,-0.00693,0.02228,24,not decided
+l1_hatasi,1011,1,M over B3,0.1118,0.07576,0.1452,24,better
+l1_hatasi,1011,2,Mc over B3c,0.03866,0.01861,0.05675,24,specific
+l1_hatasi,1011,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.02856,0.00612,0.05423,24,the polar cap leads
+l1_hatasi,1012,1,M over B3,0.12552,0.08928,0.15674,24,better
+l1_hatasi,1012,2,Mc over B3c,0.0323,0.01534,0.04833,24,specific
+l1_hatasi,1012,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.04089,0.00709,0.08221,24,the polar cap leads
+l1_hatasi,1013,1,M over B3,0.11375,0.08196,0.14039,24,better
+l1_hatasi,1013,2,Mc over B3c,0.03035,0.01326,0.04698,24,specific
+l1_hatasi,1013,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.02557,0.01089,0.04076,24,the polar cap leads
+l1_hatasi,1014,1,M over B3,0.11983,0.09175,0.14615,24,better
+l1_hatasi,1014,2,Mc over B3c,0.04557,0.0288,0.06054,24,specific
+l1_hatasi,1014,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.02338,0.00017,0.0452,24,the polar cap leads
+l1_hatasi,1015,1,M over B3,0.12088,0.09091,0.15044,24,better
+l1_hatasi,1015,2,Mc over B3c,0.0428,0.02894,0.05596,24,specific
+l1_hatasi,1015,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.03422,0.01927,0.04985,24,the polar cap leads
+l1_hatasi,1016,1,M over B3,0.1215,0.08727,0.15035,24,better
+l1_hatasi,1016,2,Mc over B3c,0.03433,0.01956,0.04772,24,specific
+l1_hatasi,1016,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.01891,0.00736,0.03032,24,the polar cap leads
+l1_hatasi,1017,1,M over B3,0.10606,0.07813,0.13226,24,better
+l1_hatasi,1017,2,Mc over B3c,0.0282,0.01118,0.04516,24,a small share is specific
+l1_hatasi,1017,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.01804,0.00154,0.03504,24,the polar cap leads
+l1_hatasi,1018,1,M over B3,0.12795,0.09278,0.15875,24,better
+l1_hatasi,1018,2,Mc over B3c,0.05487,0.03151,0.07653,24,specific
+l1_hatasi,1018,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.03434,0.01904,0.04879,24,the polar cap leads
+l1_hatasi,1019,1,M over B3,0.07785,0.05699,0.09772,24,better
+l1_hatasi,1019,2,Mc over B3c,0.02613,0.00695,0.05005,24,not decided
+l1_hatasi,1019,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.00599,-0.00757,0.018,24,not decided
+ortak_guclu,1000,1,M over B3,0.0167,0.00201,0.03102,24,not decided
+ortak_guclu,1000,2,Mc over B3c,0.00902,0.00095,0.01614,24,less than 3%
+ortak_guclu,1000,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",-0.00625,-0.0373,0.01896,24,not decided
+ortak_guclu,1001,1,M over B3,0.02254,0.00113,0.03973,24,not decided
+ortak_guclu,1001,2,Mc over B3c,0.0062,-0.00656,0.017,24,less than 3%
+ortak_guclu,1001,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.00799,-0.01974,0.02895,24,not decided
+ortak_guclu,1002,1,M over B3,0.01086,-0.00906,0.02838,24,less than 3%
+ortak_guclu,1002,2,Mc over B3c,0.00546,-0.00377,0.01356,24,less than 3%
+ortak_guclu,1002,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",-0.00091,-0.01896,0.01716,24,not decided
+ortak_guclu,1003,1,M over B3,0.0376,0.01898,0.05955,24,better
+ortak_guclu,1003,2,Mc over B3c,0.01284,0.00243,0.02485,24,less than 3%
+ortak_guclu,1003,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.01052,-0.01152,0.03125,24,not decided
+ortak_guclu,1004,1,M over B3,0.02523,0.01376,0.03708,24,not decided
+ortak_guclu,1004,2,Mc over B3c,0.01439,0.00615,0.02174,24,less than 3%
+ortak_guclu,1004,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",-0.00733,-0.02474,0.01182,24,not decided
+ortak_guclu,1005,1,M over B3,0.0088,0.00204,0.0165,24,less than 3%
+ortak_guclu,1005,2,Mc over B3c,0.00457,0.0004,0.009,24,less than 3%
+ortak_guclu,1005,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",-0.01366,-0.02491,-0.00199,24,it does not lead
+ortak_guclu,1006,1,M over B3,0.02318,0.01221,0.03329,24,not decided
+ortak_guclu,1006,2,Mc over B3c,0.0099,0.00293,0.01672,24,less than 3%
+ortak_guclu,1006,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.00223,-0.01119,0.01485,24,not decided

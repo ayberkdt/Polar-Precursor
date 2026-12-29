@@ -1,8 +1,8 @@
 """Aynı gerçek fırtınalarda, yanıtı bilinen çok sayıda dünya: ölçüler şansla ne kadar büyüyor?
 
     PYTHONPATH=src .venv/Scripts/python.exe scripts/kor_dunyalar.py [kaç dünya]
-        [--dunya bos dortte_bir ortak] [--ilk 0] [--klasor results/kor_dunyalar] [--kok KLASÖR]
-        [--uydu CHAMP] [--son 2005]
+        [--dunya bos l1_hatasi dortte_bir] [--ilk 0] [--klasor results/kor_dunyalar] [--kok KLASÖR]
+        [--uydu CHAMP] [--son 2005] [--ozel ad:shared_sd=0.3,hidden_sd=0.1 ...]
     PYTHONPATH=src .venv/Scripts/python.exe scripts/kor_dunyalar.py --ozet KLASÖR [KLASÖR ...]
         [--kosu results/kesif_...]
 
@@ -12,7 +12,14 @@ rüzgarı ve indeksler her dünyada aynı ve gerçek; yalnız uydurma yoğunluğ
 
 bos          Kutuptan hiçbir şey taşınmıyor, kutup kendi başına da değişiyor.
 dortte_bir   Kutup değişkenliğinin dörtte biri 130-170 dakika sonra alçak enlemde.
+l1_hatasi    Hiçbir şey taşınmıyor. L1'deki ölçüm Dünya'ya varan alanı kaçırıyor; her enlem gerçek
+             alana kendi hızıyla yanıt veriyor, kutup daha çabuk. En zorlu rakip açıklama.
 ortak        Hiçbir şey taşınmıyor; bütün enlemler, sürücülerin göstermediği bir durumu paylaşıyor.
+ortak_guclu  Aynısı iki kat güçlü; kutup kendi başına az değişiyor.
+--ozel       Kendi dünyan: `polar_precursor.twin.TwinConfig` alanları, hiçbir şey taşınmayan pilot
+             benzeri dünyanın üstüne.
+
+5. soru burada yanıtlanmaz: gerçek AE ve PC, uydurma alanı izlemez.
 
 `--ozet` her sorunun dağılımını yazar; `--kosu` verilirse gerçek sayının kaç dünyayı geçtiğini de.
 Kesilirse aynı komut kaldığı dünyadan sürer. Birkaç süreç yan yana koşabilir: ayrı --klasor, ayrı
@@ -46,10 +53,22 @@ FIRST_SEED = 1000
 WORLDS: dict[str, TwinConfig] = {
     "bos": replace(PILOT_LIKE, polar_gain=0.0),
     "dortte_bir": replace(PILOT_LIKE, polar_gain=0.25),
+    # Öngörü hataları gerçek fırtınalarınki kadar: CHAMP, 24 küme, 60-105 dk, B3c %4,3'e karşı 5,3.
+    "l1_hatasi": replace(
+        PILOT_LIKE, polar_gain=0.0, driver_error_sd=0.5, own_sd=0.04, hidden_sd=0.10
+    ),
     "ortak": replace(PILOT_LIKE, polar_gain=0.0, shared_sd=0.10),
+    "ortak_guclu": replace(PILOT_LIKE, polar_gain=0.0, shared_sd=0.20, hidden_sd=0.05),
 }
 #: 3. sorunun parçaları da saklanır: her yön, her öngörü süresi.
-PARTS = ("timing", "direction_lead")
+PARTS = ("timing", "direction_lead", "direction_storms")
+
+
+def own_world(text: str) -> tuple[str, TwinConfig]:
+    """``ad:alan=sayı,alan=sayı`` -> ad ve dünya."""
+    name, _, fields = text.partition(":")
+    values = {key: float(value) for key, _, value in (f.partition("=") for f in fields.split(","))}
+    return name, replace(WORLDS["bos"], **values)
 
 
 def run_worlds(
@@ -61,7 +80,7 @@ def run_worlds(
     *,
     magnetic: str = "quasi-dipole",
 ) -> pd.DataFrame:
-    """Dört sorunun yanıtı, her dünya için dört satır; ``folder/dunyalar.csv``ye eklenir."""
+    """Araştırma sorularının yanıtları, her dünya için; ``folder/dunyalar.csv``ye eklenir."""
     folder.mkdir(parents=True, exist_ok=True)
     out = folder / "dunyalar.csv"
     done = pd.read_csv(out) if out.exists() else pd.DataFrame(columns=["world", "seed"])
@@ -130,7 +149,8 @@ def _line(found: pd.DataFrame) -> str:
 
 def summary(folders: Sequence[Path], run: Path | None = None) -> pd.DataFrame:
     """Her tür dünyada her sorunun dağılımı; ``run`` verilirse gerçek sayı ve onu geçen dünyalar."""
-    table = pd.concat([pd.read_csv(folder / "dunyalar.csv") for folder in folders])
+    files = [folder / "dunyalar.csv" for folder in folders]
+    table = pd.concat([pd.read_csv(file) for file in files if file.exists()])
     table = table[table["answer"] != "not run"].drop_duplicates(["world", "seed", "number"])
     measured = None if run is None else pd.read_csv(run / "genis/sorular.csv")["value"]
     rows = []
@@ -177,7 +197,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("sayi", type=int, nargs="?", default=20, help="her türden kaç dünya")
     parser.add_argument("--ilk", type=int, default=0, help="ilk dünyanın numarası")
-    parser.add_argument("--dunya", nargs="+", default=["bos", "dortte_bir"], choices=list(WORLDS))
+    standard = ["bos", "l1_hatasi", "dortte_bir"]
+    parser.add_argument("--dunya", nargs="+", default=standard, choices=list(WORLDS))
+    parser.add_argument("--ozel", nargs="+", default=[], help="kendi dünyaların; --dunya yerine")
     parser.add_argument("--kok", type=Path, default=ana_analiz.REPO, help="data/ klasörünün kökü")
     parser.add_argument("--klasor", type=Path, help="çıktı; yoksa <kök>/results/kor_dunyalar")
     parser.add_argument("--uydu", nargs="+", help="yalnız bu uydular")
@@ -199,7 +221,9 @@ def main(argv: list[str] | None = None) -> int:
         print("eksik:\n  " + "\n  ".join(absent))
         return 1
     folder = args.klasor or paths.results / "kor_dunyalar"
-    run_worlds(paths, config, folder, args.dunya, range(args.ilk, args.ilk + args.sayi))
+    WORLDS.update(own := dict(own_world(text) for text in args.ozel))
+    kinds = list(own) or args.dunya
+    run_worlds(paths, config, folder, kinds, range(args.ilk, args.ilk + args.sayi))
     print("\n" + as_text(summary([folder])))
     return 0
 

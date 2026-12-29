@@ -1,4 +1,4 @@
-"""Ahead or together: roles exchanged, late against early gains, the four questions."""
+"""Ahead or together: roles exchanged, late against early gains, the research questions."""
 
 from __future__ import annotations
 
@@ -9,7 +9,9 @@ import pandas as pd
 import pytest
 
 from polar_precursor.config import ExperimentConfig
+from polar_precursor.design.ladder import GROUP, INTENSITY, TARGET
 from polar_precursor.design.matrix import build_design
+from polar_precursor.experiment.benchmark import what_remains
 from polar_precursor.experiment.mechanism import (
     EARLY,
     LATE,
@@ -157,7 +159,7 @@ def test_the_questions_follow_their_rules(tmp_path, control, p, answer):
         ci_high=[0.08, 0.03],
     )
     found = answers(tmp_path, CONFIG)
-    assert found["answer"].tolist() == ["better", answer, "not decided", "not run"]
+    assert found["answer"].tolist() == ["better", answer, "not decided", "not run", "not run"]
     assert found["value"].iloc[2] == 0.01  # the difference of the two directions, not one of them
     _write(
         tmp_path / "genis",
@@ -170,8 +172,65 @@ def test_the_questions_follow_their_rules(tmp_path, control, p, answer):
         ci_low=[0.02, 0.01, -0.02],
         ci_high=[0.08, 0.07, 0.04],
     )
-    other = answers(tmp_path, CONFIG).iloc[3]
+    _write(
+        tmp_path / "genis",
+        "remaining.csv",
+        n_storms=[24],
+        gain_over_B3c=[0.03],
+        gain_over_B3g=[0.006],
+        share_left=[0.2],
+        ci_low=[0.1],
+        ci_high=[0.4],
+    )
+    other, energy = (answers(tmp_path, CONFIG).iloc[k] for k in (3, 4))
     assert other["answer"] == "it survives" and other["value"] == 0.04
+    assert energy["answer"] == "the energy explains most of it" and energy["value"] == 0.2
+
+
+@pytest.mark.parametrize(
+    ("over_control", "over_energy", "left", "answer"),
+    [
+        (0.10, 0.10, 1.0, "most of it is left"),
+        (0.10, 0.02, 0.2, "the energy explains most of it"),
+        (0.00, 0.00, None, "not decided"),  # nothing there of which a share could be left
+    ],
+)
+def test_the_share_of_the_gain_that_the_energy_leaves(
+    tmp_path, over_control, over_energy, left, answer
+):
+    rng = np.random.default_rng(4)
+    storms, rows = 40, 2_000
+    group = np.repeat(np.arange(storms), rows)
+    size = np.repeat(rng.uniform(0.05, 0.15, storms), rows)
+    design = pd.DataFrame(
+        {
+            GROUP: group,
+            INTENSITY: "strong",
+            "satellite": "CHAMP",
+            TARGET: rng.normal(size=len(group)),
+        }
+    )
+
+    def forecast(factor: float) -> np.ndarray:
+        return design[TARGET].to_numpy() + factor * size * rng.normal(size=len(group))
+
+    predictions = pd.DataFrame(
+        {
+            "B3c": forecast(1.0),
+            "Mc": forecast(1.0 - over_control),
+            "B3g": forecast(0.9),
+            "Mg": forecast(0.9 * (1.0 - over_energy)),
+        }
+    )
+    table = what_remains(design, predictions, CONFIG)
+    if left is None:
+        assert table[["ci_low", "ci_high"]].isna().all().all()
+    else:
+        assert table["share_left"].iloc[0] == pytest.approx(left, abs=0.1)
+    (tmp_path / "genis").mkdir()
+    table.to_csv(tmp_path / "genis/remaining.csv", index=False)
+    assert answers(tmp_path, CONFIG)["answer"].iloc[4] == answer
+    assert what_remains(design, predictions.drop(columns="Mg"), CONFIG).empty
 
 
 def test_neighbouring_bins_are_named_by_the_minutes_they_cover():

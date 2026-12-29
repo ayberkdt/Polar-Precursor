@@ -155,6 +155,54 @@ def added_value(
     return out
 
 
+def what_remains(
+    design: pd.DataFrame,
+    predictions: pd.DataFrame,
+    config: ExperimentConfig,
+    first: tuple[str, str] = ("B3c", "Mc"),
+    then: tuple[str, str] = ("B3g", "Mg"),
+) -> pd.DataFrame:
+    """The share of one gain that is left over a stronger baseline (research question 5).
+
+    ``B3g`` knows, beyond ``B3c``, what magnetometers on the ground and a heating model say about
+    the energy that reaches the polar cap. If polar passes help only because they show sooner an
+    energy that the monitor at L1 misjudged, most of the gain goes when that energy is known. The
+    interval resamples storms, both gains on the same ones; it is empty when the first gain itself
+    is not above zero in 97.5 percent of the resamples.
+    """
+    if not {*first, *then} <= set(predictions.columns):
+        return pd.DataFrame()
+    losses = _losses(design, predictions, config.cv.satellite_models == "separate")
+    n, test = len(losses), config.test
+    draws = np.random.default_rng(test.bootstrap_seed).integers(
+        0, n, size=(test.bootstrap_resamples, n)
+    )
+
+    def gain(pair: tuple[str, str], rows: np.ndarray) -> np.ndarray:
+        reference, candidate = (losses[name].to_numpy(dtype=np.float64)[rows] for name in pair)
+        return np.asarray(1.0 - np.sqrt(candidate.mean(axis=-1) / reference.mean(axis=-1)))
+
+    whole = np.arange(n)
+    one, two = float(gain(first, whole)), float(gain(then, whole))
+    ones, twos = gain(first, draws), gain(then, draws)
+    positive = ones > 0.0
+    low = high = float("nan")
+    if positive.mean() >= 0.975:
+        low, high = np.quantile(twos[positive] / ones[positive], [0.025, 0.975])
+    return pd.DataFrame(
+        [
+            {
+                "n_storms": n,
+                f"gain_over_{first[0]}": one,
+                f"gain_over_{then[0]}": two,
+                "share_left": two / one if one > 0.0 else float("nan"),
+                "ci_low": float(low),
+                "ci_high": float(high),
+            }
+        ]
+    )
+
+
 def score_table(
     design: pd.DataFrame,
     predictions: pd.DataFrame,
@@ -371,6 +419,7 @@ def run_benchmark(
         kinds["B3k"] = "measured indices"
     tables["models"] = score_table(design, everything, kinds, config)
     tables["added"] = added_value(design, everything, config)
+    tables["remaining"] = what_remains(design, everything, config)
     tables["model_set"] = confidence_set(design, everything, kinds, config)
     if storms["ap80_first_utc"].notna().any():
         shown = ["B1", "B3", "M", *published.columns]
@@ -393,6 +442,7 @@ __all__ = [
     "phase_table",
     "prestorm_offset",
     "published_forecasts",
+    "what_remains",
     "run_benchmark",
     "score_table",
     "storm_phases",

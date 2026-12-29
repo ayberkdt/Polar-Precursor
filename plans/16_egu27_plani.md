@@ -27,7 +27,7 @@ Veri D: diskindeki bilgisayarda; koşular orada yapılacak. Süreler makine sür
 
 | Gün | İş | Kim |
 | --- | --- | --- |
-| 29 Ara | `19`'u ve `17`'yi oku: dört soru, üç değişiklik, üç tanım, ara sonucun adı. Sonra danışmana | Ayberk |
+| 29 Ara | `19`'u ve `17`'yi oku: beş soru, üç değişiklik, üç tanım, ara sonucun adı. Sonra danışmana | Ayberk |
 | 29 Ara | Dalı al; `indir_dst.py 2006 2015`; `veri_denetimi.py --icerik --kayit` (her dosyayı açar, kör). `ikiz` artık şart değil: Windows denemesi yapıldı (`20`) | PC |
 | 30 Ara | `ana_analiz.py hepsi --pilot …`: hazırlık, kör havuz, keşif, ikincil analizler, şekiller, zip, kör prova; sonunda ana koşudan önce ne eksik, onu yazar (`20`). Keşif satırı `18`'dekini tekrarlamalı (+9,3 ve +2,9). Danışman onayı gerekmez. Ardından `epok_dogrulama.py CHAMP` | PC |
 | en geç 2 Oca | Onay geldiyse indirme kaydını commit et, `on-kayit-v2` ile etiketle, `onkontrol`, sonra tek koşu: `kos`; ardından `genislet`, `sekiller`, `capraz_denetim.py`. Commit edilmemiş dosya varsa `kos` başlamaz | PC |
@@ -56,7 +56,8 @@ Keşifte H1b'nin aralığı sıfırın üstünde, nokta tahmini %2,9: "karar ver
 | Pilotun +%6,0'ı | Artık yazma. 501 satır yinelenmişti, F10.7 taraması yoktu ve t0'dan sonrasını gören sütunlar vardı (`14`, son bölüm) |
 | Kazancın çoğunu fazladan taze yoğunluk ölçümü açıklıyor | Söylenebilir, keşif: aynı geçişlerin orta enlemi tabana girince +%9,3, +%3,4'e [+2,0, +4,6] iniyor |
 | Kutup önden gidiyor | Keşif: kazanç öngörü süresiyle büyüyor, ters yönde büyümüyor; fark +2,7 puan [+0,8, +4,6] (`19`, 3. soru). "Öncü" sözcüğünü başlığa ancak görülmemiş fırtınalarda da çıkarsa koy |
-| Dalgayı gördük, hızını ölçtük | Söyleme. Gecikme eğrisi hiçbir şey taşınmayan sentetik yıllarda da iki saat dolayında tepe yapıyor (`19`) |
+| Kazanç yalnız L1'in kaçırdığı enerjiden gelmiyor | Keşif: AE, AL, PC ve modellenmiş ısıtma tabana girince kazancın %96'sı kalıyor [%74, %138]; yalnız kaçan enerjinin olduğu sentetik dünyalarda yarısı ya da daha azı (`19`, 5. soru) |
+| Dalgayı gördük, hızını ölçtük | Söyleme. Hiçbir şey taşınmayan ama L1'in alanı kaçırdığı uydurma dünyalar keşfin üç sayısını da üretiyor (`19`). Gecikme eğrisi hiçbir şey taşınmayan sentetik yıllarda da iki saat dolayında tepe yapıyor (`19`) |
 | Kazanç 105 dakikadan önce yok | Söyleme. Tek modelin bütün sürelere aynı katsayıyı vermesinden geliyordu; süreye ayrı modelle ilk kutuda da +%2,5 [+0,6, +4,1] |
 | Bilgi kutba özgü | **Söyleme, başlığı da buna kurma**, H1b geçmedikçe. Keşifte +%2,9 [+1,2, +4,4]. Eski kontrol bunu sınayamıyor (`17`, madde 15) |
 | p değeri | `kesif`in fırtına düzeyindeki p'si: iki çiftte de 0,001. Pilotunkini yazma, yaklaşık on kat dar bir sıfır dağılımından geliyor (`17`, madde 8) |
@@ -75,7 +76,7 @@ Hepsi yazıldı (dal `egu27-ana-analiz`); sentetik ham dosyalarla baştan sona, 
 | `scripts/veri_denetimi.py`, `indir_*.py` | Ne eksik, nereden gelir, dosyaların içi doğru mu. Adresler canlı denendi; kopan ve yanlış dosya veren sunuculara karşı testleri var (`20`) |
 | `scripts/epok_dogrulama.py` | Hat doğrulaması: kutup ve ekvator beklenen saatlerde mi yükseliyor (`07`). Pilotun CHAMP günleriyle ilk kez koşuldu, dört zamanlamadan üçü tutuyor |
 | `scripts/capraz_denetim.py` | Başlıktaki sayılar Uncertis'in koduyla ikinci kez |
-| `polar_precursor.experiment` | Hazırlık, ana koşu, karar kuralı, dört sorunun yanıtı (`19`), ikincil analizler, 16 şekil, makale tabloları (`18`) |
+| `polar_precursor.experiment` | Hazırlık, ana koşu, karar kuralı, beş sorunun yanıtı (`19`), ikincil analizler, 16 şekil, makale tabloları (`18`) |
 | `paper/` | Makale iskeleti ve sunum planı; cümleler sende |
 | `claims/`, `tests/test_ykn_claims.py` | On bir işlev için YKN iddiaları (`ykn test`) |
 

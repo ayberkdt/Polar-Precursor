@@ -171,7 +171,7 @@ def test_every_secondary_analysis_figure_and_table(script, config, paths, run_di
     ways = pd.read_csv(run_dir / "genis/direction.csv").set_index("with_polar")
     assert ways["ci_low"]["Mc"] > 0.0  # the signal runs one way only
     questions = pd.read_csv(run_dir / "genis/sorular.csv")
-    built_in = ["better", "specific", "the polar cap leads", "it survives"]
+    built_in = ["better", "specific", "the polar cap leads", "it survives", "most of it is left"]
     assert questions["answer"].tolist() == built_in and questions["n_storms"].min() > 5
     foreign = pd.read_csv(run_dir / "genis/cross_satellite.csv")
     foreign = foreign[(foreign["candidate"] == "Mo") & (foreign["target_satellite"] == "both")]
@@ -280,18 +280,18 @@ def test_many_worlds_share_the_drivers_and_nothing_else(config, paths, tmp_path)
     before = paths.prepared("storms.csv").read_bytes()
     settings = {"magnetic": "dipole"}
     both = many.run_worlds(paths, config, tmp_path / "both", ["bos"], [3, 4], **settings)
-    assert len(both) == 8 and not (tmp_path / "both/calisma").exists()
+    assert len(both) == 10 and not (tmp_path / "both/calisma").exists()
     # the second world looked its drivers up; alone, without a world before it, it is the same
     alone = many.run_worlds(paths, config, tmp_path / "alone", ["bos"], [4], **settings)
     same = both[both["seed"] == many.FIRST_SEED + 4].reset_index(drop=True)
     pd.testing.assert_frame_equal(same, alone)
-    assert not np.allclose(both["value"][:4], both["value"][4:])
+    assert not np.allclose(both["value"][:4], both["value"][5:9])
     # once more: both are done, and the tables of the real files were never touched
     again = many.run_worlds(paths, config, tmp_path / "both", ["bos"], [3, 4], **settings)
-    assert len(again) == 8 and paths.prepared("storms.csv").read_bytes() == before
+    assert len(again) == 10 and paths.prepared("storms.csv").read_bytes() == before
     # a run whose answers are those of the first world: at least one world reaches them
     (tmp_path / "run/genis").mkdir(parents=True)
-    both[:4].to_csv(tmp_path / "run/genis/sorular.csv", index=False)
+    both[:5].to_csv(tmp_path / "run/genis/sorular.csv", index=False)
     table = many.summary([tmp_path / "both", tmp_path / "alone"], tmp_path / "run")
     assert table["sayı"].tolist() == [2, 2, 2, 2] and table["p"].between(2 / 3, 1).all()
     assert many.as_text(table).count("\n") == 5

@@ -372,7 +372,7 @@ def extended_report(
     ]
     if questions is not None:
         lines += [
-            "## The four research questions",
+            "## The research questions",
             "",
             "Each has one measure and one rule, written down before the confirmatory run "
             "(plans/19). An answer from an exploratory run is a reason to test, not a finding.",

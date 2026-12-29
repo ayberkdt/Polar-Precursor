@@ -43,8 +43,8 @@ two controls; what it is worth; the limit that matters most.}
 \slot{Forecast models use drivers, or the whole history of the satellite
 \citep{Zhang2026Transformer}, or assimilate density \citep{Cheng2024Assimilation}, without asking
 what the polar part adds: plans/09, ``Yak\i{}n \c{c}al\i{}\c{s}malar''.}
-\slot{One main question and four parts of it, each with its own measure and rule: plans/19. Value,
-specificity, lead, instrument. Say which were registered and when: plans/15 and 17.}
+\slot{One main question and five parts of it, each with its own measure and rule: plans/19. Value,
+specificity, lead, instrument, missed energy. Say which were registered and when: plans/15 and 17.}
 
 \section{Data}
 \subsection{Neutral density}
@@ -102,6 +102,11 @@ minus equator to pole:
 \fig{fig07_travel_time}{Agreement of the two surprises against their lag}{fig:travel}
 \subsection{Question 4: thermosphere or instrument?}
 \fig{fig15_satellites}{Polar passes of the other satellite}{fig:satellites}
+\subsection{Question 5: energy that the monitor missed?}
+\slot{How much of the gain of question 2 is left when the baseline also holds AE, AL, PC and modelled
+polar heating: \ppMissedEnergyPoints\,\% [\ppMissedEnergyLowPoints, \ppMissedEnergyHighPoints]. Where
+the monitor misjudges the solar wind and nothing travels, questions 1 to 4 can come out positive, and
+most of the gain goes here: plans/19.}
 \subsection{Against published models}
 \slot{Scores of other studies are for other latitudes and storms: configs/published\_scores.toml.}
 \tab{modeller}

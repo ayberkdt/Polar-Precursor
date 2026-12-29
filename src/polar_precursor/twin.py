@@ -17,7 +17,10 @@ What is true in this world is known, and that is the point:
   drivers and polar passes; it sets how large the errors are;
 - with ``shared_sd`` above zero all latitudes vary together in a way that no driver shows, and
   nothing travels; with ``wobble_sd`` above zero the error of each instrument changes within
-  hours. Both are other explanations of a gain from polar passes (``plans/19``);
+  hours; with ``driver_error_sd`` above zero the monitor at L1 misjudges the field that reaches
+  the Earth, and every latitude answers the true one at its own pace, as do the indices that
+  magnetometers on the ground measure. All three are other explanations of a gain from polar
+  passes (``plans/19``);
 - each satellite has a slow calibration drift that all its latitudes share;
 - some storms have no L1 data in their main phase, some density records are flagged or missing.
 
@@ -72,6 +75,8 @@ class TwinConfig:
     own_sd: float = 0.0  # low and middle latitudes: variability that nothing else shows
     shared_sd: float = 0.0  # all latitudes at once: variability that no driver shows
     wobble_sd: float = 0.0  # one instrument at all latitudes: an error that changes within hours
+    driver_error_sd: float = 0.0  # of ln(true / measured merging field), changing within hours
+    index_error_sd: float = 0.0  # of ln AE and ln PC around what the true field makes of them
     l1_gap_share: float = 0.15  # storms that lose the solar wind for 6 to 22 hours
     drift_sd: float = 0.08  # slow calibration drift of an instrument, common to all latitudes
     saturation: float | None = 7.0  # level (mV/m) at which the response bends; None: linear
@@ -110,7 +115,8 @@ class States:
     """What moves the density, on a regular grid of times."""
 
     times: pd.DatetimeIndex
-    forcing: dict[str, np.ndarray]  # the merging field as each band remembers it
+    merging: np.ndarray  # the field that reaches the Earth; the monitor may see another
+    forcing: dict[str, np.ndarray]  # the true merging field as each band remembers it
     hidden: np.ndarray  # polar cap
     own: np.ndarray  # (2, n): low and middle latitudes
     shared: np.ndarray  # every latitude at once
@@ -136,11 +142,21 @@ def make_states(
         name: config.wobble_sd * red_noise(np.random.default_rng([config.seed, 4, k]), n, tau)
         for k, name in enumerate(config.satellites)
     }
+    true = merging * true_over_measured(config, times)
     forcing = {}
     for band, memory in (("polar", 120.0), ("middle", 200.0), ("low", 240.0)):
-        level, field = config.saturation, _memory(merging, memory * per_min)
+        level, field = config.saturation, _memory(true, memory * per_min)
         forcing[band] = field if level is None else level * np.tanh(field / level)
-    return States(times, forcing, hidden, own, shared, wobble)
+    return States(times, true, forcing, hidden, own, shared, wobble)
+
+
+def true_over_measured(config: TwinConfig, times: pd.DatetimeIndex) -> np.ndarray:
+    """What the monitor misses, as a factor of mean one that remembers three hours."""
+    if config.driver_error_sd <= 0.0:
+        return np.ones(len(times))
+    memory = 180.0 * pd.Timedelta(1, unit="m") / (times[1] - times[0])
+    slip = red_noise(np.random.default_rng([config.seed, 8]), len(times), memory)
+    return np.asarray(np.exp(config.driver_error_sd * slip - config.driver_error_sd**2 / 2.0))
 
 
 @dataclass(frozen=True, slots=True)
@@ -150,7 +166,7 @@ class World:
     config: TwinConfig
     minutes: pd.DatetimeIndex
     solar_wind: pd.DataFrame
-    merging: np.ndarray
+    merging: np.ndarray  # as the monitor measures it
     symh: np.ndarray
     states: States
     storms: pd.DataFrame
@@ -188,7 +204,7 @@ def make_world(config: TwinConfig) -> World:
             start = a + int(rng.integers(0, 240))
             gap[start : start + int(rng.integers(360, 1300))] = True
     merging = np.asarray(merging_electric_field_mv_m(speed, by, bz))
-    symh = _ring_current(speed, bz, density)
+    symh = _ring_current(speed, bz * true_over_measured(config, minutes), density)
     states = make_states(config, minutes, np.asarray(merging), rng)
     wind = pd.DataFrame(
         {
@@ -271,7 +287,8 @@ def _write_omni(world: World, folder: Path, rng: np.random.Generator) -> None:
 
     n = len(world.minutes)
     wind = world.solar_wind
-    ae = 70.0 + 170.0 * _memory(world.merging, 15.0, 25) * np.exp(0.12 * red_noise(rng, n, 30.0))
+    felt = world.states.merging
+    ae = 70.0 + 170.0 * _memory(felt, 15.0, 25) * np.exp(0.12 * red_noise(rng, n, 30.0))
     values: dict[str, np.ndarray] = {
         "year": np.asarray(world.minutes.year),
         "day_of_year": np.asarray(world.minutes.dayofyear),
@@ -281,8 +298,14 @@ def _write_omni(world: World, folder: Path, rng: np.random.Generator) -> None:
         "al_nt": -np.round(0.65 * ae),
         "au_nt": np.round(0.35 * ae),
         "sym_h_nt": np.round(world.symh),
-        "pc_n": 0.3 + 0.8 * _memory(world.merging, 10.0, 20) + 0.2 * red_noise(rng, n, 20.0),
+        "pc_n": 0.3 + 0.8 * _memory(felt, 10.0, 20) + 0.2 * red_noise(rng, n, 20.0),
     }
+    if world.config.index_error_sd > 0.0:
+        sd = world.config.index_error_sd
+        for number, names in enumerate((("ae_nt", "al_nt", "au_nt"), ("pc_n",))):
+            slip = red_noise(np.random.default_rng([world.config.seed, 9, number]), n, 60.0)
+            for name in names:
+                values[name] = values[name] * np.exp(sd * slip - sd**2 / 2.0)
     for name in wind.columns.drop("gap"):
         values[name] = np.where(wind["gap"], np.nan, wind[name])
     columns = {}
@@ -314,7 +337,7 @@ def _write_gfz(world: World, daily: Path, half_hourly: Path, rng: np.random.Gene
         + 18.0 * np.sin(2 * np.pi * np.arange(len(days)) / 27.0)
         + 6.0 * red_noise(rng, len(days), 5.0)
     )
-    lagged = _memory(world.merging, 40.0, 20)
+    lagged = _memory(world.states.merging, 40.0, 20)
     by_slot = pd.Series(lagged, index=world.minutes)
     three = (
         by_slot.resample("3h")
@@ -398,7 +421,7 @@ def _write_jb2008(world: World, flux: pd.Series, folder: Path) -> None:
         julian = 2400000.5 + (when - pd.Timestamp("1858-11-17", tz="UTC")).days + 0.5
         lines.append(f"  {when.year} {when.dayofyear:3d}   {julian:.1f} {pairs}  1111")
     (folder / "SOLFSMY.TXT").write_text("\n".join(lines) + "\n", encoding="ascii")
-    change = 45.0 + 95.0 * 5.0 * np.tanh(_memory(world.merging, 180.0, 60) / 5.0)
+    change = 45.0 + 95.0 * 5.0 * np.tanh(_memory(world.states.merging, 180.0, 60) / 5.0)
     hourly = pd.Series(change, index=world.minutes).resample("3h").mean().resample("h").ffill()
     hourly = hourly.reindex(world.minutes[::60]).ffill()
     rows = []

@@ -76,3 +76,16 @@ def test_the_rival_explanations_of_a_gain_stay_apart():
     champ, grace = (instrument_wobble(faulty, s, track.index) for s in ("CHAMP", "GRACE-A"))
     assert champ.std() > 0.05 and abs(np.corrcoef(champ, grace)[0, 1]) < 0.3
     np.testing.assert_array_equal(faulty.hidden, plain.states.hidden)
+    # a monitor that misjudges the field: files as before, a density that answers something else,
+    # at every latitude, the pole first
+    misled = make_world(replace(SMALL, driver_error_sd=0.5))
+    pd.testing.assert_frame_equal(misled.solar_wind, plain.solar_wind)
+    assert not np.allclose(misled.symh, plain.symh)  # the ground feels what the density feels
+    np.testing.assert_array_equal(misled.states.hidden, plain.states.hidden)
+    slip = {b: misled.states.forcing[b] - plain.states.forcing[b] for b in ("polar", "low")}
+    assert min(one.std() for one in slip.values()) > 0.05
+    ahead, behind = (
+        np.corrcoef(slip[first][:-90], slip[then][90:])[0, 1]
+        for first, then in (("polar", "low"), ("low", "polar"))
+    )
+    assert ahead > behind + 0.05

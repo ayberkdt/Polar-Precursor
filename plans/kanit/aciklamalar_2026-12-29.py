@@ -3,7 +3,7 @@
     PYTHONPATH=src python plans/kanit/aciklamalar_2026-12-29.py <boş klasör> [işçi] [satırlar]
 
 Kutup geçişleri alçak enlemi birkaç ayrı nedenle öngörebilir. Her satır, yalnız bir nedenin var
-olduğu, iki uydulu, üç yıllık bir sentetik dünya. Dört araştırma sorusunun kodu değişmeden koşar;
+olduğu, iki uydulu, üç yıllık bir sentetik dünya. Beş araştırma sorusunun kodu değişmeden koşar;
 yanıt `experiment/questions.py`nin kurallarından çıkar. Yayımlanmış yoğunluk modelleri
 hesaplanmaz. Bir işçi 1,5 GB bellek ister. [satırlar]: "4" ya da "5,6".
 """
@@ -21,12 +21,15 @@ from types import ModuleType
 import pandas as pd
 
 from polar_precursor.config import ExperimentConfig, load_config
-from polar_precursor.experiment import inputs
+from polar_precursor.design.ladder import step
+from polar_precursor.experiment.benchmark import what_remains
 from polar_precursor.experiment.extended import load_material, run_extended
-from polar_precursor.experiment.inputs import Paths, Prepared, prepare
+from polar_precursor.experiment.inputs import Paths, prepare, read_storms
 from polar_precursor.experiment.main_run import analyse, cluster_severity
+from polar_precursor.experiment.pipeline import with_needed_terms
 from polar_precursor.experiment.questions import answers
 from polar_precursor.twin import PILOT_LIKE, TwinConfig, write_twin
+from polar_precursor.validation.moments import fast_cross_validate
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -41,6 +44,18 @@ WORLDS: dict[str, TwinConfig] = {
     # En zorlu iki hal: ortak işaret güçlü, kutbun kendi değişkenliği onu örtmüyor.
     "bütün enlemler birlikte, güçlü; kutup sakin": replace(BASE, shared_sd=0.20, hidden_sd=0.05),
     "alet hatası güçlü; kutup sakin": replace(BASE, wobble_sd=0.20, hidden_sd=0.05),
+    # L1'deki ölçüm Dünya'ya varan alanı kaçırıyor. Yoğunluk ve yerdeki indeksler gerçek alana
+    # yanıt veriyor, kutup daha çabuk (120 dakikalık hafıza; ekvatorda 240). Hiçbir şey taşınmıyor.
+    "sürücüler eksik ölçülüyor": replace(BASE, driver_error_sd=0.5),
+    # Aynısı; öngörü hataları gerçek fırtınalarınki kadar (kor_dunyalar.py ile ayarlandı).
+    "sürücüler eksik ölçülüyor, hata düzeyi gerçek": replace(
+        BASE, driver_error_sd=0.5, own_sd=0.04, hidden_sd=0.10
+    ),
+    # Yerdeki indeksler de gerçek alanı ancak kabaca gösteriyor (ln AE ve ln PC'de 0,35).
+    "sürücüler eksik, yerdeki indeksler gürültülü, hata düzeyi gerçek": replace(
+        BASE, driver_error_sd=0.5, own_sd=0.04, hidden_sd=0.10, index_error_sd=0.35
+    ),
+    "kutup önde, hata düzeyi gerçek": replace(BASE, polar_gain=0.25, own_sd=0.04, hidden_sd=0.10),
 }
 
 
@@ -53,13 +68,12 @@ def script() -> ModuleType:
     return module
 
 
-def prepared(paths: Paths, config: ExperimentConfig) -> Prepared:
-    whole = inputs.make_extras
-    inputs.make_extras = lambda *a, **k: replace(whole(*a, **k), models=())
-    try:
-        return prepare(paths, config, magnetic="dipole", log=lambda text: None)
-    finally:
-        inputs.make_extras = whole
+def missed_energy(design: pd.DataFrame, config: ExperimentConfig) -> pd.DataFrame:
+    """5. sorunun ölçüsü, bütün merdiven koşulmadan."""
+    names = ["B3c", "Mc", "B3g", "Mg"]
+    rows = with_needed_terms(design, names)
+    predictions = fast_cross_validate(rows, [step(name) for name in names], config).predictions
+    return what_remains(rows, predictions, config)
 
 
 def judge(name: str, folder: Path) -> str:
@@ -71,7 +85,7 @@ def judge(name: str, folder: Path) -> str:
     )
     config = replace(config, storms=period)
     write_twin(paths.root, world)
-    data = prepared(paths, config)
+    data = prepare(paths, config, magnetic="dipole", with_models=False, log=lambda text: None)
     shutil.rmtree(paths.raw)
     result = analyse(data.design, data.coverage, config, severity=cluster_severity(data.storms))
     run = paths.results / "ana"
@@ -79,13 +93,15 @@ def judge(name: str, folder: Path) -> str:
     material = load_material(
         run,
         pd.read_parquet(run / "passes.parquet"),
-        inputs.read_storms(run / "storms.csv"),
+        read_storms(run / "storms.csv"),
         config,
         trees=False,
         null_resamples=99,
         log=lambda text: None,
     )
     run_extended(run, material, parts=["satellites", "mechanism"], title="synthetic")
+    left = missed_energy(material.design, config)
+    left.to_csv(run / "genis/remaining.csv", index=False)
     table = answers(run, config)
     table.to_csv(folder / f"yanit_{list(WORLDS).index(name)}.csv", index=False)
     cells = [name, str(int(table["n_storms"].iloc[0]))]
@@ -101,7 +117,7 @@ def judge(name: str, folder: Path) -> str:
 def main(argv: list[str]) -> int:
     folder = Path(argv[0])
     folder.mkdir(parents=True, exist_ok=True)
-    heads = ["var olan tek neden", "küme", "1 Değer", "2 Özgülük", "3 Öncülük", "4 Alet"]
+    heads = ["var olan neden", "küme", "1 Değer", "2 Özgülük", "3 Öncülük", "4 Alet", "5 Kaçan"]
     print("Yüzde ve yüzde puanı [%95 küme aralığı], ardından kuralın yanıtı\n")
     print("| " + " | ".join(heads) + " |")
     print("| " + " | ".join(["---"] * len(heads)) + " |", flush=True)

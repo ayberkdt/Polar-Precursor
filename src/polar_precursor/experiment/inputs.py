@@ -453,7 +453,7 @@ def prepare(
 
     ``suffix`` names a variant (other latitude bands, or an invented density); its tables lie
     beside the main ones. ``with_models = False`` leaves the published density models out; the
-    four research questions do without them. ``memory`` carries the drivers from one invented
+    research questions do without them. ``memory`` carries the drivers from one invented
     density to the next on the same storms; such storms are not cached.
     """
     if stand_in is not None and not suffix:

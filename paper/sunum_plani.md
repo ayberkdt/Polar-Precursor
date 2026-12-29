@@ -35,6 +35,7 @@ PICO ise 1-4 ve 6 kalır; her ekranda bir şekil. 1-4 arasındaki sorular `plans
 | Soru | Dayanak |
 | --- | --- |
 | Kutup zaten aynı sürücüye yanıt veriyor, yeni bilgi nerede? | B3c→Mc ve B3x→Mx satırları, `added.csv` |
+| L1 hatası olabilir mi: kutup, sizin sürücülerinizin kaçırdığını mı gösteriyor? | En ciddi rakip. 5. soru: enerji ölçüleri tabandayken kalan pay, `remaining.csv` (`plans/19`) |
 | Dalgayı gördünüz mü, hızı ne? | Hayır. `fig16` kutbun önde olduğunu söyler, neyin yayıldığını söylemez; gecikme eğrisi hız ölçümü değil (`plans/19`) |
 | Bu ivmeölçerin kayması olabilir mi? | Öteki uydunun kutup geçişleri, `cross_satellite.csv` |
 | Neden NRLMSIS referans? Wang ve ark. 2026 DTM2020 ve JB2008'i öneriyor | Referans yalnız irtifa ve yerel zamanı kaldırıyor (`plans/03`); JB2008 ayrıca karşılaştırıldı, `models.csv` |

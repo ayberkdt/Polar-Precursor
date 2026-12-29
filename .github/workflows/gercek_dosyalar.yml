@@ -1,8 +1,8 @@
 # Started by hand (Actions > "real files, blind" > Run workflow). A machine of GitHub fetches the
 # raw files from their providers with the repository's own scripts, opens and checks every one of
 # them, compares them with the record of October 2026, and then runs the whole main analysis on the
-# real storms with an INVENTED density: once in full (scripts/ana_analiz.py korprova), then the four
-# questions in many invented worlds (scripts/kor_dunyalar.py), to see how often each rule errs on
+# real storms with an INVENTED density: once in full (scripts/ana_analiz.py korprova), then the
+# research questions in many invented worlds (scripts/kor_dunyalar.py), to see how often each rule errs on
 # the real design. No forecast is ever scored against a measured density here, so it may run before
 # the pre-registration is approved.
 # About 3.5 GB of downloads the first time; the cache keeps them for the next run.
@@ -18,7 +18,7 @@ on:
         default: "0.25"
       dunya:
         description: Invented worlds of each kind and process (three processes; 0 = skip)
-        default: "8"
+        default: "6"
   push:
     branches: [gercek-dosyalar]
 
@@ -64,12 +64,13 @@ jobs:
           path: data/raw
           key: raw-${{ github.run_id }}
       - name: Open every file and compare with the record of October 2026
-        run: $PY scripts/veri_denetimi.py --icerik --kayit || true
+        run: ($PY scripts/veri_denetimi.py --icerik --kayit | tee results/veri_denetimi.md) || true
       - name: The main analysis on the real storms, density invented
         run: $PY scripts/ana_analiz.py korprova --sinyal "$SIGNAL"
         env:
           SIGNAL: ${{ inputs.sinyal || '0.25' }}
-      - name: The four questions in many invented worlds on the same storms
+      - name: The research questions in many invented worlds on the same storms
+        if: ${{ !cancelled() }}
         run: |
           [ "$WORLDS" = 0 ] && exit 0
           for k in 0 1 2; do
@@ -79,7 +80,7 @@ jobs:
           tail -n 4 dunyalar_?.txt
           $PY scripts/kor_dunyalar.py --ozet results/kor_dunyalar_? | tee results/kor_dunyalar.md
         env:
-          WORLDS: ${{ inputs.dunya || '8' }}
+          WORLDS: ${{ inputs.dunya || '6' }}
           OMP_NUM_THREADS: "1"
       - uses: actions/upload-artifact@v4
         if: always()
@@ -88,6 +89,7 @@ jobs:
           path: |
             results/kor_*_paket.zip
             results/kor_dunyalar*
+            results/veri_denetimi.md
             dunyalar_?.txt
             results/ana/*.md
             results/ana/*.csv

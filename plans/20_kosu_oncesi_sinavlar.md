@@ -6,11 +6,11 @@
 
 | Ne | Nasıl sınandı | Sonuç | Kalan |
 | --- | --- | --- | --- |
-| **Windows** | (a) GitHub'ın Windows makinesi, `main` (`6b97480`), 28 Aralık: zincir testi. (b) Burada Windows Python 3.12.1 (Wine üstünde), kilit dosyasının Windows tekerlekleri, Türkçe dil ayarı (cp1254) | (a) geçti. (b) @@WIN@@ | apexpy'nin Windows derlemesi yalnız senin bilgisayarında |
+| **Windows** | (a) GitHub'ın Windows makinesi, `main` (`6b97480`), 28 Aralık: zincir testi. (b) Burada Windows Python 3.12.1 (Wine üstünde), kilit dosyasının Windows tekerlekleri, Türkçe dil ayarı (cp1254) | (a) geçti. (b) 293 test ve zincir testi geçti. Sentetik yıl baştan sona koştu; dört yanıt Linux'takiyle beş basamağa kadar aynı, yalnız gradient boosting satırları oynuyor (kazançta en çok 0,4 puan) | apexpy'nin Windows derlemesi yalnız senin bilgisayarında |
 | **İndirme betikleri** | Beş sağlayıcının canlı adresleri; kopan, reddeden, susan, yanlış dosya veren yerel sunucuya karşı 20 test | Adresler çalışıyor. Eski betiklerde altı kusur bulundu, düzeldi (aşağıda) | Baştan sona gerçek indirme: Dst 2006-2015 senin bilgisayarında ya da GitHub'da |
 | **GRACE-A ve 2006-2015 dosyaları** | Ekim indirme kaydı, ESA'nın bugünkü listesi, buradaki gerçek dosyalar | 748 GRACE-A ve 531 CHAMP dosyasının hepsi ESA'nın listesindeki tam boyda; OMNI'nin on beş yılı dakikası dakikasına tam; Kp, ap, Hp30, F10.7, JB2008 indeksleri, W05 ve fırtına listesi 2015 sonuna kadar eksiksiz | İçlerini açmak: `veri_denetimi.py --icerik --kayit` |
-| **Ana analiz** | Kör prova: gerçek yörünge, boşluk, sürücü ve fırtınalar, uydurma yoğunluk | @@KOR@@ | 103 kümelik kör prova senin bilgisayarında ya da GitHub'da |
-| **Dört araştırma sorusu** | Yalnız bir açıklamanın var olduğu beş sentetik dünya | @@DORT@@ | — |
+| **Ana analiz** | Kör prova: gerçek yörünge, boşluk, sürücü ve fırtınalar, uydurma yoğunluk (CHAMP, 24 küme) | Konan yanıtı buluyor, konmayanı bulmuyor (aşağıda). İki uydulu, 15 yıllık, 142 kümelik sentetik klasörde `hepsi` 36 dakikada, en çok 2,3 GB bellekle bitti; ikinci kez 15 saniye | 103 kümelik kör prova senin bilgisayarında ya da GitHub'da |
+| **Kuralların yanılma oranı** | Aynı 24 gerçek fırtına, 60 ayrı uydurma dünya (`kor_dunyalar.py`) | Kutuptan hiçbir şey taşınmazken 1. soru 40'ta 13 yanılıyor, 2. ve 3. hiç. Ama L1'in alanı kaçırdığı dünyalarda üçü de yanılıyor; 5. soru bunun için eklendi (`19`) | Aynısı 103 küme ve iki uyduyla: `kor_dunyalar.py` |
 
 ## Kör prova nedir
 
@@ -19,6 +19,15 @@
 - ön kayıt onaylanmadan koşulabilir; sonuç hakkında hiçbir şey öğretmez. Test bunu sınıyor: diskteki yoğunluk değişse de kör tablolar aynı (`tests/test_blind.py`);
 - her dosyanın okunduğunu, her adımın gerçek boşluklarda çalıştığını ve ne kadar sürdüğünü gösterir;
 - konan yanıtın bulunup bulunmadığını ve **aralıkların gerçek fırtına sayısıyla ne kadar geniş olacağını** önceden söyler. Ana koşudan çıkacak "karar verilemedi"nin veri azlığından mı geldiği baştan bilinir.
+
+Keşfin 24 kümesiyle iki kez koşuldu (yüzde, %95 küme aralığı):
+
+| Konan yanıt | M / B3 | Mc / B3c | 3. soru, puan |
+| --- | --- | --- | --- |
+| Kutup değişkenliğinin dörtte biri iniyor | +7,6 [+4,5, +9,9] | +4,0 [+1,9, +5,6], "özgül" | +1,2 [−0,4, +2,5], karar verilemedi |
+| Hiçbir şey inmiyor | +1,2 [−0,8, +3,1] | −0,5 [−1,0, −0,1] | 0,0 [−0,7, +0,7] |
+
+Tek koşu tek zar atışı. `kor_dunyalar.py` aynı fırtınalarda uydurma yoğunluğun rastgele kısmını yeniden çekip kuralların ne sıklıkta yanıldığını sayıyor; sonuç `19`, "Keşif bu dünyaların neresinde".
 
 ## Bulunan ve düzelen kusurlar
 
@@ -46,9 +55,10 @@
 PYTHONPATH=src .venv/Scripts/python.exe scripts/indir_dst.py 2006 2015
 PYTHONPATH=src .venv/Scripts/python.exe scripts/veri_denetimi.py --icerik --kayit
 PYTHONPATH=src .venv/Scripts/python.exe scripts/ana_analiz.py hepsi --pilot results/pilot_20261006
+PYTHONPATH=src .venv/Scripts/python.exe scripts/kor_dunyalar.py 20      # gece boyu; kesilirse sürer
 PYTHONPATH=src .venv/Scripts/python.exe scripts/ana_analiz.py onkontrol --pilot results/pilot_20261006
 ```
 
 `hepsi` artık keşiften sonra kör provayı da koşar ve denetim listesiyle biter: ana koşudan önce hangi madde eksik, hangi komut tamamlar.
 
-**Bilgisayar olmadan:** `.github/workflows/gercek_dosyalar.yml` aynı işi GitHub'ın makinesinde yapar: ham veriyi sağlayıcılardan indirir, her dosyayı açar, Ekim kaydıyla karşılaştırır, kör provayı koşar, raporları bırakır. Elle başlatılır (Actions > "real files, blind" > Run workflow). Henüz hiç koşmadı.
+**Bilgisayar olmadan:** `.github/workflows/gercek_dosyalar.yml` aynı işi GitHub'ın makinesinde yapar: ham veriyi sağlayıcılardan indirir, her dosyayı açar, Ekim kaydıyla karşılaştırır, kör provayı ve kör dünyaları koşar, raporları bırakır. İki yolu var: dosya `main`'deyse Actions > "real files, blind" > Run workflow; değilse `gercek-dosyalar` adlı bir dala push. Henüz hiç koşmadı.

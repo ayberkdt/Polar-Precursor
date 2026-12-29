@@ -16,7 +16,7 @@ CME fırtınalarında bir uydunun kutup geçişleri, alçak enlem termosfer yoğ
 | **4. Atmosfer mi, alet mi?** Kutbu başka bir uydu ölçünce kazanç kalıyor mu? | Öteki uydunun kutup geçişleri: Mo / B3c | Aralık sıfırın üstünde | Tek ivmeölçerin kayması dışlanamadı | **Bakılmadı.** GRACE-A'nın puanları ana koşuya saklanıyor |
 | **5. Kaçan enerji mi?** L1'in kaçırdığı enerji kutupta daha erken göründüğü için mi kazanıyoruz? | AE, AL, PC ve modellenmiş kutup ısıtması da tabandayken 2. sorunun kazancından kalan pay: (Mg / B3g) ÷ (Mc / B3c) | Aralık yarının üstünde | Kutup, sürücülerin kaçırdığı enerjiyi erken gösteriyor; kutuptan yola çıkan bir şey gösterilemedi | %96 [%74, %138]. Ölçüt sağlanıyor |
 
-1 ve 2 ön kayıtlı kararlar (`17`). 3, 4 ve 5 onların anlamını belirler, kararı değiştirmez. Sıra önemli: 2 olumsuzsa ötekilere bakmanın anlamı yok. 3. ve 5. sorunun ölçüsü keşif görüldükten sonra kuruldu.
+1 ve 2 ön kayıtlı kararlar (`17`). 3, 4 ve 5 onların anlamını belirler, kararı değiştirmez. Sıra önemli: 2 olumsuzsa ötekilere bakmanın anlamı yok. Hiçbiri tek başına "kutuptan bir şey geliyor" demez; bunu 2., 3. ve 5. birlikte söyler (aşağıda, "Keşif bu dünyaların neresinde"). 3. ve 5. sorunun ölçüsü keşif görüldükten sonra kuruldu.
 
 **Kazanç nedir.** ln(ρ / ρ_sakin) öngörüsünün RMSE'sindeki göreli azalma, modelin görmediği fırtınalarda, fırtınalar eşit ağırlıklı. %2,9 RMSE, ortalama karesel hatada %5,7 demek; yoğunluğun %2,9 değiştiği anlamına gelmez. Kutup \|QD\| > 63°, orta 40-55°, alçak < 30°.
 
@@ -42,23 +42,51 @@ Bu tablo önce akıl yürütmeyle yazılmıştı; şimdi ölçüldü. Her satır
 
 **Her rakibi ayrı bir soru eliyor:** ortak durumu 3., aletin hatasını 4., kaçan enerjiyi 5. Beşine birden olumlu yanıt yalnız kutuptan ekvatora gerçekten bir şey taşınan dünyalarda çıktı.
 
-**En zorlu rakip son grup: sürücüler eksik ölçülüyor.** L1'deki uydu Dünya'ya varan alanı kaçırıyor (tipik olarak 1,6 kat), her enlem gerçek alana kendi hızıyla yanıt veriyor, kutup daha çabuk. Kutuptan ekvatora hiçbir şey gitmiyor, ama kutup gerçekten önde: ilk dört soru olumlu çıkabiliyor. 5. soru bunun için eklendi. Yerdeki mıknatısölçerler (AE, AL, PC) gerçek alanı hissettiği için, onlar tabana girince bu dünyada kazancın çoğu gidiyor; kutup gerçekten kaynaksa gitmiyor.
+**En zorlu rakip son grup: sürücüler eksik ölçülüyor.** L1'deki uydu Dünya'ya varan alanı kaçırıyor (burada varsayım, tipik olarak 1,6 kat; ölçülmüş hali aşağıda), her enlem gerçek alana kendi hızıyla yanıt veriyor, kutup daha çabuk. Kutuptan ekvatora hiçbir şey gitmiyor, ama kutup gerçekten önde: ilk dört soru olumlu çıkabiliyor. 5. soru bunun için eklendi. Yerdeki mıknatısölçerler (AE, AL, PC) gerçek alanı hissettiği için, onlar tabana girince bu dünyada kazancın çoğu gidiyor; kutup gerçekten kaynaksa gitmiyor.
+
+## L1 gerçekte ne kadar yanılıyor
+
+Aynı elektrik alanını üç ayrı ölçü görüyor: L1'deki rüzgar, kutuptaki mıknatısölçer (PC) ve auroradakiler (AE). Hataları birbirinden bağımsızsa, ikişer ikişer kovaryansları gerçeği bilmeden her birinin hatasını verir (üçlü eşleme, Stoffelen 1998). Orta ve üstü fırtınalar, 2001-2005, 53 küme; ln birimi, parantez içinde tipik kat (`kanit/l1_hatasi_2026-12-29.py`, `…_cikti_2026-12-29.txt`):
+
+| Alanın hafızası | L1 | PC | AE |
+| --- | --- | --- | --- |
+| 20 dakikalık ortalama | 0,47 (1,6) | 0,34 (1,4) | 0,31 (1,4) |
+| 1 saat | 0,39 (1,5) | 0,26 (1,3) | 0,21 (1,2) |
+| 3 saat | 0,35 (1,4) | 0,18 (1,2) | 0,17 (1,2) |
+
+L1'in sayısı bir üst sınır, çünkü PC ile AE'nin paylaştığı her şey "gerçek" sayılıyor. Yayımlanmış bağımsız bir tahmin aynı yönde: aynı alanın bağıl hatası, dakikalık değerlerde, en az %30 (Sivadas ve ark. 2026, *Nature* 655). Yerdeki ölçüler alanı L1'den iyi biliyor; üçü birlikte onu beşte bir kadar belirsiz bırakıyor (ln'de 0,20).
 
 ## Keşif bu dünyaların neresinde
 
-`scripts/kor_dunyalar.py`, keşfin **aynı 24 gerçek fırtınasında** (CHAMP; gerçek yörünge, boşluk, güneş rüzgarı ve indeksler) ölçülmüş yoğunluğun yerine yanıtı bilinen uydurma bir yoğunluk koyuyor ve bunu çok kez yineliyor (`kanit/kor_dunyalar_cikti_2026-12-29.txt`). Ortalama ± saçılım:
+`scripts/kor_dunyalar.py`, keşfin **aynı 24 gerçek fırtınasında** (CHAMP; gerçek yörünge, boşluk, güneş rüzgarı ve indeksler) ölçülmüş yoğunluğun yerine yanıtı bilinen uydurma bir yoğunluk koyuyor ve bunu çok kez yineliyor. Dört dünyada da L1 alanı eksik ölçüyor; her kuşağın yanıtı ve yörüngeden yörüngeye oynaklığı aynı kümelerin gerçek geçişlerine göre ayarlı (`kanit/dunya_ayari_2026-12-29.py`: kutup alana hemen, orta enlem yarım saat, alçak enlem iki saat sonra yanıt veriyor; üçü de onu altı saat hatırlıyor).
 
-| Uydurma dünya | Kaç | 1. Değer | 2. Özgülük | 3. Öncülük | Olumlu yanıt sayısı, 1 / 2 / 3 |
+- **Taşınmıyor:** L1 yukarıda ölçüldüğü kadar yanılıyor; AE, PC, Kp ve Dst alanı gerçekte bildikleri kadar biliyor.
+- **Taşınmıyor, en güçlü rakip:** aynısı, ama kutup enerjiyi daha çabuk gösterip daha çabuk unutuyor; oynaklıklar yine gerçekteki kadar. Denenen ayarlar içinde 2. soruyu en çok zorlayanı bu.
+- **Taşınmıyor, enerji görünmüyor:** L1'in kaçırdığını (tipik 1,6 kat) hiçbir ölçü görmüyor.
+- **Taşınıyor:** ilkinin aynısı, tek farkla: kutuptaki bozulmanın onda dördü, orta enlemden geçip 130-170 dakika sonra alçak enleme varıyor.
+
+Ortalama ± saçılım (`kanit/kor_dunyalar_cikti_2026-12-29.txt`, şekil `kanit/kor_dunyalar_2026-12-29.png`):
+
+| | Taşınmıyor | Taşınmıyor, en güçlü rakip | Taşınmıyor, enerji görünmüyor | **Taşınıyor** | **Keşif** |
 | --- | --- | --- | --- | --- | --- |
-| Kutuptan hiçbir şey taşınmıyor | 40 | +2,3 ± 1,2, en çok +5,1 | +0,2 ± 0,5, en çok +1,3 | +0,2 ± 1,0, en çok +3,2 | **13** / 0 / 0 |
-| Yine taşınmıyor, ama L1 alanı kaçırıyor | 20 | +11,0 ± 2,0 | +3,5 ± 0,9 | +2,4 ± 0,9 | 20 / 18 / 16 |
-| **Gerçek keşif** | | **+9,3** | **+2,9** | **+2,7** | |
+| Kaç dünya | 20 | 20 | 5 | 20 | |
+| 1. Değer, % | +2,3 ± 0,7 | +5,1 ± 0,9 | +2,5 ± 1,4 | +10,3 ± 1,0 | **+9,3** |
+| 2. Özgülük, % | +0,5 ± 0,5 | +2,7 ± 0,8 | +0,6 ± 0,4 | +3,2 ± 1,0 | **+2,9** |
+| 3. Öncülük, puan | −0,9 ± 0,9 | +0,8 ± 0,9 | −1,0 ± 1,1 | +3,2 ± 1,0 | **+2,7** |
+| 5. Kalan pay, % | 37 ± 15 | 55 ± 16 | — | 88 ± 13 | **96** |
+| Olumlu yanıt, 1 / 2 / 3 / 5 | 5 / 0 / 0 / 0 | 20 / 15 / 3 / 2 | 1 / 0 / 0 / — | 20 / 18 / 18 / 18 | dördü de olumlu |
+| Kontrolün payı, 60-105 / 150-195 dk, % | 3 / 4 | 5 / 5 | 2 / 2 | 15 / 12 | **13 / 13** |
+| 2. sorunun kazancı süre kutularında, % | 0,2 · 0,5 · 0,4 · 0,5 · 0,3 | 2,3 · 3,6 · 3,4 · 3,2 · 2,3 | 0,4 · 0,7 · 0,5 · 0,6 · 0,7 | 1,3 · 3,9 · 5,4 · 4,3 · 2,8 | **2,5 · 3,1 · 5,5 · 4,0 · 3,5** |
+| Ters yönde aynısı, % | 1,7 · 2,6 · 2,8 · 3,4 · 3,6 | 1,0 · 1,1 · 1,3 · 1,4 · 1,5 | 1,6 · 2,5 · 2,7 · 3,3 · 2,9 | 1,7 · 2,3 · 2,6 · 2,9 · 3,1 | **5,3 · 6,3 · 5,6 · 2,9 · 2,7** |
 
-- **1. soru tek başına kanıt değil.** Kutuptan hiçbir şey taşınmazken 40 dünyanın 13'ünde "geçti" diyor. 2. ve 3. soru hiç yanılmadı.
-- **Keşif bu şansla açıklanmıyor.** 40 dünyanın hiçbiri keşfin ilk iki sayısına ulaşmadı; üçüncüye biri ulaştı, onun aralığı da sıfırı içeriyor.
-- **Ama taşınma da gösterilmiş değil.** L1'in alanı kaçırdığı dünyalar keşfin üç sayısını birden ortalıyor; kazancın öngörü süresine göre biçimi de benziyor (kutudan kutuya +1,9, +3,9, +4,7, +4,1, +4,0; keşifte +2,5, +3,1, +5,5, +4,0, +3,5). Bu dünyalar en kötü hal: gerçek AE, Kp ve Dst uydurma alanı izlemediği için taban onlardan bir şey öğrenemiyor.
-- **5. soru ayırıyor.** Keşifte, enerji ölçüleri tabana girince kazancın %96'sı kalıyor [%74, %138]. Sentetik dünyalarda kaçan enerji bunun çok altında kalıyor (yukarıdaki tablo). AE ve PC kutba giren enerjiyi oradaki gürültüden de kötü ölçüyorsa 5. soru da ayıramaz.
-- **Açık kalan:** gerçek veride alçak enlem geçişleri de kutup öngörüsünü iyileştiriyor (ilk kutuda +%5,3); uydurma dünyalarda bu, ortalamada en çok +%1,3. Yani hiçbiri gerçeğin tamamı değil: gerçek kutup buradakinden dağınık ya da gerçek ortak durum daha güçlü.
+"Kontrolün payı": aynı geçişlerin orta enlemi ve eğrilebilen sürücüler tabana girince alçak enlem öngörüsünün hatası ne kadar azalıyor. "Ters yön": alçak enlem geçişleri kutup öngörüsüne ne katıyor.
+
+- **Hiçbir şey taşınmayan 45 dünyanın hiçbiri keşfin sayılarını birlikte vermiyor.** 1. sorudaki sayıya hiçbiri, 2. sorudakine 8'i, 3. sorudakine 1'i ulaştı. Orta enlemin katkısı da ayrılıyor: keşifte %13, bu dünyalarda ortalama %2-5.
+- **2. soru tek başına taşınmayı göstermiyor.** En güçlü rakipte 20 dünyanın 15'inde olumlu: kutup, L1'in kaçırdığı enerjiyi alçak enlemden önce gösteriyor. Yani kutup geçişinde gerçekten fazladan bilgi var, ama kutuptan gelen bir şey yok.
+- **Gösteren, üçü birlikte.** 2., 3. ve 5. soru birden, taşınmayan 45 dünyanın hiçbirinde, taşınan 20 dünyanın 14'ünde olumlu. Keşifte üçü de olumlu.
+- **Keşfe benzeyen, bozulmanın alçak enleme vardığı dünya.** Dört sayı, kazancın süreye göre biçimi ve orta enlemin katkısı birlikte tutuyor. Ama bu dünyanın ayarları (onda dört, gürültü) keşfe bakarak elle seçildi: bir resim, sınav değil. Sınav, beş sorunun görülmemiş fırtınalardaki yanıtı.
+- **Açık kalan: ters yön.** Gerçek veride alçak enlem geçişleri kutup öngörüsünü ilk üç kutuda %5-6 iyileştiriyor; uydurma dünyalarda ortalama en çok %3. Gerçekte dört dünyada da olmayan bir şey var.
+- **Düzeltme.** Bu belgenin önceki sürümü "L1'in hatası keşfin üç sayısını tek başına verebiliyor" diyordu. O dünyada hata varsayılmıştı ve geçişler gerçektekinden sakindi: orta enlem yörüngeden yörüngeye %7 değişiyordu, gerçekte %11. Gerçek geçişler kadar oynak dünyalarda vermiyor.
 
 ## 3. sorunun ölçüsü nasıl sınandı
 
@@ -86,7 +114,7 @@ Yanıtı bilinen sentetik yıllarda (`kanit/mekanizma_2026-12-29.py`, `…_cikti
 
 ## Ne söylenemez
 
-- **"Kutuptan gelen dalgayı gördük."** Beş yanıt da olumlu çıksa bile. 3. soru kutbun önde olduğunu söyler; 5. soru bunun yalnız L1'in kaçırdığı enerji olmadığını söyler. Kutba giren ve yerdeki ölçülerin de görmediği bir enerjinin alçak enlemi saatler sonra ısıtması aynı izi bırakır.
+- **"Kutuptan gelen dalgayı gördük."** Beş yanıt da olumlu çıksa bile. 3. soru kutbun önde olduğunu söyler; 5. soru bunun yalnız L1'in kaçırdığı enerji olmadığını söyler. Bozulmayı kutupta neyin başlattığını hiçbiri söylemez: L1'in de yerdeki ölçülerin de görmediği bir enerji darbesi olabilir. Üçü birlikte bile alanı beşte bir kadar belirsiz bırakıyor.
 - **"Yayılım hızını ölçtük."** İki bandın açıklanamayan kısımları 2,2 saat arayla en çok uyuşuyor [0,8, 3,0]. Ama kutuptan hiçbir şey taşınmayan on bir sentetik yılın hepsinde de tepe 0,8-2,2 saatte, üçünde aralık sıfırın üstünde: kutup sürücülere daha çabuk yanıt veriyor ve regresyon bunun bir kısmını geride bırakıyor. Yayımlanmış hızlar 460-730 m/s (Bruinsma ve Forbes 2007).
 - **"p = 0,001, demek ki kutba özgü."** Ana analiz boyutundaki iki sentetik dünyada, kutuptan hiçbir şey taşınmazken, iki permütasyon da verebileceği en küçük p'yi veriyor (199 düzenlemede 0,005); kazanç +%0,4. Küçük p, kutup dizisinde tabanın bilmediği bir şey olduğunu söyler; onun kutuptan yola çıktığını söylemez. Ayıran, kazancın büyüklüğü ve 3. soru.
 - **"105 dakikadan önce kazanç yok."** Kayıtlı model bütün sürelere aynı katsayıyı veriyor, ilk kutudaki −%2,3 oradan geliyor. Süreye ayrı modelle ilk kutuda +%2,5 [+0,6, +4,1].

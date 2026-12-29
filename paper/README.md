@@ -5,7 +5,7 @@ Burada yazarın cümlesi yok: bölüm başlıkları, hangi tablonun ve şeklin n
 | Dosya | İş |
 | --- | --- |
 | `main.tex` | İskelet. Tablolar, şekiller ve sayılar tek bir koşu klasöründen gelir (`\run`) |
-| `references.bib` | Kaynakça. Her kaydın üstünde künyenin nasıl doğrulandığı yazar; `recall` olanlar gönderimden önce kontrol edilecek |
+| `references.bib` | Kaynakça. Her kaydın üstünde künyenin nerede okunduğu yazar; ezberden yazılmış kayıt yok. Bir kaydın (Sivadas 2026) sayfa numarası eksik |
 | `sunum_plani.md` | EGU posteri ya da PICO: hangi şekil, hangi sırayla |
 
 ## Derleme

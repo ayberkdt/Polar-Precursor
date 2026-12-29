@@ -151,9 +151,9 @@ sürücüler, ama uydurma yoğunluk; onaydan önce koşulabilir ([`plans/20`](pl
 yoğunluk günü, yenilenen bir indeks dosyası ya da değişen bir ayar varsa yalnız ona bağlı olanlar
 yeniden yapılır; elle önbellek silmek gerekmez.
 
-`scripts/kor_dunyalar.py 20` aynı kör denemeyi yirmi ayrı uydurma yoğunlukla koşar ve araştırma sorularının
-kurallarının gerçek fırtınalarda ne sıklıkta yanıldığını sayar. Uzun sürer (gece boyu); kesilirse
-kaldığı dünyadan devam eder.
+`scripts/kor_dunyalar.py 20` aynı kör denemeyi dört tür uydurma dünyada yirmişer kez koşar: kutuptan
+hiçbir şeyin taşınmadığı üç tür, taşındığı bir tür. Beş sorunun kurallarının gerçek fırtınalarda ne
+sıklıkta yanıldığını sayar. Uzun sürer (gece boyu); kesilirse kaldığı dünyadan devam eder.
 
 Onaydan sonra:
 

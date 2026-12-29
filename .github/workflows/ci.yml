@@ -59,5 +59,8 @@ jobs:
           enable-cache: true
       - name: Install from the lock file
         run: uv sync --locked --python 3.12 $EXTRAS
+      - name: every other test, on Windows as well
+        if: runner.os == 'Windows'
+        run: uv run --no-sync python -m pytest tests -q
       - name: chain
         run: uv run --no-sync python -m pytest tests -q -m chain

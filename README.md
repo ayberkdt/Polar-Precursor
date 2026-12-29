@@ -123,7 +123,9 @@ Zenodo arşivi), `reference` (pymsis, sakin NRLMSIS referansı), `run` (parquet 
 
 Büyük ham dosyalara bağlı testler `requires_data` işaretlidir ve dosya yoksa
 atlanır; Sidera köprüsü testleri Sidera kurulu değilse atlanır. Aynı kapılar
-`.github/workflows/ci.yml` ile her push'ta koşar; zincir testi Linux ve Windows'ta.
+`.github/workflows/ci.yml` ile her push'ta koşar; bütün testler Linux'ta ve Windows'ta.
+`.github/workflows/gercek_dosyalar.yml` elle başlatılır: ham veriyi sağlayıcılardan indirir, her
+dosyayı denetler ve kör provayı GitHub'ın makinesinde koşar.
 
 Sentetik iskelet testi (plan 07; gerçek veride birincil test bundan önce koşulmaz):
 
@@ -138,23 +140,27 @@ PYTHONPATH=src .venv/Scripts/python.exe scripts/ana_analiz.py ikiz      # sentet
 PYTHONPATH=src .venv/Scripts/python.exe scripts/indir_dst.py 2006 2015
 PYTHONPATH=src .venv/Scripts/python.exe scripts/indir_istege_bagli.py set heating
 PYTHONPATH=src .venv/Scripts/python.exe scripts/ana_analiz.py durum     # ne var, ne eksik
+PYTHONPATH=src .venv/Scripts/python.exe scripts/veri_denetimi.py --icerik --kayit   # her dosyayı aç; kör
 PYTHONPATH=src .venv/Scripts/python.exe scripts/ana_analiz.py hepsi --pilot results/pilot_20261006
 ```
 
 `hepsi` etiket istemeyen bütün adımları yapar (hazırlık, kör havuz sayımı, pilotun kümeleriyle
-keşif, ikincil analizler, şekiller, zip) ve yarıda kalırsa aynı komutla sürer. Sonradan inen bir
+keşif, ikincil analizler, şekiller, zip, kör prova), ana koşudan önce ne eksik onu yazar ve yarıda
+kalırsa aynı komutla sürer. **Kör prova** ana analizin tamamıdır: gerçek fırtınalar, yörüngeler ve
+sürücüler, ama uydurma yoğunluk; onaydan önce koşulabilir ([`plans/20`](plans/20_kosu_oncesi_sinavlar.md)). Sonradan inen bir
 yoğunluk günü, yenilenen bir indeks dosyası ya da değişen bir ayar varsa yalnız ona bağlı olanlar
 yeniden yapılır; elle önbellek silmek gerekmez. Onaydan sonra:
 
 ```bash
 git tag on-kayit-v2
+PYTHONPATH=src .venv/Scripts/python.exe scripts/ana_analiz.py onkontrol --pilot results/pilot_20261006
 PYTHONPATH=src .venv/Scripts/python.exe scripts/ana_analiz.py kos --pilot results/pilot_20261006
 PYTHONPATH=src .venv/Scripts/python.exe scripts/ana_analiz.py genislet results/ana_<tarih>
 PYTHONPATH=src .venv/Scripts/python.exe scripts/ana_analiz.py sekiller results/ana_<tarih>
 PYTHONPATH=src .venv/Scripts/python.exe scripts/capraz_denetim.py results/ana_<tarih>
 ```
 
-`kos` yalnız ön kayıt etiketini taşıyan, değişikliksiz bir çalışma ağacında çalışır. Bütün komutlar:
+`kos` yalnız ön kayıt etiketini taşıyan, değişikliksiz bir çalışma ağacında ve yalnız bir kez çalışır. Bütün komutlar:
 `ana_analiz.py --help`. Karşılaştırmaların ne sorduğu: [`plans/18`](plans/18_genisletilmis_analizler.md).
 
 ## Veri

@@ -389,12 +389,18 @@ def test_the_code_counts_as_unchanged_only_from_a_clean_commit(script, monkeypat
     run.mkdir(parents=True)
 
     def ran_at(commit: str) -> bool:
-        (run / "manifest.json").write_text(json.dumps({"git_commit": commit}), encoding="utf-8")
+        (run / "manifest.json").write_text(json.dumps({"code_commit": commit}), encoding="utf-8")
         return script.code_unchanged(run)
 
-    first = git("rev-parse", "HEAD")
-    assert ran_at(first) and not ran_at(f"{first}+dirty") and not ran_at("")
-    (tmp_path / "plans/a.md").write_text("2\n", encoding="utf-8")
-    assert ran_at(first)
-    (tmp_path / "src/a.py").write_text("2\n", encoding="utf-8")
-    assert not ran_at(first)
+    first = script.code_commit()
+    assert first == git("rev-parse", "HEAD") and ran_at(first) and not ran_at("")
+    (tmp_path / "plans/a.md").write_text("2\n", encoding="utf-8")  # a page, not yet committed
+    assert script.code_commit() == first and ran_at(first)
+    git("add", "plans")
+    git("commit", "-q", "-m", "a page")
+    assert script.code_commit() != first and ran_at(first)
+    (tmp_path / "src/b.py").write_text("2\n", encoding="utf-8")  # untracked code counts
+    assert script.code_commit() == "" and not ran_at(first)
+    git("add", "src")
+    git("commit", "-q", "-m", "code")
+    assert script.code_commit() and not ran_at(first)

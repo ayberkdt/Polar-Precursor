@@ -2,7 +2,8 @@
 
 Bu klasör `.gitignore` ile dışarıda tutulur; yalnız bu README depodadır. Analiz
 kodu ağdan hiçbir şey indirmez; indirme ayrı betiklerin işidir ve SHA-256
-`plans/kanit/indirme_kaydi_*.txt` dosyasına yazılır. Testlerin gerek
+`plans/kanit/indirme_kaydi_*.txt` dosyasına yazılır. Kopan indirme aynı komutla sürer, diskteki
+tam dosyaya hiçbir betik dokunmaz. Testlerin gerek
 duyduğu kesitler `tests/fixtures/` altında bayt-birebir saklanır; büyük dosyaya
 bağlı testler `requires_data` işaretlidir ve dosya yoksa atlanır.
 
@@ -10,6 +11,8 @@ bağlı testler `requires_data` işaretlidir ve dosya yoksa atlanır.
 
 ```bash
 PYTHONPATH=src .venv/Scripts/python.exe scripts/veri_denetimi.py          # diskte ne var, eksik nasıl gelir
+PYTHONPATH=src .venv/Scripts/python.exe scripts/veri_denetimi.py --icerik # + her dosyayı aç, denetle (kör; ~5 dk)
+PYTHONPATH=src .venv/Scripts/python.exe scripts/veri_denetimi.py --kayit  # + indiğinden beri değişen var mı
 PYTHONPATH=src .venv/Scripts/python.exe scripts/veri_denetimi.py --ozet   # + bütün dosyaların SHA-256 listesi
 ```
 
@@ -21,7 +24,7 @@ Liste, adresler, lisanslar ve atıflar `configs/veri_kaydi.toml` içinde; ana an
 | `raw/density/GRACE-A/**` | evet | `indir_champ_pencereleri.py 2002 2015 --satellite GRACE-A` |
 | `raw/omni/yearly_min/omni_min<YYYY>.asc` | evet | `indir_omni_yillik.py 2001 2015` |
 | `raw/kyoto/hour_dst_final_*` | evet | `indir_dst.py 2001 2015` |
-| `raw/gfz/`, `raw/catalog/` | evet | tarayıcıdan |
+| `raw/gfz/`, `raw/catalog/` | evet | `indir_indeksler.py` (fırtına listesi depodaki kopyadan, sürüm 5.1) |
 | `raw/set/`, `raw/heating/` | hayır; yoksa JB2008 ve W05 karşılaştırmaları atlanır | `indir_istege_bagli.py set heating` |
 
 ## Yerleşim (6 Ekim 2026'da diskte olanlar; `find data/raw` ile okundu)

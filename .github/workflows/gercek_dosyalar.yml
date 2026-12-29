@@ -6,12 +6,16 @@
 # About 3.5 GB of downloads the first time; the cache keeps them for the next run.
 name: real files, blind
 
+# A push to the branch "gercek-dosyalar" starts it as well; GitHub offers the button only for
+# workflows that are on the default branch.
 on:
   workflow_dispatch:
     inputs:
       sinyal:
         description: Share of the polar signal put into the invented density (0 = none)
         default: "0.25"
+  push:
+    branches: [gercek-dosyalar]
 
 permissions:
   contents: read
@@ -59,7 +63,7 @@ jobs:
       - name: The main analysis on the real storms, density invented
         run: $PY scripts/ana_analiz.py korprova --sinyal "$SIGNAL"
         env:
-          SIGNAL: ${{ inputs.sinyal }}
+          SIGNAL: ${{ inputs.sinyal || '0.25' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

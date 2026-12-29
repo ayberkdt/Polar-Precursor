@@ -151,13 +151,16 @@ def storm_days(first: int, last: int) -> list[pd.Timestamp]:
 def offers_for(satellite: str, days: list[pd.Timestamp]) -> dict[str, Offer]:
     """İstenen günlerden sunucuda olanlar. Liste alınamazsa adlar tahmin edilir."""
     out: dict[str, Offer] = {}
+    silent = False
     for folder in sorted({folder_of(satellite, day.year) for day in days}):
         mine = [day for day in days if folder_of(satellite, day.year) == folder]
-        try:
-            listed = listing(satellite, folder)
-        except OSError as problem:
-            print(f"dizin listesi alınamadı ({problem}); {len(mine)} günün adı tahmin ediliyor")
-            listed = {f"{d:%Y%m%d}": Offer(file_name(satellite, d), None) for d in mine}
+        listed = {f"{d:%Y%m%d}": Offer(file_name(satellite, d), None) for d in mine}
+        if not silent:
+            try:
+                listed = listing(satellite, folder)
+            except OSError as problem:
+                print(f"dizin listesi alınamadı ({problem}); dosya adları tahmin ediliyor")
+                silent = True
         out |= {f"{d:%Y%m%d}": listed[f"{d:%Y%m%d}"] for d in mine if f"{d:%Y%m%d}" in listed}
     return out
 

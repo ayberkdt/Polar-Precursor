@@ -71,9 +71,9 @@ def _open(url: str, *, method: str = "GET", headers: dict[str, str] | None = Non
     return urllib.request.urlopen(request, timeout=SILENCE_S)
 
 
-def persistent(attempt: Callable[[], T], what: str) -> T:
+def persistent(attempt: Callable[[], T], what: str, *, retries: int | None = None) -> T:
     """``attempt`` sonuç verene dek; geçici arızada ``PAUSES`` kadar bekleyip yeniden."""
-    for pause in (*PAUSES, None):
+    for pause in (*PAUSES[:retries], None):
         try:
             return attempt()
         except urllib.error.HTTPError as problem:
@@ -92,14 +92,14 @@ def persistent(attempt: Callable[[], T], what: str) -> T:
 
 
 def read_json(url: str) -> dict:
-    """Küçük bir JSON yanıtı, geçici arızada yeniden denenerek."""
+    """Küçük bir JSON yanıtı, geçici arızada iki kez daha denenerek."""
 
     def once() -> dict:
         with _open(url) as response:
             return dict(json.loads(response.read().decode("utf-8")))
 
     try:
-        return persistent(once, url.split("?")[0])
+        return persistent(once, url.split("?")[0], retries=2)
     except ValueError as problem:
         raise Damaged(f"JSON beklenirken başka bir şey geldi; kaynak={url}") from problem
 

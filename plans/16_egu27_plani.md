@@ -28,9 +28,9 @@ Veri D: diskindeki bilgisayarda; koşular orada yapılacak. Süreler makine sür
 | Gün | İş | Kim |
 | --- | --- | --- |
 | 29 Ara | `19`'u ve `17`'yi oku: dört soru, üç değişiklik, üç tanım, ara sonucun adı. Sonra danışmana | Ayberk |
-| 29 Ara | Dalı al; `indir_dst.py 2006 2015`; `ana_analiz.py durum`; `ikiz` (Windows denemesi) | PC |
-| 30 Ara | `ana_analiz.py hepsi --pilot …`: hazırlık, kör havuz, keşif, ikincil analizler, şekiller, zip. Keşif satırı `18`'dekini tekrarlamalı (+9,3 ve +2,9). Danışman onayı gerekmez. Ardından `epok_dogrulama.py CHAMP` | PC |
-| en geç 2 Oca | Onay geldiyse indirme kaydını commit et, `on-kayit-v2` ile etiketle, tek koşu: `kos`; ardından `genislet`, `sekiller`, `capraz_denetim.py`. Commit edilmemiş dosya varsa `kos` başlamaz | PC |
+| 29 Ara | Dalı al; `indir_dst.py 2006 2015`; `veri_denetimi.py --icerik --kayit` (her dosyayı açar, kör). `ikiz` artık şart değil: Windows denemesi yapıldı (`20`) | PC |
+| 30 Ara | `ana_analiz.py hepsi --pilot …`: hazırlık, kör havuz, keşif, ikincil analizler, şekiller, zip, kör prova; sonunda ana koşudan önce ne eksik, onu yazar (`20`). Keşif satırı `18`'dekini tekrarlamalı (+9,3 ve +2,9). Danışman onayı gerekmez. Ardından `epok_dogrulama.py CHAMP` | PC |
+| en geç 2 Oca | Onay geldiyse indirme kaydını commit et, `on-kayit-v2` ile etiketle, `onkontrol`, sonra tek koşu: `kos`; ardından `genislet`, `sekiller`, `capraz_denetim.py`. Commit edilmemiş dosya varsa `kos` başlamaz | PC |
 | 3-8 Oca | Özet metni, ortak yazar onayı, oturum seçimi | Ayberk |
 | **9-10 Oca** | Gönderim; 11 Ocak yedek gün | Ayberk |
 
@@ -71,8 +71,8 @@ Hepsi yazıldı (dal `egu27-ana-analiz`); sentetik ham dosyalarla baştan sona, 
 | Dosya | İş |
 | --- | --- |
 | `configs/main.toml` | Ana analizin bütün düğmeleri; sürüm 1'den ayrılan satırlar `s2` |
-| `scripts/ana_analiz.py` | Tek komut: `durum`, `hazirla`, `havuz` (kör), `kesif`, `kos` (etiket olmadan çalışmaz), `genislet`, `sekiller`, `paket`, `hepsi`, `ikiz` (sentetik yıl) |
-| `scripts/veri_denetimi.py`, `indir_dst.py`, `indir_istege_bagli.py` | Ne eksik, nereden gelir. Sunuculara buradan erişilemedi, indirme adımları denenmedi |
+| `scripts/ana_analiz.py` | Tek komut: `durum`, `hazirla`, `havuz` (kör), `kesif`, `korprova` (ana analizin tamamı, uydurma yoğunlukla), `onkontrol` (ana koşudan önce ne eksik), `kos` (etiket olmadan ve ikinci kez çalışmaz), `genislet`, `sekiller`, `paket`, `hepsi`, `ikiz` (sentetik yıl) |
+| `scripts/veri_denetimi.py`, `indir_*.py` | Ne eksik, nereden gelir, dosyaların içi doğru mu. Adresler canlı denendi; kopan ve yanlış dosya veren sunuculara karşı testleri var (`20`) |
 | `scripts/epok_dogrulama.py` | Hat doğrulaması: kutup ve ekvator beklenen saatlerde mi yükseliyor (`07`). Pilotun CHAMP günleriyle ilk kez koşuldu, dört zamanlamadan üçü tutuyor |
 | `scripts/capraz_denetim.py` | Başlıktaki sayılar Uncertis'in koduyla ikinci kez |
 | `polar_precursor.experiment` | Hazırlık, ana koşu, karar kuralı, dört sorunun yanıtı (`19`), ikincil analizler, 16 şekil, makale tabloları (`18`) |

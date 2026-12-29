@@ -242,19 +242,35 @@ def finished(run_dir: Path) -> bool:
     return set(PARTS) <= set(done) and all(record.get("done") for record in done.values())
 
 
+CODE = ("src", "scripts", "configs")
+
+
+def code_commit() -> str:
+    """Kod ve ayarlar commit edildiği gibiyse HEAD, değilse boş. İndirme kaydı ya da belgeler
+    gibi başka değişiklikler sayılmaz."""
+
+    def git(*args: str) -> str:
+        done = subprocess.run(
+            ["git", "-C", str(REPO), *args], capture_output=True, text=True, check=True
+        )
+        return done.stdout.strip()
+
+    try:
+        return "" if git("status", "--porcelain", "--", *CODE) else git("rev-parse", "HEAD")
+    except (OSError, subprocess.CalledProcessError):
+        return ""
+
+
 def code_unchanged(run_dir: Path) -> bool:
     """Koşudan bu yana kod ve ayarlar aynı mı? Belgeler değişmiş olabilir."""
     manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
-    commit = str(manifest.get("git_commit") or "")
-    if not commit or commit.endswith("+dirty"):
+    then = str(manifest.get("code_commit") or "")
+    if not then or not code_commit():
         return False
-    try:
-        done = subprocess.run(
-            ["git", "-C", str(REPO), "diff", "--quiet", commit, "--", "src", "scripts", "configs"],
-            capture_output=True,
-        )
-    except OSError:
-        return False
+    done = subprocess.run(
+        ["git", "-C", str(REPO), "diff", "--quiet", then, "HEAD", "--", *CODE],
+        capture_output=True,
+    )
     return done.returncode == 0
 
 
@@ -490,6 +506,7 @@ def blind_rehearsal(
                 "pilot_clusters": seen,
                 "synthetic": True,
                 "invented": {"polar_gain": gain, "label": density.label},
+                "code_commit": code_commit(),
             },
         },
         data=data,

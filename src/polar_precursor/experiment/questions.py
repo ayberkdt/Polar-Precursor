@@ -32,8 +32,9 @@ from polar_precursor.experiment.mechanism import EARLY, LATE, span
 #: called specific to the polar cap. In worlds of the size of the main analysis in which nothing
 #: comes from the pole the interval ends at +0.7 percent.
 SMALL_SHARE = 0.01
-#: Question 5: where nothing travels and the monitor misjudges the field, a fifth to a third of the
-#: gain is left; where the pole really is ahead, all of it.
+#: Question 5. Where the pole is ahead nearly all of the gain is left (98 percent). Where nothing
+#: travels and the monitor misjudges the field it is 23 percent, or 48 if the ground indices are
+#: noisy as well: then the interval holds one half and the question stays open (``plans/19``).
 SHARE_LEFT = 0.5
 APART = "pole to equator minus equator to pole"
 

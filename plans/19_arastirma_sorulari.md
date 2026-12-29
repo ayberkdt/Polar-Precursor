@@ -24,9 +24,23 @@ CME fırtınalarında bir uydunun kutup geçişleri, alçak enlem termosfer yoğ
 
 Bu tablo önce akıl yürütmeyle yazılmıştı; şimdi ölçüldü. Her satır, yalnız adı geçen nedenin var olduğu sentetik bir dünya: iki uydu, üç yıl, 67-68 küme, soruların kodu ve kuralları aynen (`kanit/aciklamalar_2026-12-29.py`, `…_cikti_2026-12-29.txt`). 1, 2 ve 4 yüzde, 3 yüzde puanı, 5 kalan pay (%). Köşeli parantez %95 küme aralığı.
 
-@@TABLO5@@
+| Dünyada var olan neden | 1. Değer | 2. Özgülük | 3. Öncülük | 4. Alet | 5. Kalan |
+| --- | --- | --- | --- | --- | --- |
+| Kusurlu taban: yalnız sürücülere yanıt | +1,4 [+0,4, +2,3] | 0,0 [−0,3, +0,2] | −0,3 [−0,9, +0,4] | 0,0 [−0,3, +0,3] | — |
+| **Kutup 130-170 dk önde, dörtte biri iniyor** | **+6,0 [+4,5, +7,5]** | **+3,9 [+2,6, +5,0]** | **+1,7 [+0,9, +2,5]** | **+2,6 [+1,7, +3,3]** | **98 [94, 103]** |
+| **Aynısı, öngörü hataları gerçek fırtınalarınki kadar** | **+6,5 [+5,4, +7,6]** | **+4,8 [+3,9, +5,6]** | **+3,2 [+2,4, +4,1]** | **+2,8 [+1,8, +3,6]** | **98 [91, 103]** |
+| Bütün enlemler birlikte, sürücüler göstermiyor | +0,8 [+0,2, +1,4] | +0,1 [−0,1, +0,3] | −0,3 [−0,8, +0,2] | +0,8 [+0,1, +1,4] | — |
+| Aynısı iki kat güçlü, kutup sakin | +1,8 [+1,0, +2,6] | +1,1 [+0,5, +1,6] | **−1,0 [−1,7, −0,4]** | +1,1 [+0,3, +1,8] | 108 [96, 128] |
+| Aletin saatler içinde değişen hatası | +1,0 [+0,2, +1,7] | +0,1 [−0,2, +0,3] | −0,1 [−0,6, +0,4] | −0,1 [−0,4, +0,1] | — |
+| Aynısı iki kat güçlü, kutup sakin | +2,1 [+1,1, +3,0] | +1,2 [+0,6, +1,8] | −0,1 [−0,7, +0,4] | **−0,2 [−0,3, −0,1]** | 96 [89, 104] |
+| Kutup önde **ve** bütün enlemler birlikte | +2,8 [+1,8, +3,8] | +1,5 [+0,7, +2,3] | +0,8 [+0,3, +1,3] | +0,9 [+0,2, +1,5] | 105 [97, 121] |
+| Sürücüler eksik ölçülüyor | +2,3 [+1,3, +3,2] | +0,6 [+0,3, +1,0] | +0,2 [−0,5, +0,9] | +0,4 [−0,1, +0,8] | 31 [−24, 61] |
+| Aynısı, öngörü hataları gerçek fırtınalarınki kadar | +4,2 [+3,3, +5,2] | +1,9 [+1,4, +2,4] | +0,8 [0,0, +1,6] | +1,0 [+0,5, +1,5] | **23 [11, 35]** |
+| Aynısı, yerdeki indeksler de gürültülü | +4,2 [+3,3, +5,2] | +1,9 [+1,4, +2,4] | +0,8 [0,0, +1,6] | +1,0 [+0,5, +1,5] | **48 [38, 58]** |
 
-**Aletin saatlik hatasını 4., ortak durumu 3. soru ayırıyor.** İkisi de güçlü olduklarında bile 2. soruda %3'e ulaşmıyor.
+"—": 2. soruda kazanç yok, payı da yok.
+
+**Her rakibi ayrı bir soru eliyor:** ortak durumu 3., aletin hatasını 4., kaçan enerjiyi 5. Beşine birden olumlu yanıt yalnız kutuptan ekvatora gerçekten bir şey taşınan dünyalarda çıktı.
 
 **En zorlu rakip son grup: sürücüler eksik ölçülüyor.** L1'deki uydu Dünya'ya varan alanı kaçırıyor (tipik olarak 1,6 kat), her enlem gerçek alana kendi hızıyla yanıt veriyor, kutup daha çabuk. Kutuptan ekvatora hiçbir şey gitmiyor, ama kutup gerçekten önde: ilk dört soru olumlu çıkabiliyor. 5. soru bunun için eklendi. Yerdeki mıknatısölçerler (AE, AL, PC) gerçek alanı hissettiği için, onlar tabana girince bu dünyada kazancın çoğu gidiyor; kutup gerçekten kaynaksa gitmiyor.
 
@@ -41,8 +55,8 @@ Bu tablo önce akıl yürütmeyle yazılmıştı; şimdi ölçüldü. Her satır
 | **Gerçek keşif** | | **+9,3** | **+2,9** | **+2,7** | |
 
 - **1. soru tek başına kanıt değil.** Kutuptan hiçbir şey taşınmazken 40 dünyanın 13'ünde "geçti" diyor. 2. ve 3. soru hiç yanılmadı.
-- **Keşif şans değil.** 40 dünyanın hiçbiri keşfin ilk iki sayısına ulaşmadı; üçüncüye biri ulaştı, onun aralığı da sıfırı içeriyor.
-- **Ama taşınma da gösterilmiş değil.** L1'in alanı kaçırdığı dünyalar keşfin üç sayısını birden ortalıyor; kazancın öngörü süresine göre biçimi bile aynı (kutudan kutuya +1,9, +3,9, +4,7, +4,1, +4,0; keşifte +2,5, +3,1, +5,5, +4,0, +3,5). Bu dünyalar en kötü hal: gerçek AE, Kp ve Dst uydurma alanı izlemediği için taban onlardan bir şey öğrenemiyor.
+- **Keşif bu şansla açıklanmıyor.** 40 dünyanın hiçbiri keşfin ilk iki sayısına ulaşmadı; üçüncüye biri ulaştı, onun aralığı da sıfırı içeriyor.
+- **Ama taşınma da gösterilmiş değil.** L1'in alanı kaçırdığı dünyalar keşfin üç sayısını birden ortalıyor; kazancın öngörü süresine göre biçimi de benziyor (kutudan kutuya +1,9, +3,9, +4,7, +4,1, +4,0; keşifte +2,5, +3,1, +5,5, +4,0, +3,5). Bu dünyalar en kötü hal: gerçek AE, Kp ve Dst uydurma alanı izlemediği için taban onlardan bir şey öğrenemiyor.
 - **5. soru ayırıyor.** Keşifte, enerji ölçüleri tabana girince kazancın %96'sı kalıyor [%74, %138]. Sentetik dünyalarda kaçan enerji bunun çok altında kalıyor (yukarıdaki tablo). AE ve PC kutba giren enerjiyi oradaki gürültüden de kötü ölçüyorsa 5. soru da ayıramaz.
 - **Açık kalan:** gerçek veride alçak enlem geçişleri de kutup öngörüsünü iyileştiriyor (ilk kutuda +%5,3); uydurma dünyalarda bu, ortalamada en çok +%1,3. Yani hiçbiri gerçeğin tamamı değil: gerçek kutup buradakinden dağınık ya da gerçek ortak durum daha güçlü.
 
@@ -88,4 +102,4 @@ Yanıtı bilinen sentetik yıllarda (`kanit/mekanizma_2026-12-29.py`, `…_cikti
 | Yayılım hızını ölç | Denendi, sentetik yıllarda sahte tepe verdi | Hız yazılmaz |
 | Farklı enlem bantları, sürücülere koşullandırma | Orta enlem 2. sorunun kontrolünde; enerji ölçüleri B3g'de | Yukarıda |
 | CHAMP'tan GRACE'e | Kod hazırdı, 4. soru oldu | Bakmadan önce ön kayda girmeli |
-| Fırtına başına hatalar yayımlansın | `kanit/kesif_firtina_basina_2026-12-29.csv` ve `…_sure_…` | `kanit/kesif_yeniden_hesap_2026-12-29.py` ilk üç yanıtı projenin kodu olmadan yeniden hesaplıyor |
+| Fırtına başına hatalar yayımlansın | `kanit/kesif_firtina_basina_2026-12-29.csv` ve `…_sure_…` | `kanit/kesif_yeniden_hesap_2026-12-29.py` 1, 2, 3 ve 5'in yanıtını projenin kodu olmadan yeniden hesaplıyor |

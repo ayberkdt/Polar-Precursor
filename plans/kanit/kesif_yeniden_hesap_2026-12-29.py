@@ -1,8 +1,8 @@
-"""Keşifteki ilk üç yanıtı fırtına başına kayıplardan yeniden hesaplar (plans/19).
+"""Keşifteki yanıtları fırtına başına kayıplardan yeniden hesaplar (plans/19; 4. soru hariç).
 
     python plans/kanit/kesif_yeniden_hesap_2026-12-29.py
 
-Projenin kodunu kullanmaz: iki CSV, numpy ve pandas yeter. Kayıp, o fırtınadaki ortalama karesel
+Projenin kodunu kullanmaz: üç CSV, numpy ve pandas yeter. Kayıp, o fırtınadaki ortalama karesel
 hatadır (ln yoğunluk). Kazanç = 1 - kök(ortalama kayıp, aday / ortalama kayıp, başvuru).
 """
 
@@ -14,6 +14,9 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 whole = pd.read_csv(HERE / "kesif_firtina_basina_2026-12-29.csv", index_col="group")
 by_time = pd.read_csv(HERE / "kesif_firtina_sure_2026-12-29.csv")
+energy = pd.read_csv(HERE / "kesif_firtina_enerji_2026-12-29.csv", index_col="group").loc[
+    whole.index
+]
 n = len(whole)
 same = np.arange(n)
 draws = np.random.default_rng(1).integers(0, n, (10_000, n))
@@ -46,3 +49,11 @@ def show(name: str, value: np.ndarray, resampled: np.ndarray) -> None:
 show("1 Değer, M / B3, %", gain(whole, "B3", "M", same), gain(whole, "B3", "M", draws))
 show("2 Özgülük, Mc / B3c, %", gain(whole, "B3c", "Mc", same), gain(whole, "B3c", "Mc", draws))
 show("3 Öncülük, puan", growth(same), growth(draws))
+
+
+def share_left(storms: np.ndarray) -> np.ndarray:
+    """Enerji ölçüleri de tabandayken 2. sorunun kazancından kalan pay."""
+    return 100.0 * gain(energy, "B3g", "Mg", storms) / gain(energy, "B3c", "Mc", storms)
+
+
+show("5 Kalan pay, %", share_left(same), share_left(draws))

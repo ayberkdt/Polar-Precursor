@@ -1,8 +1,8 @@
-# EXPLORATORY. Secondary analyses of kesif_20261229_0054
+# EXPLORATORY. Secondary analyses of kesif_20261229_1003
 
 Everything here is secondary. Gains are relative reductions of the RMSE of ln density; 0.05 means 5 percent. Intervals resample storm clusters.
 
-## The four research questions
+## The research questions
 
 Each has one measure and one rule, written down before the confirmatory run (plans/19). An answer from an exploratory run is a reason to test, not a finding.
 
@@ -12,6 +12,7 @@ Each has one measure and one rule, written down before the confirmatory run (pla
 | 2 Specificity: how much of it is specific to the polar cap? | Mc over B3c | 0.029 | 0.012 | 0.044 | 24 | at least 3%, interval above zero, p < 0.05; a small share if the interval starts above 1% | a small share is specific |
 | 3 Lead: does the polar cap run ahead, or do all latitudes share a state? | Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole | 0.027 | 0.008 | 0.046 | 24 | interval above zero | the polar cap leads |
 | 4 Instrument: does it survive polar passes of another satellite? | Mo over B3c |  |  |  | 0 | interval above zero | not run |
+| 5 Missed energy: how much is left once ground measures of the energy are known? | (Mg over B3g) as a share of (Mc over B3c) | 0.960 | 0.744 | 1.379 | 24 | interval above 0.5 | most of it is left |
 
 ## Against other models
 
@@ -35,6 +36,12 @@ Clark-West asks whether the larger model knows anything more at all. In syntheti
 | B2 | B2p | 24 | 0.118 | 0.200 | 0.178 | 0.218 | < 0.001 | 0.001 | < 0.001 | < 0.001 |
 | B3 trees | M trees | 24 | 0.094 | 0.068 | 0.032 | 0.105 | < 0.001 | 0.001 | 0.001 | < 0.001 |
 | B3m trees | Mm trees | 24 | 0.089 | 0.024 | 0.001 | 0.045 | 0.021 | 0.029 | 0.027 | < 0.001 |
+
+`remaining.csv`
+
+| n_storms | gain_over_B3c | gain_over_B3g | share_left | ci_low | ci_high |
+| --- | --- | --- | --- | --- | --- |
+| 24 | 0.029 | 0.027 | 0.960 | 0.744 | 1.379 |
 
 `models.csv`
 

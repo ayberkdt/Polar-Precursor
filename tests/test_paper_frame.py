@@ -77,6 +77,20 @@ def test_quoted_numbers_follow_the_decision(tmp_path):
     assert command_name("Mc over B3c low percent") == "ppMcOverBThreecLowPercent"
 
 
+def test_a_run_that_knows_fewer_questions_leaves_a_gap(tmp_path):
+    (tmp_path / "genis").mkdir()
+    table = {
+        "question": ["3 Lead: ahead?", "4 Instrument: survives?"],
+        "value": [0.0274, float("nan")],
+        "ci_low": [0.008, float("nan")],
+        "ci_high": [0.046, float("nan")],
+    }
+    pd.DataFrame(table).to_csv(tmp_path / "genis/sorular.csv", index=False)
+    numbers = quoted_numbers(Folder(tmp_path), {})
+    assert numbers["lead growth points"] == "2.7" and numbers["lead growth high points"] == "4.6"
+    assert numbers["other satellite points"] == numbers["missed energy low points"] == "--"
+
+
 def test_a_broken_figure_is_named_and_the_others_are_drawn(tmp_path):
     pytest.importorskip("matplotlib")
     gains = {"relative_rmse_reduction": [0.05, 0.02], "ci_low": [0.01, -0.01]}

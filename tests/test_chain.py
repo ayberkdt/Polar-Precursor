@@ -180,6 +180,14 @@ def test_every_secondary_analysis_figure_and_table(script, config, paths, run_di
     started = (run_dir / "genis/durum.json").stat().st_mtime_ns
     script.extend(paths, config, run_dir, log, parts=["power"], **settings)  # nothing to do
     assert (run_dir / "genis/durum.json").stat().st_mtime_ns == started
+    # a part written by older code lacks a table of today: it is missing, and only it runs again
+    assert script.draw(run_dir, paths, log) == 0 and script.finished(run_dir)
+    state["models"].pop("version")
+    (run_dir / "genis/durum.json").write_text(json.dumps(state), encoding="utf-8")
+    (run_dir / "genis/remaining.csv").unlink()
+    assert not script.finished(run_dir)
+    script.extend(paths, config, run_dir, log, parts=["models", "power"], **settings)
+    assert (run_dir / "genis/remaining.csv").exists() and script.finished(run_dir)
 
     assert script.draw(run_dir, paths, log) == 0
     figures = importlib.import_module("polar_precursor.experiment.figures")

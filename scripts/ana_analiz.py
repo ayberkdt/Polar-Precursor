@@ -56,7 +56,7 @@ from polar_precursor.config import ExperimentConfig, load_config
 from polar_precursor.design.expansion import PREFIX
 from polar_precursor.design.matrix import INTENSITY_ORDER
 from polar_precursor.experiment.dataset import UnreadableDay, write_parquet
-from polar_precursor.experiment.extended import PARTS, load_material, run_extended
+from polar_precursor.experiment.extended import PARTS, is_done, load_material, run_extended
 from polar_precursor.experiment.inputs import (
     Paths,
     Prepared,
@@ -166,7 +166,7 @@ def status(paths: Paths, config: ExperimentConfig, magnetic: str) -> int:
     for folder in run_folders(paths):
         state = folder / "genis/durum.json"
         done = json.loads(state.read_text(encoding="utf-8")) if state.exists() else {}
-        finished = [name for name, record in done.items() if record.get("done")]
+        finished = [name for name in PARTS if is_done(name, done.get(name))]
         failed = [name for name, record in done.items() if not record.get("done")]
         print(
             f"koşu {folder.name}: ikincil {len(finished)}/{len(PARTS)}"
@@ -239,7 +239,7 @@ def finished(run_dir: Path) -> bool:
     if not state.exists() or not (run_dir / "sekiller").exists():
         return False
     done = json.loads(state.read_text(encoding="utf-8"))
-    return set(PARTS) <= set(done) and all(record.get("done") for record in done.values())
+    return all(is_done(name, done.get(name)) for name in PARTS)
 
 
 CODE = ("src", "scripts", "configs")

@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 import time
 import traceback
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -79,6 +79,9 @@ class Part:
     run: Callable[[Material], tuple[Tables, list[str]]]
     #: Tables shown in the report (others are only written as files).
     show: tuple[str, ...] = field(default=())
+    #: Goes up when a part writes a table that it did not write before. A run of older code lacks
+    #: that table; the part then counts as missing and is run again.
+    version: int = 1
 
 
 def _models(m: Material) -> tuple[Tables, list[str]]:
@@ -225,7 +228,8 @@ PARTS: dict[str, Part] = {
         "Does the polar block still help a stronger or a different baseline, and how do the "
         "published models do?",
         _models,
-        ("added", "models", "model_set", "phases_sigma", "nowcast"),
+        ("added", "remaining", "models", "model_set", "phases_sigma", "nowcast"),
+        version=2,
     ),
     "conditions": Part(
         "When and where",
@@ -310,6 +314,15 @@ def load_material(
     )
 
 
+def is_done(name: str, record: Mapping[str, object] | None) -> bool:
+    """Has this part been run, by code that writes the tables of today?"""
+    return (
+        record is not None
+        and bool(record.get("done"))
+        and record.get("version", 1) == PARTS[name].version
+    )
+
+
 def run_extended(
     run_dir: Path,
     material: Material,
@@ -330,7 +343,7 @@ def run_extended(
     if unknown:
         raise ValueError(f"unknown parts {unknown}; known: {list(PARTS)}.")
     for name in wanted:
-        if state.get(name, {}).get("done") and not again:
+        if is_done(name, state.get(name)) and not again:
             material.log(f"{name}: already done")
             continue
         started = time.perf_counter()
@@ -340,6 +353,7 @@ def run_extended(
             for label, table in tables.items():
                 table.to_csv(out / f"{label}.csv", index=False)
             record = {"done": True, "tables": list(tables), "notes": notes}
+            record["version"] = PARTS[name].version
         except Exception as problem:  # noqa: BLE001 - one part must not take the others with it
             record |= {"error": f"{type(problem).__name__}: {problem}"}
             (out / f"hata_{name}.txt").write_text(traceback.format_exc(), encoding="utf-8")

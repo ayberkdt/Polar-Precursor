@@ -224,10 +224,11 @@ def quoted_numbers(folder: Folder, numbers: dict[str, object]) -> dict[str, str]
     asked = folder.table("sorular")
     if asked is not None:
         for number, name in ((3, "lead growth"), (4, "other satellite"), (5, "missed energy")):
-            found = asked[asked["question"].str.startswith(str(number))].iloc[0]
+            rows = asked[asked["question"].str.startswith(str(number))]
             for part, column in (("", "value"), ("low ", "ci_low"), ("high ", "ci_high")):
-                known = np.isfinite(float(found[column]))
-                out[f"{name} {part}points"] = f"{100 * found[column]:.1f}" if known else "--"
+                # a run of older code knows fewer questions
+                value = float("nan") if rows.empty else float(rows[column].iloc[0])
+                out[f"{name} {part}points"] = f"{100 * value:.1f}" if np.isfinite(value) else "--"
     return out
 
 

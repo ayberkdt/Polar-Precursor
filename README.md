@@ -149,7 +149,13 @@ keşif, ikincil analizler, şekiller, zip, kör prova), ana koşudan önce ne ek
 kalırsa aynı komutla sürer. **Kör prova** ana analizin tamamıdır: gerçek fırtınalar, yörüngeler ve
 sürücüler, ama uydurma yoğunluk; onaydan önce koşulabilir ([`plans/20`](plans/20_kosu_oncesi_sinavlar.md)). Sonradan inen bir
 yoğunluk günü, yenilenen bir indeks dosyası ya da değişen bir ayar varsa yalnız ona bağlı olanlar
-yeniden yapılır; elle önbellek silmek gerekmez. Onaydan sonra:
+yeniden yapılır; elle önbellek silmek gerekmez.
+
+`scripts/kor_dunyalar.py 20` aynı kör denemeyi yirmi ayrı uydurma yoğunlukla koşar ve dört sorunun
+kurallarının gerçek fırtınalarda ne sıklıkta yanıldığını sayar. Uzun sürer (gece boyu); kesilirse
+kaldığı dünyadan devam eder.
+
+Onaydan sonra:
 
 ```bash
 git tag on-kayit-v2

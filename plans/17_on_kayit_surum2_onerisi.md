@@ -21,7 +21,7 @@ H1 ve H1b "ne kadar" diye soruyor; kazancın nereden geldiğini söylemiyorlar. 
 | Soru | Ölçü (Mc ya da Mo, B3c'ye karşı) | Olumlu yanıt | Bugüne kadar görülen |
 | --- | --- | --- | --- |
 | **3.** Kutup önden mi gidiyor? (H2'nin ölçülebilir hali) | Kazancın süreyle büyümesi: 150-195 dk eksi 60-105 dk, süreye ayrı model; kutuptan ekvatora eksi ekvatordan kutba | %95 aralık sıfırın üstünde | Keşifte +2,7 puan [+0,8, +4,6]. Ölçü keşiften sonra kuruldu. Kutuptan hiçbir şey taşınmayan 14 sentetik dünyanın hiçbirinde pozitif değil; ana analiz boyutunda, dörtte birlik pay inerken +2,3 [+1,7, +2,9] |
-| **4.** Atmosfer mi, alet mi? | Tabana öteki uydunun kutup geçişleri eklenir (Mo); iki uydunun da gördüğü kümeler | %95 aralık sıfırın üstünde | Bakılmadı |
+| **4.** Atmosfer mi, alet mi? | Tabana öteki uydunun kutup geçişleri eklenir (Mo); iki uydunun da gördüğü kümeler | %95 aralık sıfırın üstünde | Gerçek veride bakılmadı. Sentetik dünyalarda alet hatası olumsuz (−0,1 ve −0,2), kutbun önde olması olumlu yanıt veriyor (+2,6 [+1,7, +3,3]) (`19`) |
 
 ## Keşif ne dedi, hangi soruyu açtı
 
@@ -51,4 +51,6 @@ Değişmeyen: havuz kuralları, eşit ağırlık, 60-270 dk, ridge, 10 × 5 kat,
 
 - [ ] Ayberk: üç değişiklik, iki yeni soru, ara sonucun adı, üç tanım.
 - [ ] Danışman. Sürüm 1'de kalınırsa `configs/main.toml` içinde `s2` yazan satırlar geri alınır; madde 15 ve 8'in zayıflığı metinde söylenir.
-- [ ] Sonra, indirme kaydı dahil her şey commit edilmişken, `git tag on-kayit-v2` ve tek koşu: `scripts/ana_analiz.py kos`.
+- [ ] Sonra, indirme kaydı dahil her şey commit edilmişken, `git tag on-kayit-v2`, `ana_analiz.py onkontrol` ve tek koşu: `ana_analiz.py kos`. Bitmiş bir ana koşu varsa `kos` ikinci kez başlamaz.
+
+Onaydan önce koşulabilen tek ana analiz **kör prova**dır (`20`): gerçek fırtınalar ve yörüngeler, uydurma yoğunluk. Ölçülmüş yoğunluğa bakmaz, bu yüzden ön kaydı etkilemez.

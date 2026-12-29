@@ -21,14 +21,19 @@ CME fırtınalarında bir uydunun kutup geçişleri, alçak enlem termosfer yoğ
 
 ## Hangi açıklama hangi yanıtı verir
 
-| Kazancın kaynağı | 1 | 2 | 3 | 4 |
-| --- | --- | --- | --- | --- |
-| Fazladan taze ölçüm, kusurlu taban | + | 0 | 0 | ? |
-| Bütün enlemlerin paylaştığı, sürücülerin kaçırdığı durum | + | küçük + | 0 | + |
-| Kutup önden gidiyor | + | + | **+** | + |
-| Tek ivmeölçerin kayması | + | + | 0 | **0** |
+Bu tablo önce akıl yürütmeyle yazılmıştı; şimdi ölçüldü. Her satır, yalnız bir nedenin var olduğu sentetik bir dünya: iki uydu, üç yıl, 67 küme, dört sorunun kodu ve kuralları aynen (`kanit/aciklamalar_2026-12-29.py`, `…_cikti_2026-12-29.txt`). Yüzde, 3. soruda yüzde puanı.
 
-Son iki satırı yalnız 3 ve 4 ayırıyor; bu yüzden 1 ve 2 tek başına "kutuptan bilgi geliyor" demeye yetmiyor.
+| Var olan tek neden | 1. Değer | 2. Özgülük | 3. Öncülük | 4. Alet |
+| --- | --- | --- | --- | --- |
+| Kusurlu taban: yalnız sürücülere yanıt | +1,4 [+0,4, +2,3] | 0,0 [−0,3, +0,2] | −0,3 [−0,9, +0,4] | 0,0 [−0,3, +0,3] |
+| **Kutup 130-170 dk önde, dörtte biri iniyor** | **+6,0 [+4,5, +7,5]** | **+3,9 [+2,6, +5,0]** | **+1,7 [+0,9, +2,5]** | **+2,6 [+1,7, +3,3]** |
+| Bütün enlemler birlikte, sürücüler göstermiyor | +0,8 [+0,2, +1,4] | +0,1 [−0,1, +0,3] | −0,3 [−0,8, +0,2] | +0,8 [+0,1, +1,4] |
+| Aynısı iki kat güçlü, kutup sakin | +1,8 [+1,0, +2,6] | +1,1 [+0,5, +1,6] | **−1,0 [−1,7, −0,4]** | +1,1 [+0,3, +1,8] |
+| Aletin saatler içinde değişen hatası | +1,0 [+0,2, +1,7] | +0,1 [−0,2, +0,3] | −0,1 [−0,6, +0,4] | −0,1 [−0,4, +0,1] |
+| Aynısı iki kat güçlü, kutup sakin | +2,1 [+1,1, +3,0] | +1,2 [+0,6, +1,8] | −0,1 [−0,7, +0,4] | **−0,2 [−0,3, −0,1]** |
+@@SATIR5@@
+
+Dört soruya da olumlu yanıt veren tek neden kutbun önde olması. Ötekiler 1. ve 2. soruda %3'e ulaşmıyor, ama güçlü olduklarında 2. soruda +%1'i geçiyorlar: "küçük bir pay" yanıtı onları tek başına dışlamaz. Ortak durumu 3. soru, aletin hatasını 4. soru ayırıyor. Tablo yalnız denenen güçler ve 5,5 saatlik bir hafıza için geçerli.
 
 ## 3. sorunun ölçüsü nasıl sınandı
 

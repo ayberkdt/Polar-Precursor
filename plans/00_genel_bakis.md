@@ -17,6 +17,7 @@ Hazırlanma: 5 Ekim 2026. Ana plan: `../00_ana_plan.md` (İndirilenler klasörü
 | `09_literatur.md` | Yenilik durumu, okuma listesi, yakın çalışmalar |
 | `10_sidera_hazirlik_analizi.md` | Sidera'da ne hazır, ne eksik, hangi tuzaklar var |
 | `11_space_environment_modulu.md` | Güneş ve jeomanyetik etkinlik modülü: tasarım, durum, Sidera'ya taşıma planı |
+| `20_kosu_oncesi_sinavlar.md` | Ana koşudan önce ne sınandı: Windows, indirme betikleri, ham dosyaların içi, kör prova; ne kaldı (29 Ara 2026) |
 | `19_arastirma_sorulari.md` | Ana soru ve dört alt soru: ölçü, ölçüt, olumsuz yanıt; kazancın kaynağını ayıran sınama; söylenemeyecekler (29 Ara 2026) |
 | `18_genisletilmis_analizler.md` | Gerçek fırtınalarda ilk keşif; ana analizin yanındaki karşılaştırma ve dayanıklılık analizleri; doğrusal tabanın ürettiği sahte kutup kazancı (28 Ara 2026) |
 | `17_on_kayit_surum2_onerisi.md` | Ön kayıt sürüm 2 önerisi (29 Ara 2026, onay bekliyor): permütasyon birimi, eşlenmiş H1b kontrolü, L1 ölçütü; iki yeni soru, ara sonucun adı, tanımsız kalanlar |

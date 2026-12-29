@@ -96,13 +96,22 @@ def merging_field(paths: Paths, config: ExperimentConfig, times: pd.DatetimeInde
     return whole.interpolate(limit_direction="both").to_numpy()
 
 
-def invent(paths: Paths, config: ExperimentConfig, truth: TwinConfig) -> InventedDensity:
-    """The invented density for the whole period of ``config``."""
+def grid(config: ExperimentConfig) -> pd.DatetimeIndex:
+    """The times on which the signals of the invented world live."""
     years = years_of(config)
-    times = pd.date_range(
+    return pd.date_range(
         f"{years[0]}-01-01", f"{years[-1] + 1}-01-01", freq=STEP, tz="UTC", inclusive="left"
     )
-    merging = merging_field(paths, config, times)
+
+
+def invent(
+    paths: Paths, config: ExperimentConfig, truth: TwinConfig, *, merging: np.ndarray | None = None
+) -> InventedDensity:
+    """The invented density for the whole period of ``config``. ``merging`` is the measured field
+    on ``grid(config)``, for a caller that needs it more than once."""
+    times = grid(config)
+    if merging is None:
+        merging = merging_field(paths, config, times)
     states = make_states(truth, times, merging, np.random.default_rng([truth.seed, 5]))
     days = int(np.ceil((times[-1] - times[0]) / pd.Timedelta(1, unit="D"))) + 1
     drift = {}
@@ -112,4 +121,4 @@ def invent(paths: Paths, config: ExperimentConfig, truth: TwinConfig) -> Invente
     return InventedDensity(truth, states, drift)
 
 
-__all__ = ["InventedDensity", "invent", "merging_field"]
+__all__ = ["InventedDensity", "grid", "invent", "merging_field"]

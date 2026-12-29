@@ -275,6 +275,28 @@ def test_the_blind_rehearsal_answers_from_what_was_put_in(script, config, paths)
     assert np.corrcoef(real.design["target_value"], invented.design["target_value"])[0, 1] < 0.95
 
 
+def test_many_worlds_share_the_drivers_and_nothing_else(config, paths, tmp_path):
+    many = importlib.import_module("kor_dunyalar")
+    before = paths.prepared("storms.csv").read_bytes()
+    settings = {"magnetic": "dipole"}
+    both = many.run_worlds(paths, config, tmp_path / "both", ["bos"], [3, 4], **settings)
+    assert len(both) == 8 and not (tmp_path / "both/calisma").exists()
+    # the second world looked its drivers up; alone, without a world before it, it is the same
+    alone = many.run_worlds(paths, config, tmp_path / "alone", ["bos"], [4], **settings)
+    same = both[both["seed"] == many.FIRST_SEED + 4].reset_index(drop=True)
+    pd.testing.assert_frame_equal(same, alone)
+    assert not np.allclose(both["value"][:4], both["value"][4:])
+    # once more: both are done, and the tables of the real files were never touched
+    again = many.run_worlds(paths, config, tmp_path / "both", ["bos"], [3, 4], **settings)
+    assert len(again) == 8 and paths.prepared("storms.csv").read_bytes() == before
+    # a run whose answers are those of the first world: at least one world reaches them
+    (tmp_path / "run/genis").mkdir(parents=True)
+    both[:4].to_csv(tmp_path / "run/genis/sorular.csv", index=False)
+    table = many.summary([tmp_path / "both", tmp_path / "alone"], tmp_path / "run")
+    assert table["sayı"].tolist() == [2, 2, 2, 2] and table["p"].between(2 / 3, 1).all()
+    assert many.as_text(table).count("\n") == 5
+
+
 def test_the_checklist_is_green_only_when_nothing_is_missing(
     script, config, paths, monkeypatch, capsys
 ):

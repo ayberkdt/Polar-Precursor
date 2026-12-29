@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
         (["veri_denetimi.py", "--kok", "{tmp}"], 1, "EKSİK"),
         (["indir_champ_pencereleri.py", "--help"], 0, "Fırtına pencerelerini"),
         (["indir_dst.py"], 2, "Kyoto saatlik"),
+        (["kor_dunyalar.py", "--help"], 0, "taşınmıyor"),
     ],
 )
 def test_a_pipe_in_the_encoding_of_the_console(tmp_path, console, command, code, words):

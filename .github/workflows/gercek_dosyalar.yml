@@ -1,8 +1,10 @@
 # Started by hand (Actions > "real files, blind" > Run workflow). A machine of GitHub fetches the
 # raw files from their providers with the repository's own scripts, opens and checks every one of
 # them, compares them with the record of October 2026, and then runs the whole main analysis on the
-# real storms with an INVENTED density (scripts/ana_analiz.py korprova). No forecast is ever scored
-# against a measured density here, so it may run before the pre-registration is approved.
+# real storms with an INVENTED density: once in full (scripts/ana_analiz.py korprova), then the four
+# questions in many invented worlds (scripts/kor_dunyalar.py), to see how often each rule errs on
+# the real design. No forecast is ever scored against a measured density here, so it may run before
+# the pre-registration is approved.
 # About 3.5 GB of downloads the first time; the cache keeps them for the next run.
 name: real files, blind
 
@@ -14,6 +16,9 @@ on:
       sinyal:
         description: Share of the polar signal put into the invented density (0 = none)
         default: "0.25"
+      dunya:
+        description: Invented worlds of each kind and process (three processes; 0 = skip)
+        default: "8"
   push:
     branches: [gercek-dosyalar]
 
@@ -64,12 +69,26 @@ jobs:
         run: $PY scripts/ana_analiz.py korprova --sinyal "$SIGNAL"
         env:
           SIGNAL: ${{ inputs.sinyal || '0.25' }}
+      - name: The four questions in many invented worlds on the same storms
+        run: |
+          [ "$WORLDS" = 0 ] && exit 0
+          for k in 0 1 2; do
+            $PY scripts/kor_dunyalar.py "$WORLDS" --ilk $((100 * k)) --klasor results/kor_dunyalar_$k > dunyalar_$k.txt 2>&1 &
+          done
+          wait
+          tail -n 4 dunyalar_?.txt
+          $PY scripts/kor_dunyalar.py --ozet results/kor_dunyalar_? | tee results/kor_dunyalar.md
+        env:
+          WORLDS: ${{ inputs.dunya || '8' }}
+          OMP_NUM_THREADS: "1"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: blind-rehearsal
           path: |
             results/kor_*_paket.zip
+            results/kor_dunyalar*
+            dunyalar_?.txt
             results/ana/*.md
             results/ana/*.csv
             results/ana/gunluk.txt

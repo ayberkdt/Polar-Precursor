@@ -13,6 +13,7 @@ from polar_precursor.experiment import blind
 from polar_precursor.experiment import dataset as dataset_module
 from polar_precursor.experiment.dataset import Extras, build_storm
 from polar_precursor.experiment.inputs import Paths, prepare
+from polar_precursor.experiment.memory import DriverMemory
 from polar_precursor.twin import PILOT_LIKE, orbit
 from space_environment.analysis.reference_density import REFERENCE_COLUMN
 from space_environment.physics.magnetic_coordinates import add_centred_dipole
@@ -107,6 +108,29 @@ def test_nothing_in_the_tables_depends_on_the_density_in_the_files(density, monk
     assert len(first) > 100
     pd.testing.assert_frame_equal(first, second)
     assert not np.allclose(storm(1.0, None)["target_value"], storm(5.0, None)["target_value"])
+
+
+def test_drivers_are_asked_for_once_and_then_only_remembered():
+    asked: list[pd.Timestamp] = []
+
+    def slow(when: pd.Timestamp) -> dict[str, float]:
+        asked.append(when)
+        return {"em": when.hour + 0.5, "kp": float("nan")}
+
+    first, second = pd.Timestamp("2003-01-01 03:00"), pd.Timestamp("2003-01-01 04:00")
+    memory = DriverMemory()
+    drivers, extras = memory.block((2003, 2004), lambda: (slow, Extras(layers={"aur": slow})))
+    assert drivers(first)["em"] == drivers(first)["em"] == extras.layers["aur"](first)["em"] == 3.5
+    assert np.isnan(drivers(first)["kp"]) and asked == [first, first]  # drivers and one layer
+    memory.forget_the_files()
+
+    def never() -> tuple:
+        raise AssertionError("the block is known")
+
+    later, _ = memory.block((2003, 2004), never)
+    assert later(first)["em"] == 3.5
+    with pytest.raises(KeyError, match="nobody asked"):
+        later(second)
 
 
 def test_invented_tables_never_take_the_place_of_the_real_ones(tmp_path, density):

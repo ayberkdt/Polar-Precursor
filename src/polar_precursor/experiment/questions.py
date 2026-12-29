@@ -7,13 +7,14 @@ written down before the confirmatory run.
 
 1. *Value.* How much better are forecasts of low-latitude density with polar passes?
 2. *Specificity.* How much of that is left when the baseline has the mid-latitude part of the same
-   passes and drivers that may bend?
+   passes and drivers that may bend? A yes says that polar passes hold information that the others
+   lack; it does not say that anything travels.
 3. *Lead.* Does the polar cap run ahead of the low latitudes, or do all latitudes share a state?
 4. *Instrument.* Does the gain survive when another satellite measures the polar cap?
 5. *Missed energy.* How much of it is left when the baseline also has what magnetometers on the
-   ground (AE, AL, PC) and a heating model say about the energy input? Where the monitor at L1
-   misjudges the solar wind and nothing travels at all, a polar cap that answers sooner makes the
-   questions above come out positive; but then most of the gain goes here (``plans/19``).
+   ground (AE, AL, PC) and a heating model say about the energy input? If most of it is left, they
+   cannot replace a polar pass. Energy that no monitor sees is not ruled out: L1, PC and AE together
+   leave the field uncertain by a fifth (``plans/19``).
 """
 
 from __future__ import annotations
@@ -32,9 +33,7 @@ from polar_precursor.experiment.mechanism import EARLY, LATE, span
 #: called specific to the polar cap. In worlds of the size of the main analysis in which nothing
 #: comes from the pole the interval ends at +0.7 percent.
 SMALL_SHARE = 0.01
-#: Question 5. Where the pole is ahead nearly all of the gain is left (98 percent). Where nothing
-#: travels and the monitor misjudges the field it is 23 percent, or 48 if the ground indices are
-#: noisy as well: then the interval holds one half and the question stays open (``plans/19``).
+#: Question 5: more than half of the gain is left, so the ground measures do not replace the pass.
 SHARE_LEFT = 0.5
 APART = "pole to equator minus equator to pole"
 

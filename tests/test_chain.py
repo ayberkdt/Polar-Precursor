@@ -290,10 +290,14 @@ def test_many_worlds_share_the_drivers_and_nothing_else(config, paths, tmp_path)
     both = many.run_worlds(paths, config, tmp_path / "both", ["bos"], [3, 4], **settings)
     assert len(both) == 10 and not (tmp_path / "both/calisma").exists()
     # the second world looked its drivers up; alone, without a world before it, it is the same
-    alone = many.run_worlds(paths, config, tmp_path / "alone", ["bos"], [4], **settings)
+    kinds = ["bos", "l1_olculen"]
+    alone = many.run_worlds(paths, config, tmp_path / "alone", kinds, [4], **settings)
     same = both[both["seed"] == many.FIRST_SEED + 4].reset_index(drop=True)
-    pd.testing.assert_frame_equal(same, alone)
+    pd.testing.assert_frame_equal(same, alone[:5])
     assert not np.allclose(both["value"][:4], both["value"][5:9])
+    # a density that answers what L1, PC and AE show together is another density
+    assert not np.allclose(alone["value"][:4], alone["value"][5:9])
+    assert "not run" not in set(alone["answer"])
     # once more: both are done, and the tables of the real files were never touched
     again = many.run_worlds(paths, config, tmp_path / "both", ["bos"], [3, 4], **settings)
     assert len(again) == 10 and paths.prepared("storms.csv").read_bytes() == before
@@ -301,8 +305,10 @@ def test_many_worlds_share_the_drivers_and_nothing_else(config, paths, tmp_path)
     (tmp_path / "run/genis").mkdir(parents=True)
     both[:5].to_csv(tmp_path / "run/genis/sorular.csv", index=False)
     table = many.summary([tmp_path / "both", tmp_path / "alone"], tmp_path / "run")
-    assert table["sayı"].tolist() == [2, 2, 2, 2] and table["p"].between(2 / 3, 1).all()
-    assert many.as_text(table).count("\n") == 5
+    empty = table[table["dünya"] == "bos"]
+    assert empty["sayı"][:4].tolist() == [2] * 4 and empty["p"][:4].between(2 / 3, 1).all()
+    assert empty["sayı"].iloc[4] <= 2  # a share only where there is a gain
+    assert many.as_text(table).count("\n") == 1 + 2 * 5
 
 
 def test_the_checklist_is_green_only_when_nothing_is_missing(

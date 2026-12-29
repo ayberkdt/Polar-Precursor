@@ -89,3 +89,54 @@ def test_the_rival_explanations_of_a_gain_stay_apart():
         for first, then in (("polar", "low"), ("low", "polar"))
     )
     assert ahead > behind + 0.05
+    # bands that are restless from pass to pass, and a common state that lasts for days
+    restless = make_world(replace(SMALL, rough_sd=(0.1, 0.1, 0.0), shared_sd=0.1)).states
+    lasting = make_world(replace(SMALL, shared_sd=0.1, shared_memory_min=2880.0)).states
+
+    def after(series: np.ndarray, minutes: int) -> float:
+        return float(np.corrcoef(series[:-minutes], series[minutes:])[0, 1])
+
+    np.testing.assert_array_equal(restless.hidden, plain.states.hidden)
+    assert after(restless.rough[0], 90) < 0.2 < after(restless.shared, 90)
+    assert restless.rough[1].std() > 0.03 and not restless.rough[2].any()
+    assert after(lasting.shared, 600) > after(restless.shared, 600) + 0.2
+
+
+def test_every_band_may_answer_and_vary_in_its_own_way():
+    plain = make_world(SMALL)
+    track = equator(plain.minutes)
+    places = {
+        "polar": track.assign(qd_latitude_deg=85.0),
+        "middle": track.assign(qd_latitude_deg=47.5),
+        "low": track,
+    }
+
+    def change(**settings: object) -> dict[str, np.ndarray]:
+        other = make_world(replace(SMALL, **settings))
+        np.testing.assert_array_equal(other.states.hidden, plain.states.hidden)
+        return {name: along(other, t) - along(plain, t) for name, t in places.items()}
+
+    stronger = change(band_scale=(1.0, 1.0, 2.0))
+    assert stronger["low"].max() > 0.1 and abs(stronger["polar"]).max() < 1e-3
+    usual = along(plain, track)
+    later = along(make_world(replace(SMALL, lag_min=(30.0, 60.0, 120.0))), track)
+    np.testing.assert_allclose(later[2:], usual[:-2], atol=1e-6)  # an hour is two samples
+    slower = along(make_world(replace(SMALL, memory_min=(120.0, 200.0, 720.0))), track)
+    kept = [np.corrcoef(series[:-20], series[20:])[0, 1] for series in (usual, slower)]
+    assert kept[1] > kept[0] + 0.05  # ten hours on, more of a storm is left
+    restless = change(own_sd=0.0, middle_own_sd=0.1)
+    assert restless["middle"].std() > 0.03 > 10 * restless["low"].std()
+    # opposite signs on the two sides of the orbit and in the two hemispheres
+    noon, midnight = (
+        track.assign(local_solar_time_h=hour, mlt_h=track["mlt_h"]) for hour in (15.0, 3.0)
+    )
+    sided = make_world(replace(SMALL, side_sd=0.1))
+    one, other = (along(sided, t) - along(plain, t) for t in (noon, midnight))
+    assert one.std() > 0.03
+    np.testing.assert_allclose(one, -other, atol=1e-12)
+    north = change(hemisphere_sd=0.1)["polar"]
+    tilted = make_world(replace(SMALL, hemisphere_sd=0.1))
+    southern = places["polar"].assign(qd_latitude_deg=-85.0)
+    south = along(tilted, southern) - along(plain, southern)
+    assert north.std() > 0.03
+    np.testing.assert_allclose(north, -south, atol=1e-12)

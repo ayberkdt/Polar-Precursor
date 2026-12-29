@@ -30,7 +30,7 @@ Densities, drivers and storms are invented. Nothing computed from this folder is
 from __future__ import annotations
 
 import json
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
 import numpy as np
@@ -70,10 +70,22 @@ class TwinConfig:
     polar_gain: float = 0.25
     storm_scale: float = 1.0  # field of the ejecta; smaller: more moderate storms
     response_scale: float = 1.0  # how strongly density answers the merging field
+    #: polar, middle, low: strength of the answer, times ``response_scale``; how long the field is
+    #: remembered; how late the answer comes (at low latitudes up to 100 min later still, by hour)
+    band_scale: tuple[float, float, float] = (1.0, 1.0, 1.0)
+    memory_min: tuple[float, float, float] = (120.0, 200.0, 240.0)
+    lag_min: tuple[float, float, float] = (30.0, 60.0, 60.0)
     mid_share: float = 0.2
     hidden_sd: float = 0.16
     own_sd: float = 0.0  # low and middle latitudes: variability that nothing else shows
+    middle_own_sd: float | None = None  # middle latitudes, where they differ from the low ones
+    #: polar, middle, low: what changes from one pass to the next and never travels
+    rough_sd: tuple[float, float, float] = (0.0, 0.0, 0.0)
+    #: low and middle latitudes: the day side goes up while the night side goes down
+    side_sd: float = 0.0
+    hemisphere_sd: float = 0.0  # polar cap and middle latitudes: north up, south down
     shared_sd: float = 0.0  # all latitudes at once: variability that no driver shows
+    shared_memory_min: float = 330.0
     wobble_sd: float = 0.0  # one instrument at all latitudes: an error that changes within hours
     driver_error_sd: float = 0.0  # of ln(true / measured merging field), changing within hours
     index_error_sd: float = 0.0  # of ln AE and ln PC around what the true field makes of them
@@ -93,6 +105,26 @@ class TwinConfig:
 #: Errors of the size the pilot found (plans/14: B1 13.5, B2 12.9, D 26.4, B3 11.2, in 1/100 of ln
 #: density; here about 13.5, 12.5, 22, 11), with the law of Liu et al. (2010).
 PILOT_LIKE = TwinConfig(own_sd=0.10, drift_sd=0.22, storm_scale=0.8, saturation=None, additive=True)
+
+#: For a density that answers the field which L1, PC and AE show together (``experiment/felt.py``).
+#: CHAMP's passes in the 24 clusters of the pilot remember that field for about six hours in every
+#: band, the pole at once, low latitudes about two hours later. The rest is set so that every band
+#: changes from orbit to orbit, and is forecast, about as well as there
+#: (``plans/kanit/dunya_ayari_2026-12-29.py``). What is hidden in the polar cap reaches the middle
+#: latitudes in full; ``polar_gain`` decides whether any of it goes on to the low ones.
+MEASURED_LIKE = replace(
+    PILOT_LIKE,
+    polar_gain=0.0,
+    band_scale=(2.0, 2.4, 2.6),
+    memory_min=(360.0, 360.0, 360.0),
+    lag_min=(0.0, 30.0, 60.0),
+    hidden_sd=0.12,
+    mid_share=1.0,
+    own_sd=0.03,
+    rough_sd=(0.10, 0.05, 0.02),
+    side_sd=0.06,
+    hemisphere_sd=0.07,
+)
 
 
 def red_noise(rng: np.random.Generator, n: int, tau: float) -> np.ndarray:
@@ -118,7 +150,9 @@ class States:
     merging: np.ndarray  # the field that reaches the Earth; the monitor may see another
     forcing: dict[str, np.ndarray]  # the true merging field as each band remembers it
     hidden: np.ndarray  # polar cap
+    rough: np.ndarray  # (3, n): polar cap, middle, low; gone within half an hour
     own: np.ndarray  # (2, n): low and middle latitudes
+    sides: np.ndarray  # (3, n): day against night, dawn against dusk, north against south
     shared: np.ndarray  # every latitude at once
     wobble: dict[str, np.ndarray]  # satellite: error of its instrument
 
@@ -134,20 +168,31 @@ def make_states(
     activity = 0.35 + np.minimum(_memory(merging, 360.0 * per_min) / 3.0, 1.3)
     hidden = config.hidden_sd * activity * red_noise(rng, n, tau)
     extra = np.random.default_rng([config.seed, 2])
-    own = config.own_sd * activity * np.stack([red_noise(extra, n, tau) for _ in range(2)])
+    middle_sd = config.own_sd if config.middle_own_sd is None else config.middle_own_sd
+    own = np.stack([red_noise(extra, n, tau) for _ in range(2)])
+    own = np.array([[config.own_sd], [middle_sd]]) * activity * own
+    slow = config.shared_memory_min * per_min
     shared = (
-        config.shared_sd * activity * red_noise(np.random.default_rng([config.seed, 3]), n, tau)
+        config.shared_sd * activity * red_noise(np.random.default_rng([config.seed, 3]), n, slow)
     )
+
+    def three(kind: int, memory: float) -> np.ndarray:
+        seeds = ([config.seed, kind, k] for k in range(3))
+        return np.stack([red_noise(np.random.default_rng(seed), n, memory) for seed in seeds])
+
+    rough = np.reshape(config.rough_sd, (3, 1)) * activity * three(10, 30.0 * per_min)
+    uneven = (config.side_sd, config.side_sd, config.hemisphere_sd)
+    sides = np.reshape(uneven, (3, 1)) * activity * three(11, 1440.0 * per_min)
     wobble = {
         name: config.wobble_sd * red_noise(np.random.default_rng([config.seed, 4, k]), n, tau)
         for k, name in enumerate(config.satellites)
     }
     true = merging * true_over_measured(config, times)
     forcing = {}
-    for band, memory in (("polar", 120.0), ("middle", 200.0), ("low", 240.0)):
+    for band, memory in zip(("polar", "middle", "low"), config.memory_min, strict=True):
         level, field = config.saturation, _memory(true, memory * per_min)
         forcing[band] = field if level is None else level * np.tanh(field / level)
-    return States(times, true, forcing, hidden, own, shared, wobble)
+    return States(times, true, forcing, hidden, rough, own, sides, shared, wobble)
 
 
 def true_over_measured(config: TwinConfig, times: pd.DatetimeIndex) -> np.ndarray:
@@ -462,12 +507,21 @@ def density_field(
     latitude = np.abs(track["qd_latitude_deg"].to_numpy(dtype=np.float64))
     slow = 1.0 - np.exp(-(((local - 7.0 + 12.0) % 24.0 - 12.0) ** 2) / 8.0)  # dawn answers first
     cusp = 0.12 * np.exp(-(((track["mlt_h"].to_numpy(dtype=np.float64) - 12.0) / 1.5) ** 2))
-    scale, forcing = config.response_scale, states.forcing
-    polar = response(0.15 * scale * at(forcing["polar"], 30.0)) + at(states.hidden, 0.0) + cusp
-    middle = response(0.13 * scale * at(forcing["middle"], 60.0))
+    scale, forcing = config.response_scale * np.asarray(config.band_scale), states.forcing
+    late = config.lag_min
+    polar = response(0.15 * scale[0] * at(forcing["polar"], late[0]))
+    polar = polar + at(states.hidden, 0.0) + cusp
+    polar = polar + at(states.rough[0], 0.0)
+    middle = response(0.13 * scale[1] * at(forcing["middle"], late[1]))
     middle = middle + config.mid_share * at(states.hidden, 45.0) + at(states.own[1], 0.0)
-    low = response(0.11 * scale * at(forcing["low"], 60.0 + 100.0 * slow))
+    middle = middle + at(states.rough[1], 0.0)
+    low = response(0.11 * scale[2] * at(forcing["low"], late[2] + 100.0 * slow))
     low = low + share * at(states.hidden, 130.0 + 40.0 * slow) + at(states.own[0], 0.0)
+    low = low + at(states.rough[2], 0.0)
+    hour = 2.0 * np.pi * (local - 15.0) / 24.0
+    side = at(states.sides[0], 0.0) * np.cos(hour) + at(states.sides[1], 0.0) * np.sin(hour)
+    north = np.sign(track["qd_latitude_deg"].to_numpy(dtype=np.float64)) * at(states.sides[2], 0.0)
+    polar, middle, low = polar + north, middle + north + side, low + side
     w_polar = 1.0 / (1.0 + np.exp(-(latitude - 59.0) / 2.5))
     w_low = 1.0 / (1.0 + np.exp((latitude - 36.0) / 2.5))
     shape = 0.08 * np.cos(2.0 * np.pi * (local - 15.0) / 24.0)

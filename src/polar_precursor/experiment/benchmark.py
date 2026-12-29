@@ -165,10 +165,9 @@ def what_remains(
     """The share of one gain that is left over a stronger baseline (research question 5).
 
     ``B3g`` knows, beyond ``B3c``, what magnetometers on the ground and a heating model say about
-    the energy that reaches the polar cap. If polar passes help only because they show sooner an
-    energy that the monitor at L1 misjudged, most of the gain goes when that energy is known. The
-    interval resamples storms, both gains on the same ones; it is empty when the first gain itself
-    is not above zero in 97.5 percent of the resamples.
+    the energy that reaches the polar cap. If they said what a polar pass says, most of the gain
+    would go. The interval resamples storms, both gains on the same ones; it is empty when the first
+    gain itself is not above zero in 97.5 percent of the resamples.
     """
     if not {*first, *then} <= set(predictions.columns):
         return pd.DataFrame()
@@ -201,6 +200,14 @@ def what_remains(
             }
         ]
     )
+
+
+def energy_share(design: pd.DataFrame, config: ExperimentConfig) -> pd.DataFrame:
+    """``what_remains`` for a design whose further baselines are not wanted."""
+    names = ["B3c", "Mc", "B3g", "Mg"]
+    rows = with_needed_terms(design, names)
+    result = fast_cross_validate(rows, [step(name) for name in names], config)
+    return what_remains(rows, result.predictions, config)
 
 
 def score_table(
@@ -441,6 +448,7 @@ __all__ = [
     "nowcast_table",
     "phase_table",
     "prestorm_offset",
+    "energy_share",
     "published_forecasts",
     "what_remains",
     "run_benchmark",

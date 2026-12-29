@@ -68,7 +68,8 @@ MODEL_NAME = {
 }
 
 
-def _pyplot() -> Any:
+def plotting() -> Any:
+    """matplotlib's pyplot with the type, colours and lines of this project."""
     import matplotlib
 
     matplotlib.use("Agg")
@@ -817,7 +818,7 @@ def draw_all(run_dir: Path) -> tuple[list[Path], list[str]]:
 
     One broken figure must not take the others with it: its error goes to ``hata_<name>.txt``.
     """
-    plt = _pyplot()
+    plt = plotting()
     folder = Folder(run_dir)
     drawn: list[Path] = []
     failed: list[str] = []

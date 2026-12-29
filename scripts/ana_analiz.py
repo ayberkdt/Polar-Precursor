@@ -11,6 +11,12 @@ hazirla    2001-2015 için katalog, tasarım ve geçiş tablosu. Hiçbir puan he
            başına önbellek vardır; kesilirse aynı komut kaldığı yerden sürer.
            --bantlar: başka enlem bantlarıyla da (dayanıklılık için; iz önbelleğinden, hızlı).
 havuz      Hangi kural kaç küme götürüyor. Puan yok: koşudan önce danışmana gönderilebilir.
+korprova   Ana analizin tamamı, GERÇEK fırtına, yörünge ve sürücülerle ama UYDURMA yoğunlukla.
+           Ölçülmüş yoğunluk okunur okunmaz atılır; etiketten önce koşulabilir ve sonuç hakkında
+           hiçbir şey söylemez. Gösterdikleri: her dosya okunuyor mu, her adım gerçek boşluklarla
+           çalışıyor mu, ne kadar sürüyor, aralıklar gerçek fırtına sayısıyla ne kadar geniş.
+           --sinyal 0: kutuptan hiçbir şey taşınmaz (varsayılan 0,25).
+onkontrol  Ana koşudan önce ne eksik: veri, tablolar, keşif, kör prova, temiz ağaç, etiket.
 kesif      Kayıtlı analiz, yalnız pilotun zaten baktığı kümelerde ve yalnız CHAMP ile
            (--pilot results/pilot_...). Etiket istemez; sonucu keşiftir.
 kos        Doğrulayıcı koşu. Yalnız `required_tag` etiketli, değişikliksiz bir çalışma ağacında.
@@ -19,9 +25,9 @@ genislet   Biten bir koşunun ikincil analizleri: ana_analiz.py genislet results
            --yalniz models,latency   --agacsiz (gradient boosting yok)   --hizli   --yeniden
 sekiller   Koşunun şekilleri ve makale tabloları: ana_analiz.py sekiller results/<koşu>
 paket      Koşunun küçük dosyaları tek zip'te (parquet yok): ana_analiz.py paket results/<koşu>
-hepsi      durum, hazirla, havuz, kesif, genislet, sekiller, paket; bitmiş adım atlanır, ham
-           dosya eklendiyse ya da ayar değiştiyse yeniden yapılır. Yeni hiçbir fırtınanın
-           puanına bakmaz (--pilot gerekir).
+hepsi      durum, hazirla, havuz, kesif, genislet, sekiller, paket, korprova, onkontrol; bitmiş
+           adım atlanır, ham dosya eklendiyse ya da ayar değiştiyse yeniden yapılır. Yeni hiçbir
+           fırtınanın puanına bakmaz (--pilot gerekir).
 
 Ortak seçenekler: --kok <klasör> (data/ ve results/ başka yerdeyse); --dtm (DTM2020, swami varsa).
 Çıktı: results/ana/ (tablolar, gunluk.txt) ve results/<koşu>_<YYYYMMDD_HHMM>/.
@@ -33,6 +39,7 @@ import argparse
 import importlib.metadata
 import json
 import platform
+import shutil
 import subprocess
 import sys
 import time
@@ -53,6 +60,7 @@ from polar_precursor.experiment.extended import PARTS, load_material, run_extend
 from polar_precursor.experiment.inputs import (
     Paths,
     Prepared,
+    inputs_fingerprint,
     is_current,
     link_passes,
     load_prepared,
@@ -89,6 +97,8 @@ OTHER_BANDS: dict[str, tuple[Band, ...]] = {
     "_kutup70": (Band("polar", 70.0, 90.0), Band("mid", 40.0, 55.0), Band("low", 0.0, 30.0, False)),
     "_alcak20": (Band("polar", 63.0, 90.0), Band("mid", 40.0, 55.0), Band("low", 0.0, 20.0, False)),
 }
+#: Kör prova: tabloların eki ve uydurma alanın tohumu (sentetik yıllarınkinden başka).
+BLIND, BLIND_SEED = "_kor", 20270112
 _started = time.perf_counter()
 
 
@@ -164,6 +174,95 @@ def status(paths: Paths, config: ExperimentConfig, magnetic: str) -> int:
             + (", şekiller var" if (folder / "sekiller").exists() else "")
         )
     return 1 if absent else 0
+
+
+def preflight(paths: Paths, config: ExperimentConfig, magnetic: str, pilot: Path | None) -> int:
+    """Ana koşudan önceki denetim listesi. Hiçbir şeyi değiştirmez, hiçbir puana bakmaz."""
+    me = "PYTHONPATH=src .venv/Scripts/python.exe scripts/ana_analiz.py"
+    pilot_arg = f"--pilot {pilot.as_posix()}" if pilot is not None else "--pilot <klasör>"
+    rows: list[tuple[bool, str, str]] = []
+    absent = missing_inputs(paths, config, magnetic=magnetic)
+    rows.append((not absent, "zorunlu girdiler", f"{me} durum  ({len(absent)} eksik)"))
+    current = not absent and is_current(paths, config)
+    rows.append((current, "tablolar bugünkü dosya ve ayarlarla", f"{me} hazirla"))
+    given = pilot is not None and all(
+        (pilot / name).exists() for name in ("storms.csv", "clusters.csv")
+    )
+    rows.append((given, "pilot klasörü verildi ve okunuyor", "--pilot results/pilot_20261006"))
+    runs = run_folders(paths)
+    explored = current and any(
+        run.name.startswith("kesif") and finished(run) and made_from(run, paths, config)
+        for run in runs
+    )
+    rows.append((explored, "keşif bu tablolardan ve eksiksiz", f"{me} hepsi {pilot_arg}"))
+    fresh = not absent and blind_is_fresh(paths, config)
+    rows.append((fresh, "kör prova bu kodla ve eksiksiz", f"{me} korprova {pilot_arg}"))
+    before = confirmatory_runs(paths)
+    rows.append((not before, "ana koşu daha önce yapılmamış", ", ".join(r.name for r in before)))
+    free = shutil.disk_usage(paths.root).free / 1e9
+    rows.append((free > 5.0, f"diskte yer: {free:.0f} GB", "en az 5 GB aç"))
+    state = "sentetik kök, etiket aranmaz" if is_twin(paths) else tag_state(config)
+    tagged = is_twin(paths) or state.startswith("etiketli")
+    rows.append((tagged, f"etiket: {state}", "danışman onayından sonra: git tag on-kayit-v2"))
+    for good, what, remedy in rows:
+        print(f"[{'x' if good else ' '}] {what}" + ("" if good else f"\n      -> {remedy}"))
+    if blind := blind_runs(paths):
+        answers = pd.read_csv(blind[-1] / "genis/sorular.csv")
+        print(f"\nkör provanın yanıtları ({blind[-1].name}, uydurma yoğunluk):")
+        for _, row in answers.iterrows():
+            print(f"  {row['question']}: {row['answer']}")
+    left = sum(not good for good, _, _ in rows)
+    print("\nana koşu için hazır" if left == 0 else f"\n{left} madde eksik; kos başlatma")
+    return 0 if left == 0 else 1
+
+
+def blind_runs(paths: Paths) -> list[Path]:
+    return [run for run in run_folders(paths) if run.name.startswith("kor_") and finished(run)]
+
+
+def blind_is_fresh(paths: Paths, config: ExperimentConfig) -> bool:
+    """Son kör prova bugünkü tablolar, ayarlar ve kodla mı koştu?"""
+    runs = blind_runs(paths)
+    if not runs or not code_unchanged(runs[-1]):
+        return False
+    notes = paths.prepared(f"hazirlik{BLIND}.json")
+    made_with = json.loads(notes.read_text(encoding="utf-8")).get("inputs")
+    return bool(
+        made_with == inputs_fingerprint(paths, config)
+        and made_from(runs[-1], paths, config, table=f"design{BLIND}.parquet")
+    )
+
+
+def finished(run_dir: Path) -> bool:
+    """İkincil analizlerin hepsi bitmiş, hatalı parça yok, şekiller çizilmiş."""
+    state = run_dir / "genis/durum.json"
+    if not state.exists() or not (run_dir / "sekiller").exists():
+        return False
+    done = json.loads(state.read_text(encoding="utf-8"))
+    return set(PARTS) <= set(done) and all(record.get("done") for record in done.values())
+
+
+def code_unchanged(run_dir: Path) -> bool:
+    """Koşudan bu yana kod ve ayarlar aynı mı? Belgeler değişmiş olabilir."""
+    manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
+    commit = str(manifest.get("git_commit") or "")
+    if not commit or commit.endswith("+dirty"):
+        return False
+    try:
+        done = subprocess.run(
+            ["git", "-C", str(REPO), "diff", "--quiet", commit, "--", "src", "scripts", "configs"],
+            capture_output=True,
+        )
+    except OSError:
+        return False
+    return done.returncode == 0
+
+
+def confirmatory_runs(paths: Paths) -> list[Path]:
+    """Gerçek veride biten ana koşular. Ön kayıt tek koşu diyor."""
+    if is_twin(paths):
+        return []
+    return [run for run in run_folders(paths) if run.name.startswith("ana_")]
 
 
 def run_folders(paths: Paths) -> list[Path]:
@@ -310,6 +409,11 @@ def confirmatory(paths: Paths, config: ExperimentConfig, pilot: Path | None, log
     """Doğrulayıcı koşu; sentetik kökte etiket aranmaz çünkü bakılacak gerçek fırtına yoktur."""
     twin = is_twin(paths)
     commit = "sentetik" if twin else confirm_registration(REPO, config)
+    if before := confirmatory_runs(paths):
+        raise NotRegistered(
+            f"{before[0].name} zaten bitmiş bir ana koşu; ön kayıt tek koşu diyor. Gerekçesi "
+            "plans/15'e yazılmadan ikincisi yapılmaz; yazıldıysa eski klasörü yeniden adlandır."
+        )
     data = load_prepared(paths)
     seen = clusters_of(data.storms, pilot_disturbances(pilot)) if pilot is not None else []
     log(f"kayıtlı sürüm {commit[:8]}; pilotun gördüğü küme: {len(seen)}")
@@ -337,6 +441,66 @@ def confirmatory(paths: Paths, config: ExperimentConfig, pilot: Path | None, log
     log(result.run.primary_line())
     log(f"rapor: {out / 'report.md'}")
     return out
+
+
+def blind_rehearsal(
+    paths: Paths,
+    config: ExperimentConfig,
+    pilot: Path | None,
+    log: Log,
+    *,
+    magnetic: str,
+    trees: bool,
+    quick: bool,
+    gain: float = 0.25,
+) -> int:
+    """Ana analizin bütün yolu, ölçülmüş yoğunluk yerine yanıtı bilinen bir alanla."""
+    from polar_precursor.experiment.blind import invent
+    from polar_precursor.twin import PILOT_LIKE
+
+    if absent := missing_inputs(paths, config, magnetic=magnetic):
+        print("eksik:\n  " + "\n  ".join(absent))
+        return 1
+    truth = replace(PILOT_LIKE, polar_gain=gain, seed=BLIND_SEED)
+    density = invent(paths, config, truth)
+    if is_current(paths, config, suffix=BLIND, density=density.label):
+        log("kör prova tabloları: var")
+        data = load_prepared(paths, suffix=BLIND)
+    else:
+        log(f"kör prova: gerçek dosyalar, uydurma yoğunluk ({density.label})")
+        data = prepare(paths, config, magnetic=magnetic, suffix=BLIND, stand_in=density, log=log)
+    seen = clusters_of(data.storms, pilot_disturbances(pilot)) if pilot is not None else []
+    result = analyse(
+        data.design,
+        data.coverage,
+        config,
+        severity=cluster_severity(data.storms),
+        pilot_clusters=seen,
+    )
+    run_dir = paths.results / f"kor_{datetime.now():%Y%m%d_%H%M}"
+    names = (f"design{BLIND}.parquet", f"passes{BLIND}.parquet", f"coverage{BLIND}.csv")
+    write_result(
+        run_dir,
+        result,
+        config,
+        title="BLIND REHEARSAL. Real storms, orbits and drivers, INVENTED density: no findings",
+        extra={
+            "data_files": [CONFIG, *(paths.prepared(n) for n in names)],
+            "extra": {
+                "pilot_clusters": seen,
+                "synthetic": True,
+                "invented": {"polar_gain": gain, "label": density.label},
+            },
+        },
+        data=data,
+    )
+    log(f"KÖR PROVA, bulgu değil. {result.run.primary_line()}")
+    code = extend(paths, config, run_dir, log, trees=trees, quick=quick)
+    code = draw(run_dir, paths, log) or code
+    pack(run_dir, paths, log)
+    log(f"konan yanıt: kutup değişkenliğinin {gain:g} kadarı 130-170 dk sonra alçak enlemde")
+    log(f"dört sorunun yanıtları: {run_dir / 'genis/sorular.csv'}")
+    return code
 
 
 def rehearsal(paths: Paths, config: ExperimentConfig, *, full: bool, log: Log) -> Path:
@@ -441,10 +605,14 @@ def pack(run_dir: Path, paths: Paths, log: Log) -> Path:
     return target
 
 
-def made_from(run_dir: Path, paths: Paths, config: ExperimentConfig) -> bool:
+def made_from(
+    run_dir: Path, paths: Paths, config: ExperimentConfig, *, table: str = "design.parquet"
+) -> bool:
     """Koşu bugünkü tasarım tablosundan ve bugünkü ayarlarla mı çıkmış?"""
     manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
-    design = sha256_file(paths.prepared("design.parquet"))
+    if not paths.prepared(table).exists():
+        return False
+    design = sha256_file(paths.prepared(table))
     return (
         manifest["config_digest"] == config.digest()
         and design in manifest["data_files_sha256"].values()
@@ -478,6 +646,11 @@ def everything(
     code = extend(paths, config, run_dir, log, trees=trees, quick=quick)
     code = draw(run_dir, paths, log) or code
     pack(run_dir, paths, log)
+    if not blind_is_fresh(paths, config):
+        settings = {"trees": trees, "quick": quick}
+        code = blind_rehearsal(paths, config, pilot, log, magnetic=magnetic, **settings) or code
+    print()
+    preflight(paths, config, magnetic, pilot)
     return code
 
 
@@ -545,8 +718,8 @@ def parse(argv: list[str]) -> argparse.Namespace:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     commands = (
-        "durum", "prova", "ikiz", "hazirla", "havuz", "kesif", "kos", "genislet", "sekiller",
-        "paket", "hepsi",
+        "durum", "prova", "ikiz", "hazirla", "havuz", "korprova", "onkontrol", "kesif", "kos",
+        "genislet", "sekiller", "paket", "hepsi",
     )  # fmt: skip
     parser.add_argument("komut", choices=commands)
     parser.add_argument("kosu", nargs="?", type=Path, help="koşu klasörü (genislet/sekiller/paket)")
@@ -559,7 +732,9 @@ def parse(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--agacsiz", action="store_true", help="genislet: gradient boosting yok")
     parser.add_argument("--hizli", action="store_true", help="genislet: az yineleme")
     parser.add_argument("--yeniden", action="store_true", help="genislet: biten parçaları da")
-    parser.add_argument("--sinyal", type=float, default=0.25, help="ikiz: kutuptan aktarılan pay")
+    parser.add_argument(
+        "--sinyal", type=float, default=0.25, help="ikiz, korprova: kutuptan aktarılan pay"
+    )
     parser.add_argument("--firtina", type=int, default=40, help="ikiz: yılda kaç fırtına")
     parser.add_argument("--yil", type=int, default=1, help="ikiz: kaç yıl (5: gerçek boyut)")
     return parser.parse_args(argv)
@@ -582,6 +757,8 @@ def run_command(args: argparse.Namespace, paths: Paths, config: ExperimentConfig
     magnetic = "dipole" if is_twin(paths) else "quasi-dipole"
     if args.komut == "durum":
         return status(paths, config, magnetic)
+    if args.komut == "onkontrol":
+        return preflight(paths, config, magnetic, args.pilot)
     log = Log(paths)
     log(f"{args.komut}: yapılandırma {config.name} {config.digest()[:12]}")
     needs_run = args.komut in ("genislet", "sekiller", "paket")
@@ -606,6 +783,17 @@ def run_command(args: argparse.Namespace, paths: Paths, config: ExperimentConfig
         )
     elif args.komut == "havuz":
         return show_pool(paths, config)
+    elif args.komut == "korprova":
+        return blind_rehearsal(
+            paths,
+            config,
+            args.pilot,
+            log,
+            magnetic=magnetic,
+            gain=args.sinyal,
+            trees=trees,
+            quick=args.hizli,
+        )
     elif args.komut == "kesif":
         explore(paths, config, args.pilot, log)
     elif args.komut == "kos":

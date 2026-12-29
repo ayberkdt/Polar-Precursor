@@ -10,6 +10,7 @@ import importlib
 import json
 import os
 import shutil
+import subprocess
 import sys
 import zipfile
 from dataclasses import replace
@@ -293,6 +294,8 @@ def test_exploratory_and_confirmatory_runs_from_prepared_files(script, monkeypat
     }
     report = (folder / "report.md").read_text(encoding="utf-8")
     assert "clusters the pilot never saw" in report and "were fitted twice" in report
+    with pytest.raises(script.NotRegistered, match="tek koşu"):  # registered: once
+        script.confirmatory(script.paths, config, pilot, script.log)
     packed = script.pack(folder, script.paths, script.log)
     with zipfile.ZipFile(packed) as archive:
         names = archive.namelist()
@@ -362,3 +365,36 @@ def test_dst_download_is_checked_against_the_calendar(script):
     path = script.paths.raw / "kyoto/hour_dst_final_20031001_20031201.csv"
     gaps = downloads.missing_hours(path, script.paths.dst_info, 2003, 2003)
     assert len(gaps) == 8760 - 61 * 24 and gaps[0] == pd.Timestamp("2003-01-01", tz="UTC")
+
+
+def test_the_code_counts_as_unchanged_only_from_a_clean_commit(script, monkeypatch, tmp_path):
+    """Pages may change after a rehearsal; code and settings may not."""
+    monkeypatch.setattr(script, "REPO", tmp_path)
+    identity = ["-c", "user.name=t", "-c", "user.email=t@example.org"]
+
+    def git(*args: str) -> str:
+        done = subprocess.run(
+            ["git", "-C", str(tmp_path), *identity, *args], capture_output=True, text=True
+        )
+        assert done.returncode == 0, done.stderr
+        return done.stdout.strip()
+
+    for name in ("src/a.py", "configs/main.toml", "plans/a.md"):
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text("1\n", encoding="utf-8")
+    git("init", "-q")
+    git("add", "src", "configs", "plans")
+    git("commit", "-q", "-m", "first")
+    run = tmp_path / "results/kor_1"
+    run.mkdir(parents=True)
+
+    def ran_at(commit: str) -> bool:
+        (run / "manifest.json").write_text(json.dumps({"git_commit": commit}), encoding="utf-8")
+        return script.code_unchanged(run)
+
+    first = git("rev-parse", "HEAD")
+    assert ran_at(first) and not ran_at(f"{first}+dirty") and not ran_at("")
+    (tmp_path / "plans/a.md").write_text("2\n", encoding="utf-8")
+    assert ran_at(first)
+    (tmp_path / "src/a.py").write_text("2\n", encoding="utf-8")
+    assert not ran_at(first)

@@ -33,6 +33,7 @@ from polar_precursor.design.matrix import (
     cluster_classes,
 )
 from polar_precursor.experiment.dataset import (
+    DensityStandIn,
     Extras,
     StormCoverage,
     build_tables,
@@ -383,6 +384,7 @@ def make_extras(
     bands: tuple[Band, ...] = DEFAULT_BANDS,
     with_dtm: bool = False,
     tables: Sequence[pd.DataFrame] = (),
+    stand_in: DensityStandIn | None = None,
 ) -> Extras:
     """Layers and published models for one block of years, as far as their files are there.
 
@@ -414,6 +416,7 @@ def make_extras(
         bands=bands,
         magnetic=magnetic,
         track_cache=paths.derived / "track_cache",
+        stand_in=stand_in,
         inputs=content_digest(omni.index[0] - REACH, omni.index[-1] + REACH, seen),
     )
 
@@ -435,12 +438,16 @@ def prepare(
     bands: tuple[Band, ...] = DEFAULT_BANDS,
     with_dtm: bool = False,
     suffix: str = "",
+    stand_in: DensityStandIn | None = None,
     log: Callable[[str], None] = print,
 ) -> Prepared:
     """Build and store catalogue, design, coverage and passes. No score is computed.
 
-    ``suffix`` names a variant (other latitude bands); its tables lie beside the main ones.
+    ``suffix`` names a variant (other latitude bands, or an invented density); its tables lie
+    beside the main ones.
     """
+    if stand_in is not None and not suffix:
+        raise ValueError("tables with an invented density need a suffix of their own.")
     fingerprint = inputs_fingerprint(paths, config)
     dst = dst_series(paths, config)
     provider = GfzIndexProvider.from_file(paths.gfz, geomagnetic="measured")
@@ -473,6 +480,7 @@ def prepare(
             bands=bands,
             with_dtm=with_dtm,
             tables=tables,
+            stand_in=stand_in,
         )
         names = {
             "layers": sorted(extras.layers),
@@ -523,6 +531,7 @@ def prepare(
         "inputs": fingerprint,
         "bands": [f"{b.name} {b.lower_deg:g}-{b.upper_deg:g}" for b in bands],
         "magnetic": labels,
+        "density": "files" if stand_in is None else stand_in.label,
         "optional_inputs": optional_inputs(paths),
         "rows": len(design),
         "clusters": int(design["group"].nunique()),
@@ -556,13 +565,18 @@ def read_storms(path: Path) -> pd.DataFrame:
     return storms
 
 
-def is_current(paths: Paths, config: ExperimentConfig) -> bool:
+def is_current(
+    paths: Paths, config: ExperimentConfig, *, suffix: str = "", density: str = "files"
+) -> bool:
     """Whether the prepared tables are those that ``prepare`` would write now."""
-    notes = paths.prepared("hazirlik.json")
-    if not notes.exists() or not paths.prepared("design.parquet").exists():
+    notes = paths.prepared(f"hazirlik{suffix}.json")
+    if not notes.exists() or not paths.prepared(f"design{suffix}.parquet").exists():
         return False
-    made_with = json.loads(notes.read_text(encoding="utf-8")).get("inputs")
-    return bool(made_with == inputs_fingerprint(paths, config))
+    found = json.loads(notes.read_text(encoding="utf-8"))
+    return bool(
+        found.get("inputs") == inputs_fingerprint(paths, config)
+        and found.get("density", "files") == density
+    )
 
 
 def load_prepared(paths: Paths, *, suffix: str = "") -> Prepared:

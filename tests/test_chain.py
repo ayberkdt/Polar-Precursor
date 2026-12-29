@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import importlib
 import json
+import os
 import re
 import sys
 import zipfile
@@ -92,6 +93,22 @@ def test_prepared_tables_hold_every_layer(paths, config, script):
     again = load_prepared(paths)
     pd.testing.assert_frame_equal(again.design, design)
     assert again.coverage["cached"].all()
+
+
+def test_every_raw_file_passes_the_blind_look(script, paths, capsys):
+    check = importlib.import_module("veri_denetimi")
+    assert check.content_report(paths, first=2003, last=2003) == 0
+    text = capsys.readouterr().out
+    assert "| CHAMP | 2003 |" in text and "| GRACE-A | 2003 |" in text and "W05 heating" in text
+    victim = next(paths.density("GRACE-A").rglob("*.cdf"))
+    whole, times = victim.read_bytes(), victim.stat()
+    victim.write_bytes(whole[: len(whole) // 3])
+    try:
+        assert check.content_report(paths, first=2003, last=2003) == 1
+    finally:
+        victim.write_bytes(whole)
+        os.utime(victim, ns=(times.st_atime_ns, times.st_mtime_ns))  # nothing has changed
+    assert f"`{victim.name}`: unreadable" in capsys.readouterr().out
 
 
 def test_other_latitude_bands_come_from_the_kept_tracks(paths, config, script, monkeypatch):
@@ -199,6 +216,9 @@ def test_the_one_command_repeats_only_what_changed(script, config, paths, monkey
         pilot / "clusters.csv", index=False
     )
     done: list[str] = []
+    # The blind rehearsal and the checklist have tests of their own below.
+    monkeypatch.setattr(script, "blind_rehearsal", lambda *args, **kwargs: 0)
+    monkeypatch.setattr(script, "preflight", lambda *args, **kwargs: 0)
     for name in ("prepare_all", "explore"):
         original = getattr(script, name)
 
@@ -232,6 +252,43 @@ def test_the_one_command_repeats_only_what_changed(script, config, paths, monkey
     other = replace(config, test=replace(config.test, bootstrap_resamples=150))
     assert everything(other) == ["prepare_all", "explore"]
     extra.unlink()
+
+
+def test_the_blind_rehearsal_answers_from_what_was_put_in(script, config, paths):
+    """On disk a share of 0.6 reaches the equator; the invented density carries nothing."""
+    settings = {"magnetic": "dipole", "gain": 0.0, "trees": False, "quick": True}
+    before = paths.prepared("design.parquet").read_bytes()
+    assert script.blind_rehearsal(paths, config, None, script.Log(paths), **settings) == 0
+    run = script.run_folders(paths)[-1]
+    assert run.name.startswith("kor_") and script.finished(run)
+    answers = pd.read_csv(run / "genis/sorular.csv")["answer"].tolist()
+    assert answers[1] == "less than 3%" and answers[2] != "the polar cap leads"
+    manifest = json.loads((run / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["synthetic"] is True and manifest["invented"]["polar_gain"] == 0.0
+    assert "INVENTED density" in (run / "report.md").read_text(encoding="utf-8")
+    # beside the real tables, never over them
+    assert paths.prepared("design.parquet").read_bytes() == before
+    real, invented = load_prepared(paths), load_prepared(paths, suffix=script.BLIND)
+    assert real.notes["density"] == "files" and str(invented.notes["density"])[:9] == "invented:"
+    key = ["satellite", "group", "t0_utc", "info_target_segment", "info_polar_segment"]
+    pd.testing.assert_frame_equal(real.design[key], invented.design[key])
+    assert np.corrcoef(real.design["target_value"], invented.design["target_value"])[0, 1] < 0.95
+
+
+def test_the_checklist_is_green_only_when_nothing_is_missing(
+    script, config, paths, monkeypatch, capsys
+):
+    pilot = paths.results / "pilot"
+    log = script.Log(paths)
+    script.prepare_all(paths, config, log, magnetic="dipole")  # the test above changed settings
+    capsys.readouterr()
+    assert script.preflight(paths, config, "dipole", None) == 1
+    text = capsys.readouterr().out
+    assert "[ ] pilot klasörü" in text and "kos başlatma" in text
+    monkeypatch.setattr(script, "code_unchanged", lambda run: True)  # a test has no clean commit
+    assert script.preflight(paths, config, "dipole", pilot) == 0
+    text = capsys.readouterr().out
+    assert "[ ]" not in text and "ana koşu için hazır" in text and "less than 3%" in text
 
 
 def test_a_failing_part_is_reported_and_the_rest_goes_on(script, config, paths, run_dir):

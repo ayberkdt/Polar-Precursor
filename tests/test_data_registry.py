@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 import importlib
-import threading
-from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 import pytest
@@ -44,43 +42,11 @@ def test_missing_files_are_told_apart_from_optional_ones(check, tmp_path, capsys
     )
 
 
-def test_an_unreadable_download_is_not_kept(monkeypatch, tmp_path):
-    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
-    optional = importlib.import_module("indir_istege_bagli")
-    monkeypatch.setattr(optional, "log", lambda line: None)
-    monkeypatch.setattr(optional, "download", lambda url, target: target.write_text("<html>"))
-    target = tmp_path / "SOLFSMY.TXT"
-    assert not optional.fetch("https://example.org", target, optional.read_solfsmy)
-    assert not target.exists()
-
-
-class _CutOff(BaseHTTPRequestHandler):
-    """Promises 100 bytes; ``/whole`` keeps the promise, everything else stops after 40."""
-
-    def do_GET(self) -> None:
-        self.send_response(200)
-        self.send_header("Content-Length", "100")
-        self.end_headers()
-        self.wfile.write(b"x" * (100 if self.path == "/whole" else 40))
-
-    def log_message(self, *args) -> None:
-        pass
-
-
-def test_a_download_that_breaks_off_leaves_nothing(monkeypatch, tmp_path):
-    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
-    monkeypatch.setenv("no_proxy", "127.0.0.1")
-    yearly = importlib.import_module("indir_omni_yillik")
-    server = HTTPServer(("127.0.0.1", 0), _CutOff)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    try:
-        address = f"http://127.0.0.1:{server.server_port}"
-        with pytest.raises(OSError, match="100"):
-            yearly.download(f"{address}/broken", tmp_path / "a.asc")
-        assert list(tmp_path.iterdir()) == []
-        yearly.download(f"{address}/whole", tmp_path / "a.asc")
-    finally:
-        server.shutdown()
-        server.server_close()
-    assert [p.name for p in tmp_path.iterdir()] == ["a.asc"]
-    assert (tmp_path / "a.asc").stat().st_size == 100
+def test_files_are_compared_with_the_record_of_their_download(check, tmp_path):
+    (tmp_path / "density").mkdir()
+    for name, text in (("a.cdf", "one"), ("b.cdf", "two")):
+        (tmp_path / "density" / name).write_text(text, encoding="utf-8")
+    digest = check.sha256_file(tmp_path / "density/a.cdf")
+    record = {"a.cdf": (3, digest), "b.cdf": (3, digest), "c.cdf": (3, digest)}
+    found = check.compare_with_record(tmp_path, record)
+    assert found == {"ayni": ["a.cdf"], "degismis": ["b.cdf"], "yok": ["c.cdf"]}

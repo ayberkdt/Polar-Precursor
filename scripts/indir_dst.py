@@ -6,7 +6,8 @@ Pilot yalnız 2001-2005'i indirmişti. Hedef: data/raw/kyoto/hour_dst_final_<ilk
 (en çok beş yıllık parçalar) ve yoksa hour_dst_final_info.json. İndirilen dosya okuyucudan geçer
 ve saat sayısı takvimle karşılaştırılır; eksikse dosya bırakılmaz. Boyut ve SHA-256
 plans/kanit/indirme_kaydi_<tarih>.txt dosyasına yazılır. Bilimsel kullanım serbest; kaynakçaya
-Dst DOI 10.17593/14515-74000 girer (plans/02).
+Dst DOI 10.17593/14515-74000 girer (plans/02). Sunucu 29 Aralık 2026'da denendi: iki parça da
+geliyor, kesin seri 2020 sonuna kadar.
 """
 
 from __future__ import annotations
@@ -16,13 +17,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import pandas as pd
-from indir_omni_yillik import download, log, sha256
+from indirme import ROOT, fetch, log, record, utf8_output
 
+from space_environment.io.hapi import read_hapi_info
 from space_environment.io.kyoto import read_kyoto_dst_hapi
 
-ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data/raw/kyoto"
-INFO = OUT / "hour_dst_final_info.json"
 SERVER = "https://wdc.kugi.kyoto-u.ac.jp/hapi"
 YEARS_PER_FILE = 5
 
@@ -42,30 +42,51 @@ def missing_hours(path: Path, info: Path, first: int, last: int) -> pd.DatetimeI
     return wanted.difference(pd.DatetimeIndex(table.index))
 
 
+def _complete(info: Path, first: int, last: int, path: Path) -> None:
+    gaps = missing_hours(path, info, first, last)
+    if len(gaps):
+        raise ValueError(f"{len(gaps)} saat eksik (ilki {gaps[0]:%Y-%m-%d %H} UT)")
+
+
+def one_span(begin: int, end: int) -> bool:
+    info = OUT / "hour_dst_final_info.json"
+    target = OUT / f"hour_dst_final_{begin}0101_{end + 1}0101.csv"
+    url = (
+        f"{SERVER}/data?id=hour_dst_final"
+        f"&start={begin}-01-01T00:00:00Z&stop={end + 1}-01-01T00:00:00Z"
+    )
+    if target.exists():
+        try:
+            _complete(info, begin, end, target)
+        except ValueError as problem:
+            log(f"{target.name}: diskteki eksik ({problem}); yeniden indiriliyor")
+        else:
+            print(f"{target.name}: var, eksik saat yok")
+            return True
+    try:
+        fetch(url, target, check=lambda path: _complete(info, begin, end, path))
+    except OSError as problem:
+        log(f"{target.name}: HATA {problem}")
+        return False
+    record(target, url)
+    return True
+
+
 def main(argv: list[str]) -> int:
+    utf8_output()
     if len(argv) != 2:
         print(__doc__)
         return 2
     first, last = int(argv[0]), int(argv[1])
     log(f"# Kyoto Dst, {datetime.now(timezone.utc).isoformat(timespec='seconds')}")
-    if not INFO.exists():
-        download(f"{SERVER}/info?id=hour_dst_final", INFO)
-    for begin, end in spans(first, last):
-        target = OUT / f"hour_dst_final_{begin}0101_{end + 1}0101.csv"
-        url = (
-            f"{SERVER}/data?id=hour_dst_final"
-            f"&start={begin}-01-01T00:00:00Z&stop={end + 1}-01-01T00:00:00Z"
-        )
-        if not target.exists():
-            download(url, target)
-        gaps = missing_hours(target, INFO, begin, end)
-        if len(gaps):
-            target.unlink()
-            log(f"{target.name}: {len(gaps)} saat eksik (ilki {gaps[0]:%Y-%m-%d %H} UT), silindi")
+    info = OUT / "hour_dst_final_info.json"
+    if not info.exists():
+        try:
+            fetch(f"{SERVER}/info?id=hour_dst_final", info, check=read_hapi_info)
+        except OSError as problem:
+            log(f"{info.name}: HATA {problem}")
             return 1
-        size = target.stat().st_size
-        log(f"{target.name}: {size} bayt, eksik saat yok, sha256={sha256(target)}, kaynak={url}")
-    return 0
+    return 0 if all([one_span(*span) for span in spans(first, last)]) else 1
 
 
 if __name__ == "__main__":

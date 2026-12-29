@@ -1,92 +1,81 @@
 """OMNI HRO 1 dakikalık yıllık ASCII dosyalarını indir (NASA SPDF).
 
-    .venv/Scripts/python.exe scripts/indir_omni_yillik.py 2001 2005
+    PYTHONPATH=src .venv/Scripts/python.exe scripts/indir_omni_yillik.py 2001 2015
 
-Hedef: data/raw/omni/yearly_min/omni_min<YYYY>.asc (yaklaşık 158 MB/yıl, plans/02).
-Var olan ve boyutu sunucudakiyle aynı dosya yeniden indirilmez. Her dosyanın
-SHA-256'sı ve boyutu plans/kanit/indirme_kaydi_<tarih>.txt dosyasına eklenir.
-Ağ erişimi yalnız bu betikte; paket kodu hiç ağa çıkmaz.
+Hedef: data/raw/omni/yearly_min/omni_min<YYYY>.asc (yaklaşık 158 MB/yıl, plans/02). Diskteki
+tam bir yıla dokunulmaz, sunucudaki değişmiş olsa bile: kayıtlı analizin girdisi durduğu yerde
+değişmesin. Yarım kalan indirme aynı komutla sürer. Her dosyanın boyutu ve SHA-256'sı
+plans/kanit/indirme_kaydi_<tarih>.txt dosyasına eklenir.
 """
 
 from __future__ import annotations
 
-import hashlib
+import calendar
 import sys
-import time
-import urllib.request
+from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+from indirme import ROOT, fetch, log, record, remote_size, utf8_output
+
 OUT = ROOT / "data/raw/omni/yearly_min"
-LOG = ROOT / "plans/kanit" / f"indirme_kaydi_{datetime.now():%Y-%m-%d}.txt"
 BASE = "https://spdf.gsfc.nasa.gov/pub/data/omni/high_res_omni/omni_min{year}.asc"
 
 
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+def whole_year(year: int) -> Callable[[Path], None]:
+    """Dosya o yılın her dakikası için bir satır taşıyor mu? Taşımıyorsa ValueError."""
+    days = 366 if calendar.isleap(year) else 365
+    minutes = days * 1440
+
+    def check(path: Path) -> None:
+        size = path.stat().st_size
+        with path.open("rb") as handle:
+            line = handle.readline()
+            if not line or size != len(line) * minutes:
+                raise ValueError(
+                    f"{minutes} eşit satır beklenir; {size} bayt, ilk satır {len(line)}"
+                )
+            handle.seek(size - len(line))
+            last = handle.readline()
+        for text, expected in ((line, [year, 1, 0, 0]), (last, [year, days, 23, 59])):
+            if [int(word) for word in text.split()[:4]] != expected:
+                raise ValueError(f"satır {expected} zamanını taşımalı: {text[:16]!r}")
+
+    return check
 
 
-def remote_size(url: str) -> int | None:
-    request = urllib.request.Request(url, method="HEAD")
-    with urllib.request.urlopen(request, timeout=60) as response:
-        length = response.headers.get("Content-Length")
-        return int(length) if length else None
-
-
-def download(url: str, target: Path) -> None:
-    """Dosyayı indirir; bağlantı yarıda koptuysa hedefe dokunmaz ve OSError verir."""
-    target.parent.mkdir(parents=True, exist_ok=True)
-    partial = target.with_suffix(target.suffix + ".part")
-    with urllib.request.urlopen(url, timeout=120) as response, partial.open("wb") as handle:
-        promised = response.headers.get("Content-Length")
-        while True:
-            chunk = response.read(1 << 20)
-            if not chunk:
-                break
-            handle.write(chunk)
-    arrived = partial.stat().st_size
-    if promised is not None and arrived != int(promised):
-        partial.unlink()
-        raise OSError(f"{url}: {promised} baytın {arrived} baytı geldi, dosya bırakılmadı")
-    partial.replace(target)
-
-
-def log(line: str) -> None:
-    LOG.parent.mkdir(parents=True, exist_ok=True)
-    with LOG.open("a", encoding="utf-8") as handle:
-        handle.write(line + "\n")
-    print(line, flush=True)
+def one_year(year: int) -> bool:
+    url, target = BASE.format(year=year), OUT / f"omni_min{year}.asc"
+    if target.exists():
+        try:
+            whole_year(year)(target)
+        except ValueError as problem:
+            log(f"{target.name}: diskteki eksik ({problem}); yeniden indiriliyor")
+        else:
+            offered = remote_size(url)
+            note = "" if offered in (None, target.stat().st_size) else "; sunucudaki başka boyutta"
+            print(f"{target.name}: var ve tam{note}")
+            return True
+    try:
+        fetch(url, target, check=whole_year(year), size=remote_size(url))
+    except OSError as problem:
+        log(f"{target.name}: HATA {problem}")
+        return False
+    record(target, url)
+    return True
 
 
 def main(argv: list[str]) -> int:
+    utf8_output()
     if len(argv) != 2:
         print(__doc__)
         return 2
     first, last = int(argv[0]), int(argv[1])
     log(f"# OMNI yıllık 1 dk indirme, {datetime.now(timezone.utc).isoformat(timespec='seconds')}")
-    for year in range(first, last + 1):
-        url = BASE.format(year=year)
-        target = OUT / f"omni_min{year}.asc"
-        expected = remote_size(url)
-        if target.exists() and expected is not None and target.stat().st_size == expected:
-            log(f"{target.name}: zaten var, {expected} bayt, sha256={sha256(target)}")
-            continue
-        started = time.perf_counter()
-        download(url, target)
-        size = target.stat().st_size
-        status = (
-            "ok" if expected is None or size == expected else f"BOYUT FARKLI (beklenen {expected})"
-        )
-        log(
-            f"{target.name}: {size} bayt, {time.perf_counter() - started:.0f} s, {status}, "
-            f"sha256={sha256(target)}, kaynak={url}"
-        )
-    return 0
+    failed = [year for year in range(first, last + 1) if not one_year(year)]
+    if failed:
+        print(f"inmeyen yıllar: {failed}; aynı komutu yeniden çalıştır")
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

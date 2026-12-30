@@ -12,30 +12,32 @@
 rüzgarı ve indeksler her dünyada aynı ve gerçek; yalnız uydurma yoğunluğun rastgele kısmı yeniden
 çekiliyor. Ölçülmüş yoğunluk hiçbir dünyaya girmez, bu yüzden etiketten önce koşulabilir.
 
-Dört dünyada L1'deki uydu, Dünya'ya varan alanı eksik ölçüyor ve her kuşağın yanıtı ile oynaklığı
+Beş dünyada L1'deki uydu, Dünya'ya varan alanı eksik ölçüyor ve her kuşağın yanıtı ile oynaklığı
 pilotun gördüğü 24 kümedeki gerçek geçişlere göre ayarlı (`twin.MEASURED_LIKE`):
 
-l1_olculen    Hiçbir şey taşınmıyor. Yoğunluk, L1, PC ve AE'nin birlikte gösterdiği alana yanıt
-              veriyor (`experiment/felt.py`): L1 gerçekte yanıldığı kadar yanılıyor; PC, AE, Kp ve
-              Dst alanı gerçekte bildikleri kadar biliyor.
-l1_hizli      Aynı rakibin en güçlü hali: kutup enerjiyi daha çabuk gösterip daha çabuk unutuyor,
-              geçişleri daha temiz, orta enleminkiler daha gürültülü.
-gizli_enerji  Hiçbir şey taşınmıyor. L1'in kaçırdığını (tipik 1,6 kat) hiçbir ölçü görmüyor.
-kutup_onde    `l1_olculen`in aynısı, tek farkla: kutuptaki bozulmanın onda dördü, orta enlemden
-              geçip 130-170 dakika sonra alçak enleme varıyor.
+l1_olculen        Hiçbir şey taşınmıyor. Yoğunluk, L1, PC ve AE'nin birlikte gösterdiği alana yanıt
+                  veriyor (`experiment/felt.py`): L1 gerçekte yanıldığı kadar yanılıyor; PC, AE, Kp
+                  ve Dst alanı gerçekte bildikleri kadar biliyor.
+l1_hizli          Aynı rakibin en güçlü hali: kutup enerjiyi daha çabuk gösterip daha çabuk
+                  unutuyor, geçişleri daha temiz, orta enleminkiler daha gürültülü.
+gizli_enerji      Hiçbir şey taşınmıyor. L1'in kaçırdığını (tipik 1,6 kat) hiçbir ölçü görmüyor.
+kutup_onde        `l1_olculen`in aynısı, tek farkla: kutuptaki bozulmanın onda dördü, orta enlemden
+                  geçip 130-170 dakika sonra alçak enleme varıyor.
+kutup_onde_zayif  Aynısı, varan pay 0,28: kutbun alçak enlemdeki izi (varyansı) yarı yarıya.
 
 Dördünde L1 doğru ölçüyor ve kuşaklar pilotun hatalarına göre kabaca ayarlı:
 
-bos           Hiçbir şey taşınmıyor, kutup kendi başına da değişiyor.
-ortak         Hiçbir şey taşınmıyor; bütün enlemler, sürücülerin göstermediği bir durumu paylaşıyor.
-ortak_guclu   Aynısı iki kat güçlü; kutup kendi başına az değişiyor.
-dortte_bir    Kutup değişkenliğinin dörtte biri 130-170 dakika sonra alçak enlemde.
---ozel        Kendi dünyan: `polar_precursor.twin.TwinConfig` alanları, `bos`un üstüne; `felt=1`
-              ile `l1_olculen`in üstüne. Üç kuşağa ayrı değer: `rough_sd=0.07/0.08/0.03`
-              (kutup/orta/alçak).
+bos               Hiçbir şey taşınmıyor, kutup kendi başına da değişiyor.
+ortak             Hiçbir şey taşınmıyor; bütün enlemler, sürücülerin göstermediği bir durumu
+                  paylaşıyor.
+ortak_guclu       Aynısı iki kat güçlü; kutup kendi başına az değişiyor.
+dortte_bir        Kutup değişkenliğinin dörtte biri 130-170 dakika sonra alçak enlemde.
+--ozel            Kendi dünyan: `polar_precursor.twin.TwinConfig` alanları, `bos`un üstüne;
+                  `felt=1` ile `l1_olculen`in üstüne. Üç kuşağa ayrı değer:
+                  `rough_sd=0.07/0.08/0.03` (kutup/orta/alçak).
 
-5. soru yalnız `l1_olculen`, `l1_hizli` ve `kutup_onde` dünyalarında anlamlı: ötekilerde gerçek AE
-ve PC, uydurma yoğunluğun izlediği alandan habersiz.
+5. soru yalnız `l1_*` ve `kutup_onde*` dünyalarında anlamlı: ötekilerde gerçek AE ve PC, uydurma
+yoğunluğun izlediği alandan habersiz.
 
 `--rastgele` hiçbir ayarı elle seçmez: 20 ayarın her biri geniş bir aralıktan çekilir, geçişleri
 `--kosu` klasöründeki gerçek geçişlere benzeyenler kalır (`experiment/random_worlds.py`). Yarısında
@@ -120,11 +122,12 @@ WORLDS: dict[str, TwinConfig] = {
     # Yanıtın gücü burada L1'in gösterdiği alana göre: 24 kümede en iyi uyan değerler.
     "gizli_enerji": replace(MEASURED_LIKE, driver_error_sd=0.5, band_scale=(1.2, 1.4, 1.5)),
     "kutup_onde": replace(MEASURED_LIKE, polar_gain=0.4),
+    "kutup_onde_zayif": replace(MEASURED_LIKE, polar_gain=0.28),
     "ortak": replace(PILOT_LIKE, polar_gain=0.0, shared_sd=0.10),
     "ortak_guclu": replace(PILOT_LIKE, polar_gain=0.0, shared_sd=0.20, hidden_sd=0.05),
 }
 #: Yoğunluğun L1'in ölçtüğüne değil, üç ölçünün birlikte gösterdiği alana yanıt verdiği dünyalar.
-FELT = {"l1_olculen", "l1_hizli", "kutup_onde"}
+FELT = {"l1_olculen", "l1_hizli", "kutup_onde", "kutup_onde_zayif"}
 #: Şekildeki sıra, ad ve renk; gri: kutuptan hiçbir şey taşınmıyor.
 SHOWN = {
     "bos": ("Nothing travels;\nthe monitor at L1 is right", GREY),
@@ -137,7 +140,11 @@ SHOWN = {
         GREY,
     ),
     "dortte_bir": ("A quarter of the polar disturbance\nreaches low latitudes", BLUE),
-    "kutup_onde": ("L1 as it really is; 0.4 of the polar\ndisturbance reaches low latitudes", BLUE),
+    "kutup_onde_zayif": (
+        "L1 as it really is; 0.28 of the polar\ndisturbance reaches low latitudes",
+        BLUE,
+    ),
+    "kutup_onde": ("The same with 0.4 of it", BLUE),
 }
 ASKED = (
     ("1 Value", "M over B3, %"),
@@ -438,7 +445,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("sayi", type=int, nargs="?", default=20, help="her türden kaç dünya")
     parser.add_argument("--ilk", type=int, default=0, help="ilk dünyanın numarası")
-    standard = ["l1_olculen", "l1_hizli", "gizli_enerji", "kutup_onde"]
+    standard = ["l1_olculen", "l1_hizli", "gizli_enerji", "kutup_onde_zayif", "kutup_onde"]
     parser.add_argument("--dunya", nargs="+", default=standard, choices=list(WORLDS))
     parser.add_argument("--ozel", nargs="+", default=[], help="kendi dünyaların; --dunya yerine")
     parser.add_argument("--kok", type=Path, default=ana_analiz.REPO, help="data/ klasörünün kökü")

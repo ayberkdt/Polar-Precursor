@@ -28,7 +28,7 @@ PAIR_NAME = {
     "B3": "linear drivers + own history (B3)",
     "B3m": "B3 + matched mid latitudes",
     "B3n": "B3 + nonlinear drivers",
-    "B3c": "full control: all but the caps (B3c)",
+    "B3c": "full control: low and middle latitudes (B3c)",
     "B3a": "B3 + auroral indices",
     "B3h": "B3 + modelled polar heating",
     "B3e": "B3 + published models",
@@ -50,7 +50,7 @@ MODEL_NAME = {
     "B3k": "B3 with drivers up to the target time",
     "B3m": "B3 + mid latitudes",
     "B3n": "B3 + nonlinear drivers",
-    "B3c": "full control (all but the caps)",
+    "B3c": "full control (low and middle latitudes)",
     "B3a": "B3 + auroral indices",
     "B3h": "B3 + polar heating",
     "B3e": "B3 + published models",
@@ -422,6 +422,80 @@ def _direction(folder: Folder, plt: Any) -> Any | None:
     ax.set_ylabel("RMSE reduction over\nthe full control, %")
     ax.legend(loc="lower left", bbox_to_anchor=(0.0, 1.0), ncols=1)
     return figure
+
+
+#: The nearer the pole, the darker; the low latitudes keep the grey they have in fig16.
+LATITUDE_COLOUR = {
+    "< 30": GREY,
+    "30-40": "#8fc1f2",
+    "40-55": "#4c97e4",
+    "55-63": "#1f66b8",
+    "> 63": "#0d3263",
+}
+
+
+def _latitudes(folder: Folder, plt: Any) -> Any | None:
+    """Eight more passes from one latitude: what each is worth, and the cap against the middle."""
+    table, shift = folder.table("latitudes"), folder.table("latitudes_shift")
+    if table is None or shift is None:
+        return None
+    figure, axes = plt.subplots(
+        1, 3, figsize=(WIDE, 2.7), width_ratios=(1.12, 1.12, 0.9), constrained_layout=True
+    )
+    axes[1].sharey(axes[0])
+    clear = {"facecolor": "white", "edgecolor": "none", "pad": 0.8}
+    panels = (
+        ("pole to equator", "Forecast of low latitudes"),
+        ("equator to pole", "Forecast of the polar cap"),
+    )
+    for ax, (way, title) in zip(axes[:2], panels, strict=True):
+        ends = []
+        for source, part in table[table["direction"] == way].groupby("source_deg", sort=False):
+            hours, gain = _hours(part["lead_bin"]), 100 * part["relative_rmse_reduction"]
+            look = {"color": LATITUDE_COLOUR[str(source)], "zorder": 3}
+            ax.plot(hours, gain, linewidth=2.0, **look)
+            ax.plot(hours, gain, "o", markersize=5.5, markeredgecolor="white", **look)
+            ends.append((float(gain.iloc[-1]), f"{source}°"))
+        for height, (_, name) in zip(_apart([y for y, _ in ends], 1.2), ends, strict=True):
+            ax.text(4.42, height, name, va="center", fontsize=7.5, color=INK, bbox=clear)
+        ax.set(title=title, xlim=(1.0, 5.4))
+    axes[0].set_ylabel("RMSE reduction by eight more\npasses at one latitude, %")
+    bottom, top = axes[0].get_ylim()
+    axes[0].set_ylim(bottom - 0.9, top)  # room for the lowest label
+    ahead = shift[(shift["direction"] == "pole to equator") & ~shift["lead_bin"].str.contains(" ")]
+    hours, colour = _hours(ahead["lead_bin"]), LATITUDE_COLOUR["> 63"]
+    ax = axes[2]
+    ax.vlines(hours, 100 * ahead["ci_low"], 100 * ahead["ci_high"], color=colour, linewidth=1.8)
+    ax.plot(
+        hours, 100 * ahead["difference"], "o", color=colour, markersize=6.0,
+        markeredgecolor="white", markeredgewidth=1.0,
+    )  # fmt: skip
+    ax.set(title="> 63° minus 40-55°", xlim=(1.0, 4.65), ylabel="points, 95 % interval")
+    for ax in axes:
+        ax.axhline(0.0, color=SOFT, linewidth=0.8)
+        ax.set_xticks((1, 2, 3, 4))
+        ax.grid(axis="x", visible=False)
+        ax.set_xlabel("lead time, hours")
+    return figure
+
+
+def _hours(bins: pd.Series) -> np.ndarray:
+    """The middle of lead-time bins like ``60-105``, in hours."""
+    edges = bins.str.split("-", expand=True).astype(np.float64)
+    return np.asarray(edges.mean(axis=1) / 60.0)
+
+
+def _apart(heights: list[float], gap: float) -> list[float]:
+    """The heights of labels, moved so that neighbours are at least ``gap`` apart."""
+    order = np.argsort(heights)
+    out = np.asarray(heights, dtype=np.float64)
+    for _ in range(50):
+        for low, high in zip(order[:-1], order[1:], strict=True):
+            short = gap - (out[high] - out[low])
+            if short > 1e-9:
+                out[low] -= short / 2
+                out[high] += short / 2
+    return [float(height) for height in out]
 
 
 def _latency(folder: Folder, plt: Any) -> Any | None:
@@ -810,6 +884,7 @@ FIGURES: dict[str, Callable[[Folder, Any], Any | None]] = {
     "fig14_injection": _injection,
     "fig15_satellites": _satellites,
     "fig16_direction": _direction,
+    "fig17_latitudes": _latitudes,
 }
 
 

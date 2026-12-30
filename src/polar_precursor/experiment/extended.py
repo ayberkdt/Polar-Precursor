@@ -24,7 +24,7 @@ import numpy as np
 import pandas as pd
 
 from polar_precursor.config import ExperimentConfig
-from polar_precursor.design.ladder import INTENSITY
+from polar_precursor.design.ladder import GROUP, INTENSITY
 from polar_precursor.experiment.application import intervals, orbit_effect
 from polar_precursor.experiment.benchmark import run_benchmark
 from polar_precursor.experiment.conditions import (
@@ -36,7 +36,8 @@ from polar_precursor.experiment.conditions import (
 )
 from polar_precursor.experiment.epochs import EPOCHS, arrival_hours, epoch_curves, example_storm
 from polar_precursor.experiment.inputs import link_passes
-from polar_precursor.experiment.mechanism import mechanism
+from polar_precursor.experiment.latitudes import has_belts, scan
+from polar_precursor.experiment.mechanism import mechanism, reversed_design
 from polar_precursor.experiment.pipeline import with_needed_terms
 from polar_precursor.experiment.questions import answers
 from polar_precursor.experiment.report import markdown_table
@@ -151,6 +152,19 @@ def _mechanism(m: Material) -> tuple[Tables, list[str]]:
     ]
 
 
+def _latitudes(m: Material) -> tuple[Tables, list[str]]:
+    if not has_belts(m.passes):
+        return {}, ["The table of passes has no belts between the bands; prepare the data again."]
+    turned = reversed_design(m.design, m.passes, m.storms, m.config)
+    if turned.empty or turned[GROUP].nunique() < m.config.cv.outer_folds:
+        return {}, ["Too few storms to forecast the polar cap as well; not run."]
+    return scan(m.design, turned, m.passes, m.config), [
+        "Eight added segments per candidate, the same passes, one model per lead time. Order in "
+        "time, not travel: a high latitude that answers hidden energy at once and a low one that "
+        "answers it hours later look the same (plans/19)."
+    ]
+
+
 def _epochs(m: Material) -> tuple[Tables, list[str]]:
     curves, arrivals = [], []
     for epoch, label in EPOCHS.items():
@@ -260,6 +274,12 @@ PARTS: dict[str, Part] = {
         "Does the polar cap run ahead of the low latitudes, or do all latitudes share a state?",
         _mechanism,
         ("timing", "direction"),
+    ),
+    "latitudes": Part(
+        "Which latitude tells the future?",
+        "Eight more measurements from one latitude: from which one, for which lead time?",
+        _latitudes,
+        ("latitudes", "latitudes_shift"),
     ),
     "epochs": Part(
         "Mean storm", "Response of the three bands after the epoch.", _epochs, ("epoch_arrival",)

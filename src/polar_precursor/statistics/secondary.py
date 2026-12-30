@@ -32,7 +32,7 @@ PAIRS_SECONDARY: tuple[tuple[str, str, str], ...] = (
     ("B3k", "M", "control: polar vs oracle drivers"),
     ("B3m", "M", "control: polar block vs as many mid-latitude values"),
     ("B3m", "Mm", "control: polar block on top of the mid-latitude values"),
-    ("B3c", "Mc", "control: polar block on top of everything seen outside the caps (H1b)"),
+    ("B3c", "Mc", "control: polar block on top of six hours of low and middle latitudes (H1b)"),
     ("Db", "B3", "H4 with a fair opponent: drivers that know the pre-storm level"),
     ("B1", "B2", "ladder: autoregression over persistence"),
     ("B2", "B3", "ladder: drivers over own history"),

@@ -6,9 +6,11 @@ them. Here every question has its own number, and the rule that turns the number
 written down before the confirmatory run.
 
 1. *Value.* How much better are forecasts of low-latitude density with polar passes?
-2. *Specificity.* How much of that is left when the baseline has everything that the satellite saw
-   outside the polar caps in the same six hours, and drivers that may bend? A yes says that polar
-   passes hold information that the rest of the orbit lacks; it does not say that anything travels.
+2. *Specificity.* How much of that is left when the baseline has every pass of the low (< 30) and
+   middle (40-55 degrees) latitudes in the same six hours, and drivers that may bend? A yes says
+   that polar passes hold information that those latitudes lack. It does not say that anything
+   travels, nor that the belt at 55-63 degrees, where the aurora goes in a storm, lacks it too
+   (``latitudes.py``).
 3. *Lead.* Does the polar cap run ahead of the low latitudes, or do all latitudes share a state?
 4. *Instrument.* Does the gain survive when another satellite measures the polar cap?
 5. *Missed energy.* How much of it is left when the baseline also has what magnetometers on the

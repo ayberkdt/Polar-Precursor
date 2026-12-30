@@ -58,11 +58,14 @@ class Band:
             raise ValueError(f"Band {self.name!r}: need 0 <= lower < upper <= 90 degrees.")
 
 
-#: plans/04: target |lat| < 30, polar input |lat| > 63, freshness band 40-55.
+#: plans/04: target |lat| < 30, polar input |lat| > 63, freshness band 40-55. The two belts between
+#: them enter no model; ``polar_precursor.experiment.latitudes`` compares them with the bands.
 DEFAULT_BANDS: tuple[Band, ...] = (
     Band("polar", 63.0, 90.0),
     Band("mid", 40.0, 55.0),
     Band("low", 0.0, 30.0, split_hemispheres=False),
+    Band("30-40", 30.0, 40.0),
+    Band("55-63", 55.0, 63.0),
 )
 
 
@@ -348,8 +351,8 @@ def build_samples(segments: pd.DataFrame, *, config: SampleConfig | None = None)
     in (``-1`` when that segment is missing). It gives a control block with the
     count, hemispheres and times of the polar block, a few minutes staler.
 
-    ``input_low_older_segments`` and ``input_mid_out_<hemisphere>_segments`` complete what
-    the satellite saw outside the polar caps in the hours that the polar block spans: two
+    ``input_low_older_segments`` and ``input_mid_out_<hemisphere>_segments`` complete the
+    low- and mid-latitude segments of the hours that the polar block spans: two
     polar and two low-latitude passes per orbit, so as many low segments as there are polar
     passes, less the ``inputs_low`` latest; and the latest mid-latitude segments flown away
     from each pole, which the matched block leaves out.

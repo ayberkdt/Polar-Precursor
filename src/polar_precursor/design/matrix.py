@@ -27,8 +27,9 @@ DriverFunction = Callable[[pd.Timestamp], Mapping[str, float]]
 #: 6: a forecast time belongs to one storm of its cluster; 7: the latest drivers are half-hour
 #: means, a short hole no longer empties a memory, the shock clock stops at 48 h, and the table of
 #: passes holds the drivers known at the end of each low-latitude pass; 8: the older low-latitude
-#: passes (``older_*``) and the outbound mid-latitude segments (``mid_out_*``) of the full control.
-DESIGN_VERSION = 8
+#: passes (``older_*``) and the outbound mid-latitude segments (``mid_out_*``) of the full control;
+#: 9: the table of passes also holds the belts between the bands, the design is the same.
+DESIGN_VERSION = 9
 
 #: Storm classes from the weakest up (space_environment.physics.storm_intensity).
 INTENSITY_ORDER: tuple[str, ...] = ("weak", "moderate", "strong", "severe", "extreme")

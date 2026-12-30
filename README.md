@@ -1,7 +1,7 @@
 # Polar Precursor
 
 CME fırtınalarında bir uydunun kutup geçişleri, alçak enlem termosfer yoğunluğunun
-1-4,5 saat sonraki değerini, sürücülerin ve alçak enlemin kendi geçmişinin ötesinde ne
+1-4,5 saat sonraki değerini, sürücülerin ve uydunun öteki enlemlerde ölçtüklerinin ötesinde ne
 kadar iyi öngörtür, ve bu kazanç nereden gelir? CHAMP ve GRACE ivmeölçer yoğunlukları,
 2001-2015. Bu depo tezin araştırma planlarını, kanıt betiklerini ve `space_environment`
 paketini tutar.
@@ -9,12 +9,14 @@ paketini tutar.
 | Araştırma sorusu ([`plans/19`](plans/19_arastirma_sorulari.md)) | Keşif: CHAMP, 24 küme |
 | --- | --- |
 | **1. Değer.** Öngörü hatası ne kadar azalıyor? | +%10,7 [+7,5, +14,4] |
-| **2. Kutba özgülük.** Aynı geçişlerin orta enlemi de bilinince ne kalıyor? | +%3,5 [+2,1, +4,7] |
-| **3. Öncülük.** Kutup önden mi gidiyor, yoksa bütün enlemler birlikte mi oynuyor? | Önde: kazanç süreyle büyüyor, +4,3 puan [+1,6, +6,6] |
+| **2. Kutba özgülük.** Aynı altı saatin alçak ve orta enlemi de bilinince ne kalıyor? | +%1,9 [+0,8, +2,8]; ölçüt %3 |
+| **3. Öncülük.** Kutup önden mi gidiyor, yoksa bütün enlemler birlikte mi oynuyor? | Önde: kazanç süreyle büyüyor, +4,0 puan [+2,3, +5,5] |
 | **4. Atmosfer mi, alet mi?** Kutbu başka bir uydu ölçünce kazanç kalıyor mu? | Bakılmadı |
-| **5. Kaçan enerji mi?** Enerji ölçüleri de tabandayken kazancın ne kadarı kalıyor? | %87 [62, 110]; üçte iki sınırına göre karar verilemedi |
+| **5. Kaçan enerji mi?** Enerji ölçüleri de tabandayken kazancın ne kadarı kalıyor? | %68 [35, 99]; üçte iki sınırına göre karar verilemedi |
 
-Keşif, pilotun gördüğü fırtınalardır; doğrulama ana koşuyla gelecek.
+Keşfin en açık sonucu tek şekilde: ne kadar uzağa bakılırsa, haber o kadar kutba yakın enlemde
+([`fig17`](plans/kanit/kesif_enlem_2026-12-30.png)). Keşif, pilotun gördüğü fırtınalardır; doğrulama
+ana koşuyla gelecek.
 
 ## Durum (30 Aralık 2026)
 
@@ -36,13 +38,13 @@ Keşif, pilotun gördüğü fırtınalardır; doğrulama ana koşuyla gelecek.
   kutularında (`plans/14_pilot_2001_2005.md`). Statü: keşif, ön kayıt öncesi.
 - Ana analiz, yanındaki bütün karşılaştırmalar ve şekiller yazıldı (28 Aralık 2026); sentetik ham
   dosyalarla baştan sona, gerçek veride yalnız **keşif** olarak koştu (CHAMP, pilotun kümelerinden 24'ü):
-  M / B3 +%10,7 [+7,5, +14,4], Mc / B3c +%3,5 [+2,1, +4,7]; ham dosyalardan, projenin kodu olmadan
+  M / B3 +%10,7 [+7,5, +14,4], Mc / B3c +%1,9 [+0,8, +2,8]; ham dosyalardan, projenin kodu olmadan
   ikinci bir hesap aynı yanıtları veriyor (`plans/kanit/bagimsiz_hesap_2026-12-30.py`). Ana analiz koşulmadı. Ön kayıt sürüm 1 onaylı
   ([`plans/15`](plans/15_on_kayit_taslagi.md)), sürüm 2 öneri ([`plans/17`](plans/17_on_kayit_surum2_onerisi.md));
   EGU 2027 planı [`plans/16`](plans/16_egu27_plani.md), karşılaştırmalar [`plans/18`](plans/18_genisletilmis_analizler.md).
 - **M / B3 kazancı tek başına "kutup bilgisi" demek değil:** M, kutuptan hiçbir bilgi gelmediğinde de
   B3'ü geçiyor, çünkü daha çok ölçüm görüyor ve doğrusal tabanı onarıyor (`plans/18`). Kontrolü
-  B3c → Mc; keşifte kazancın üçte bire yakını ona karşı da kalıyor.
+  B3c → Mc; keşifte kazancın beşte birinden azı ona karşı da kalıyor.
 - Ekimdeki pilotta 20 525 satırın 501'i yinelenmişti ve F10.7 taraması yoktu; ikisi de düzeldi
   (`plans/14`, son bölüm).
 - Henüz yok: danışman onayı, ana analiz, tez metni. Durum ve kararlar: [`plans/00_genel_bakis.md`](plans/00_genel_bakis.md).
@@ -153,8 +155,8 @@ sürücüler, ama uydurma yoğunluk; onaydan önce koşulabilir ([`plans/20`](pl
 yoğunluk günü, yenilenen bir indeks dosyası ya da değişen bir ayar varsa yalnız ona bağlı olanlar
 yeniden yapılır; elle önbellek silmek gerekmez.
 
-`scripts/kor_dunyalar.py 20` aynı kör denemeyi dört tür uydurma dünyada yirmişer kez koşar: kutuptan
-hiçbir şeyin taşınmadığı üç tür, taşındığı bir tür. Beş sorunun kurallarının gerçek fırtınalarda ne
+`scripts/kor_dunyalar.py 20` aynı kör denemeyi beş tür uydurma dünyada yirmişer kez koşar: kutuptan
+hiçbir şeyin taşınmadığı üç tür, taşındığı iki tür. Beş sorunun kurallarının gerçek fırtınalarda ne
 sıklıkta yanıldığını sayar. `--rastgele` ile dünyaların ayarları da rastgele çekilir. Fırtınalar bir
 kez kurulur, sonra dünya başına saniyeler; kesilirse kaldığı dünyadan devam eder.
 

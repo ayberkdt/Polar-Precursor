@@ -9,7 +9,7 @@ Panonun üstünde tek bir cevap cümlesi olur. Hangisi olacağını ana koşu be
 | `kos` sonucu | Cümlenin konusu |
 | --- | --- |
 | H1 ve H1b (Mc–B3c) geçti | Kutup geçişleri alçak enlem öngörüsüne sürücülerde ve öteki enlemlerde olmayan bir bilgi katıyor |
-| H1 geçti, H1b geçmedi | Görünen kazanç fazladan ölçümden ya da doğrusal tabandan geliyor (`added.csv` hangisi olduğunu söyler); öncül arayan çalışmalar için uyarı |
+| H1 geçti, H1b geçmedi (keşif burada) | Kazanç hangi enlemden geliyor ve ne kadar önceden (`fig17`); çoğu fazladan ölçümden (`added.csv`), öncül arayan çalışmalar için uyarı |
 | H1 geçmedi | Uydunun kendi geçmişi yeterli; kaç dakikaya kadar |
 
 Üç sonucun üçü de sunulabilir. Panoyu sonuca göre değil, soruya göre kur.
@@ -21,7 +21,7 @@ Panonun üstünde tek bir cevap cümlesi olur. Hangisi olacağını ana koşu be
 | 1 | Fırtınada önce neresi yanıt veriyor? | `fig01_mean_storm` |
 | 2 | Kutup geçişi öngörüyü iyileştiriyor mu? | `fig02_one_storm`, `fig05_lead_time` |
 | 3 | Kutba özgü mü, yoksa modelin eksiği mi? | `fig04_added_value` |
-| 4 | Kutup önden mi gidiyor, yoksa bütün enlemler birlikte mi oynuyor? | `fig16_direction` (posterin merkezi) |
+| 4 | Hangi enlem, ne kadar önceden haber veriyor? | `fig17_latitudes` (posterin merkezi), yanında `fig16_direction` |
 | 5 | Yayımlanmış modellere göre neredeyiz? | `fig03_models` |
 | 6 | Veri geç gelirse ne kalıyor, kaç metre eder? | `fig06_latency`, `fig11_along_track` |
 | 7 | Başka türlü yapsaydık sonuç değişir miydi? | `fig09_choices` (küçük) |
@@ -35,6 +35,8 @@ PICO ise 1-4 ve 6 kalır; her ekranda bir şekil. 1-4 arasındaki sorular `plans
 | Soru | Dayanak |
 | --- | --- |
 | Kutup zaten aynı sürücüye yanıt veriyor, yeni bilgi nerede? | B3c→Mc ve B3x→Mx satırları, `added.csv` |
+| Neden 63°? Aurora fırtınada daha aşağıda | 55-63° kuşağı aynı haberi taşıyor; "kutba özgü" burada 55°'nin altında olmayan demek (`plans/19`, `latitudes.csv`) |
+| Her ek ölçüm öngörüyü iyileştirmez mi? | Hayır: tam kontrolün üstüne aynı sayıda geçiş 30-40°'den eklenince kazanç yok (`kanit/kontrol_gecmisi_2026-12-30.py`) |
 | L1 hatası olabilir mi: kutup, sizin sürücülerinizin kaçırdığını mı gösteriyor? | En ciddi rakip; ölçerek sınandı. L1'in hatası bir saatlik ortalamada tipik 1,5 kat. O hatayla, ana analiz boyutunda, okuma kuralı hiçbir şey taşınmayan iki dünyada 600 denemenin hiçbirinde yanılmadı, bozulma taşınırken %98 buldu (`plans/19`). Ana koşuda 5. soru: enerji ölçüleri tabandayken kalan pay, `remaining.csv` |
 | Dalgayı gördünüz mü, hızı ne? | Hayır. `fig16` kutbun önde olduğunu söyler, neyin yayıldığını söylemez; gecikme eğrisi hız ölçümü değil (`plans/19`) |
 | Bu ivmeölçerin kayması olabilir mi? | Öteki uydunun kutup geçişleri, `cross_satellite.csv` |

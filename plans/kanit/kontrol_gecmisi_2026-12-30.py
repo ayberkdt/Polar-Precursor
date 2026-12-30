@@ -11,13 +11,18 @@ nedenle de kazanabilirdi: daha eskiyi ve daha çok yeri görmekle. Sürüm 8'in 
 altı saatteki bütün geçişlerini bilir.
 
 **Kutba ne kadar yakına.** Kuşaklar (plan 04) aralıklı: alçak < 30, orta 40-55, kutup > 63 derece.
-30-40 ve 55-63 hiçbir modele girmiyor. Fırtınada aurora kuşağı ikincisine iner; orası, etkisi
-sınanan bölgenin parçası. Burada ikisi de, ayrı ayrı ve birlikte, kontrole ekleniyor.
+30-40 ve 55-63 hiçbir modele girmiyor (geçiş tablosunda duruyorlar, `experiment/latitudes.py` için).
+Fırtınada aurora kuşağı ikincisine iner; orası, etkisi sınanan bölgenin parçası. Burada ikisi de,
+ayrı ayrı ve birlikte, kontrole ekleniyor.
 
-Kutup bloğu hep aynı, değişen yalnız kontrol. Önce keşfin gerçek geçişleriyle (CHAMP, pilotun
-gördüğü 24 küme), sonra yanıtı bilinen dünyalarda: kontrol, gerçekten taşınan bir bozulmanın payını
-da yiyor mu. Uydurma dünyada kutbun durumu 59 derecede yarı yarıya, 63'ün üstünde bütünüyle
-görünür (`twin.density_field`). Betimleyici: hiçbir karara girmez.
+Buraya kadar kutup bloğu hep aynı, değişen yalnız kontrol. Son iki satırda tersi: kontrol aynı,
+kutup bloğunun yerinde aynı sayıda, aynı turlardan, kutba giderken geçilen 30-40 ya da 55-63
+derece. Kazandıran yalnız fazladan ölçüm olsaydı 30-40 da kazandırırdı.
+
+Önce keşfin gerçek geçişleriyle (CHAMP, pilotun gördüğü 24 küme), sonra yanıtı bilinen dünyalarda:
+kontrol, gerçekten taşınan bir bozulmanın payını da yiyor mu. Uydurma dünyada kutbun durumu 59
+derecede yarı yarıya, 63'ün üstünde bütünüyle görünür (`twin.density_field`). Betimleyici: hiçbir
+karara girmez.
 """
 
 from __future__ import annotations
@@ -34,11 +39,11 @@ import pandas as pd
 
 from polar_precursor.config import ExperimentConfig, load_config
 from polar_precursor.design.history import lagged_blocks
-from polar_precursor.experiment.inputs import Paths, prepare
+from polar_precursor.experiment.inputs import Paths
+from polar_precursor.experiment.latitudes import added_block
 from polar_precursor.experiment.mechanism import exchanged_roles, reversed_design
 from polar_precursor.experiment.questions import quick_answers
 from polar_precursor.experiment.same_storms import SameStorms
-from space_environment.analysis.passes import DEFAULT_BANDS, Band
 
 ROOT = Path(__file__).resolve().parents[2]
 #: Ad: alçak enlem her yönde kaç geçiş geriye (altı saat: 4), orta enlem her yarımkürede kutba
@@ -58,7 +63,7 @@ NEARER = {
     "sürüm 8 + 55-63 derece": ("55-63",),
     "sürüm 8 + ikisi": ("30-40", "55-63"),
 }
-EDGES = {"30-40": (30.0, 40.0), "55-63": (55.0, 63.0)}
+BELTS = ("30-40", "55-63")
 WORLDS = ("kutup_onde", "l1_hizli")
 FIRST_SEED = 60_000
 BLOCKS = ("older_", "mid_north_lag", "mid_south_lag", "mid_out_")
@@ -66,9 +71,10 @@ BLOCKS = ("older_", "mid_north_lag", "mid_south_lag", "mid_out_")
 Ways = tuple[pd.DataFrame, pd.DataFrame]
 
 
-def middle_at(name: str) -> tuple[Band, ...]:
-    """Kuşaklar, orta enlem bu sınırlarla kesilseydi."""
-    return tuple(Band("mid", *EDGES[name]) if b.name == "mid" else b for b in DEFAULT_BANDS)
+def with_belt_as_middle(passes: pd.DataFrame, belt: str) -> pd.DataFrame:
+    """Geçiş tablosu, orta enlem kuşağının yerinde ``belt``."""
+    band = passes["band"].astype(str)
+    return passes[band != "mid"].assign(band=band[band != "mid"].replace({belt: "mid"}))
 
 
 def blocks_of(rows: Ways, passes: pd.DataFrame, reach: int = 4) -> Ways:
@@ -112,6 +118,16 @@ def looking_nearer(rows: Ways, bands: Sequence[str], cut: dict[str, Ways]) -> Wa
             # ``older_`` ile başlayan her sütun tam kontrole girer (`design/ladder.py`).
             parts.append(middle.add_prefix(f"older_{name}_").set_axis(table.index))
         out.append(pd.concat(parts, axis=1))
+    return out[0], out[1]
+
+
+def instead_of_the_cap(rows: Ways, passes: pd.DataFrame, belt: str) -> Ways:
+    """Kontrol aynı; kutup bloğunun yerinde bu kuşağın aynı turlardaki sekiz parçası."""
+    out = []
+    for way, table in enumerate(rows):
+        kept = table.drop(columns=[c for c in table.columns if c.startswith("polar_")])
+        block = added_block(table, passes, belt, back=way == 1)
+        out.append(pd.concat([kept, block], axis=1))
     return out[0], out[1]
 
 
@@ -162,20 +178,12 @@ def main(root: Path, run: Path, out: Path, count: int) -> None:
     passes = pd.read_parquet(run / "passes.parquet")
     rows: Ways = (design, reversed_design(design, passes, catalog, config))
     longest = blocks_of(rows, passes, reach=max(max(d) for d in DEPTHS.values()))
-    cut = {}
-    for name in EDGES:
-        with tempfile.TemporaryDirectory() as folder:
-            other = prepare(
-                paths.with_tables_in(Path(folder)),
-                config,
-                bands=middle_at(name),
-                with_models=False,
-                suffix="_kusak",
-                log=lambda text: None,
-            )
-        cut[name] = blocks_of(rows, other.passes)
+    cut = {name: blocks_of(rows, with_belt_as_middle(passes, name)) for name in BELTS}
     found = [answers(k, looking_back(rows, longest, d), config) for k, d in DEPTHS.items()]
     found += [answers(k, looking_nearer(rows, b, cut), config) for k, b in NEARER.items()]
+    for belt in BELTS:
+        label = f"sürüm 8; kutup yerine {belt} derece"
+        found.append(answers(label, instead_of_the_cap(rows, passes, belt), config))
     measured = pd.DataFrame(found).assign(world="measured", seed=0)
     measured.to_csv(out, index=False)
     print("Keşif; iki yönde 60-105, 105-150, 150-195, 195-240 ve 240-270 dakika sonrası, %")
@@ -194,21 +202,18 @@ def in_worlds(
     count: int,
 ) -> None:
     only = list(catalog["disturbance_utc"].loc[design["info_storm_row"].astype(int).unique()])
-    same = {}
-    for name in ("", *EDGES):
-        bands = middle_at(name) if name else DEFAULT_BANDS
-        with tempfile.TemporaryDirectory() as folder:
-            same[name] = SameStorms(paths, config, Path(folder), bands=bands, every=3, only=only)
+    with tempfile.TemporaryDirectory() as folder:
+        same = SameStorms(paths, config, Path(folder), every=3, only=only)
     felt, unsure = kor_dunyalar.what_the_ground_felt(paths, config)
     tables = [measured]
     for seed in range(FIRST_SEED, FIRST_SEED + count):
         for world in WORLDS:
             truth = replace(kor_dunyalar.WORLDS[world], seed=seed, driver_error_sd=unsure)
-            means = {name: s.pass_means(s.density(truth, felt)) for name, s in same.items()}
-            passes = {k: s.passes.assign(target_mean=means[k]) for k, s in same.items()}
-            rows: Ways = same[""].designs(means[""])
-            cut = {name: blocks_of(rows, passes[name]) for name in EDGES}
-            old = looking_back(rows, blocks_of(rows, passes[""]), DEPTHS["sürüm 7"])
+            means = same.pass_means(same.density(truth, felt))
+            passes = same.passes.assign(target_mean=means)
+            rows: Ways = same.designs(means)
+            cut = {name: blocks_of(rows, with_belt_as_middle(passes, name)) for name in BELTS}
+            old = looking_back(rows, blocks_of(rows, passes), DEPTHS["sürüm 7"])
             found = [answers("sürüm 7", old, config), answers(ADOPTED, rows, config)]
             found += [answers(k, looking_nearer(rows, b, cut), config) for k, b in NEARER.items()]
             tables.append(pd.DataFrame(found).assign(world=world, seed=seed))

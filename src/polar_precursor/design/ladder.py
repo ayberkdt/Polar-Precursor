@@ -169,9 +169,10 @@ def _belongs(column: str, family: Family) -> bool:
     return any(column.startswith(prefix) for prefix in _PREFIX[family])
 
 
-#: Everything the satellite measured outside the polar caps in the hours that the polar block
-#: spans, and drivers that may bend. Until design version 7 the control knew half of the middle
-#: latitudes and three of the six hours of low latitudes: polar passes then also won by being old.
+#: Every pass of the low (< 30) and middle (40-55 degrees) latitudes in the hours that the polar
+#: block spans, and drivers that may bend. Until design version 7 the control knew half of the
+#: middle latitudes and three of the six hours of low latitudes: polar passes then also won by
+#: being old. The belts between the bands stay out; ``experiment/latitudes.py`` says what they hold.
 _CONTROL = (
     Family.LOW,
     Family.OLDER,
@@ -226,7 +227,7 @@ LADDER: dict[str, ModelSpec] = {
     "B3c": ModelSpec(
         "B3c",
         _CONTROL,
-        question="full control: all the satellite saw outside the caps and drivers that may bend",
+        question="full control: six hours of low and middle latitudes, and drivers that may bend",
     ),
     "Mc": ModelSpec(
         "Mc",

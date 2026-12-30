@@ -7,8 +7,8 @@ yazıldı. Okuma cdflib, manyetik enlem apexpy, sakin referans pymsis (NRLMSIS 2
 doğrudan), modeller scikit-learn. Keşif klasöründen yalnız pilotun gördüğü fırtınaların zamanları
 alınır; gerisi en sonda, karşılaştırmak için okunur.
 
-Tanımlar: fırtınalar plan 05 ve 17, kuşaklar ve örnekler plan 04, sürücüler plan 06, modeller ve
-katlar plan 13 ve 18, sorular plan 19.
+Tanımlar: fırtınalar plan 05 ve 17, kuşaklar ve örnekler plan 04, tam kontrol plan 17, sürücüler
+plan 06, modeller ve katlar plan 13 ve 18, sorular plan 19.
 """
 
 from __future__ import annotations
@@ -222,23 +222,29 @@ def passes(t: pd.DataFrame) -> pd.DataFrame:
 
 
 def exchanged(p: pd.DataFrame) -> pd.DataFrame:
-    """Ters deney: kutup ile alçak enlem yer değiştirir; birinin yönü ötekinin yanı olur."""
-    polar = p.band == "polar"
+    """Ters deney: kutup ile alçak enlem yer değiştirir; birinin yönü ötekinin yanı olur.
+
+    Orta enlemde `up`, parçanın yeni "kutup"a girdiğini mi ondan çıktığını mı söyler: yükselen
+    uydu alçak enleme güneyden girer, kuzeyden çıkar."""
+    polar, mid = p.band == "polar", p.band == "mid"
     return p.assign(
         band=p.band.map({"low": "polar", "polar": "low", "mid": "mid"}),
         side=np.where(polar, "", np.where(p.up, "N", "S")),
-        up=np.where(polar, p.side == "N", p.up),
+        up=np.select([polar, mid], [p.side == "N", p.side == "S"], p.up).astype(bool),
     )
 
 
 def samples(p: pd.DataFrame, begin: pd.Timestamp, stop: pd.Timestamp) -> pd.DataFrame:
     """t0: tam bir kutup geçişinin sonu. Hedef: ortası t0 + 60-270 dakikadaki alçak geçişler.
-    Girdi: son dört alçak, her yarımküreden son dört kutup, onlardan önceki orta enlem parçaları."""
+    Girdi: son dört alçak, her yarımküreden son dört kutup, onlardan önceki orta enlem parçaları.
+    Tam kontrole ayrıca: bir önceki dört alçak geçiş (`older`) ve her yarımkürede kutuptan
+    uzaklaşırken geçilen son dört orta enlem parçası (`out`)."""
     p = p[(p.full >= 0.7) & p.y.notna()]
     low, polar, mid = (p[p.band == band] for band in ("low", "polar", "mid"))
     rows = []
     for t0 in polar.end[polar.end.between(begin, stop)]:
-        past = low[low.end <= t0].tail(4)[::-1]
+        ended = low[low.end <= t0].tail(8)
+        past, older = ended.tail(4)[::-1], ended.iloc[:-4][::-1]
         known = {f"low{k}": y for k, y in enumerate(past.y, 1)}
         for side in "NS":
             crossed = polar[(polar.side == side) & (polar.end <= t0)].tail(4)[::-1]
@@ -247,11 +253,16 @@ def samples(p: pd.DataFrame, begin: pd.Timestamp, stop: pd.Timestamp) -> pd.Data
                 way_in = mid[(mid.side == side) & (mid.end <= one.start)].tail(1)
                 if len(way_in) and one.start - way_in.end.iloc[0] < 15 * MIN:
                     known[f"mid{side}{k}"] = way_in.y.iloc[0]
+            left = mid[(mid.side == side) & (mid.up == (side == "S")) & (mid.end <= t0)]
+            known |= {f"out{side}{k}": y for k, y in enumerate(left.y.tail(4)[::-1], 1)}
         season = 2 * np.pi * (t0.dayofyear - 1 + t0.hour / 24) / 365.25
         for goal in low[low.mid.between(t0 + 60 * MIN, t0 + 270 * MIN)].itertuples():
             same, other = past.y[past.up == goal.up], past.y[past.up != goal.up]
             row = {f"same{k}": y for k, y in enumerate(same.head(2), 1)}
             row |= {f"other{k}": y for k, y in enumerate(other.head(2), 1)}
+            for name, members in (("same", older.up == goal.up), ("other", older.up != goal.up)):
+                values = older.y[members].head(2)
+                row |= {f"older_{name}{k}": y for k, y in enumerate(values, 3)}
             row |= {"lead": (goal.mid - t0) / H, "alt": goal.alt}
             row |= {
                 "hour_s": np.sin(goal.lst * np.pi / 12),
@@ -307,7 +318,7 @@ def columns_of(d: pd.DataFrame) -> dict[str, list[str]]:
         return [c for c in d.columns if c.startswith(heads)]
 
     base = some("low", "same", "other", "d_", "hour_", "season_") + ["lead", "alt"]
-    full = base + some("midN", "midS", "n_")
+    full = base + some("midN", "midS", "outN", "outS", "older_", "n_")
     sets = {"B3": base, "B3c": full, "B3g": full + some("g_")}
     return sets | {
         m: sets[b] + some("polar") for b, m in (("B3", "M"), ("B3c", "Mc"), ("B3g", "Mg"))
@@ -346,14 +357,17 @@ def gain(t: pd.DataFrame, a: str, b: str, rows: np.ndarray) -> np.ndarray:
 
 # ------------------------------------------------------------------------------ karşılaştırma
 
+SIDES = (("N", "north"), ("S", "south"))
 SAME = {"y": "target_value", "lead": "geo_lead_time_h", "alt": "geo_altitude_km"}
 SAME |= {f"low{k}": f"low_lag{k}" for k in range(1, 5)}
 SAME |= {
     f"{band}{s}{k}": f"{band}_{side}_lag{k}"
     for band in ("polar", "mid")
-    for s, side in (("N", "north"), ("S", "south"))
+    for s, side in SIDES
     for k in range(1, 5)
 }
+SAME |= {f"older_{way}{k}": f"older_{way}_lag{k}" for way in ("same", "other") for k in (3, 4)}
+SAME |= {f"out{s}{k}": f"mid_out_{side}_lag{k}" for s, side in SIDES for k in (1, 4)}
 SAME |= {"d_bz": "drv_bz_gsm_nt", "d_v": "drv_flow_speed_km_s", "d_em": "drv_em_mv_m"}
 SAME |= {f"d_em_{h}h": f"drv_em_mem_{h}h" for h in (1, 3, 6, 10, 17)}
 SAME |= {"d_em_0_60": "drv_em_lag_0_1h", "d_bz_120_180": "drv_bz_lag_2_3h"}

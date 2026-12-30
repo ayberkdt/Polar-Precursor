@@ -48,7 +48,7 @@ class Choice:
 
     name: str
     rows: Callable[[pd.DataFrame], np.ndarray] | None = None
-    drop: Callable[[pd.DataFrame], list[str]] | None = None
+    blank: Callable[[pd.DataFrame], list[str]] | None = None
     config: Callable[[ExperimentConfig], ExperimentConfig] | None = None
     metric: str = "log"
 
@@ -116,8 +116,8 @@ CHOICES: dict[str, tuple[Choice, ...]] = {
     ),
     "passes per hemisphere": (
         REGISTERED,
-        Choice("two", drop=_deeper_than(2)),
-        Choice("one", drop=_deeper_than(1)),
+        Choice("two", blank=_deeper_than(2)),
+        Choice("one", blank=_deeper_than(1)),
     ),
     "satellites in the model": (
         REGISTERED,
@@ -200,19 +200,21 @@ def _evaluate(
     n_resamples: int,
 ) -> list[dict[str, object]]:
     rows = np.ones(len(design), dtype=bool)
-    drop: list[str] = []
+    blank: list[str] = []
     changed = config
     metric = "log"
     for option in chosen.values():
         if option.rows is not None:
             rows &= option.rows(design)
-        if option.drop is not None:
-            drop += option.drop(design)
+        if option.blank is not None:
+            blank += option.blank(design)
         if option.config is not None:
             changed = option.config(changed)
         if option.metric != "log":
             metric = option.metric
-    table = design[rows].drop(columns=drop).reset_index(drop=True)
+    # A constant column adds nothing to a standardised fit. Dropping it could empty a whole family,
+    # and a step without one of its families refuses to run.
+    table = design[rows].assign(**dict.fromkeys(blank, 0.0)).reset_index(drop=True)
     n_storms = table[GROUP].nunique()
     if chosen.get("folds", REGISTERED).name == "one storm out":
         changed = _cv(outer_folds=n_storms)(changed)
@@ -252,14 +254,14 @@ def _evaluate(
 
 def _is_empty(option: Choice, design: pd.DataFrame, config: ExperimentConfig) -> bool:
     """Whether the option leaves no row, or rows, columns and settings all as registered."""
-    if option.rows is None and option.drop is None and option.config is None:
+    if option.rows is None and option.blank is None and option.config is None:
         return False  # the registered one, another metric, or one storm out
     kept = np.ones(1, dtype=bool) if option.rows is None else option.rows(design)
     if not np.any(kept):
         return True
     return (
         bool(np.all(kept))
-        and (option.drop is None or not option.drop(design))
+        and (option.blank is None or not option.blank(design))
         and (option.config is None or option.config(config) == config)
     )
 

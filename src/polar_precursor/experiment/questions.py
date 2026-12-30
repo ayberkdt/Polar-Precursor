@@ -12,9 +12,9 @@ written down before the confirmatory run.
 3. *Lead.* Does the polar cap run ahead of the low latitudes, or do all latitudes share a state?
 4. *Instrument.* Does the gain survive when another satellite measures the polar cap?
 5. *Missed energy.* How much of it is left when the baseline also has what magnetometers on the
-   ground (AE, AL, PC) and a heating model say about the energy input? If most of it is left, they
-   cannot replace a polar pass. Energy that no monitor sees is not ruled out: L1, PC and AE together
-   leave the field uncertain by a fifth (``plans/19``).
+   ground (AE, AL, PC) and a heating model say about the energy input? If nearly all of it is left,
+   the energy that L1 missed was not what the polar pass told. Energy that no monitor sees is not
+   ruled out: L1, PC and AE together leave the field uncertain by a fifth (``plans/19``).
 """
 
 from __future__ import annotations
@@ -26,15 +26,25 @@ import numpy as np
 import pandas as pd
 
 from polar_precursor.config import ExperimentConfig
+from polar_precursor.design.ladder import step
+from polar_precursor.experiment.benchmark import what_remains
+from polar_precursor.experiment.conditions import cross_satellite
 from polar_precursor.experiment.decision import ALPHA
-from polar_precursor.experiment.mechanism import EARLY, LATE, span
+from polar_precursor.experiment.mechanism import EARLY, LATE, span, two_ways
+from polar_precursor.experiment.pipeline import with_needed_terms
+from polar_precursor.metrics.scores import per_storm_losses
+from polar_precursor.statistics.bootstrap import cluster_bootstrap
+from polar_precursor.validation.moments import fast_cross_validate
 
 #: Question 2, below the smallest effect that counts: from this lower bound on a small share is
 #: called specific to the polar cap. In worlds of the size of the main analysis in which nothing
 #: comes from the pole the interval ends at +0.7 percent.
 SMALL_SHARE = 0.01
-#: Question 5: more than half of the gain is left, so the ground measures do not replace the pass.
-SHARE_LEFT = 0.5
+#: Question 5: more than two thirds of the gain is left, so the energy that the monitor missed is
+#: not the reason for it. The ground measures know that energy only roughly: in the strongest world
+#: in which it is the whole reason they leave 0.6 of the gain. A limit of one half, the first
+#: choice, takes half of such worlds of the size of the main analysis for the opposite (plans/19).
+SHARE_LEFT = 2.0 / 3.0
 APART = "pole to equator minus equator to pole"
 
 
@@ -94,13 +104,70 @@ def _one(table: pd.DataFrame, value: str, p: str | None = None, **where: str) ->
 def answers(run_dir: Path, config: ExperimentConfig) -> pd.DataFrame:
     """One row per question, from the tables of a finished run and its secondary analyses."""
     decision = _table(run_dir / "decision.csv")
-    timing = _table(run_dir / "genis" / "timing.csv")
-    foreign = _table(run_dir / "genis" / "cross_satellite.csv")
-    remaining = _table(run_dir / "genis" / "remaining.csv")
     gain, p = "relative_rmse_reduction", "p_permutation"
-    effect = config.test.minimum_effect
-    value = _one(decision, gain, p, hypothesis="H1")
-    specific = _one(decision, gain, p, hypothesis="H1b")
+    return _answered(
+        _one(decision, gain, p, hypothesis="H1"),
+        _one(decision, gain, p, hypothesis="H1b"),
+        _table(run_dir / "genis" / "timing.csv"),
+        _table(run_dir / "genis" / "cross_satellite.csv"),
+        _table(run_dir / "genis" / "remaining.csv"),
+        config,
+    )
+
+
+def quick_answers(
+    design: pd.DataFrame,
+    turned: pd.DataFrame,
+    config: ExperimentConfig,
+    *,
+    passes: pd.DataFrame | None = None,
+) -> tuple[pd.DataFrame, dict[str, pd.DataFrame]]:
+    """The same table straight from the two designs of ``same_storms``, and the parts of question 3.
+
+    Seconds instead of a whole run: nothing is written and nothing is permuted. The share of
+    resamples without a gain stands in for the permutation test, which never decided a world on
+    its own. Question 4 needs ``passes`` and two satellites.
+    """
+    models = ("B3", "M", "B3c", "Mc", "B3g", "Mg")
+    rows = with_needed_terms(design, models).reset_index(drop=True)
+    result = fast_cross_validate(rows, [step(name) for name in models], config)
+    by_satellite = config.cv.satellite_models == "separate"
+    losses = per_storm_losses(rows, result.predictions, by_satellite=by_satellite)
+
+    def size(reference: str, candidate: str) -> Found:
+        found = cluster_bootstrap(
+            losses,
+            reference=reference,
+            candidate=candidate,
+            n_resamples=config.test.bootstrap_resamples,
+            seed=config.test.bootstrap_seed,
+            weight=config.test.storm_weight,
+        )
+        value, low, high = found.relative_rmse_reduction, found.ci_low, found.ci_high
+        return Found(value, low, high, found.n_storms, found.p_one_sided)
+
+    parts = two_ways(rows, turned, config, pairs=(("B3c", "Mc"),))
+    foreign = pd.DataFrame() if passes is None else cross_satellite(design, passes, config)
+    table = _answered(
+        size("B3", "M"),
+        size("B3c", "Mc"),
+        parts.get("timing", pd.DataFrame()),
+        foreign,
+        what_remains(rows, result.predictions, config),
+        config,
+    )
+    return table, parts
+
+
+def _answered(
+    value: Found | None,
+    specific: Found | None,
+    timing: pd.DataFrame,
+    foreign: pd.DataFrame,
+    remaining: pd.DataFrame,
+    config: ExperimentConfig,
+) -> pd.DataFrame:
+    gain, effect = "relative_rmse_reduction", config.test.minimum_effect
     leads = _one(timing, "difference", baseline="B3c", with_polar="Mc", direction=APART)
     other = _one(foreign, gain, baseline="B3c", candidate="Mo", target_satellite="both")
     left = _one(remaining, "share_left")
@@ -138,8 +205,8 @@ def answers(run_dir: Path, config: ExperimentConfig) -> pd.DataFrame:
             "5 Missed energy: how much is left once ground measures of the energy are known?",
             "(Mg over B3g) as a share of (Mc over B3c)",
             left,
-            f"interval above {SHARE_LEFT:g}",
-            _sign(left, "most of it is left", "the energy explains most of it", SHARE_LEFT),
+            "interval above two thirds",
+            _sign(left, "most of it is left", "the energy explains a third or more", SHARE_LEFT),
         ),
     ]
     return pd.DataFrame(
@@ -159,4 +226,4 @@ def answers(run_dir: Path, config: ExperimentConfig) -> pd.DataFrame:
     )
 
 
-__all__ = ["APART", "SMALL_SHARE", "Found", "answers"]
+__all__ = ["APART", "SHARE_LEFT", "SMALL_SHARE", "Found", "answers", "quick_answers"]

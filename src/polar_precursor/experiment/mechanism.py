@@ -226,6 +226,19 @@ def mechanism(
     pairs: Sequence[tuple[str, str]] = PAIRS,
     n_resamples: int = 10_000,
 ) -> dict[str, pd.DataFrame]:
+    """``two_ways`` for a design and the table of passes behind it."""
+    turned = reversed_design(design, passes, storms, config)
+    return two_ways(design, turned, config, pairs=pairs, n_resamples=n_resamples)
+
+
+def two_ways(
+    design: pd.DataFrame,
+    turned: pd.DataFrame,
+    config: ExperimentConfig,
+    *,
+    pairs: Sequence[tuple[str, str]] = PAIRS,
+    n_resamples: int = 10_000,
+) -> dict[str, pd.DataFrame]:
     """Both predictions on the same storms; empty when the storms are too few to turn round.
 
     ``direction``       the gain each way and the difference, with the registered model.
@@ -234,7 +247,6 @@ def mechanism(
     ``direction_lead``  the gain each way per lead-time bin, one model per bin.
     ``direction_storms``  the per-storm losses behind ``timing``, to compute it again elsewhere.
     """
-    turned = reversed_design(design, passes, storms, config)
     if turned.empty or turned[GROUP].nunique() < config.cv.outer_folds:
         return {}
     models = tuple(dict.fromkeys(m for pair in pairs for m in pair))
@@ -243,10 +255,15 @@ def mechanism(
         for way, rows in (("pole to equator", design), ("equator to pole", turned))
     }
     whole = {way: side.losses() for way, side in ways.items()}
-    late = {way: side.losses(LATE) for way, side in ways.items()}
-    early = {way: side.losses(EARLY) for way, side in ways.items()}
     bins = sorted(design[LEAD_BIN].astype(str).unique(), key=lambda b: float(b.split("-")[0]))
     per_bin = {way: {name: side.losses([name]) for name in bins} for way, side in ways.items()}
+
+    def over(chosen: Sequence[str]) -> dict[str, pd.DataFrame]:
+        if len(chosen) == 1 and chosen[0] in bins:  # fitted already
+            return {way: tables[chosen[0]] for way, tables in per_bin.items()}
+        return {way: side.losses(chosen) for way, side in ways.items()}
+
+    late, early = over(LATE), over(EARLY)
     common = whole["pole to equator"].index
     for table in (*whole.values(), *late.values(), *early.values()):
         common = common.intersection(table.index)
@@ -356,4 +373,5 @@ __all__ = [
     "mechanism",
     "reversed_design",
     "span",
+    "two_ways",
 ]

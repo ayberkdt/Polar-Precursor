@@ -27,6 +27,7 @@ from polar_precursor.experiment.inputs import Paths, load_prepared, prepare
 from polar_precursor.experiment.mechanism import reversed_design
 from polar_precursor.experiment.pipeline import with_needed_terms
 from polar_precursor.experiment.pool import select_pool
+from polar_precursor.experiment.random_worlds import Lead, true_lead
 from polar_precursor.experiment.same_storms import SameStorms
 from polar_precursor.twin import TwinConfig, write_twin
 
@@ -114,14 +115,15 @@ def test_a_second_world_on_the_same_storms_is_the_one_the_chain_builds(paths, co
     )
     pool = select_pool(with_needed_terms(whole.design, config.ladder), whole.coverage, config)
     turned = reversed_design(pool.design, whole.passes, whole.storms, config)
-    for fast, slow in zip(same.world(truth), (pool.design, turned), strict=True):
+    means = same.pass_means(same.density(truth))
+    for fast, slow in zip(same.designs(means), (pool.design, turned), strict=True):
         assert len(fast) > 500 and set(slow.columns) - set(fast.columns) == {
             c for c in slow.columns if c.startswith(("base_", "info_target_density"))
         }
         pd.testing.assert_frame_equal(fast, slow[list(fast.columns)], rtol=1e-9)
     # fewer records per pass: nearly the same means, and no pass is lost
     thin = SameStorms(paths, config, tmp_path / "thin", magnetic="dipole", every=3)
-    means, fewer = same.pass_means(truth), thin.pass_means(truth)
+    fewer = thin.pass_means(thin.density(truth))
     assert (np.isfinite(means) == np.isfinite(fewer)).all()
     assert np.nanstd(means - fewer) < 0.1 * np.nanstd(means)
 
@@ -320,7 +322,7 @@ def test_many_worlds_share_the_drivers_and_nothing_else(config, paths, tmp_path)
     settings = {"magnetic": "dipole"}
     both = many.run_worlds(paths, config, tmp_path / "both", ["bos"], [3, 4], **settings)
     assert len(both) == 10 and not (tmp_path / "both/calisma").exists()
-    # the second world looked its drivers up; alone, without a world before it, it is the same
+    # a world is the same alone and after another one
     kinds = ["bos", "l1_olculen"]
     alone = many.run_worlds(paths, config, tmp_path / "alone", kinds, [4], **settings)
     same = both[both["seed"] == many.FIRST_SEED + 4].reset_index(drop=True)
@@ -340,6 +342,47 @@ def test_many_worlds_share_the_drivers_and_nothing_else(config, paths, tmp_path)
     assert empty["sayı"][:4].tolist() == [2] * 4 and empty["p"][:4].between(2 / 3, 1).all()
     assert empty["sayı"].iloc[4] <= 2  # a share only where there is a gain
     assert many.as_text(table).count("\n") == 1 + 2 * 5
+
+
+def test_the_true_lead_of_a_world_is_what_its_law_says(config, paths, tmp_path):
+    storms = SameStorms(paths, config, tmp_path / "storms", magnetic="dipole", every=3)
+    nothing = TwinConfig(seed=5, polar_gain=0.0, hidden_sd=0.0)
+
+    def lead(**law: float) -> Lead:
+        truth = replace(nothing, **law)
+        return true_lead(storms, truth, storms.density(truth).states)
+
+    # 120 min on the way, up to 40 more by hour of the day
+    sent = lead(hidden_sd=0.3, polar_gain=0.8, travel_min=120.0)
+    assert 120.0 <= sent.minutes <= 165.0 and sent.agreement > 0.8
+    # all latitudes at once
+    assert lead(shared_sd=0.2) == Lead(0.0, pytest.approx(1.0))
+    # each its own: nothing in common, whatever the shift
+    assert lead(hidden_sd=0.3, own_sd=0.2).agreement < 0.3
+    # nothing travels, but the pole answers the energy that nobody sees 90 minutes sooner
+    late = {"driver_error_sd": 0.5, "lag_min": (0.0, 30.0, 60.0), "memory_min": (240.0,) * 3}
+    assert 90.0 <= lead(**late).minutes <= 180.0
+
+
+def test_worlds_with_random_settings_are_judged_by_their_true_lead(
+    run_dir, config, paths, tmp_path
+):
+    many = importlib.import_module("kor_dunyalar")
+    settings = {"magnetic": "dipole", "unlike": 10.0}
+    table = many.run_random(paths, config, tmp_path, run_dir, range(3), **settings)
+    assert len(table) == 3 and table["lead_min"].notna().all() and (table["unlike"] > 0.0).all()
+    assert {"value_1", "answer_3", "low_5"} <= set(table.columns)
+    assert json.loads(table["world"][0])["seed"] != json.loads(table["world"][1])["seed"]
+    shares = many.by_lead(table)
+    assert shares["worlds"].sum() == 3 and list(shares.index) == list(many.LEAD_NAMES)
+    # what is done stays; a world unlike the measured passes is written down without answers
+    more = many.run_random(
+        paths, config, tmp_path, run_dir, range(5), magnetic="dipole", unlike=0.0
+    )
+    assert more["lead_min"].notna().tolist() == [True] * 3 + [False] * 2
+    picture = tmp_path / "leads.png"
+    kept = ["--rastgele", "--kosu", str(run_dir), "--ozet", str(tmp_path), "--sekil", str(picture)]
+    assert many.main(kept) == 0 and picture.stat().st_size > 5_000
 
 
 def test_the_checklist_is_green_only_when_nothing_is_missing(

@@ -3,6 +3,8 @@
     PYTHONPATH=src .venv/Scripts/python.exe scripts/kor_dunyalar.py [kaç dünya]
         [--dunya l1_olculen kutup_onde ...] [--ilk 0] [--klasor results/kor_dunyalar]
         [--kok KLASÖR] [--uydu CHAMP] [--son 2005] [--ozel ad:shared_sd=0.3,hidden_sd=0.1 ...]
+    PYTHONPATH=src .venv/Scripts/python.exe scripts/kor_dunyalar.py [kaç dünya] --rastgele
+        --kosu results/kesif_... [--sekil onculuk.png]
     PYTHONPATH=src .venv/Scripts/python.exe scripts/kor_dunyalar.py --ozet KLASÖR [KLASÖR ...]
         [--kosu results/kesif_...] [--sekil dunyalar.png]
 
@@ -35,6 +37,11 @@ dortte_bir    Kutup değişkenliğinin dörtte biri 130-170 dakika sonra alçak 
 5. soru yalnız `l1_olculen`, `l1_hizli` ve `kutup_onde` dünyalarında anlamlı: ötekilerde gerçek AE
 ve PC, uydurma yoğunluğun izlediği alandan habersiz.
 
+`--rastgele` hiçbir ayarı elle seçmez: 20 ayarın her biri geniş bir aralıktan çekilir, geçişleri
+`--kosu` klasöründeki gerçek geçişlere benzeyenler kalır (`experiment/random_worlds.py`). Yarısında
+kutuptan alçak enleme bir şey taşınır, yarısında taşınmaz. Her dünyanın doğrusu da yazılır: kutup,
+L1'in göstermediği bozulmayı alçak enlemden kaç dakika önce gösteriyor.
+
 `--ozet` her sorunun dağılımını yazar; `--kosu` verilirse gerçek sayıyı kaç dünyanın geçtiğini de.
 `--sekil` ilk üç soruda bütün dünyaları gerçek sayının yanına çizer.
 Kesilirse aynı komut kaldığı dünyadan sürer. Birkaç süreç yan yana koşabilir: ayrı --klasor, ayrı
@@ -44,11 +51,12 @@ Kesilirse aynı komut kaldığı dünyadan sürer. Birkaç süreç yan yana koş
 from __future__ import annotations
 
 import argparse
+import json
 import shutil
 import sys
 import time
 from collections.abc import Sequence
-from dataclasses import replace
+from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
 
@@ -59,9 +67,7 @@ from indirme import utf8_output
 
 from polar_precursor.config import ExperimentConfig, load_config
 from polar_precursor.design.matrix import INTENSITY_ORDER
-from polar_precursor.experiment.benchmark import energy_share
-from polar_precursor.experiment.blind import grid, invent, merging_field
-from polar_precursor.experiment.extended import load_material, run_extended
+from polar_precursor.experiment.blind import grid
 from polar_precursor.experiment.felt import collocate, felt_field, three_measures
 from polar_precursor.experiment.figures import BLUE, GREY, INK, WIDE, plotting
 from polar_precursor.experiment.inputs import (
@@ -69,16 +75,33 @@ from polar_precursor.experiment.inputs import (
     build_catalog,
     missing_inputs,
     omni_year,
-    prepare,
     years_of,
 )
-from polar_precursor.experiment.main_run import analyse, cluster_severity
-from polar_precursor.experiment.memory import DriverMemory
-from polar_precursor.experiment.questions import answers
+from polar_precursor.experiment.questions import SHARE_LEFT, quick_answers
+from polar_precursor.experiment.random_worlds import (
+    Describer,
+    distance,
+    random_world,
+    true_lead,
+)
+from polar_precursor.experiment.same_storms import SameStorms
 from polar_precursor.twin import MEASURED_LIKE, PILOT_LIKE, TwinConfig
 from space_environment.physics.space_weather import GfzIndexProvider
 
 FIRST_SEED = 1000
+#: Rastgele ayarlı bir dünyanın geçişleri gerçektekinden tipik olarak en çok bu kadar ayrılır (ln).
+UNLIKE = 0.2
+#: Hangi yanıt "evet" sayılır.
+YES = {
+    1: ("better",),
+    2: ("specific", "a small share is specific"),
+    3: ("the polar cap leads",),
+}
+QUESTIONS = (1, 2, 3, 5)  # 4. soru iki uydu ister
+#: Kutbun gerçek önceliği, dakika; bunun altındaki uyum ortak bir bozulma sayılmaz.
+TOGETHER = 0.25
+LEADS = (-np.inf, -1000.0, 30.0, 60.0, 90.0, 120.0, 150.0, 180.0, np.inf)
+LEAD_NAMES = ("none", "< 30", "30-60", "60-90", "90-120", "120-150", "150-180", "> 180")
 WORLDS: dict[str, TwinConfig] = {
     "bos": replace(PILOT_LIKE, polar_gain=0.0),
     "dortte_bir": replace(PILOT_LIKE, polar_gain=0.25),
@@ -167,63 +190,137 @@ def run_worlds(
     folder.mkdir(parents=True, exist_ok=True)
     out = folder / "dunyalar.csv"
     done = pd.read_csv(out) if out.exists() else pd.DataFrame(columns=["world", "seed"])
-    memory, merging = DriverMemory(), merging_field(paths, config, grid(config))
-    felt, unsure = what_the_ground_felt(paths, config) if FELT & set(kinds) else (merging, 0.0)
-    tables, run = paths.with_tables_in(folder / "calisma/ana"), folder / "calisma/kosu"
-    for number in numbers:
-        for kind in kinds:
-            seed = FIRST_SEED + number
-            if ((done["world"] == kind) & (done["seed"] == seed)).any():
-                continue
-            begin = time.monotonic()
-            truth, field = replace(WORLDS[kind], seed=seed), merging
-            if kind in FELT:
-                truth, field = replace(truth, driver_error_sd=unsure), felt
-            data = prepare(
-                tables,
-                config,
-                magnetic=magnetic,
-                with_models=False,
-                suffix="_kor",
-                stand_in=invent(paths, config, truth, merging=field),
-                memory=memory,
-                log=lambda text: None,
-            )
-            result = analyse(
-                data.design, data.coverage, config, severity=cluster_severity(data.storms)
-            )
-            shutil.rmtree(run, ignore_errors=True)
-            title = "BLIND, INVENTED density: no findings"
-            ana_analiz.write_result(
-                run, result, config, title=title, extra={"extra": {"synthetic": True}}, data=data
-            )
-            material = load_material(
-                run,
-                data.passes,
-                data.storms,
-                config,
-                trees=False,
-                null_resamples=99,
-                log=lambda text: None,
-            )
-            run_extended(run, material, parts=["satellites", "mechanism"], title=title)
-            energy_share(material.design, config).to_csv(run / "genis/remaining.csv", index=False)
-            found = answers(run, config)
-            for name in PARTS:
-                if (run / f"genis/{name}.csv").exists():
-                    part = pd.read_csv(run / f"genis/{name}.csv").assign(world=kind, seed=seed)
-                    part.to_csv(
-                        folder / f"{name}.csv",
-                        mode="a",
-                        header=not (folder / f"{name}.csv").exists(),
-                        index=False,
-                    )
-            rows = found.assign(world=kind, seed=seed, number=range(1, len(found) + 1))
-            done = pd.concat([done, rows], ignore_index=True) if len(done) else rows
-            done.to_csv(out, index=False)
-            print(f"{kind} {number}: {_line(found)} ({time.monotonic() - begin:.0f} s)", flush=True)
+    ran = set(zip(done["world"], done["seed"], strict=True))
+    asked = [(n, k) for n in numbers for k in kinds if (k, FIRST_SEED + n) not in ran]
+    if not asked:
+        return done
+    begin = time.monotonic()
+    storms = SameStorms(paths, config, folder / "calisma", magnetic=magnetic)
+    felt, unsure = what_the_ground_felt(paths, config) if FELT & set(kinds) else (None, 0.0)
+    print(f"fırtınalar hazır ({time.monotonic() - begin:.0f} s)", flush=True)
+    for number, kind in asked:
+        begin = time.monotonic()
+        truth, field = replace(WORLDS[kind], seed=FIRST_SEED + number), None
+        if kind in FELT:
+            truth, field = replace(truth, driver_error_sd=unsure), felt
+        means = storms.pass_means(storms.density(truth, field))
+        passes = storms.passes.assign(target_mean=means)
+        found, parts = quick_answers(*storms.designs(means), config, passes=passes)
+        for name in PARTS:
+            if name in parts:
+                part = parts[name].assign(world=kind, seed=truth.seed)
+                file = folder / f"{name}.csv"
+                part.to_csv(file, mode="a", header=not file.exists(), index=False)
+        rows = found.assign(world=kind, seed=truth.seed, number=range(1, len(found) + 1))
+        done = pd.concat([done, rows], ignore_index=True) if len(done) else rows
+        done.to_csv(out, index=False)
+        print(f"{kind} {number}: {_line(found)} ({time.monotonic() - begin:.0f} s)", flush=True)
     shutil.rmtree(folder / "calisma", ignore_errors=True)
     return done
+
+
+def run_random(
+    paths: Paths,
+    config: ExperimentConfig,
+    folder: Path,
+    run: Path,
+    numbers: Sequence[int],
+    *,
+    magnetic: str = "quasi-dipole",
+    unlike: float = UNLIKE,
+) -> pd.DataFrame:
+    """Rastgele ayarlı dünyalar; geçişleri gerçektekine benzeyenlerin yanıtları ve doğrusu.
+
+    ``numbers``: denenecek ayarların numaraları. Sonuç ``folder/rastgele.csv``ye eklenir; benzemeyen
+    dünya yalnız uzaklığıyla yazılır.
+    """
+    folder.mkdir(parents=True, exist_ok=True)
+    out = folder / "rastgele.csv"
+    done = pd.read_csv(out) if out.exists() else pd.DataFrame(columns=["number"])
+    asked = [number for number in numbers if number not in set(done["number"])]
+    if not asked:
+        return done
+    catalog = pd.read_csv(run / "storms.csv", index_col=0)
+    used = pd.read_parquet(run / "design.parquet", columns=["info_storm_row"])["info_storm_row"]
+    only = pd.to_datetime(catalog["disturbance_utc"], utc=True).loc[used.astype(int).unique()]
+    begin = time.monotonic()
+    storms = SameStorms(
+        paths, config, folder / "calisma", magnetic=magnetic, every=3, only=list(only)
+    )
+    felt, _ = what_the_ground_felt(paths, config)
+    look = Describer(storms, felt)
+    real = look(storms.means_of(pd.read_parquet(run / "passes.parquet")))
+    print(f"fırtınalar hazır ({time.monotonic() - begin:.0f} s)", flush=True)
+    rows = done.to_dict("records")
+    for count, number in enumerate(asked, start=1):
+        truth, answers_felt = random_world(np.random.default_rng([FIRST_SEED, number]))
+        density = storms.density(truth, felt if answers_felt else None)
+        means = storms.pass_means(density)
+        row = {"number": number, "unlike": distance(look(means), real)}
+        if row["unlike"] <= unlike:
+            found, _ = quick_answers(*storms.designs(means), config)
+            lead = true_lead(storms, truth, density.states)
+            row |= {"lead_min": lead.minutes, "agreement": lead.agreement, "felt": answers_felt}
+            for question, one in enumerate(found.itertuples(), start=1):
+                if one.answer != "not run":
+                    row |= {f"value_{question}": one.value, f"low_{question}": one.ci_low}
+                    row |= {f"answer_{question}": one.answer}
+            row |= {"travels": truth.polar_gain, "world": json.dumps(asdict(truth))}
+        rows.append(row)
+        if count % 25 == 0 or count == len(asked):
+            pd.DataFrame(rows).to_csv(out, index=False)
+            alike = sum("lead_min" in r and r["lead_min"] == r["lead_min"] for r in rows)
+            spent = time.monotonic() - begin
+            print(f"{count}/{len(asked)} ayar, {alike} benzer dünya ({spent:.0f} s)", flush=True)
+    shutil.rmtree(folder / "calisma", ignore_errors=True)
+    return pd.DataFrame(rows)
+
+
+def judged(table: pd.DataFrame) -> pd.DataFrame:
+    """Benzeyen dünyalar; her soruya "evet" mi, okuma kuralı "evet" mi, kutup kaç dakika önde.
+
+    2. soruda "küçük bir pay" da evettir. ``agreement`` düşükse kutup ile alçak enlemin paylaştığı
+    gizli bir bozulma yok demektir; öyle dünyada öncelikten söz edilemez.
+    """
+    table = table[table["lead_min"].notna()].copy()
+    for question, words in YES.items():
+        table[f"yes_{question}"] = table[f"answer_{question}"].isin(words)
+    table["yes_5"] = table["low_5"] > SHARE_LEFT  # the number, whatever limit wrote the answer
+    table["rule"] = table[["yes_2", "yes_3", "yes_5"]].all(axis=1)
+    lead = table["lead_min"].where(table["agreement"] >= TOGETHER, -np.inf)
+    table["group"] = pd.cut(lead, LEADS, right=False, labels=list(LEAD_NAMES))
+    return table
+
+
+def by_lead(table: pd.DataFrame) -> pd.DataFrame:
+    """Kutbun gerçek önceliğine göre "evet" diyen dünyaların payı."""
+    worlds = judged(table)
+    columns = [f"yes_{question}" for question in QUESTIONS] + ["rule"]
+    out = worlds.groupby("group", observed=False)[columns].mean()
+    out.insert(0, "worlds", worlds.groupby("group", observed=False).size())
+    return out
+
+
+def draw_leads(table: pd.DataFrame, file: Path) -> None:
+    """ "Evet" diyen dünyaların payı, kutbun gerçek önceliğine göre: üç soru ve kural."""
+    shares = by_lead(table)
+    plt = plotting()
+    figure, ax = plt.subplots(figsize=(0.72 * WIDE, 2.7), layout="constrained")
+    x = np.arange(len(shares))
+    ax.bar(x, 100 * shares["rule"], width=0.62, color=BLUE, zorder=2)
+    marks = {2: "o", 3: "s", 5: "^"}
+    for question, name in ((2, "2 Specificity"), (3, "3 Lead"), (5, "5 Missed energy")):
+        look = {"color": INK, "s": 16, "facecolor": "white", "linewidth": 0.9, "zorder": 3}
+        ax.scatter(x, 100 * shares[f"yes_{question}"], marker=marks[question], label=name, **look)
+    names = [f"{name}\n({n})" for name, n in zip(LEAD_NAMES, shares["worlds"], strict=True)]
+    ax.set_xticks(x, names)
+    ax.set(ylim=(0, 100), ylabel="worlds that say yes, %")
+    ax.set_xlabel("minutes by which the pole truly runs ahead (number of worlds)")
+    ax.bar_label(ax.containers[0], fmt="%.0f", padding=2, fontsize=7, color=INK)
+    ax.legend(loc="upper left", title="bars: 2, 3 and 5 together", title_fontsize=7)
+    ax.grid(axis="x", visible=False)
+    figure.savefig(file)
+    plt.close(figure)
 
 
 def _line(found: pd.DataFrame) -> str:
@@ -315,6 +412,19 @@ def as_text(table: pd.DataFrame) -> str:
     return "\n".join(lines)
 
 
+def say_random(table: pd.DataFrame, picture: Path | None) -> int:
+    shares = by_lead(table)
+    print(
+        "\nKutup gerçekte kaç dakika önde | dünya | evet, %: 1. 2. 3. 5. soru | 2, 3 ve 5 birlikte"
+    )
+    for name, row in shares.iterrows():
+        cells = [f"{100 * row[column]:.0f}" for column in shares.columns[1:]]
+        print(f"| {name} | {row['worlds']:.0f} | " + " | ".join(cells) + " |")
+    if picture:
+        draw_leads(table, picture)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     utf8_output()
     parser = argparse.ArgumentParser(
@@ -330,9 +440,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--uydu", nargs="+", help="yalnız bu uydular")
     parser.add_argument("--son", type=int, help="dönem bu yılın sonunda bitsin")
     parser.add_argument("--ozet", type=Path, nargs="+", help="koşma, bu klasörleri özetle")
-    parser.add_argument("--kosu", type=Path, help="--ozet ile: gerçek sayıların koşu klasörü")
-    parser.add_argument("--sekil", type=Path, help="--ozet ve --kosu ile: şeklin yazılacağı dosya")
+    parser.add_argument("--rastgele", action="store_true", help="elle seçilmemiş ayarlar")
+    parser.add_argument("--kosu", type=Path, help="gerçek sayıların ve geçişlerin koşu klasörü")
+    parser.add_argument("--sekil", type=Path, help="--kosu ile: şeklin yazılacağı dosya")
     args = parser.parse_args(argv)
+    if args.rastgele and not args.kosu:
+        parser.error("--rastgele, gerçek geçişler için --kosu ister")
+    if args.ozet and args.rastgele:
+        tables = [pd.read_csv(folder / "rastgele.csv") for folder in args.ozet]
+        return say_random(pd.concat(tables).drop_duplicates("number"), args.sekil)
     if args.ozet:
         if args.sekil and not args.kosu:
             parser.error("--sekil, gerçek sayılar için --kosu ister")
@@ -351,9 +467,12 @@ def main(argv: list[str] | None = None) -> int:
         print("eksik:\n  " + "\n  ".join(absent))
         return 1
     folder = args.klasor or paths.results / "kor_dunyalar"
+    numbers = range(args.ilk, args.ilk + args.sayi)
+    if args.rastgele:
+        return say_random(run_random(paths, config, folder, args.kosu, numbers), args.sekil)
     WORLDS.update(own := dict(own_world(text) for text in args.ozel))
     kinds = list(own) or args.dunya
-    run_worlds(paths, config, folder, kinds, range(args.ilk, args.ilk + args.sayi))
+    run_worlds(paths, config, folder, kinds, numbers)
     print("\n" + as_text(summary([folder])))
     return 0
 

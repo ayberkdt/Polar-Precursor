@@ -13,6 +13,7 @@ Which pass a cell holds is read off the first world, where all pass means are di
 
 from __future__ import annotations
 
+from collections.abc import Collection
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -95,7 +96,8 @@ class SameStorms:
     """The passes and design rows of the storms of ``config``, ready for any invented density.
 
     ``every`` thins the records inside a pass; the first one always stays. Pass means change by
-    less than the noise of the product.
+    less than the noise of the product. ``only`` keeps the rows of some storms, by the time of
+    their disturbance: those of a finished run, when its numbers are the ones to compare with.
     """
 
     def __init__(
@@ -106,9 +108,10 @@ class SameStorms:
         *,
         magnetic: str = "quasi-dipole",
         every: int = 1,
+        only: Collection[pd.Timestamp] | None = None,
     ) -> None:
-        self.paths, self.config = paths, config
-        self.measured = merging_field(paths, config, grid(config))
+        self.paths, self.config, self.times = paths, config, grid(config)
+        self.measured = merging_field(paths, config, self.times)
         first = _Watched(invent(paths, config, TwinConfig(seed=1), merging=self.measured))
         data = prepare(
             paths.with_tables_in(folder),
@@ -122,6 +125,9 @@ class SameStorms:
         )
         design = with_needed_terms(data.design, config.ladder)
         pool = select_pool(design, data.coverage, config).design
+        if only is not None:
+            begin = data.storms["disturbance_utc"].reindex(pool["info_storm_row"].astype(np.int64))
+            pool = pool[begin.isin(list(only)).to_numpy()].reset_index(drop=True)
         turned = reversed_design(pool, data.passes, data.storms, config)
         self.passes, self.storms = data.passes.reset_index(drop=True), data.storms
         self._forward = _Rows.read(pool, self.passes)
@@ -151,11 +157,32 @@ class SameStorms:
             for satellite, some in parts.items()
         }
 
-    def pass_means(self, truth: TwinConfig, merging: np.ndarray | None = None) -> np.ndarray:
-        """What the satellites would have measured, one mean per row of ``passes``. ``merging`` is
-        the field that the density answers, on ``blind.grid``; the measured one if left out."""
+    @property
+    def windows(self) -> list[tuple[pd.Timestamp, pd.Timestamp]]:
+        """Begin and end of the storms that the rows come from."""
+        used = sorted(self._forward.table["info_storm_row"].astype(np.int64).unique())
+        columns = ["disturbance_utc", "window_end_utc"]
+        return list(self.storms.loc[used, columns].itertuples(index=False, name=None))
+
+    def means_of(self, passes: pd.DataFrame) -> np.ndarray:
+        """The pass means of another table of the same passes, in the order of ``passes``."""
+        key = ["satellite", "storm_row", "segment_id"]
+        both = self.passes[[*key, "start_utc"]].merge(
+            passes[[*key, "start_utc", "target_mean"]], on=key, how="left", suffixes=("", "_there")
+        )
+        found = both["start_utc_there"].notna()
+        if not found.any() or (both["start_utc"] != both["start_utc_there"])[found].any():
+            raise ValueError("these are the passes of other storms.")
+        return both["target_mean"].to_numpy(dtype=np.float64)
+
+    def density(self, truth: TwinConfig, merging: np.ndarray | None = None) -> InventedDensity:
+        """The invented density of a world. ``merging`` is the field that it answers, on
+        ``blind.grid``; the measured one if left out."""
         field = self.measured if merging is None else merging
-        density = invent(self.paths, self.config, truth, merging=field)
+        return invent(self.paths, self.config, truth, merging=field)
+
+    def pass_means(self, density: InventedDensity) -> np.ndarray:
+        """What the satellites would have measured, one mean per row of ``passes``."""
         total, count = np.zeros(len(self.passes)), np.zeros(len(self.passes))
         for satellite, (track, owner) in self._tracks.items():
             y = density.log_ratio(track, satellite)
@@ -167,11 +194,6 @@ class SameStorms:
     def designs(self, means: np.ndarray) -> tuple[pd.DataFrame, pd.DataFrame]:
         """The rows of the pool with these pass means, and the rows with the roles exchanged."""
         return self._forward.with_means(means), self._reversed.with_means(means)
-
-    def world(
-        self, truth: TwinConfig, merging: np.ndarray | None = None
-    ) -> tuple[pd.DataFrame, pd.DataFrame]:
-        return self.designs(self.pass_means(truth, merging))
 
 
 __all__ = ["SameStorms"]

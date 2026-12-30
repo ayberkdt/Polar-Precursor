@@ -196,14 +196,14 @@ def test_the_questions_follow_their_rules(tmp_path, control, p, answer):
     )
     other, energy = (answers(tmp_path, CONFIG).iloc[k] for k in (3, 4))
     assert other["answer"] == "it survives" and other["value"] == 0.04
-    assert energy["answer"] == "the energy explains most of it" and energy["value"] == 0.2
+    assert energy["answer"] == "the energy explains a third or more" and energy["value"] == 0.2
 
 
 @pytest.mark.parametrize(
     ("over_control", "over_energy", "left", "answer"),
     [
         (0.10, 0.10, 1.0, "most of it is left"),
-        (0.10, 0.02, 0.2, "the energy explains most of it"),
+        (0.10, 0.02, 0.2, "the energy explains a third or more"),
         (0.00, 0.00, None, "not decided"),  # nothing there of which a share could be left
     ],
 )

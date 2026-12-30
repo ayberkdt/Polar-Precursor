@@ -1,0 +1,8 @@
+Yeni kontrolle (tasarım sürümü 8), on bir dünyadan ikisi:
+
+Yüzde ve yüzde puanı [%95 küme aralığı], ardından kuralın yanıtı
+
+| var olan neden | küme | 1 Değer | 2 Özgülük | 3 Öncülük | 4 Alet | 5 Kaçan |
+| --- | --- | --- | --- | --- | --- | --- |
+| kutup önde, hata düzeyi gerçek | 67 | +6.4 [+5.3, +7.4] better | +4.7 [+3.8, +5.6] specific | +3.2 [+2.4, +3.9] the polar cap leads | +2.6 [+1.6, +3.4] it survives | +99.8 [+94.1, +104.7] most of it is left |
+| sürücüler eksik ölçülüyor, hata düzeyi gerçek | 68 | +4.2 [+3.3, +5.1] better | +1.9 [+1.4, +2.4] a small share is specific | +0.8 [-0.2, +1.7] not decided | +0.9 [+0.4, +1.4] it survives | +27.7 [+16.1, +38.1] the energy explains a third or more |

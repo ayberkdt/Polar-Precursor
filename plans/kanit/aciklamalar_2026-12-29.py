@@ -1,4 +1,4 @@
-"""Hangi açıklama hangi soruya hangi yanıtı veriyor? (plans/19'daki tablonun sınaması)
+"""Hangi açıklama hangi soruya hangi yanıtı veriyor? (plans/21'deki tablonun sınaması)
 
     PYTHONPATH=src python plans/kanit/aciklamalar_2026-12-29.py <boş klasör> [işçi] [satırlar]
 

@@ -20,7 +20,7 @@ What is true in this world is known, and that is the point:
   hours; with ``driver_error_sd`` above zero the monitor at L1 misjudges the field that reaches
   the Earth, and every latitude answers the true one at its own pace, as do the indices that
   magnetometers on the ground measure. All three are other explanations of a gain from polar
-  passes (``plans/19``);
+  passes (``plans/21``);
 - each satellite has a slow calibration drift that all its latitudes share;
 - some storms have no L1 data in their main phase, some density records are flagged or missing.
 

@@ -53,7 +53,7 @@ ana koşuyla gelecek.
 
 ```
 00_ana_plan.md         Tez araştırma planı (kaynak belge)
-plans/                 00-19 numaralı tasarım, durum ve karar belgeleri
+plans/                 00-21 numaralı tasarım, durum ve karar belgeleri
 plans/kanit/           Ölçüm betikleri ve çıktıları; plandaki her sayının kaynağı
 configs/               Deney yapılandırmaları (pilot.toml, main.toml), veri kaydı, yayımlanmış skorlar
 paper/                 Makale iskeleti ve sunum planı; sayılar ve tablolar koşudan gelir

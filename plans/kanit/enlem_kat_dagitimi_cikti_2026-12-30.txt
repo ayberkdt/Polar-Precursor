@@ -1,3 +1,12 @@
+24 küme; her küme sırayla çıkınca, yön: pole to equator
+
+- 60-105 dk, en iyi enlem kaç kez: 40-55: 24
+- 105-150 dk, en iyi enlem kaç kez: 55-63: 20, > 63: 4
+- 150-195 dk, en iyi enlem kaç kez: > 63: 13, 55-63: 11
+- 195-240 dk, en iyi enlem kaç kez: > 63: 20, 55-63: 4
+- 240-270 dk, en iyi enlem kaç kez: > 63: 20, 55-63: 4
+- 150-195 eksi 60-105, puan: +2.6 ile +4.3 arasında
+
 24 küme, 100 rastgele dağıtım; yön: pole to equator
 
 | süre, dk | en iyi enlem, dağıtımların kaçında | kutup eksi 40-55: kayıtlı | ortalama |

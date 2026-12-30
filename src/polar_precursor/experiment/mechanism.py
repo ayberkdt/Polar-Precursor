@@ -21,7 +21,7 @@ degrees latitude are 180 to 300 minutes (Weimer et al. 2023).
 
 The late window is one bin and not two because the gain falls again beyond the delay. In synthetic
 years with 130 to 170 minutes built in, the wider window of 150-240 minutes misses the lead or
-nearly does; in years without a lead neither window finds one (``plans/19``).
+nearly does; in years without a lead neither window finds one (``plans/21``).
 
 The measure is one-sided evidence. Above zero, the pole leads by hours. At zero or below, it may
 still lead by less, or by signals that fade within an hour or two: the gain then falls with lead

@@ -25,7 +25,7 @@ CHAMP 2001-2005, pilotun kümelerinden orta ve üstü 24'ü, 17 081 örnek, 30 A
 
 - **Kazancın beşte dördünden çoğu kutba özgü değil.** Aynı altı saatin alçak ve orta enlemi tabana girince gidiyor. Kalanı 55°'nin kutup tarafına özgü; hangi enlemin ne kadar önceden haber verdiği `19`'da.
 - **%3 eşiği bu boyda bir pay için yüksek.** Gerçek pay %2 ise kural 103 kümede %14 olasılıkla "desteklendi" diyor, %3 ise %50, %5 ise %99 (`power.csv`). Ne yapılacağı `17`'de soruldu.
-- **Bir fırtına 1. sorunun üçte birini taşıyor.** Ekim 2003 (küme 45) çıkarılıp her şey baştan kurulunca H1 +7,2; H1b az değişiyor (+3,2). Öteki fırtınalar ve katların dağıtımı: `19`, "Sayılar ne kadar oynak".
+- **Bir fırtına 1. sorunun üçte birini taşıyor.** Ekim 2003 (küme 45) çıkarılıp her şey baştan kurulunca H1 +7,2; H1b değişmiyor (+2,0). Öteki fırtınalar ve katların dağıtımı: `21`, "Sayılar ne kadar oynak".
 
 ### 30 Aralık düzeltmesi
 
@@ -64,7 +64,7 @@ B3'e karşı %2 dolayında bir kazanç hiçbir şey söylemiyor; ana analiz boyu
 - Eğriliği elle eklemek yetmiyor (B3n), aynı geçişlerin orta enlemini eklemek yetiyor (B3m). İkisini birden taşıyan B3c en güvenlisi.
 - Gradient boosting kurtarmıyor: ağaçlar eğitim aralığının dışındaki fırtınada takılıyor ve kutup bloğuna daha da çok kazanç yazıyor (düz yanıtta +%8,9).
 - Fırtına sayısını artırmak sahte kazancı küçültmüyor, kesinleştiriyor (beş yıllık satırlar).
-- Permütasyon da kurtarmıyor: beş yıllık iki dünyada Mc / B3c'nin p'si 0,005, kazanç +%0,4 iken. Kutbun sürücülerle bağını koruyan koşullu permütasyon da aynısını veriyor (`19`).
+- Permütasyon da kurtarmıyor: beş yıllık iki dünyada Mc / B3c'nin p'si 0,005, kazanç +%0,4 iken. Kutbun sürücülerle bağını koruyan koşullu permütasyon da aynısını veriyor (`21`).
 - Eğrilik, doyma varsayımından gelmiyor: Liu ve ark. (2010) yoğunluğun kendisini birleşme alanıyla doğrusal buldu, doymasız (B yasası). Hedefimiz logaritma olduğu için yine eğri.
 
 Bu yüzden:

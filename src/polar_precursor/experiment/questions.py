@@ -16,7 +16,7 @@ written down before the confirmatory run.
 5. *Missed energy.* How much of it is left when the baseline also has what magnetometers on the
    ground (AE, AL, PC) and a heating model say about the energy input? If nearly all of it is left,
    the energy that L1 missed was not what the polar pass told. Energy that no monitor sees is not
-   ruled out: L1, PC and AE together leave the field uncertain by a fifth (``plans/19``).
+   ruled out: L1, PC and AE together leave the field uncertain by a fifth (``plans/21``).
 """
 
 from __future__ import annotations
@@ -47,7 +47,7 @@ SMALL_SHARE = 0.01
 #: not the reason for it. The ground measures know that energy only roughly: in the strongest world
 #: in which it is the whole reason they leave 0.55 of the gain. A limit of one half, the first
 #: choice, takes one in five of such worlds of the size of the main analysis for the opposite, this
-#: one none of 300 (plans/19).
+#: one none of 300 (plans/21).
 SHARE_LEFT = 2.0 / 3.0
 APART = "pole to equator minus equator to pole"
 

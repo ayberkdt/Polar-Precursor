@@ -1,12 +1,13 @@
-"""Enlem taraması, fırtınaların katlara dağıtılışına ne kadar bağlı?
+"""Enlem taraması, fırtınaların katlara dağıtılışına ve tek bir fırtınaya ne kadar bağlı?
 
     PYTHONPATH=src:scripts python plans/kanit/enlem_kat_dagitimi_2026-12-30.py \\
-        <results/kesif_…> [kaç]
+        <results/kesif_…> [kaç]          # kaç = 0: yalnız tek fırtına çıkarma
 
 `experiment/latitudes.py` hangi enlemden eklenen sekiz geçişin ne kadar önceden haber verdiğini
 ölçüyor; kümeler katlara zaman sırasıyla dağıtılmış. Burada aynı ölçü, aynı kümelerin rastgele
 dağıtımlarıyla (`kat_dagitimi_2026-12-30.py` gibi): her öngörü süresinde en iyi enlem hangisi, ve
-kutbun 40-55 dereceden fazlası süreyle ne kadar büyüyor. Betimleyici: hiçbir karara girmez.
+kutbun 40-55 dereceden fazlası süreyle ne kadar büyüyor. Sonra aynı iki soru, her küme sırayla
+çıkarılarak, kayıtlı dağıtımla. Betimleyici: hiçbir karara girmez.
 """
 
 from __future__ import annotations
@@ -77,12 +78,30 @@ def main(run: Path, count: int) -> None:
     picks = np.arange(len(sums[EARLY].clusters))
     alphas = np.array(config.ridge.alphas)
 
-    def losses(folds: tuple) -> Losses:
+    def losses(folds: tuple, of: np.ndarray = picks) -> Losses:
         return {
-            (span, name): DEALS.ORNEK.losses(*part.of(picks, name), *folds, alphas)
+            (span, name): DEALS.ORNEK.losses(*part.of(of, name), *folds, alphas)
             for span, part in sums.items()
             for name in part.columns
         }
+
+    def growth(one: Losses, storms: np.ndarray) -> np.ndarray:
+        return ahead(one, LATE, storms) - ahead(one, EARLY, storms)
+
+    def best(one: Losses, span: str, storms: np.ndarray) -> str:
+        return max(CANDIDATES[WAY], key=lambda name: float(gain(one, span, name, storms)))
+
+    fewer = np.arange(len(picks) - 1)
+    without = [losses(DEALS.dealt(fewer, None), np.delete(picks, k)) for k in picks]
+    grown = [float(growth(one, fewer)) for one in without]
+    print(f"{len(picks)} küme; her küme sırayla çıkınca, yön: {WAY}\n")
+    for span in sums:
+        counted = pd.Series([best(one, span, fewer) for one in without]).value_counts()
+        shares = ", ".join(f"{name}: {k}" for name, k in counted.items())
+        print(f"- {span} dk, en iyi enlem kaç kez: {shares}")
+    print(f"- {LATE} eksi {EARLY}, puan: {min(grown):+.1f} ile {max(grown):+.1f} arasında\n")
+    if not count:
+        return
 
     rng = np.random.default_rng(3)
     registered = losses(DEALS.dealt(picks, None))
@@ -100,15 +119,10 @@ def main(run: Path, count: int) -> None:
     )
     print("| --- | --- | --- | --- |")
     for span in sums:
-        best = pd.Series(
-            [max(CANDIDATES[WAY], key=lambda n: gain(one, span, n, picks)) for one in again]
-        )
-        shares = ", ".join(f"{name}: {k}" for name, k in best.value_counts().items())
+        counted = pd.Series([best(one, span, picks) for one in again]).value_counts()
+        shares = ", ".join(f"{name}: {k}" for name, k in counted.items())
         both = [cell(lambda o, s, b=span: ahead(o, b, s), one) for one in (registered, average)]
         print(f"| {span} | {shares} | " + " | ".join(both) + " |")
-
-    def growth(one: Losses, storms: np.ndarray) -> np.ndarray:
-        return ahead(one, LATE, storms) - ahead(one, EARLY, storms)
 
     every = np.array([growth(one, picks) for one in again])
     low, middle, high = np.quantile(every, [0.25, 0.5, 0.75])

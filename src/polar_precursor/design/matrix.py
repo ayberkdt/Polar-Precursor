@@ -23,8 +23,11 @@ DriverFunction = Callable[[pd.Timestamp], Mapping[str, float]]
 #: Bump when the columns or their meaning change; part of the dataset cache key.
 #: 2: sector-aware low lags; 3: mid_after (second B3t definition); 4: matched mid-latitude lags
 #: (``mid_north_lag*``, ``mid_south_lag*``) and the pre-storm level (``base_*``); 5: forecasts of
-#: published models (``emp_*``), further layers (``aur_*``, ``heat_*``) and facts (``info_*``).
-DESIGN_VERSION = 6
+#: published models (``emp_*``), further layers (``aur_*``, ``heat_*``) and facts (``info_*``);
+#: 6: a forecast time belongs to one storm of its cluster; 7: the latest drivers are half-hour
+#: means, a short hole no longer empties a memory, the shock clock stops at 48 h, and the table of
+#: passes holds the drivers known at the end of each low-latitude pass.
+DESIGN_VERSION = 7
 
 #: Storm classes from the weakest up (space_environment.physics.storm_intensity).
 INTENSITY_ORDER: tuple[str, ...] = ("weak", "moderate", "strong", "severe", "extreme")

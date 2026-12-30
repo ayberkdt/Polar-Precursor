@@ -77,6 +77,8 @@ class TwinConfig:
     lag_min: tuple[float, float, float] = (30.0, 60.0, 60.0)
     mid_share: float = 0.2
     hidden_sd: float = 0.16
+    hidden_memory_min: float = 330.0
+    travel_min: float = 130.0  # from the polar cap to low latitudes; up to 40 min more by hour
     own_sd: float = 0.0  # low and middle latitudes: variability that nothing else shows
     middle_own_sd: float | None = None  # middle latitudes, where they differ from the low ones
     #: polar, middle, low: what changes from one pass to the next and never travels
@@ -88,6 +90,7 @@ class TwinConfig:
     shared_memory_min: float = 330.0
     wobble_sd: float = 0.0  # one instrument at all latitudes: an error that changes within hours
     driver_error_sd: float = 0.0  # of ln(true / measured merging field), changing within hours
+    driver_error_memory_min: float = 180.0
     index_error_sd: float = 0.0  # of ln AE and ln PC around what the true field makes of them
     l1_gap_share: float = 0.15  # storms that lose the solar wind for 6 to 22 hours
     drift_sd: float = 0.08  # slow calibration drift of an instrument, common to all latitudes
@@ -135,10 +138,9 @@ def red_noise(rng: np.random.Generator, n: int, tau: float) -> np.ndarray:
 
 
 def _memory(x: np.ndarray, tau: float, lag: int = 0) -> np.ndarray:
-    """Causal exponential mean with memory ``tau`` steps, ``lag`` steps late."""
-    size = 2 * len(x)
-    kernel = np.exp(-np.arange(len(x)) / tau) * (1.0 - np.exp(-1.0 / tau))
-    out = np.fft.irfft(np.fft.rfft(x, size) * np.fft.rfft(kernel, size), size)[: len(x)]
+    """Causal exponential mean with memory ``tau`` steps, ``lag`` steps late; zero before."""
+    before = np.concatenate([[0.0], x])
+    out = pd.Series(before).ewm(alpha=1.0 - np.exp(-1.0 / tau), adjust=False).mean().to_numpy()[1:]
     return out if lag == 0 else np.concatenate([np.full(lag, out[0]), out[:-lag]])
 
 
@@ -166,7 +168,7 @@ def make_states(
     per_min = pd.Timedelta(1, unit="m") / (times[1] - times[0])  # steps in a minute
     tau = 330.0 * per_min
     activity = 0.35 + np.minimum(_memory(merging, 360.0 * per_min) / 3.0, 1.3)
-    hidden = config.hidden_sd * activity * red_noise(rng, n, tau)
+    hidden = config.hidden_sd * activity * red_noise(rng, n, config.hidden_memory_min * per_min)
     extra = np.random.default_rng([config.seed, 2])
     middle_sd = config.own_sd if config.middle_own_sd is None else config.middle_own_sd
     own = np.stack([red_noise(extra, n, tau) for _ in range(2)])
@@ -196,10 +198,10 @@ def make_states(
 
 
 def true_over_measured(config: TwinConfig, times: pd.DatetimeIndex) -> np.ndarray:
-    """What the monitor misses, as a factor of mean one that remembers three hours."""
+    """What the monitor misses, as a factor of mean one that remembers some hours."""
     if config.driver_error_sd <= 0.0:
         return np.ones(len(times))
-    memory = 180.0 * pd.Timedelta(1, unit="m") / (times[1] - times[0])
+    memory = config.driver_error_memory_min * pd.Timedelta(1, unit="m") / (times[1] - times[0])
     slip = red_noise(np.random.default_rng([config.seed, 8]), len(times), memory)
     return np.asarray(np.exp(config.driver_error_sd * slip - config.driver_error_sd**2 / 2.0))
 
@@ -516,7 +518,8 @@ def density_field(
     middle = middle + config.mid_share * at(states.hidden, 45.0) + at(states.own[1], 0.0)
     middle = middle + at(states.rough[1], 0.0)
     low = response(0.11 * scale[2] * at(forcing["low"], late[2] + 100.0 * slow))
-    low = low + share * at(states.hidden, 130.0 + 40.0 * slow) + at(states.own[0], 0.0)
+    travel = config.travel_min + 40.0 * slow
+    low = low + share * at(states.hidden, travel) + at(states.own[0], 0.0)
     low = low + at(states.rough[2], 0.0)
     hour = 2.0 * np.pi * (local - 15.0) / 24.0
     side = at(states.sides[0], 0.0) * np.cos(hour) + at(states.sides[1], 0.0) * np.sin(hour)

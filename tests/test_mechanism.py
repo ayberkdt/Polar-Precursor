@@ -12,6 +12,7 @@ from polar_precursor.config import ExperimentConfig
 from polar_precursor.design.ladder import GROUP, INTENSITY, TARGET
 from polar_precursor.design.matrix import build_design
 from polar_precursor.experiment.benchmark import what_remains
+from polar_precursor.experiment.dataset import known_at_low_ends
 from polar_precursor.experiment.mechanism import (
     EARLY,
     LATE,
@@ -45,15 +46,22 @@ def day() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
         },
         index=[3],
     )
+
+    def clock(t0: pd.Timestamp) -> dict[str, float]:
+        return {"hour": t0.hour + t0.minute / 60.0, "em_valid_6h": 1.0}
+
     design = build_design(
         build_samples(passes),
         passes,
         storms=storms,
         satellite="CHAMP",
         lead_bin_edges_min=CONFIG.samples.lead_bin_edges_min,
-        drivers=lambda t0: {"hour": t0.hour + t0.minute / 60.0, "em_valid_6h": 1.0},
+        drivers=clock,
     )
-    return design.assign(info_storm_row=3.0), passes.assign(satellite="CHAMP", storm_row=3), storms
+    window = storms.loc[3, ["disturbance_utc", "window_end_utc"]]
+    known = known_at_low_ends(passes, clock, *window)
+    passes = pd.concat([passes.assign(satellite="CHAMP", storm_row=3), known], axis=1)
+    return design.assign(info_storm_row=3.0), passes, storms
 
 
 def test_two_exchanges_give_the_roles_back(day):
@@ -83,9 +91,13 @@ def test_the_reversed_design_forecasts_the_polar_cap(day):
     # the matched control is the mid-latitude segment crossed on the way into that pass
     way_in = mid[mid["end_utc"] <= newest["start_utc"]].iloc[-1]
     assert row[f"mid_{side}_lag1"] == way_in["target_mean"]
-    # drivers of an earlier forecast time, never of a later one, and not older than a crossing
-    age = turned["t0_utc"].dt.hour + turned["t0_utc"].dt.minute / 60.0 - turned["drv_hour"]
-    assert (age > -1e-9).all() and age.median() < 0.5
+    # the drivers of its own forecast time, to the minute, and not of the polar pass before
+    minute = turned["t0_utc"].dt.hour + turned["t0_utc"].dt.minute / 60.0
+    np.testing.assert_allclose(turned["drv_hour"], minute)
+    with pytest.raises(ValueError, match="prepare the data again"):
+        reversed_design(
+            design, passes.drop(columns=["drv_hour", "drv_em_valid_6h"]), storms, CONFIG
+        )
 
 
 def test_a_contrast_is_the_difference_of_two_gains():

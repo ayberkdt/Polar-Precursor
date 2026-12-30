@@ -58,13 +58,17 @@ class InventedDensity:
         """Density in kg/m3 at ``positions``: a track with coordinates and reference density."""
         if "density_kg_m3" in positions.columns:
             raise ValueError("hand over the track without its measured density.")
+        reference = positions[REFERENCE_COLUMN].to_numpy(np.float64)
+        return np.asarray(reference * np.exp(self.log_ratio(positions, satellite)))
+
+    def log_ratio(self, positions: pd.DataFrame, satellite: str) -> np.ndarray:
+        """``ln(rho / rho_ref)`` at ``positions``, instrument errors included."""
         times = pd.DatetimeIndex(positions.index)
         since = np.asarray((times - self.states.times[0]) / pd.Timedelta(1, unit="D"))
         log_ratio = density_field(self.truth, self.states, positions)
         log_ratio += instrument_wobble(self.states, satellite, times)
         log_ratio += np.interp(since, np.arange(len(self.drift[satellite])), self.drift[satellite])
-        log_ratio += self._noise(since, satellite)
-        return np.asarray(positions[REFERENCE_COLUMN].to_numpy(np.float64) * np.exp(log_ratio))
+        return np.asarray(log_ratio + self._noise(since, satellite))
 
     def _noise(self, since: np.ndarray, satellite: str) -> np.ndarray:
         """A function of time alone: a day that two storms read is the same day in both."""

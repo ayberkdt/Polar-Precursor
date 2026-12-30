@@ -180,6 +180,21 @@ def reach_beyond(storm: pd.Series, storms: pd.DataFrame, lead_max_min: float) ->
     return pd.Timedelta(lead_max_min + 30.0 if len(later) else 0.0, unit="min")
 
 
+def known_at_low_ends(
+    segments: pd.DataFrame, drivers: DriverFunction, start: pd.Timestamp, end: pd.Timestamp
+) -> pd.DataFrame:
+    """``drv_*`` at the end of every complete low-latitude pass inside a storm window, else NaN.
+
+    The design holds the drivers at the ends of polar passes. The experiment with the roles
+    exchanged (``experiment.mechanism``) forecasts from the ends of low-latitude passes and has
+    to know what was known then, not one crossing earlier.
+    """
+    low = segments["complete"] & (segments["band"] == "low")
+    at = segments.loc[low & segments["end_utc"].between(start, end), "end_utc"]
+    rows = pd.DataFrame([drivers(when.floor("min")) for when in at], index=at.index)
+    return rows.add_prefix("drv_").reindex(segments.index)
+
+
 def storm_days(start: pd.Timestamp, end: pd.Timestamp) -> list[pd.Timestamp]:
     first = start.tz_convert("UTC").floor("D")
     last = end.tz_convert("UTC").floor("D")
@@ -474,6 +489,9 @@ def build_storm(
         counts = {"records": len(track), "valid": valid}
         return StormBuild(nothing, nothing, coverage(len(found), magnetic, cached=False, **counts))
     passes = segments.assign(satellite=satellite, storm_row=storm_row, group=group)
+    if drivers is not None:
+        known = known_at_low_ends(segments, drivers, storm["disturbance_utc"], end)
+        passes = pd.concat([passes, known], axis=1)
     for model in extra.models:
         passes[f"emp_{model.name}"] = pass_means(track, segments, segments, model)
     samples = build_samples(

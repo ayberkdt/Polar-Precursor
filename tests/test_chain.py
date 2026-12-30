@@ -21,8 +21,13 @@ import pandas as pd
 import pytest
 
 from polar_precursor.config import ExperimentConfig, load_config
+from polar_precursor.experiment.blind import invent
 from polar_precursor.experiment.extended import PARTS
-from polar_precursor.experiment.inputs import Paths, load_prepared
+from polar_precursor.experiment.inputs import Paths, load_prepared, prepare
+from polar_precursor.experiment.mechanism import reversed_design
+from polar_precursor.experiment.pipeline import with_needed_terms
+from polar_precursor.experiment.pool import select_pool
+from polar_precursor.experiment.same_storms import SameStorms
 from polar_precursor.twin import TwinConfig, write_twin
 
 for package in ("pymsis", "cdflib", "pyarrow", "openpyxl", "h5py", "matplotlib"):
@@ -93,6 +98,32 @@ def test_prepared_tables_hold_every_layer(paths, config, script):
     again = load_prepared(paths)
     pd.testing.assert_frame_equal(again.design, design)
     assert again.coverage["cached"].all()
+
+
+def test_a_second_world_on_the_same_storms_is_the_one_the_chain_builds(paths, config, tmp_path):
+    same = SameStorms(paths, config, tmp_path / "first", magnetic="dipole")
+    truth = TwinConfig(seed=11, polar_gain=0.5, own_sd=0.05, wobble_sd=0.03, shared_sd=0.05)
+    whole = prepare(
+        paths.with_tables_in(tmp_path / "second"),
+        config,
+        magnetic="dipole",
+        with_models=False,
+        suffix="_kor",
+        stand_in=invent(paths, config, truth),
+        log=lambda text: None,
+    )
+    pool = select_pool(with_needed_terms(whole.design, config.ladder), whole.coverage, config)
+    turned = reversed_design(pool.design, whole.passes, whole.storms, config)
+    for fast, slow in zip(same.world(truth), (pool.design, turned), strict=True):
+        assert len(fast) > 500 and set(slow.columns) - set(fast.columns) == {
+            c for c in slow.columns if c.startswith(("base_", "info_target_density"))
+        }
+        pd.testing.assert_frame_equal(fast, slow[list(fast.columns)], rtol=1e-9)
+    # fewer records per pass: nearly the same means, and no pass is lost
+    thin = SameStorms(paths, config, tmp_path / "thin", magnetic="dipole", every=3)
+    means, fewer = same.pass_means(truth), thin.pass_means(truth)
+    assert (np.isfinite(means) == np.isfinite(fewer)).all()
+    assert np.nanstd(means - fewer) < 0.1 * np.nanstd(means)
 
 
 def test_every_raw_file_passes_the_blind_look(script, paths, capsys):

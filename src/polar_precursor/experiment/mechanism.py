@@ -42,7 +42,7 @@ import pandas as pd
 
 from polar_precursor.config import ExperimentConfig
 from polar_precursor.design.ladder import GROUP, LEAD_BIN, step
-from polar_precursor.design.matrix import build_design
+from polar_precursor.design.matrix import DriverFunction, build_design
 from polar_precursor.experiment.pipeline import with_needed_terms
 from polar_precursor.metrics.scores import per_storm_losses
 from polar_precursor.validation.moments import fast_cross_validate
@@ -89,11 +89,15 @@ def reversed_design(
 ) -> pd.DataFrame:
     """Design rows that forecast the polar cap, for the storms and satellites of ``design``.
 
-    Forecasts are issued at the end of low-latitude passes. The drivers are those that the forward
-    design knew at the end of the polar pass before, at most one crossing (about 25 min) older;
-    baseline and candidate share that.
+    Forecasts are issued at the end of low-latitude passes, with the drivers known at that moment
+    (``dataset.known_at_low_ends`` puts them into the table of passes).
     """
-    known = [c for c in design.columns if c.startswith("drv_") and "oracle" not in c]
+    known = [c for c in passes.columns if c.startswith("drv_")]
+    if not known:
+        raise ValueError(
+            "the table of passes does not say what was known at the end of each low-latitude "
+            "pass; prepare the data again (ana_analiz.py hazirla)."
+        )
     swapped = exchanged_roles(passes)
     keys = ["satellite", "info_storm_row"]
     parts = []
@@ -117,7 +121,7 @@ def reversed_design(
             storms=storms.loc[[storm_row]],
             satellite=satellite,
             lead_bin_edges_min=config.samples.lead_bin_edges_min,
-            drivers=_latest(rows, known),
+            drivers=_known_then(segments, known),
             inputs_low=config.samples.inputs_low,
             inputs_polar=config.samples.inputs_polar,
         )
@@ -132,21 +136,19 @@ def reversed_design(
     return out
 
 
-class _latest:  # noqa: N801 - used as a function
-    """Driver features of the latest forecast time at or before a moment."""
+def _known_then(segments: pd.DataFrame, columns: Sequence[str]) -> DriverFunction:
+    """The drivers at the end of a pass, by the minute in which it ended."""
+    told = segments[segments[list(columns)].notna().any(axis=1)]
+    names = [c.removeprefix("drv_") for c in columns]
+    values = told[list(columns)].to_numpy(dtype=np.float64)
+    row_of = {when.floor("min"): k for k, when in enumerate(told["end_utc"])}
 
-    def __init__(self, rows: pd.DataFrame, columns: Sequence[str]) -> None:
-        once = rows.drop_duplicates("t0_utc")
-        self._times = pd.DatetimeIndex(once["t0_utc"])
-        self._values = once[list(columns)].to_numpy(dtype=np.float64)
-        self._names = [c.removeprefix("drv_") for c in columns]
+    def drivers(when: pd.Timestamp) -> Mapping[str, float]:
+        if when not in row_of:  # outside every storm window: ``build_design`` drops the row
+            return dict.fromkeys(names, float("nan"))
+        return dict(zip(names, values[row_of[when]].tolist(), strict=True))
 
-    def __call__(self, when: pd.Timestamp) -> Mapping[str, float]:
-        # ``build_design`` asks to the minute; a forecast time carries seconds.
-        at = int(self._times.searchsorted(when + pd.Timedelta(1, unit="min"), side="left")) - 1
-        if at < 0:
-            return dict.fromkeys(self._names, float("nan"))
-        return dict(zip(self._names, self._values[at].tolist(), strict=True))
+    return drivers
 
 
 # ------------------------------------------------------------- gains and their contrast

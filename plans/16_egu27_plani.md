@@ -19,7 +19,12 @@ EGU tam bildiri almıyor; **100-500 kelimelik özet** ve kabul edilirse sözlü,
 
 **Copernicus kesintisi.** Gönderim sistemini işleten Copernicus 24 Aralık'ta yetkisiz erişim saptadı ve sistemlerini kapattı; dönüş 30 Aralık'tan sonra kademeli olacak, 12 Ocak tarihinin değişip değişmeyeceği ayrıca duyurulacak (30 Aralık öğleden sonra hâlâ kapalıydı). Düzenli tarihte gönderemeyenler için ek bir acil gönderim dönemi açılacağı yazılı (`egu27.eu/authors/how-to-submit.html`); ne kadar süreceği belli değil. Girişler yeni parola ve iki adımlı doğrulamayla açılacak. Orada kullanılan parola başka yerde de geçiyorsa değiştirilmeli. Plan 12 Ocak değişmeyecek varsayımıyla yazıldı.
 
-**Oturum.** Kesin adaylar: ST3.1 (iyonosfer-termosfer açık oturumu), ST3.3 (alçak enlem günden güne değişkenlik ve öngörü), ST4.1 (uzay havası açık oturumu). Bir ST oturumunu daha Astrid Maute, Sean Bruinsma, Jack Wang ve Artem Smirnov yürütüyor; yürütücülerine bakılırsa konuya en yakını o, ama başlığı kesinti yüzünden okunamadı. 30 Aralık'tan sonra bakılıp seçilecek.
+**Oturum.** Konuya en yakın ikisi, sırayla:
+
+- **ST4.4**, *Nowcasting, forecasting, operational monitoring, and post-event analysis of space weather and space climate in the Sun-Earth system*. Soru bir öngörü sorusu olduğu için ilk aday.
+- **ST3.1**, iyonosfer ve termosferin açık oturumu.
+
+Yedek ST4.1, uzay havasının açık oturumu. Astrid Maute, Sean Bruinsma, Jack Wang ve Artem Smirnov'un oturumu yürütücülerine bakılınca en yakını görünüyordu, ama başlığı *Bridging the Lower Thermosphere-Ionosphere Gap*: alt termosferi ve çok alçak yörünge yüksekliklerini konu alıyor. Buradaki yoğunluklar 400 ve 480 km dolayından; oraya yazmadan önce yürütücüye sor. Başlıklar 30 Aralık'ta arama motorunun sakladığı oturum listesinden (`meetingorganizer.copernicus.org/EGU27/sessionprogramme/6203`, `…/session/61750`), çünkü sayfaların kendisi kapalıydı. Sistem açılınca tam metinlerini oku, numaralar değişebilir.
 
 ## Takvim
 

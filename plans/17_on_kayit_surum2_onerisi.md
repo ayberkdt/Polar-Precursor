@@ -40,10 +40,10 @@ H1 ve H1b "ne kadar" diye soruyor; kazancın nereden geldiğini söylemiyorlar. 
 | Uydurma dünya | Üçü birlikte "evet", 24 küme | 103 küme |
 | --- | --- | --- |
 | Hiçbir şey taşınmıyor; L1 ölçüldüğü kadar yanılıyor | %0 | %0 |
-| Aynısının en güçlüsü: kutup enerjiyi erken gösteriyor | %0 (H1b ya da "küçük bir pay": %48) | %0 (%98) |
+| Aynısının en güçlüsü: kutup enerjiyi erken gösteriyor | %0 | %0 |
 | Bozulmanın onda dördü 130-170 dk sonra alçak enlemde | %58 | %98 |
 
-Ayarları elle seçilmemiş, rastgele 478 dünyada kural 58 kez "evet" dedi; 56'sında kutup gerçekten en az bir buçuk saat öndeydi.
+En güçlü rakipte H1b tek başına, küçük pay da sayılınca, 24 kümede %48, 103 kümede %98 "evet" diyor; kural bu yüzden üçünü birden istiyor. Ayarları elle seçilmemiş, rastgele 478 dünyada kural 58 kez "evet" dedi; 56'sında kutup gerçekten en az bir buçuk saat öndeydi.
 
 ## Keşif ne dedi
 

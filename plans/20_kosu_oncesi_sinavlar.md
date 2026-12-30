@@ -35,6 +35,7 @@ Keşfin 24 kümesinde, kutup değişkenliğinin dörtte biri alçak enleme inerk
 | Bütün indirmeler | İki süreç aynı dosyaya yazabilirdi (6 Ekim'de 2003 yılı böyle bozuldu) | İkincisi durur ve söyler |
 | Bütün indirmeler | Komut yeniden koşulunca sunucudaki değişmiş dosya diskteki tam dosyanın yerine geçebilirdi: kayıtlı analizin girdisi değişirdi | Tam dosyaya dokunulmaz |
 | `kos` | İkinci kez koşulabilirdi | Bitmiş bir ana koşu varsa durur; ön kayıt tek koşu diyor |
+| Bütün koşular | Aynı dakikada başlayan iki koşu aynı klasöre yazar, tabloları karışırdı | Her koşunun kendi klasörü var |
 | Eski betiklerin çıktısı | İngilizce Windows'ta "ı, ş, ğ" harfinde dururdu | Bütün betikler UTF-8 yazar |
 
 ## Gerçek dosyalarda bakılanlar

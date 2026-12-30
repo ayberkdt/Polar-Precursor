@@ -29,6 +29,7 @@ from polar_precursor.experiment.memory import DriverMemory
 from polar_precursor.experiment.pipeline import with_needed_terms
 from polar_precursor.experiment.pool import select_pool
 from polar_precursor.twin import TwinConfig
+from space_environment.analysis.passes import DEFAULT_BANDS, Band
 
 _ONE_PASS = (TARGET, PERSISTENCE, "mid_same", "mid_after")
 _LAGS = (
@@ -108,6 +109,7 @@ class SameStorms:
         folder: Path,
         *,
         magnetic: str = "quasi-dipole",
+        bands: tuple[Band, ...] = DEFAULT_BANDS,
         every: int = 1,
         only: Collection[pd.Timestamp] | None = None,
     ) -> None:
@@ -118,6 +120,7 @@ class SameStorms:
             paths.with_tables_in(folder),
             config,
             magnetic=magnetic,
+            bands=bands,
             with_models=False,
             suffix="_kor",
             stand_in=first,

@@ -32,7 +32,7 @@ Keşif, pilotun gördüğü fırtınalardır; doğrulama ana koşuyla gelecek.
   parçalar → örnekler → fırtına tablosu → tasarım matrisi ve koşu kaydı, 29 Ekim
   2003 gününde ölçüldü (`plans/kanit/uctan_uca_2003_10_29_cikti.txt`).
 - Pilot koşuldu (CHAMP 2001-2005, 30 fırtına kümesi, 20 525 örnek): M vs B3 göreli
-  RMSE azalması +6,0 % [+3,3, +9,9], bugünkü kodla +8,4 % [+6,6, +10,2]; kazanç 105-270 dk
+  RMSE azalması +6,0 % [+3,3, +9,9], 28 Aralık koduyla +8,4 % [+6,6, +10,2]; kazanç 105-270 dk
   kutularında (`plans/14_pilot_2001_2005.md`). Statü: keşif, ön kayıt öncesi.
 - Ana analiz, yanındaki bütün karşılaştırmalar ve şekiller yazıldı (28 Aralık 2026); sentetik ham
   dosyalarla baştan sona, gerçek veride yalnız **keşif** olarak koştu (CHAMP, pilotun kümelerinden 24'ü):

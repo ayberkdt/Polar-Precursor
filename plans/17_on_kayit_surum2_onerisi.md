@@ -1,6 +1,6 @@
 # 17 — Ön kayıt sürüm 2 önerisi (danışmana)
 
-30 Aralık 2026 sürümü; öncekileri kullanma. **Yürürlükte değil:** sürüm 1 (`15`, 30 Kasım) geçerli.
+30 Aralık 2026, akşam sürümü; öncekileri kullanma. **Yürürlükte değil:** sürüm 1 (`15`, 30 Kasım) geçerli.
 
 Tez, CME fırtınalarında bir uydunun kutup geçişlerinde ölçtüğü yoğunluğun, alçak enlem yoğunluğunu 60-270 dakika önceden öngörmeye ne kattığını soruyor (CHAMP ve GRACE-A, 2001-2015, 103 fırtına kümesi). Ana analiz bir kez koşulacak ve **henüz koşulmadı**: 2006-2015'in ve GRACE-A'nın hiçbir puanına bakılmadı. Kurallar o koşudan önce sabitlenmeli. Pilotun zaten gördüğü 24 CHAMP kümesinde yapılan denemeye aşağıda "keşif" deniyor. "Uydurma dünya": aynı gerçek fırtınalar, yörüngeler ve güneş rüzgarı, ama yoğunluk yanıtı bilinen bir yasadan. Her sayının betiği ve çıktısı `kanit/` altında.
 
@@ -9,11 +9,11 @@ Tez, CME fırtınalarında bir uydunun kutup geçişlerinde ölçtüğü yoğunl
 | Kısaltma | Model (hepsi ridge, fırtınalar bölünmeden çapraz doğrulama) |
 | --- | --- |
 | B3 | Taban: alçak enlemin son dört geçişi, L1 güneş rüzgarı, indeksler, geometri |
-| M | B3 + son dört kuzey ve son dört güney kutup geçişi |
-| B3c, Mc | İkisine de, o sekiz kutup geçişinin hemen önündeki orta enlem parçaları (40-55°) ve dört sürücünün eğrilebilen terimleri eklenmiş hali |
+| M | B3 + son dört kuzey ve son dört güney kutup geçişi (altı saat) |
+| B3c, Mc | İkisine de eklenenler: alçak (< 30°) ve orta (40-55°) enlemin aynı altı saatteki bütün geçişleri, dört sürücünün eğrilebilen terimleri |
 | B3g, Mg | Üstüne AE, AL, PC ve modellenmiş kutup ısıtması |
 
-Kazanç = öngörü hatasındaki (RMSE, ln yoğunluk) göreli azalma. **H1:** M, B3'ü geçiyor mu. **H1b:** kazanç kutba özgü mü.
+Kazanç = öngörü hatasındaki (RMSE, ln yoğunluk) göreli azalma. **H1:** M, B3'ü geçiyor mu. **H1b:** kazanç kutba özgü mü, yani 55°'nin altında ölçülenlerde olmayan bir bilgi mi. (55-63° arası hiçbir modelde yok: fırtınada aurora oraya iner, kutupla aynı haberi taşıyor; `19`.)
 
 ## Üç kural değişikliği
 
@@ -29,27 +29,34 @@ H1 ve H1b "ne kadar" diye soruyor; kazancın nereden geldiğini söylemiyorlar. 
 
 | Soru | Ölçü | "Evet" | Keşif |
 | --- | --- | --- | --- |
-| **3.** Kutup önden mi gidiyor? | Mc / B3c kazancının süreyle büyümesi: 150-195 dk eksi 60-105 dk; kutuptan ekvatora eksi ekvatordan kutba | %95 aralık sıfırın üstünde | +4,3 puan [+1,6, +6,6]: evet |
+| **3.** Kutup önden mi gidiyor? | Mc / B3c kazancının süreyle büyümesi: 150-195 dk eksi 60-105 dk; kutuptan ekvatora eksi ekvatordan kutba | %95 aralık sıfırın üstünde | +4,0 puan [+2,3, +5,5]: evet |
 | **4.** Atmosfer mi, alet mi? | Öteki uydunun kutup geçişleriyle kazanç (Mo / B3c) | %95 aralık sıfırın üstünde | Bakılmadı |
-| **5.** Kutup yalnız L1'in kaçırdığı enerjiyi mi erken gösteriyor? | Enerji ölçüleri tabandayken H1b kazancından kalan pay: (Mg / B3g) ÷ (Mc / B3c) | %95 aralık üçte ikinin üstünde | %87 [62, 110]: sınırda, karar verilemedi |
+| **5.** Kutup yalnız L1'in kaçırdığı enerjiyi mi erken gösteriyor? | Enerji ölçüleri tabandayken H1b kazancından kalan pay: (Mg / B3g) ÷ (Mc / B3c) | %95 aralık üçte ikinin üstünde | %68 [35, 99]: karar verilemedi |
 
 **Okuma kuralı.** "Kutup geçişi, alçak enleme varacak bir bozulmayı önceden gösteriyor" cümlesi ancak H1b, 3. ve 5. soru birlikte "evet" ise yazılır (H1b'de "küçük bir pay" da yeter). "Kutuptan yola çıkıyor" hiçbir durumda yazılmaz.
 
-**Kural sınandı** (`19`):
+**Kural sınandı** (`21`):
 
 | Uydurma dünya | Üçü birlikte "evet", 24 küme | 103 küme |
 | --- | --- | --- |
 | Hiçbir şey taşınmıyor; L1 ölçüldüğü kadar yanılıyor | %0 | %0 |
-| Aynısının en güçlüsü: kutup enerjiyi erken gösteriyor | %0 | %0 |
-| Bozulmanın onda dördü 130-170 dk sonra alçak enlemde | %58 | %98 |
+| Aynısının en güçlüsü: kutup enerjiyi erken gösterip çabuk unutuyor | %0 | %0 |
+| Kutuptaki bozulmanın 0,28'i 130-170 dk sonra alçak enlemde | %19 | %91 |
+| Aynısı, 0,4'ü | %57 | %97 |
 
-En güçlü rakipte H1b tek başına, küçük pay da sayılınca, 24 kümede %48, 103 kümede %98 "evet" diyor; kural bu yüzden üçünü birden istiyor. Ayarları elle seçilmemiş, rastgele 478 dünyada kural 58 kez "evet" dedi; 56'sında kutup gerçekten en az bir buçuk saat öndeydi.
+En güçlü rakipte H1b tek başına, küçük pay da sayılınca, 24 kümede %47, 103 kümede %97 "evet" diyor; kural bu yüzden üçünü birden istiyor. Keşfin payı üçüncü satırdaki kadar: 24 kümeyle karar çıkmaması beklenir, 103 kümeyle çıkar.
 
 ## Keşif ne dedi
 
-CHAMP, 24 küme, 17 081 örnek (`18`): H1 **+%10,7 [+7,5, +14,4]**, H1b **+%3,5 [+2,1, +4,7]**, ikisinde p = 0,001. İkisi de ölçütü sağlıyor; H1b kıl payı. H1'in üçte birini tek fırtına taşıyor (Ekim 2003; onsuz +%7,2). 29 Aralık'ta H1b +%2,9'du: sürücülerdeki üç kod-plan uyuşmazlığı düzelince değişti (aşağıda).
+CHAMP, 24 küme, 17 081 örnek (`18`). H1 **+%10,7 [+7,5, +14,4]**: ölçütü sağlıyor. H1b **+%1,9 [+0,8, +2,8]**: sağlamıyor, %3'ün altında. İkisinde de p = 0,001. H1'in üçte birini tek fırtına taşıyor (Ekim 2003; onsuz +%7,2).
 
-**Ara sonucun adı.** Gerçek pay %3 dolayındaysa kural 103 kümeyle de %50 olasılıkla "desteklendi" der; yazı tura. Öneri: %3 eşiği kalsın, ama nokta tahmini %3'ün altında, alt sınır %1'in üstünde ve p < 0,05 ise "kutba özgü, küçük bir pay var" yazılsın. %1 sınırı: hiçbir şeyin taşınmadığı, L1'in ölçüldüğü kadar yanıldığı dünyada alt uç, ana analiz boyutundaki 300 denemenin hiçbirinde %0,6'yı geçmedi. Bu tanım keşiften sonra yazıldı; o yüzden ana koşuda pilotun görmediği kümelerin sonucu ayrıca verilir.
+**H1b son iki günde iki kez değişti, ikisi de keşif görüldükten sonra.** Önce sürücülerdeki üç kod-plan uyuşmazlığı kapandı (aşağıda): +%2,9'dan +%3,5'e. Sonra kontrolün altı saatin yalnız yarısını bildiği görüldü ve tamamlandı: +%3,5'ten +%1,9'a (`19`, "Kontrol neden değişti").
+
+**En açık sonuç karara girmiyor, ama öngörüsü şimdiden yazılı.** Öngörüye tek bir enlemden sekiz geçiş eklenince, bir buçuk saat sonrası için en iyisi 40-55°, üç buçuk saatten sonra kutup (`19`, "Hangi enlem, ne kadar önceden"). Ana koşuda beklenen: kutbun 40-55°'den fazlası 60-105 dakikadan 150-195 dakikaya büyür, %95 aralık sıfırın üstünde kalır (keşifte +3,7 puan [+2,1, +5,1]). Çıkmazsa öyle yazılır.
+
+![Keşif: öngörüye tek bir enlemden sekiz geçiş eklenince hata ne kadar azalıyor](kanit/kesif_enlem_2026-12-30.png)
+
+**Ara sonucun adı.** Gerçek pay %2 dolayındaysa, %3 eşiği 103 kümeyle bile çoğu zaman geçilmez, ama pay yok da değildir. Öneri: eşik kalsın; nokta tahmini %3'ün altında, alt sınır %1'in üstünde ve p < 0,05 ise "kutba özgü, küçük bir pay var" yazılsın. %1 sınırı: hiçbir şeyin taşınmadığı, L1'in ölçüldüğü kadar yanıldığı dünyada alt uç, ana analiz boyutundaki 300 denemenin hiçbirinde %0,5'i geçmedi; kutbun payının keşifteki kadar olduğu dünyada 300'ünde de %1'i geçti. Bu tanım keşiften sonra yazıldı; o yüzden ana koşuda pilotun görmediği kümelerin sonucu ayrıca verilir.
 
 ## Sürüm 1'de tanımsız kalan dört şey
 
@@ -60,19 +67,14 @@ CHAMP, 24 küme, 17 081 örnek (`18`): H1 **+%10,7 [+7,5, +14,4]**, H1b **+%3,5 
 
 ## Metin doğruydu, kod uymuyordu (düzeltildi)
 
-- **Madde 5** yalnız t0'da bilinenleri ve SYM-H'siz katmanı istiyor. Pilotta altı SYM-H sütunu ve t0'dan sonrasını gören üç sütun vardı.
-- **Şok saati** 48 saatte durmuyordu; **anlık güneş rüzgarı** tek dakikaydı ve boşsa satır eğitim ortalamasıyla dolduruluyordu; ters yöndeki deney sürücüleri 25 dakikaya kadar bayat alıyordu. 30 Aralık'ta, bütün hesabın ham dosyalardan ikinci bir elden yazılmasıyla bulundu; iki hesap şimdi tutuyor (`18`).
-- **Yinelenen örnekler:** pilotta 20 525 satırın 501'i iki kez kurulmuştu. Ekimdeki +%6,0 bu yüzden alıntılanmaz.
-- **Kyoto Dst** yalnız 2001-2005 için inmişti; 2006-2015 indirilmeli.
+Pilotta altı SYM-H sütunu ve t0'dan sonrasını gören üç sütun vardı (madde 5). 20 525 satırın 501'i iki kez kurulmuştu; ekimdeki +%6,0 bu yüzden alıntılanmaz (`14`). Bütün hesap ham dosyalardan ikinci bir elden yazılınca üç uyuşmazlık daha çıktı: şok saati, anlık güneş rüzgarı, ters yöndeki deneyin sürücüleri. İki hesap şimdi tutuyor (`18`). Kyoto Dst yalnız 2001-2005 için inmişti; 2006-2015 indirilmeli.
 
 ## Değişmeyenler
 
-Havuz kuralları, eşit ağırlık, 60-270 dk, ridge, 10 × 5 kat, 57 saat, tohumlar, ≥ %3, H1 kuralı, yüzdelik bootstrap. 103 kümeyle %95'lik aralık gerçeği %92-97 içeriyor; kararı veren alt uç H1 ve H1b'de en çok %3 yanılıyor (olması gereken %2,5).
+Havuz kuralları, eşit ağırlık, 60-270 dk, ridge, 10 × 5 kat, 57 saat, tohumlar, ≥ %3, H1 kuralı, yüzdelik bootstrap. 103 kümeyle %95'lik aralık gerçeği %92-97 içeriyor; kararı veren alt uç H1 ve H1b'de en çok %4 yanılıyor (olması gereken %2,5).
 
 ## Onay
 
 - [ ] Ayberk: üç değişiklik, üç yeni soru, okuma kuralı, ara sonucun adı, dört tanım.
 - [ ] Danışman. Sürüm 1'de kalınırsa `configs/main.toml` içinde `s2` yazan satırlar geri alınır; madde 15 ve 8'in zayıflığı metinde söylenir.
 - [ ] Sonra `git tag on-kayit-v2`, `ana_analiz.py onkontrol` ve tek koşu: `ana_analiz.py kos`. Bitmiş bir ana koşu varsa `kos` ikinci kez başlamaz.
-
-Onaydan önce koşulabilen tek ana analiz **kör prova**dır (`20`): gerçek fırtınalar ve yörüngeler, uydurma yoğunluk. Ölçülmüş yoğunluğa bakmaz, ön kaydı etkilemez.

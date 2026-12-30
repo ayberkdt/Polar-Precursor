@@ -1,0 +1,18 @@
+| dünya | soru | sayı | ortalama | saçılım | en küçük | en büyük | gerçek | geçen dünya | p | yanıtlar |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| l1_olculen | 1 | 40 | +2.0 | 0.8 | +0.5 | +3.7 | +10.7 | 0 | 0.024 | 20 x less than 3%, 15 x not decided, 5 x better |
+| l1_olculen | 2 | 40 | +0.3 | 0.4 | -0.2 | +1.5 | +3.5 | 0 | 0.024 | 40 x less than 3% |
+| l1_olculen | 3 | 40 | -0.9 | 0.8 | -2.5 | +0.5 | +4.3 | 0 | 0.024 | 28 x not decided, 12 x it does not lead |
+| l1_olculen | 5 | 4 | +63.5 | 40.0 | +26.6 | +120.0 | +87.5 | 1 | 0.400 | 38 x not decided, 1 x the energy explains a third or more, 1 x most of it is left |
+| l1_hizli | 1 | 40 | +4.5 | 1.0 | +3.0 | +6.7 | +10.7 | 0 | 0.024 | 40 x better |
+| l1_hizli | 2 | 40 | +2.0 | 0.7 | +0.7 | +3.6 | +3.5 | 1 | 0.049 | 20 x less than 3%, 10 x a small share is specific, 6 x not decided, 4 x specific |
+| l1_hizli | 3 | 40 | +0.4 | 0.9 | -1.4 | +1.8 | +4.3 | 0 | 0.024 | 30 x not decided, 9 x the polar cap leads, 1 x it does not lead |
+| l1_hizli | 5 | 38 | +60.5 | 20.9 | +14.7 | +97.6 | +87.5 | 3 | 0.103 | 33 x not decided, 5 x the energy explains a third or more, 2 x most of it is left |
+| kutup_onde | 1 | 40 | +10.1 | 1.0 | +7.8 | +12.5 | +10.7 | 8 | 0.220 | 40 x better |
+| kutup_onde | 2 | 40 | +3.0 | 0.7 | +1.6 | +4.4 | +3.5 | 9 | 0.244 | 22 x a small share is specific, 16 x specific, 1 x less than 3%, 1 x not decided |
+| kutup_onde | 3 | 40 | +2.9 | 0.8 | +0.7 | +4.1 | +4.3 | 0 | 0.024 | 39 x the polar cap leads, 1 x not decided |
+| kutup_onde | 5 | 40 | +89.7 | 11.3 | +63.1 | +121.0 | +87.5 | 24 | 0.610 | 27 x most of it is left, 13 x not decided |
+| gizli_enerji | 1 | 40 | +2.5 | 1.0 | +0.8 | +4.7 | +10.7 | 0 | 0.024 | 15 x not decided, 13 x better, 12 x less than 3% |
+| gizli_enerji | 2 | 40 | +0.5 | 0.4 | -0.1 | +1.6 | +3.5 | 0 | 0.024 | 40 x less than 3% |
+| gizli_enerji | 3 | 40 | -0.7 | 0.8 | -2.2 | +1.4 | +4.3 | 0 | 0.024 | 29 x not decided, 11 x it does not lead |
+| gizli_enerji | 5 | 14 | +99.4 | 27.5 | +50.4 | +147.7 | +87.5 | 8 | 0.600 | 34 x not decided, 6 x most of it is left |

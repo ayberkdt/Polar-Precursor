@@ -138,7 +138,7 @@ Ayrıca R&C listesinde karşılığı olmayan adaylar var (7 Kas 2004 02:52, 9 K
 
 | Grup | Sınıf / işlev | Öznitelik |
 | --- | --- | --- |
-| Sürücü | `DriverFeatureBuilder` | OMNI anlık (7), Em / doygun Em / Newell (3), Em ve güney Bz üstel hafızası × 5 τ (10), Em, Bz ve SYM-H gecikme kutuları × 5 (15), son 6 saatte Em geçerli oranı (1), son şoktan beri saat (1) = **37** |
+| Sürücü | `DriverFeatureBuilder` | OMNI, son 30 dakikanın ortalaması (7), aynısı Em / doygun Em / Newell için (3), Em ve güney Bz üstel hafızası × 5 τ (10), Em, Bz ve SYM-H gecikme kutuları × 5 (15), son 6 saatte Em geçerli oranı (1), son şoktan beri saat, 48'de durur (1) = **37**. 30 Aralık'a kadar kod anlık dakikayı alıyor, şok saatini durdurmuyordu (`18`) |
 | İndeks | `IndexFeatureBuilder` | önceki gün F10.7, ortalanmış 81 gün (nedensel değil, işaretli), günlük Ap, o dilimin Kp'si, son tamamlanmış ap30, ap30 0-3 ve 3-6 sa ortalamaları, son tamamlanmış saat Dst = **8** |
 | Geometri | `geometry_features` | hedef yerel zaman (sin, cos), yılın günü (sin, cos), irtifa, öngörü süresi = **6** |
 

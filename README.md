@@ -8,14 +8,15 @@ paketini tutar.
 
 | Araştırma sorusu ([`plans/19`](plans/19_arastirma_sorulari.md)) | Keşif: CHAMP, 24 küme |
 | --- | --- |
-| **1. Değer.** Öngörü hatası ne kadar azalıyor? | +%9,3 [+7,0, +11,6] |
-| **2. Kutba özgülük.** Aynı geçişlerin orta enlemi de bilinince ne kalıyor? | +%2,9 [+1,2, +4,4] |
-| **3. Öncülük.** Kutup önden mi gidiyor, yoksa bütün enlemler birlikte mi oynuyor? | Önde: kazanç süreyle büyüyor, +2,7 puan [+0,8, +4,6] |
+| **1. Değer.** Öngörü hatası ne kadar azalıyor? | +%10,7 [+7,5, +14,4] |
+| **2. Kutba özgülük.** Aynı geçişlerin orta enlemi de bilinince ne kalıyor? | +%3,5 [+2,1, +4,7] |
+| **3. Öncülük.** Kutup önden mi gidiyor, yoksa bütün enlemler birlikte mi oynuyor? | Önde: kazanç süreyle büyüyor, +4,3 puan [+1,6, +6,6] |
 | **4. Atmosfer mi, alet mi?** Kutbu başka bir uydu ölçünce kazanç kalıyor mu? | Bakılmadı |
+| **5. Kaçan enerji mi?** Enerji ölçüleri de tabandayken kazancın ne kadarı kalıyor? | %87 [62, 110]; üçte iki sınırına göre karar verilemedi |
 
 Keşif, pilotun gördüğü fırtınalardır; doğrulama ana koşuyla gelecek.
 
-## Durum (29 Aralık 2026)
+## Durum (30 Aralık 2026)
 
 - Veri erişimi doğrulandı (ESA/TU Delft CDF, OMNI, GFZ, Kyoto, SET, SILSO,
   Richardson-Cane); okuyucular gerçek veri kesitleriyle test ediliyor.
@@ -35,7 +36,8 @@ Keşif, pilotun gördüğü fırtınalardır; doğrulama ana koşuyla gelecek.
   kutularında (`plans/14_pilot_2001_2005.md`). Statü: keşif, ön kayıt öncesi.
 - Ana analiz, yanındaki bütün karşılaştırmalar ve şekiller yazıldı (28 Aralık 2026); sentetik ham
   dosyalarla baştan sona, gerçek veride yalnız **keşif** olarak koştu (CHAMP, pilotun kümelerinden 24'ü):
-  M / B3 +%9,3 [+7,0, +11,6], Mc / B3c +%2,9 [+1,2, +4,4]. Ana analiz koşulmadı. Ön kayıt sürüm 1 onaylı
+  M / B3 +%10,7 [+7,5, +14,4], Mc / B3c +%3,5 [+2,1, +4,7]; ham dosyalardan, projenin kodu olmadan
+  ikinci bir hesap aynı yanıtları veriyor (`plans/kanit/bagimsiz_hesap_2026-12-30.py`). Ana analiz koşulmadı. Ön kayıt sürüm 1 onaylı
   ([`plans/15`](plans/15_on_kayit_taslagi.md)), sürüm 2 öneri ([`plans/17`](plans/17_on_kayit_surum2_onerisi.md));
   EGU 2027 planı [`plans/16`](plans/16_egu27_plani.md), karşılaştırmalar [`plans/18`](plans/18_genisletilmis_analizler.md).
 - **M / B3 kazancı tek başına "kutup bilgisi" demek değil:** M, kutuptan hiçbir bilgi gelmediğinde de
@@ -91,7 +93,7 @@ Sidera entegrasyonu: [`plans/12_sidera_entegrasyon_tasarimi.md`](plans/12_sidera
 | `validation` | Fırtına gruplu, epok sıralı katlar; 57 saat tampon denetimi; iç içe çapraz doğrulama, satırlarla ve fırtına toplamlarıyla iki ayrı uygulama |
 | `statistics` | Küme bootstrap, bütün fırtına permütasyonu, güç, Holm, model güven kümesi, Diebold-Mariano, Clark-West, fırtına düzeyinde konformal aralık |
 | `synthetic`, `twin` | Bilinen kutup katkılı sentetik tasarım tablosu; aynı şey ham dosya biçimlerinde |
-| `experiment` | Hazırlık, ana koşu, karar kuralı, ikincil analizler, şekiller, makale tabloları |
+| `experiment` | Hazırlık, ana koşu, karar kuralı, beş sorunun yanıtı, ikincil analizler, uydurma yoğunluklu kör dünyalar, şekiller, makale tabloları |
 
 Ayrıntı ve ölçülen iskelet sonuçları: [`plans/13_deney_katmani.md`](plans/13_deney_katmani.md).
 
@@ -153,7 +155,8 @@ yeniden yapılır; elle önbellek silmek gerekmez.
 
 `scripts/kor_dunyalar.py 20` aynı kör denemeyi dört tür uydurma dünyada yirmişer kez koşar: kutuptan
 hiçbir şeyin taşınmadığı üç tür, taşındığı bir tür. Beş sorunun kurallarının gerçek fırtınalarda ne
-sıklıkta yanıldığını sayar. Uzun sürer (gece boyu); kesilirse kaldığı dünyadan devam eder.
+sıklıkta yanıldığını sayar. `--rastgele` ile dünyaların ayarları da rastgele çekilir. Fırtınalar bir
+kez kurulur, sonra dünya başına saniyeler; kesilirse kaldığı dünyadan devam eder.
 
 Onaydan sonra:
 

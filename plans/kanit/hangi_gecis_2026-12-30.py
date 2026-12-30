@@ -10,6 +10,9 @@ ondan eskiler), her öngörü süresine ayrı model, taban B3c, iki yönde. Ayn�
 yoğunluğuyla (keşif: CHAMP, pilotun gördüğü kümeler) ve yanıtı bilinen dünyalarda: `kutup_onde`,
 taşınma süresi 90, 130, 170 ve 210 dakika (yerel zamana göre 40 dakika kadar fazlası), ve hiçbir
 şeyin taşınmadığı iki dünya. Betimleyici: hiçbir karara girmez.
+
+Keşifte eski geçişler iki yönde de bu dünyalardakinden çok katıyor. Son dört dünya bunun için:
+`kutup_onde`ye, onu verebilecek dört neden sırayla ekleniyor. Hiçbiri vermiyor.
 """
 
 from __future__ import annotations
@@ -31,10 +34,19 @@ from polar_precursor.experiment.same_storms import SameStorms
 
 ROOT = Path(__file__).resolve().parents[2]
 BINS = ("60-105", "105-150", "150-195", "195-240", "240-270")
+#: Ad: `kor_dunyalar.py`deki dünya, değişen ayarlar, yanıtın fırtınadan fırtınaya saçılımı (ln).
 WORLDS = {
-    f"kutup_onde {m:.0f} dk": ("kutup_onde", {"travel_min": m}) for m in (90.0, 130.0, 170.0, 210.0)
+    f"kutup_onde {m:.0f} dk": ("kutup_onde", {"travel_min": m}, 0.0)
+    for m in (90.0, 130.0, 170.0, 210.0)
 }
-WORLDS |= {"l1_hizli": ("l1_hizli", {}), "l1_olculen": ("l1_olculen", {})}
+WORLDS |= {
+    "l1_hizli": ("l1_hizli", {}, 0.0),
+    "l1_olculen": ("l1_olculen", {}, 0.0),
+    "+ ortak düzey, 1 saat": ("kutup_onde", {"shared_sd": 0.08, "shared_memory_min": 60.0}, 0.0),
+    "+ ortak düzey, 1 gün": ("kutup_onde", {"shared_sd": 0.12, "shared_memory_min": 1500.0}, 0.0),
+    "+ alet kayması": ("kutup_onde", {"wobble_sd": 0.06}, 0.0),
+    "+ yanıt gücü fırtınaya göre": ("kutup_onde", {}, 0.25),
+}
 FIRST_SEED = 40_000
 KEYS = ["world", "way", "passes"]
 
@@ -77,10 +89,12 @@ def main(root: Path, run: Path, out: Path, count: int) -> None:
     with tempfile.TemporaryDirectory() as folder:
         same = SameStorms(paths, config, Path(folder), every=3, only=list(only))
     felt, unsure = kor_dunyalar.what_the_ground_felt(paths, config)
+    storm = np.unique(same.passes["storm_row"], return_inverse=True)[1]
     for seed in range(FIRST_SEED, FIRST_SEED + count):
-        for name, (kind, changed) in WORLDS.items():
+        strength = np.random.default_rng([seed, 9]).normal(size=storm.max() + 1)[storm]
+        for name, (kind, changed, spread) in WORLDS.items():
             truth = replace(kor_dunyalar.WORLDS[kind], seed=seed, driver_error_sd=unsure, **changed)
-            means = same.pass_means(same.density(truth, felt))
+            means = same.pass_means(same.density(truth, felt)) * np.exp(spread * strength)
             rows = both_ways(*same.designs(means), config)
             tables.append(rows.assign(world=name, seed=seed))
         pd.concat(tables).to_csv(out, index=False)

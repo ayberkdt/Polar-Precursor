@@ -5,9 +5,10 @@
 
 Uydurma dünyalar (`scripts/kor_dunyalar.py`) hep aynı fırtınalarda koşuyor. Burada fırtınalar da
 rastgele: 2001-2005'in 44 gerçek kümesinden (CHAMP; `melez_kok_2026-12-29.py`) çekiliyor, her
-kümeye on uydurma yoğunluktan biri veriliyor. 103 kümede bir küme birden çok kez gelir, her
-seferinde başka yoğunlukla ve hep aynı katta. Her tekrar bütün analizi baştan koşar: iç içe çapraz
-doğrulama, ceza seçimi, kayıtlı bootstrap. Gerçek yoğunluk hiçbir yerde yok.
+kümeye on uydurma yoğunluktan biri veriliyor. 103 küme, ana analizin havuzundaki sınıf karışımıyla
+çekiliyor (2006-2015'in fırtınaları daha zayıf); bir küme birden çok kez gelir, her seferinde başka
+yoğunlukla ve hep aynı katta. Her tekrar bütün analizi baştan koşar: iç içe çapraz doğrulama, ceza
+seçimi, kayıtlı bootstrap. Gerçek yoğunluk hiçbir yerde yok.
 
 Hız için bütün katlar tek seferde çözülüyor; `check` bunu paketin kendi çapraz doğrulamasıyla
 karşılaştırır.
@@ -40,6 +41,8 @@ PARTS = (("there", None, WHOLE),) + tuple(
     (way, span, PART) for way in ("there", "back") for span in ("60-105", "150-195")
 )
 SEEDS, FIRST_SEED = 10, 30_000
+#: Ana analizin havuzu, küme sınıfına göre (`havuz_senaryolari_2026-11-30.txt`, önerilen satır).
+MIX = {"moderate": 57, "strong": 27, "severe": 14, "extreme": 5}
 FIELDS = ("n", "y", "yy", "x", "v", "xy", "vy", "xx", "xv", "vv")
 
 
@@ -117,6 +120,20 @@ def losses(w: np.ndarray, p: int, fold: np.ndarray, inner: np.ndarray, alphas: n
     return error(w, p, tuple(part[fold] for part in scale), beta[fold]) / w[:, 0]
 
 
+def drawn(rng: np.random.Generator, classes: np.ndarray, size: int) -> np.ndarray:
+    """Çekilen kümelerin sırası; ana analizin boyutunda onun sınıf karışımıyla."""
+    if size != sum(MIX.values()):
+        return np.sort(rng.choice(len(classes), size, replace=size > len(classes)))
+    parts = [rng.choice(np.flatnonzero(classes == name), count) for name, count in MIX.items()]
+    return np.sort(np.concatenate(parts))
+
+
+def copies(rng: np.random.Generator, cluster: np.ndarray) -> np.ndarray:
+    """Her çekilişin uydurma yoğunluğu; bir kümenin ilk on kopyasında yoğunluk yinelenmez."""
+    times = np.bincount(cluster)
+    return np.concatenate([np.resize(rng.permutation(SEEDS), n) for n in times if n])
+
+
 def dealt(clusters: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Dış ve iç katlar, plan 07'deki gibi epok sırasıyla dönüşümlü (küme numarası zaman sıralı);
     bir kümenin kopyaları ayrılmaz. ``inner``: dış kat başına satır; -1 o katın sınavında."""
@@ -187,13 +204,12 @@ def main(root: Path, out: Path, size: int, count: int, worlds: list[str]) -> Non
     for world in worlds:
         sums, rng = tables(world), np.random.default_rng([7, size])
         known = len(sums[0].clusters)
+        class_of = storms.storms.groupby("cluster")["cluster_class"].first()
+        classes = class_of.loc[sums[0].clusters.astype(int)].to_numpy()
         for number in range(count):
-            cluster = np.sort(rng.choice(known, size, replace=size > known))
-            seed = np.concatenate(
-                [rng.permutation(SEEDS)[:times] for times in np.bincount(cluster) if times]
-            )
+            cluster = drawn(rng, classes, size)
             fold, inner = dealt(cluster)
-            picks = seed * known + cluster
+            picks = copies(rng, cluster) * known + cluster
             parts = [
                 {m: losses(*part.of(picks, m), fold, inner, alphas) for m in part.columns}
                 for part in sums

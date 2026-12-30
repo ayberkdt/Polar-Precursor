@@ -1,0 +1,18 @@
+24 küme, 200 rastgele dağıtım
+
+| | kayıtlı dağıtım | rastgele dağıtımlar | kayıpların dağıtımlar üstünden ortalaması |
+| --- | --- | --- | --- |
+| 1. soru, % | +10.7 [+7.5, +14.5] | +10.0 ± 0.3 | +10.0 [+7.2, +13.3] |
+| 2. soru, % | +3.5 [+2.1, +4.7] | +3.3 ± 0.3 | +3.3 [+2.0, +4.6] |
+| 3. soru, puan | +4.3 [+1.5, +6.6] | +3.9 ± 0.8 | +3.9 [+2.0, +5.4] |
+| 5. soru, % | +87.5 [+60.7, +110.7] | +93.0 ± 6.7 | +92.7 [+73.4, +111.4] |
+
+
+kutup_onde, 103 küme, 20 örneklem x 10 dağıtım: standart sapma
+
+| | aynı fırtınalar, başka katlar | başka fırtınalar |
+| --- | --- | --- |
+| 1. soru, % | 0.11 | 0.58 |
+| 2. soru, % | 0.06 | 0.33 |
+| 3. soru, puan | 0.16 | 0.44 |
+| 5. soru, % | 2.42 | 5.66 |

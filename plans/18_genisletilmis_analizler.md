@@ -24,7 +24,7 @@ CHAMP 2001-2005, pilotun kümelerinden orta ve üstü 24'ü, 17 081 örnek, 30 A
 
 - **Kazancın üçte ikisi kutba özgü değil.** Aynı geçişlerin orta enlemi tabana girince gidiyor. Örüntü, aşağıdaki sentetik yıllarınkiyle aynı.
 - **%3 eşiğinde H1b yazı tura.** Gerçek pay %3 ise kural 24, 60 ve 103 kümede %29, %46 ve %50 olasılıkla "desteklendi" diyor; %5 ise %80, %95 ve %99 (`power.csv`). Ne yapılacağı `17`'de soruldu.
-- **Bir fırtına 1. soruyu taşıyor.** Ekim 2003 (küme 45) çıkarılınca H1 +7,7; H1b değişmiyor (+3,5).
+- **Bir fırtına 1. sorunun üçte birini taşıyor.** Ekim 2003 (küme 45) çıkarılıp her şey baştan kurulunca H1 +7,2; H1b az değişiyor (+3,2). Öteki fırtınalar ve katların dağıtımı: `19`, "Sayılar ne kadar oynak".
 
 ### 30 Aralık düzeltmesi
 

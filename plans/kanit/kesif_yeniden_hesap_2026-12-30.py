@@ -1,6 +1,6 @@
 """Keşifteki yanıtları fırtına başına kayıplardan yeniden hesaplar (plans/19; 4. soru hariç).
 
-    python plans/kanit/kesif_yeniden_hesap_2026-12-29.py
+    python plans/kanit/kesif_yeniden_hesap_2026-12-30.py
 
 Projenin kodunu kullanmaz: üç CSV, numpy ve pandas yeter. Kayıp, o fırtınadaki ortalama karesel
 hatadır (ln yoğunluk). Kazanç = 1 - kök(ortalama kayıp, aday / ortalama kayıp, başvuru).
@@ -12,9 +12,9 @@ import numpy as np
 import pandas as pd
 
 HERE = Path(__file__).resolve().parent
-whole = pd.read_csv(HERE / "kesif_firtina_basina_2026-12-29.csv", index_col="group")
-by_time = pd.read_csv(HERE / "kesif_firtina_sure_2026-12-29.csv")
-energy = pd.read_csv(HERE / "kesif_firtina_enerji_2026-12-29.csv", index_col="group").loc[
+whole = pd.read_csv(HERE / "kesif_firtina_basina_2026-12-30.csv", index_col="group")
+by_time = pd.read_csv(HERE / "kesif_firtina_sure_2026-12-30.csv")
+energy = pd.read_csv(HERE / "kesif_firtina_enerji_2026-12-30.csv", index_col="group").loc[
     whole.index
 ]
 n = len(whole)

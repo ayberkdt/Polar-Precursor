@@ -1,0 +1,15 @@
+Yüzde ve yüzde puanı [%95 küme aralığı], ardından kuralın yanıtı
+
+| var olan neden | küme | 1 Değer | 2 Özgülük | 3 Öncülük | 4 Alet | 5 Kaçan |
+| --- | --- | --- | --- | --- | --- | --- |
+| yalnız sürücü yanıtı (taban kusurlu) | 67 | +1.5 [+0.7, +2.3] less than 3% | -0.0 [-0.3, +0.2] less than 3% | +0.0 [-0.7, +0.8] not decided | +0.0 [-0.3, +0.3] not decided | +nan [+nan, +nan] not decided |
+| kutup 130-170 dk önde, dörtte biri iniyor | 67 | +6.1 [+4.7, +7.4] better | +3.9 [+2.7, +4.9] specific | +1.9 [+1.1, +2.7] the polar cap leads | +2.5 [+1.7, +3.3] it survives | +98.2 [+92.6, +103.1] most of it is left |
+| bütün enlemler birlikte, sürücü göstermiyor | 67 | +0.8 [+0.3, +1.4] less than 3% | +0.1 [-0.1, +0.3] less than 3% | -0.2 [-0.7, +0.3] not decided | +0.8 [+0.1, +1.4] it survives | +154.5 [+nan, +nan] not decided |
+| alet hatası, saatler içinde değişen | 67 | +1.0 [+0.4, +1.6] less than 3% | +0.1 [-0.1, +0.4] less than 3% | -0.2 [-0.7, +0.3] not decided | -0.1 [-0.3, +0.1] not decided | +62.8 [+nan, +nan] not decided |
+| kutup önde ve bütün enlemler birlikte | 67 | +2.9 [+1.9, +3.8] not decided | +1.5 [+0.7, +2.3] less than 3% | +0.8 [+0.3, +1.2] the polar cap leads | +0.9 [+0.3, +1.5] it survives | +91.9 [+72.5, +101.8] most of it is left |
+| bütün enlemler birlikte, güçlü; kutup sakin | 67 | +1.8 [+1.1, +2.6] less than 3% | +1.0 [+0.5, +1.5] less than 3% | -0.8 [-1.3, -0.2] it does not lead | +1.0 [+0.3, +1.7] it survives | +109.1 [+97.0, +130.1] most of it is left |
+| alet hatası güçlü; kutup sakin | 67 | +2.1 [+1.2, +2.9] less than 3% | +1.2 [+0.6, +1.8] less than 3% | -0.2 [-0.8, +0.4] not decided | -0.2 [-0.4, -0.1] it does not | +100.1 [+94.2, +107.7] most of it is left |
+| sürücüler eksik ölçülüyor | 68 | +2.4 [+1.5, +3.2] not decided | +0.6 [+0.3, +1.0] less than 3% | +0.1 [-0.6, +0.9] not decided | +0.4 [-0.1, +0.8] not decided | +22.3 [-25.6, +44.6] the energy explains a third or more |
+| sürücüler eksik ölçülüyor, hata düzeyi gerçek | 68 | +4.2 [+3.3, +5.1] better | +1.9 [+1.4, +2.4] a small share is specific | -0.1 [-2.6, +1.6] not decided | +1.0 [+0.4, +1.5] it survives | +23.9 [+12.7, +34.2] the energy explains a third or more |
+| sürücüler eksik, yerdeki indeksler gürültülü, hata düzeyi gerçek | 68 | +4.2 [+3.3, +5.1] better | +1.9 [+1.4, +2.4] a small share is specific | -0.1 [-2.6, +1.6] not decided | +1.0 [+0.4, +1.5] it survives | +50.4 [+39.7, +61.4] the energy explains a third or more |
+| kutup önde, hata düzeyi gerçek | 67 | +6.4 [+5.3, +7.4] better | +4.7 [+3.9, +5.6] specific | +2.7 [+1.9, +3.5] the polar cap leads | +2.7 [+1.7, +3.5] it survives | +100.8 [+95.4, +105.4] most of it is left |

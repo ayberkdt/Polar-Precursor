@@ -251,6 +251,15 @@ def test_pilot_storms_are_read_from_its_folder(script, tmp_path: Path):
     assert len(script.pilot_disturbances(tmp_path)) == 2
 
 
+def test_two_runs_in_one_minute_keep_their_own_folders(script, tmp_path):
+    made = []
+    for _ in range(3):
+        run = script.new_run(Paths(tmp_path), "kesif")
+        run.mkdir(parents=True)
+        made.append(run.name)
+    assert len(set(made)) == 3 and all(name.startswith("kesif_20") for name in made)
+
+
 def test_exploratory_and_confirmatory_runs_from_prepared_files(script, monkeypatch, tmp_path):
     """Synthetic rows in the place of the prepared files; both runs must end in a report."""
     pytest.importorskip("pyarrow")

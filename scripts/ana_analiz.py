@@ -291,6 +291,16 @@ def run_folders(paths: Paths) -> list[Path]:
     )
 
 
+def new_run(paths: Paths, kind: str) -> Path:
+    """Yeni koşunun klasörü. Aynı dakikada biten iki koşu birbirinin üstüne yazmaz."""
+    name, number = f"{kind}_{datetime.now():%Y%m%d_%H%M}", 1
+    out = paths.results / name
+    while out.exists():
+        number += 1
+        out = paths.results / f"{name}_{number}"
+    return out
+
+
 # --------------------------------------------------------------------- veri seti
 
 
@@ -403,7 +413,7 @@ def explore(paths: Paths, config: ExperimentConfig, pilot: Path, log: Log) -> Pa
         config,
         severity=cluster_severity(data.storms),
     )
-    out = paths.results / f"kesif_{datetime.now():%Y%m%d_%H%M}"
+    out = new_run(paths, "kesif")
     title = "EXPLORATORY: the pilot's clusters under the current rules, CHAMP only"
     write_result(
         out,
@@ -440,7 +450,7 @@ def confirmatory(paths: Paths, config: ExperimentConfig, pilot: Path | None, log
         severity=cluster_severity(data.storms),
         pilot_clusters=seen,
     )
-    out = paths.results / f"ana_{datetime.now():%Y%m%d_%H%M}"
+    out = new_run(paths, "ana")
     names = ("design.parquet", "passes.parquet", "coverage.csv", "storms.csv")
     write_result(
         out,
@@ -493,7 +503,7 @@ def blind_rehearsal(
         severity=cluster_severity(data.storms),
         pilot_clusters=seen,
     )
-    run_dir = paths.results / f"kor_{datetime.now():%Y%m%d_%H%M}"
+    run_dir = new_run(paths, "kor")
     names = (f"design{BLIND}.parquet", f"passes{BLIND}.parquet", f"coverage{BLIND}.csv")
     write_result(
         run_dir,
@@ -542,7 +552,7 @@ def rehearsal(paths: Paths, config: ExperimentConfig, *, full: bool, log: Log) -
         severity=-design.groupby("group")["target_value"].max(),
         pilot_clusters=range(0, 30, 2),
     )
-    out = paths.results / f"prova_{datetime.now():%Y%m%d_%H%M}"
+    out = new_run(paths, "prova")
     write_result(
         out,
         result,

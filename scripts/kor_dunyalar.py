@@ -100,8 +100,8 @@ YES = {
 QUESTIONS = (1, 2, 3, 5)  # 4. soru iki uydu ister
 #: Kutbun gerçek önceliği, dakika; bunun altındaki uyum ortak bir bozulma sayılmaz.
 TOGETHER = 0.25
-LEADS = (-np.inf, -1000.0, 30.0, 60.0, 90.0, 120.0, 150.0, 180.0, np.inf)
-LEAD_NAMES = ("none", "< 30", "30-60", "60-90", "90-120", "120-150", "150-180", "> 180")
+LEADS = (-np.inf, -1000.0, 60.0, 120.0, 180.0, np.inf)
+LEAD_NAMES = ("nothing shared", "under 1 h", "1-2 h", "2-3 h", "over 3 h")
 WORLDS: dict[str, TwinConfig] = {
     "bos": replace(PILOT_LIKE, polar_gain=0.0),
     "dortte_bir": replace(PILOT_LIKE, polar_gain=0.25),
@@ -302,23 +302,29 @@ def by_lead(table: pd.DataFrame) -> pd.DataFrame:
 
 
 def draw_leads(table: pd.DataFrame, file: Path) -> None:
-    """ "Evet" diyen dünyaların payı, kutbun gerçek önceliğine göre: üç soru ve kural."""
+    """ "Evet" diyen dünyaların payı, kutbun gerçek önceliğine göre: üç soru ve üçü birlikte."""
     shares = by_lead(table)
+    panels = {
+        "yes_2": "2 Specificity",
+        "yes_3": "3 Lead",
+        "yes_5": "5 Missed energy",
+        "rule": "2, 3 and 5 together",
+    }
     plt = plotting()
-    figure, ax = plt.subplots(figsize=(0.72 * WIDE, 2.7), layout="constrained")
-    x = np.arange(len(shares))
-    ax.bar(x, 100 * shares["rule"], width=0.62, color=BLUE, zorder=2)
-    marks = {2: "o", 3: "s", 5: "^"}
-    for question, name in ((2, "2 Specificity"), (3, "3 Lead"), (5, "5 Missed energy")):
-        look = {"color": INK, "s": 16, "facecolor": "white", "linewidth": 0.9, "zorder": 3}
-        ax.scatter(x, 100 * shares[f"yes_{question}"], marker=marks[question], label=name, **look)
-    names = [f"{name}\n({n})" for name, n in zip(LEAD_NAMES, shares["worlds"], strict=True)]
-    ax.set_xticks(x, names)
-    ax.set(ylim=(0, 100), ylabel="worlds that say yes, %")
-    ax.set_xlabel("minutes by which the pole truly runs ahead (number of worlds)")
-    ax.bar_label(ax.containers[0], fmt="%.0f", padding=2, fontsize=7, color=INK)
-    ax.legend(loc="upper left", title="bars: 2, 3 and 5 together", title_fontsize=7)
-    ax.grid(axis="x", visible=False)
+    size = (WIDE, 0.7 + 0.3 * len(shares))
+    figure, axes = plt.subplots(1, len(panels), figsize=size, sharey=True, layout="constrained")
+    rows = np.arange(len(shares))
+    for ax, (column, title) in zip(axes, panels.items(), strict=True):
+        colour = BLUE if column == "rule" else GREY
+        bars = ax.barh(rows, 100 * shares[column], height=0.62, color=colour)
+        ax.bar_label(bars, fmt="%.0f", padding=2, fontsize=7, color=INK)
+        ax.set(title=title, xlim=(0, 100), xticks=(0, 50, 100), ylim=(len(shares) - 0.5, -0.5))
+        ax.grid(axis="y", visible=False)
+        ax.tick_params(axis="y", length=0)
+    counts = zip(shares.index, shares["worlds"], strict=True)
+    axes[0].set_yticks(rows, [f"{name} ({number})" for name, number in counts])
+    what = "Worlds that say yes, %. Rows: by how long the pole truly runs ahead (number of worlds)."
+    figure.supxlabel(what, fontsize=7.5, color=INK)
     figure.savefig(file)
     plt.close(figure)
 

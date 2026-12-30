@@ -37,8 +37,8 @@ from polar_precursor.statistics.bootstrap import cluster_bootstrap
 from polar_precursor.validation.moments import fast_cross_validate
 
 #: Question 2, below the smallest effect that counts: from this lower bound on a small share is
-#: called specific to the polar cap. In worlds of the size of the main analysis in which nothing
-#: comes from the pole the interval ends at +0.7 percent.
+#: called specific to the polar cap. In 300 draws of the size of the main analysis, from a world in
+#: which nothing travels and L1 errs as much as it does, no interval started above +0.7 percent.
 SMALL_SHARE = 0.01
 #: Question 5: more than two thirds of the gain is left, so the energy that the monitor missed is
 #: not the reason for it. The ground measures know that energy only roughly: in the strongest world

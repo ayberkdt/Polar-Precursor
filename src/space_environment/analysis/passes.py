@@ -288,6 +288,7 @@ class _PassColumns:
     end: npt.NDArray[np.datetime64]
     mid: npt.NDArray[np.datetime64]
     hemisphere: npt.NDArray[np.str_]
+    ascending: npt.NDArray[np.bool_]
 
     @classmethod
     def of(cls, segments: pd.DataFrame) -> _PassColumns:
@@ -301,15 +302,27 @@ class _PassColumns:
             times("end_utc"),
             times("mid_utc"),
             segments["hemisphere"].to_numpy(dtype=np.str_),
+            segments["direction"].astype(str).to_numpy() == "ascending",
         )
 
+    @property
+    def outbound(self) -> npt.NDArray[np.bool_]:
+        """Segments flown away from the pole of their hemisphere."""
+        return np.asarray((self.hemisphere == "north") != self.ascending)
+
     def last_before(
-        self, t0: np.datetime64, count: int, hemisphere: str | None = None
+        self,
+        t0: np.datetime64,
+        count: int,
+        hemisphere: str | None = None,
+        among: npt.NDArray[np.bool_] | None = None,
     ) -> tuple[int, ...]:
         """Ids of the latest ``count`` passes that ended at or before ``t0``, oldest first."""
         ended = self.end <= t0
         if hemisphere is not None:
             ended = ended & (self.hemisphere == hemisphere)
+        if among is not None:
+            ended = ended & among
         return tuple(int(i) for i in self.ids[ended][-count:]) if count > 0 else ()
 
 
@@ -334,6 +347,12 @@ def build_samples(segments: pd.DataFrame, *, config: SampleConfig | None = None)
     the same order, the mid-latitude segment the satellite crossed on its way
     in (``-1`` when that segment is missing). It gives a control block with the
     count, hemispheres and times of the polar block, a few minutes staler.
+
+    ``input_low_older_segments`` and ``input_mid_out_<hemisphere>_segments`` complete what
+    the satellite saw outside the polar caps in the hours that the polar block spans: two
+    polar and two low-latitude passes per orbit, so as many low segments as there are polar
+    passes, less the ``inputs_low`` latest; and the latest mid-latitude segments flown away
+    from each pole, which the matched block leaves out.
     """
     cfg = config or SampleConfig()
     if segments.empty:
@@ -345,6 +364,7 @@ def build_samples(segments: pd.DataFrame, *, config: SampleConfig | None = None)
     target_lst = tables["low"]["lst_mean_h"].to_numpy(dtype=np.float64)
     first, last = (_minutes(edge) for edge in cfg.lead_window_min)
     partner = mid_partners(tables["polar"], tables["mid"])
+    outbound = mid.outbound
     rows: list[dict[str, object]] = []
     for k in range(len(polar.ids)):
         t0 = polar.end[k]
@@ -354,12 +374,22 @@ def build_samples(segments: pd.DataFrame, *, config: SampleConfig | None = None)
         north = polar.last_before(t0, cfg.inputs_polar, "north")
         south = polar.last_before(t0, cfg.inputs_polar, "south")
         newest_mid = mid.last_before(t0, 1)
+        newest_low = low.last_before(t0, cfg.inputs_low)
         shared: dict[str, object] = {
-            "input_low_segments": low.last_before(t0, cfg.inputs_low),
+            "input_low_segments": newest_low,
+            "input_low_older_segments": tuple(
+                i for i in low.last_before(t0, 2 * cfg.inputs_polar) if i not in newest_low
+            ),
             "input_polar_north_segments": north,
             "input_polar_south_segments": south,
             "input_mid_north_segments": tuple(partner[i] for i in north),
             "input_mid_south_segments": tuple(partner[i] for i in south),
+            "input_mid_out_north_segments": mid.last_before(
+                t0, cfg.inputs_polar, "north", outbound
+            ),
+            "input_mid_out_south_segments": mid.last_before(
+                t0, cfg.inputs_polar, "south", outbound
+            ),
             "input_mid_segment": newest_mid[0] if newest_mid else None,
         }
         later = (mid.start >= t0) & (mid.hemisphere == polar.hemisphere[k])
@@ -431,10 +461,13 @@ def _ids(value: object) -> list[int]:
 
 _INPUT_COLUMNS = (
     "input_low_segments",
+    "input_low_older_segments",
     "input_polar_north_segments",
     "input_polar_south_segments",
     "input_mid_north_segments",
     "input_mid_south_segments",
+    "input_mid_out_north_segments",
+    "input_mid_out_south_segments",
     "input_mid_segment",
 )
 

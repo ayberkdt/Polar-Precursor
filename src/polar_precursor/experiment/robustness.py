@@ -65,11 +65,11 @@ def _drivers(
 
 def _deeper_than(limit: int) -> Callable[[pd.DataFrame], list[str]]:
     def columns(design: pd.DataFrame) -> list[str]:
-        prefixes = ("polar_north_lag", "polar_south_lag", "mid_north_lag", "mid_south_lag")
+        prefixes = ("polar_north_lag", "polar_south_lag", "mid_", "older_")
         return [
             c
             for c in design.columns
-            if c.startswith(prefixes) and int(c.rsplit("lag", 1)[1]) > limit
+            if c.startswith(prefixes) and "_lag" in c and int(c.rsplit("lag", 1)[1]) > limit
         ]
 
     return columns

@@ -47,7 +47,8 @@ def test_the_rebuilt_history_is_the_one_in_the_design(day):
     design, passes = day
     blocks = lagged_blocks(design, passes)
     shared = [c for c in blocks.columns if c in design.columns]
-    assert len(shared) == 1 + 8 + 16 + 1
+    # persistence, low latitudes (last and older), polar caps, middle latitudes (in, out, newest)
+    assert len(shared) == 1 + (8 + 4) + 8 + (8 + 8 + 1)
     for column in shared:
         np.testing.assert_array_equal(blocks[column], design[column], err_msg=column)
     assert (blocks["info_newest_polar_h"].abs() < 1e-9).all()  # t0 is the end of a polar pass
@@ -113,7 +114,9 @@ def test_nonlinear_terms_are_bounded_and_follow_their_driver():
         extra = set(step(with_polar).columns(wide)) - set(step(without).columns(wide))
         assert extra == polar, without
     more = set(LADDER["B3c"].columns(wide)) - set(LADDER["B3"].columns(wide))
-    assert more == set(terms) | {c for c in wide.columns if c.startswith(("mid_n", "mid_so"))}
+    outside = ("mid_north_", "mid_south_", "mid_out_", "older_")
+    assert more == set(terms) | {c for c in wide.columns if c.startswith(outside)}
+    assert len(more) == len(terms) + 8 + 8 + 4
 
 
 def test_a_step_without_one_of_its_families_is_refused():

@@ -91,6 +91,16 @@ def test_the_reversed_design_forecasts_the_polar_cap(day):
     # the matched control is the mid-latitude segment crossed on the way into that pass
     way_in = mid[mid["end_utc"] <= newest["start_utc"]].iloc[-1]
     assert row[f"mid_{side}_lag1"] == way_in["target_mean"]
+    # the full control holds the rest of the orbit here too: both kinds of mid-latitude segment
+    # and as many polar passes as there are low-latitude ones in the added block
+    blocks = [f"mid_{way}{s}_lag{k}" for way in ("", "out_") for s in ("north", "south")
+              for k in range(1, 5)]  # fmt: skip
+    seen = before[before["band"] == "mid"]["target_mean"].tolist()
+    assert sorted(row[blocks]) == sorted(seen[-16:])
+    own = [f"{name}_lag{k}" for name, first in (("low_same", 1), ("low_other", 1),
+           ("older_same", 3), ("older_other", 3)) for k in (first, first + 1)]  # fmt: skip
+    seen = before[before["band"] == "polar"]["target_mean"].tolist()
+    assert sorted(row[own]) == sorted(seen[-8:])
     # the drivers of its own forecast time, to the minute, and not of the polar pass before
     minute = turned["t0_utc"].dt.hour + turned["t0_utc"].dt.minute / 60.0
     np.testing.assert_allclose(turned["drv_hour"], minute)

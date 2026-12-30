@@ -68,7 +68,8 @@ def exchanged_roles(passes: pd.DataFrame) -> pd.DataFrame:
     What was the northern and southern polar cap becomes the ascending and descending sector of the
     target band; what were the ascending and descending low-latitude passes become the two "polar"
     ones. A mid-latitude segment is named after the low-latitude pass it leads into, so the matched
-    control is again the segment crossed on the way in.
+    control is again the segment crossed on the way in, and its direction says whether it leads
+    towards that pass or away from it, as it does for the poles.
     """
     out = passes.copy()
     band = passes["band"].astype(str).to_numpy()
@@ -76,9 +77,12 @@ def exchanged_roles(passes: pd.DataFrame) -> pd.DataFrame:
     north = passes["hemisphere"].astype(str).to_numpy() == "north"
     out["band"] = np.select([band == "polar", band == "low"], ["low", "polar"], band)
     out["hemisphere"] = np.where(band == "polar", "both", np.where(rising, "north", "south"))
-    out["direction"] = np.where(
-        band == "polar",
-        np.where(north, "ascending", "descending"),
+    # A rising satellite enters the low latitudes from the south and a falling one from the north;
+    # "ascending" towards the "north" pass and "descending" towards the "south" one is inbound.
+    away = np.where(north, "descending", "ascending")
+    out["direction"] = np.select(
+        [band == "polar", band == "mid"],
+        [np.where(north, "ascending", "descending"), away],
         passes["direction"].astype(str).to_numpy(),
     )
     return out

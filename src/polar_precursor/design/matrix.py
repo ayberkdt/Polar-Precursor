@@ -26,8 +26,9 @@ DriverFunction = Callable[[pd.Timestamp], Mapping[str, float]]
 #: published models (``emp_*``), further layers (``aur_*``, ``heat_*``) and facts (``info_*``);
 #: 6: a forecast time belongs to one storm of its cluster; 7: the latest drivers are half-hour
 #: means, a short hole no longer empties a memory, the shock clock stops at 48 h, and the table of
-#: passes holds the drivers known at the end of each low-latitude pass.
-DESIGN_VERSION = 7
+#: passes holds the drivers known at the end of each low-latitude pass; 8: the older low-latitude
+#: passes (``older_*``) and the outbound mid-latitude segments (``mid_out_*``) of the full control.
+DESIGN_VERSION = 8
 
 #: Storm classes from the weakest up (space_environment.physics.storm_intensity).
 INTENSITY_ORDER: tuple[str, ...] = ("weak", "moderate", "strong", "severe", "extreme")
@@ -241,9 +242,18 @@ def build_design(
             matched = list(sample.get(f"input_mid_{hemisphere}_segments", ()))
             blocks.append((f"polar_{hemisphere}_lag", ids, inputs_polar))
             blocks.append((f"mid_{hemisphere}_lag", matched, inputs_polar))
+            outbound = list(sample.get(f"input_mid_out_{hemisphere}_segments", ()))
+            blocks.append((f"mid_out_{hemisphere}_lag", outbound, inputs_polar))
         for name, members, count in blocks:
             for k, value in enumerate(passes.lags(members, count), start=1):
                 row[f"{name}{k}"] = value
+        # The lag numbers of the older passes go on where those of the last ``inputs_low`` stop.
+        older = list(sample.get("input_low_older_segments", ()))
+        for name, wanted in (("same", True), ("other", False)):
+            members = [i for i in older if (passes.direction_of(i) == target_direction) == wanted]
+            values = passes.lags(members, max(0, inputs_polar - same_count))
+            for k, value in enumerate(values, start=same_count + 1):
+                row[f"older_{name}_lag{k}"] = value
         level = level_of.get(int(storm_row), {}) if np.isfinite(storm_row) else {}
         row["base_same_sector"] = level.get(target_direction, float("nan"))
         row["base_other_sector"] = level.get(_OTHER.get(target_direction, ""), float("nan"))

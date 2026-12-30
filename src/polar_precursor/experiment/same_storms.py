@@ -33,7 +33,8 @@ from polar_precursor.twin import TwinConfig
 _ONE_PASS = (TARGET, PERSISTENCE, "mid_same", "mid_after")
 _LAGS = (
     *("low_lag", "low_same_lag", "low_other_lag"),
-    *(f"{band}_{side}_lag" for band in ("polar", "mid") for side in ("north", "south")),
+    *(f"{band}_{side}_lag" for band in ("polar", "mid", "mid_out") for side in ("north", "south")),
+    *("older_same_lag", "older_other_lag"),
 )
 #: Columns that depend on the density in another way. No step of the research questions uses them.
 _LEFT_OUT = ("base_", "emp_", "info_target_density")

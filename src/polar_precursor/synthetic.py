@@ -242,10 +242,12 @@ def _dense_storm(
             + config.mid_share * own_polar
             + noise[2]
         )
+        # The segment flown away from the pole: the same air, another measurement of it.
+        outbound = mid - noise[2] + rng.spawn(1)[0].normal(0.0, config.noise_sd, size=n)
         frames.append(
             _dense_rows(
                 config,
-                {"low": low, "polar": polar, "mid": mid, "driver": driver},
+                {"low": low, "polar": polar, "mid": mid, "mid_out": outbound, "driver": driver},
                 parity=parity,
                 gap=gap,
                 satellite=satellite,
@@ -299,10 +301,15 @@ def _dense_rows(
     for k in range(2):
         columns[f"low_same_lag{k + 1}"] = low[same - 2 * k]
         columns[f"low_other_lag{k + 1}"] = low[other - 2 * k]
+    for k in range(2, 4):
+        columns[f"older_same_lag{k + 1}"] = low[same - 2 * k]
+        columns[f"older_other_lag{k + 1}"] = low[other - 2 * k]
     for name, first in (("north", north), ("south", south)):
+        flown = np.where(first == issue, first - 2, first)  # that of pass ``issue`` lies ahead
         for k in range(4):
             columns[f"polar_{name}_lag{k + 1}"] = polar[first - 2 * k]
             columns[f"mid_{name}_lag{k + 1}"] = mid[first - 2 * k]
+            columns[f"mid_out_{name}_lag{k + 1}"] = bands["mid_out"][flown - 2 * k]
     columns["mid_same"] = mid[issue]
     columns["mid_after"] = mid[issue + 1]
     columns["mid_after_lead_h"] = (lead - 1) * CADENCE_MIN / 60.0

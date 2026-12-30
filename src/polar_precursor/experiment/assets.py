@@ -102,6 +102,8 @@ _INPUT_NAME = {
     Family.MID: "one mid-latitude value",
     Family.MID_AFTER: "one later mid-latitude value",
     Family.MID_MATCHED: "matched mid-latitude passes",
+    Family.MID_OUT: "outbound mid-latitude passes",
+    Family.OLDER: "older low-latitude passes",
     Family.BASELINE: "pre-storm level",
     Family.NONLINEAR: "nonlinear drivers",
 }

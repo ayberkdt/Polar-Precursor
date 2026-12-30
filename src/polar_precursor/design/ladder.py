@@ -15,6 +15,10 @@ A design frame has one row per forecast sample and these column families:
 ``mid_north_lag1 … N``, ``mid_south_lag1 … N``  the mid-latitude segment each polar pass of
                             the polar block came through on its way in: same passes, same
                             hemispheres, same count as the polar block (B3m, Mm, B3c, Mc)
+``mid_out_north_lag1 … N``, ``mid_out_south_lag1 … N``  the latest mid-latitude segments flown
+                            away from each pole, which the matched block leaves out (B3c, Mc)
+``older_same_lag3 …``, ``older_other_lag3 …``  own low-latitude passes before the last N, back to
+                            where the polar block begins (B3c, Mc)
 ``base_same_sector``, ``base_other_sector``  low-latitude level before the storm, per sector
                             (Db: what a driver-only model gets from a routine calibration)
 ``drv_*``                   driver features known at t0 (layer A, causal)
@@ -68,6 +72,8 @@ class Family(str, Enum):
     MID = "mid"
     MID_AFTER = "mid_after"
     MID_MATCHED = "mid_matched"
+    MID_OUT = "mid_out"
+    OLDER = "older"
     BASELINE = "baseline"
     NONLINEAR = "nonlinear"
     AURORAL = "auroral"
@@ -85,6 +91,8 @@ _PREFIX: dict[Family, tuple[str, ...]] = {
     Family.MID: ("mid_same",),
     Family.MID_AFTER: ("mid_after",),
     Family.MID_MATCHED: ("mid_north_lag", "mid_south_lag"),
+    Family.MID_OUT: ("mid_out_",),
+    Family.OLDER: ("older_",),
     Family.BASELINE: ("base_",),
     Family.NONLINEAR: ("nl_",),
     Family.AURORAL: ("aur_",),
@@ -161,6 +169,19 @@ def _belongs(column: str, family: Family) -> bool:
     return any(column.startswith(prefix) for prefix in _PREFIX[family])
 
 
+#: Everything the satellite measured outside the polar caps in the hours that the polar block
+#: spans, and drivers that may bend. Until design version 7 the control knew half of the middle
+#: latitudes and three of the six hours of low latitudes: polar passes then also won by being old.
+_CONTROL = (
+    Family.LOW,
+    Family.OLDER,
+    Family.DRIVERS,
+    Family.NONLINEAR,
+    Family.MID_MATCHED,
+    Family.MID_OUT,
+    Family.GEOMETRY,
+)
+
 LADDER: dict[str, ModelSpec] = {
     "B0": ModelSpec("B0", (), fitted=False, question="reference model only, y = 0"),
     "B1": ModelSpec("B1", (), fitted=False, question="persistence of the target sector"),
@@ -204,26 +225,18 @@ LADDER: dict[str, ModelSpec] = {
     ),
     "B3c": ModelSpec(
         "B3c",
-        (Family.LOW, Family.DRIVERS, Family.NONLINEAR, Family.MID_MATCHED, Family.GEOMETRY),
-        question="full control: as much fresh density as M and drivers that may bend",
+        _CONTROL,
+        question="full control: all the satellite saw outside the caps and drivers that may bend",
     ),
     "Mc": ModelSpec(
         "Mc",
-        (
-            Family.LOW,
-            Family.DRIVERS,
-            Family.NONLINEAR,
-            Family.MID_MATCHED,
-            Family.POLAR,
-            Family.GEOMETRY,
-        ),
+        (*_CONTROL, Family.POLAR),
         question="polar passes on top of the full control (H1b, nested)",
     ),
 }
 
 
 _BASE = (Family.LOW, Family.DRIVERS, Family.GEOMETRY)
-_CONTROL = LADDER["B3c"].families
 _ENERGY = (*_CONTROL, Family.AURORAL, Family.HEATING)
 _ALL = (*_ENERGY, Family.EMPIRICAL)
 

@@ -10,7 +10,8 @@ dünya var, ikisinde de M, B3'ü aynı ölçüde geçer:
 Bir kontrol işe yarıyorsa ilkinde kabul, ikincisinde ret vermeli. Kural: nokta tahmini ≥ %3 ve
 %95 alt sınır > 0. Eşlenmiş kontrol: B3m, M'nin kutup geçişlerinin hemen öncesindeki sekiz orta
 enlem parçasını alır; sınanan fark Mm (B3m + kutup) ile B3m arasındadır. Tam kontrol (öneri s2):
-B3c = B3m + eğrilebilen sürücü terimleri (buradaki sentetik sürücülerden ikisine uygulanır).
+B3c = B3m + eğrilebilen sürücü terimleri (buradaki sentetik sürücülerden ikisine uygulanır); 30
+Aralık'tan beri iki kuşağın altı saatteki bütün geçişleri de (çıktısı: `…_2026-12-30.txt`).
 """
 
 from __future__ import annotations

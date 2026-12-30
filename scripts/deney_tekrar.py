@@ -20,12 +20,13 @@ import pandas as pd
 from polar_precursor.config import load_config
 from polar_precursor.experiment.manifest import build_manifest, write_manifest
 from polar_precursor.experiment.pipeline import run_experiment
-from polar_precursor.experiment.report import gate_report
+from polar_precursor.experiment.report import gate_report, utf8_output
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def main(argv: list[str]) -> int:
+    utf8_output()
     with_permutation = "--no-permutation" not in argv
     args = [a for a in argv if not a.startswith("--")]
     if len(args) != 1:

@@ -1,0 +1,19 @@
+Hangi açıklama hangi soruya hangi yanıtı veriyor? 29 Aralık 2026.
+aciklamalar_2026-12-29.py; iki uydulu, üç yıllık, SENTETİK dünyalar: buradaki hiçbir sayı bulgu değildir.
+Son sütunu '-' olan üç dünya 5. soru eklenmeden önce koşuldu; 2. soruda kazançları olmadığı için yeniden koşulmadı.
+
+Yüzde ve yüzde puanı [%95 küme aralığı], ardından kuralın yanıtı
+
+| var olan neden | küme | 1 Değer | 2 Özgülük | 3 Öncülük | 4 Alet | 5 Kaçan |
+| --- | --- | --- | --- | --- | --- | --- |
+| yalnız sürücü yanıtı (taban kusurlu) | 67 | +1.4 [+0.4, +2.3] less than 3% | -0.0 [-0.3, +0.2] less than 3% | -0.3 [-0.9, +0.4] not decided | +0.0 [-0.3, +0.3] not decided | - |
+| kutup 130-170 dk önde, dörtte biri iniyor | 67 | +6.0 [+4.5, +7.5] better | +3.9 [+2.6, +5.0] specific | +1.7 [+0.9, +2.5] the polar cap leads | +2.6 [+1.7, +3.3] it survives | +98.5 [+93.7, +102.6] most of it is left |
+| kutup önde, hata düzeyi gerçek | 67 | +6.5 [+5.4, +7.6] better | +4.8 [+3.9, +5.6] specific | +3.2 [+2.4, +4.1] the polar cap leads | +2.8 [+1.8, +3.6] it survives | +97.7 [+91.2, +103.0] most of it is left |
+| bütün enlemler birlikte, sürücü göstermiyor | 67 | +0.8 [+0.2, +1.4] less than 3% | +0.1 [-0.1, +0.3] less than 3% | -0.3 [-0.8, +0.2] not decided | +0.8 [+0.1, +1.4] it survives | - |
+| bütün enlemler birlikte, güçlü; kutup sakin | 67 | +1.8 [+1.0, +2.6] less than 3% | +1.1 [+0.5, +1.6] less than 3% | -1.0 [-1.7, -0.4] it does not lead | +1.1 [+0.3, +1.8] it survives | +107.6 [+96.1, +127.6] most of it is left |
+| alet hatası, saatler içinde değişen | 67 | +1.0 [+0.2, +1.7] less than 3% | +0.1 [-0.2, +0.3] less than 3% | -0.1 [-0.6, +0.4] not decided | -0.1 [-0.4, +0.1] not decided | - |
+| alet hatası güçlü; kutup sakin | 67 | +2.1 [+1.1, +3.0] less than 3% | +1.2 [+0.6, +1.8] less than 3% | -0.1 [-0.7, +0.4] not decided | -0.2 [-0.3, -0.1] it does not | +96.5 [+89.0, +103.8] most of it is left |
+| kutup önde ve bütün enlemler birlikte | 67 | +2.8 [+1.8, +3.8] not decided | +1.5 [+0.7, +2.3] less than 3% | +0.8 [+0.3, +1.3] the polar cap leads | +0.9 [+0.2, +1.5] it survives | +105.4 [+96.9, +120.9] most of it is left |
+| sürücüler eksik ölçülüyor | 68 | +2.3 [+1.3, +3.2] not decided | +0.6 [+0.3, +1.0] less than 3% | +0.2 [-0.5, +0.9] not decided | +0.4 [-0.1, +0.8] not decided | +30.5 [-24.0, +61.0] not decided |
+| sürücüler eksik ölçülüyor, hata düzeyi gerçek | 68 | +4.2 [+3.3, +5.2] better | +1.9 [+1.4, +2.4] a small share is specific | +0.8 [-0.0, +1.6] not decided | +1.0 [+0.5, +1.5] it survives | +22.9 [+11.0, +34.6] the energy explains most of it |
+| sürücüler eksik, yerdeki indeksler gürültülü, hata düzeyi gerçek | 68 | +4.2 [+3.3, +5.2] better | +1.9 [+1.4, +2.4] a small share is specific | +0.8 [-0.0, +1.6] not decided | +1.0 [+0.5, +1.5] it survives | +48.1 [+38.5, +58.0] not decided |

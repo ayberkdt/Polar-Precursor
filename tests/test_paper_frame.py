@@ -41,6 +41,9 @@ def test_tables_escape_align_and_mark_gaps():
     assert r"\caption{50\% of $\mu$}" in text and r"\begin{tabular}{rlrr}" in text
     assert r"$\sigma$, \% & a\_b & p & n \\" in text
     assert r"12.5 & x \& y & $<$ 0.001 & 3 \\" in text and r"-- & z & 0.020 & 40 \\" in text
+    ladder = latex_table(ladder_table(), caption="x", label="tab:y")
+    assert r"\begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}X}" in ladder
+    assert r"\end{tabularx}" in ladder and "adjustbox" not in ladder and "tabularx" not in text
     steps = ladder_table().set_index("model")["inputs"]
     assert steps["Mc"] == steps["B3c"] + ", polar passes"
 
@@ -75,6 +78,20 @@ def test_quoted_numbers_follow_the_decision(tmp_path):
     assert numbers["M over B3 percent"] == "6.1" and numbers["M over B3 p"] == "< 0.001"
     assert numbers["Mc over B3c low percent"] == "-0.2" and numbers["Mc over B3c p"] == "= 0.001"
     assert command_name("Mc over B3c low percent") == "ppMcOverBThreecLowPercent"
+
+
+def test_a_run_that_knows_fewer_questions_leaves_a_gap(tmp_path):
+    (tmp_path / "genis").mkdir()
+    table = {
+        "question": ["3 Lead: ahead?", "4 Instrument: survives?"],
+        "value": [0.0274, float("nan")],
+        "ci_low": [0.008, float("nan")],
+        "ci_high": [0.046, float("nan")],
+    }
+    pd.DataFrame(table).to_csv(tmp_path / "genis/sorular.csv", index=False)
+    numbers = quoted_numbers(Folder(tmp_path), {})
+    assert numbers["lead growth points"] == "2.7" and numbers["lead growth high points"] == "4.6"
+    assert numbers["other satellite points"] == numbers["missed energy low points"] == "--"
 
 
 def test_a_broken_figure_is_named_and_the_others_are_drawn(tmp_path):

@@ -1,0 +1,390 @@
+number,unlike,lead_min,agreement,felt,value_1,low_1,answer_1,value_2,low_2,answer_2,value_3,low_3,answer_3,value_5,low_5,answer_5,travels
+0,0.1629,120.0,0.538,True,0.0572,0.031,better,0.0342,0.0182,specific,0.0299,0.006,the polar cap leads,0.9962,0.6389,not decided,0.5523
+3,0.1271,75.0,0.3677,True,0.0446,0.0233,better,0.0134,0.0034,less than 3%,0.0096,0.003,the polar cap leads,1.2538,0.7727,most of it is left,0.882
+5,0.159,150.0,0.71,True,0.0741,0.055,better,0.0418,0.0276,specific,-0.0173,-0.0296,it does not lead,0.8366,0.6964,most of it is left,0.26
+7,0.1562,150.0,0.6706,True,0.063,0.0345,better,0.0304,0.013,specific,0.0144,0.0003,the polar cap leads,0.9058,0.6716,most of it is left,0.0
+11,0.1226,150.0,0.6621,True,0.0474,0.0327,better,0.0064,0.0017,less than 3%,-0.0118,-0.0176,it does not lead,1.128,0.548,not decided,0.6471
+21,0.1992,165.0,0.4739,True,0.0114,-0.007,not decided,-0.0015,-0.0066,less than 3%,-0.0179,-0.0375,it does not lead,,,not decided,0.0
+25,0.1859,255.0,0.2456,False,0.0408,0.0217,better,0.035,0.0221,specific,0.0241,0.0114,the polar cap leads,0.8989,0.7164,most of it is left,0.1532
+30,0.1439,120.0,0.4803,True,0.042,0.0186,better,0.0064,-0.002,less than 3%,0.0008,-0.0057,not decided,0.4296,,not decided,0.0
+33,0.1841,225.0,0.7483,True,0.0711,0.043,better,0.0124,0.0066,less than 3%,0.0051,-0.006,not decided,0.9895,0.7123,most of it is left,0.0
+40,0.1773,60.0,0.5474,True,0.0377,0.0193,better,-0.0011,-0.0053,less than 3%,-0.0036,-0.0112,not decided,,,not decided,0.7785
+42,0.1589,45.0,0.4565,True,0.009,0.0013,less than 3%,0.0026,-0.0041,less than 3%,0.004,-0.0032,not decided,2.3403,,not decided,0.0
+46,0.1402,45.0,0.3612,True,0.0092,-0.0022,less than 3%,-0.0025,-0.0058,less than 3%,-0.0096,-0.0207,not decided,,,not decided,0.0
+51,0.1672,0.0,0.6304,False,0.0122,0.0008,less than 3%,0.0038,-0.0016,less than 3%,0.007,-0.0001,not decided,3.922,,not decided,0.0
+54,0.1914,0.0,0.82,True,0.1008,0.0742,better,0.0396,0.0313,specific,-0.0344,-0.0489,it does not lead,1.1923,1.0432,most of it is left,0.7067
+62,0.1872,-105.0,0.4756,True,0.0127,-0.0023,less than 3%,0.0013,-0.002,less than 3%,-0.0162,-0.0288,it does not lead,1.7944,,not decided,0.0
+76,0.1643,15.0,0.552,True,0.0213,0.0037,not decided,0.0032,-0.0058,less than 3%,-0.0058,-0.0156,not decided,1.8044,,not decided,0.0
+85,0.1972,240.0,0.8645,True,0.1201,0.0919,better,0.1137,0.0881,specific,0.0468,0.0301,the polar cap leads,1.0328,0.8928,most of it is left,0.6653
+90,0.1642,0.0,0.4791,True,0.0275,0.0155,not decided,0.0084,-0.0003,less than 3%,0.007,-0.0008,not decided,1.2956,,not decided,0.2859
+96,0.1753,225.0,0.6419,True,0.0408,0.0253,better,0.0114,0.0044,less than 3%,0.0222,0.0025,the polar cap leads,0.7221,0.2137,not decided,0.8039
+97,0.1283,165.0,0.3907,True,0.0087,0.0026,less than 3%,0.0022,-0.0008,less than 3%,-0.0043,-0.0136,not decided,-0.0151,,not decided,0.0
+106,0.197,345.0,0.7358,True,0.0655,0.0515,better,0.0548,0.0406,specific,0.0151,0.0074,the polar cap leads,0.9616,0.8325,most of it is left,0.0
+108,0.1651,135.0,0.5079,True,0.0476,0.0298,better,-0.0013,-0.0145,less than 3%,0.0022,-0.0133,not decided,,,not decided,0.3235
+116,0.1349,90.0,0.6645,True,0.0488,0.0292,better,0.0127,0.0001,less than 3%,0.0088,-0.0036,not decided,1.0692,-0.2784,not decided,0.5537
+121,0.1586,135.0,0.5372,True,0.0332,0.017,better,0.042,0.0256,specific,0.0117,0.0018,the polar cap leads,0.8681,0.6045,not decided,0.0
+122,0.144,105.0,0.4535,True,0.0307,0.0119,better,0.0198,0.0078,not decided,0.0012,-0.0125,not decided,0.9591,0.7342,most of it is left,0.0
+131,0.1951,0.0,0.2869,False,0.0449,0.0234,better,0.0147,0.0046,less than 3%,0.0142,0.0055,the polar cap leads,1.0308,0.8569,most of it is left,0.0
+132,0.1666,105.0,0.5314,True,0.0684,0.0475,better,0.0393,0.027,specific,-0.0167,-0.0316,it does not lead,0.9852,0.8792,most of it is left,0.4011
+133,0.1557,30.0,0.6505,True,0.0162,0.0026,less than 3%,0.0123,0.0034,less than 3%,-0.0054,-0.0186,not decided,1.8853,1.1079,most of it is left,0.3328
+136,0.1743,90.0,0.5477,True,0.0121,-0.0008,less than 3%,0.0052,-0.0071,less than 3%,-0.0093,-0.0226,not decided,0.7739,,not decided,0.0
+139,0.1581,75.0,0.2859,True,-0.0,-0.0136,less than 3%,0.001,-0.0039,less than 3%,0.0009,-0.0105,not decided,3.8349,,not decided,0.0
+140,0.1776,195.0,0.601,True,0.0537,0.0364,better,0.0185,0.0099,less than 3%,0.0155,0.0024,the polar cap leads,0.5678,-0.0153,not decided,0.0
+147,0.1771,150.0,0.8863,True,0.2267,0.1993,better,0.0666,0.0576,specific,0.1052,0.0892,the polar cap leads,1.0101,0.9498,most of it is left,0.7453
+149,0.1389,120.0,0.5784,True,0.0394,0.0177,better,0.0094,-0.0003,less than 3%,-0.0109,-0.0216,it does not lead,1.4462,,not decided,0.1585
+156,0.1843,75.0,0.4413,True,0.0323,0.0102,better,0.007,0.001,less than 3%,-0.0032,-0.0109,not decided,0.8711,-0.5512,not decided,0.0
+158,0.124,0.0,0.6836,True,0.0789,0.0439,better,0.0317,0.0129,specific,0.0182,0.0031,the polar cap leads,0.8014,0.6359,not decided,0.0
+161,0.1924,75.0,0.5547,True,0.0483,0.0299,better,0.0064,-0.0005,less than 3%,-0.0015,-0.0078,not decided,0.9285,,not decided,0.0
+176,0.1593,255.0,0.6275,True,0.0864,0.067,better,0.006,-0.0029,less than 3%,0.0136,0.0029,the polar cap leads,0.7169,,not decided,0.0
+177,0.1608,0.0,0.4707,True,0.0416,0.0276,better,0.028,0.0164,a small share is specific,0.0109,0.0023,the polar cap leads,0.8095,0.2863,not decided,0.0
+182,0.1302,150.0,0.5858,True,0.0238,0.0027,not decided,0.006,-0.008,less than 3%,0.0012,-0.0134,not decided,-0.094,,not decided,0.0
+185,0.1641,120.0,0.5161,True,0.0407,0.0189,better,0.0233,0.004,not decided,-0.0031,-0.017,not decided,1.1527,0.9166,most of it is left,0.9782
+189,0.1864,90.0,0.266,True,-0.002,-0.006,less than 3%,0.003,-0.0013,less than 3%,0.0018,-0.0107,not decided,0.9119,,not decided,0.0
+196,0.1839,180.0,0.5426,True,0.0559,0.035,better,0.0193,0.0084,not decided,0.0108,-0.0043,not decided,0.8384,0.4894,not decided,0.0
+201,0.1586,225.0,0.5606,True,0.0665,0.0461,better,0.025,0.0154,a small share is specific,0.006,-0.0067,not decided,0.9001,0.7622,most of it is left,0.1488
+202,0.1945,135.0,0.358,True,0.0366,0.0188,better,0.0099,0.0015,less than 3%,0.0061,-0.0006,not decided,0.8398,-0.022,not decided,0.3111
+205,0.1755,195.0,0.6359,True,0.1177,0.0897,better,0.0265,0.0125,a small share is specific,0.0122,0.0007,the polar cap leads,1.107,1.0048,most of it is left,0.34
+222,0.1091,60.0,0.7351,True,0.0351,0.0274,better,0.0359,0.0262,specific,-0.021,-0.0368,it does not lead,0.907,0.7557,most of it is left,0.6636
+223,0.1727,105.0,0.7409,True,0.1524,0.131,better,0.1113,0.0943,specific,-0.0615,-0.0766,it does not lead,0.9624,0.8826,most of it is left,0.932
+224,0.1902,105.0,0.5209,True,0.0875,0.0661,better,0.0519,0.0318,specific,0.0212,0.008,the polar cap leads,1.1434,0.9241,most of it is left,0.7975
+234,0.129,0.0,0.6349,True,0.0745,0.0471,better,0.0393,0.019,specific,0.0054,-0.0183,not decided,0.3735,0.1248,the energy explains a third or more,0.0
+238,0.1941,195.0,0.6716,True,0.1656,0.1332,better,0.1214,0.0922,specific,0.0497,0.0343,the polar cap leads,1.0368,0.9708,most of it is left,0.5018
+239,0.1758,60.0,0.3767,True,0.0196,0.0014,not decided,0.002,-0.0021,less than 3%,-0.0046,-0.0176,not decided,-0.2782,,not decided,0.1432
+246,0.1806,0.0,0.4103,True,0.0036,-0.0023,less than 3%,0.0135,-0.0015,less than 3%,0.0101,-0.0029,not decided,0.5917,,not decided,0.0
+252,0.1633,0.0,0.4137,True,0.0599,0.0331,better,0.0348,0.0143,specific,0.0197,0.009,the polar cap leads,0.8211,0.465,not decided,0.4518
+269,0.1891,0.0,0.8104,True,0.1057,0.0807,better,0.0437,0.0342,specific,-0.0059,-0.0157,not decided,1.0653,0.8596,most of it is left,0.1737
+288,0.192,120.0,0.0658,False,0.0211,-0.0069,not decided,0.0018,-0.0206,less than 3%,-0.0019,-0.016,not decided,-0.7476,,not decided,0.2944
+290,0.1813,105.0,0.2008,False,0.0239,0.01,not decided,0.0154,0.0042,less than 3%,0.0016,-0.0111,not decided,1.76,1.2154,most of it is left,0.0
+291,0.1541,60.0,0.7868,True,0.0668,0.0553,better,0.0471,0.0361,specific,-0.0727,-0.0895,it does not lead,1.0305,0.938,most of it is left,0.6316
+296,0.1132,150.0,0.6736,True,0.0525,0.0366,better,0.0288,0.0176,a small share is specific,0.0088,-0.0042,not decided,0.8378,0.6087,not decided,0.1365
+303,0.1877,180.0,0.5824,True,0.0515,0.0308,better,0.0405,0.0209,specific,0.0128,0.0004,the polar cap leads,0.8135,0.6268,not decided,0.0
+315,0.1829,0.0,0.3414,False,0.0061,-0.0059,less than 3%,-0.0072,-0.0183,less than 3%,-0.0035,-0.0116,not decided,,,not decided,0.0
+318,0.187,60.0,0.9327,True,0.1454,0.1197,better,0.1073,0.0861,specific,-0.1417,-0.1627,it does not lead,1.0327,0.9205,most of it is left,0.9727
+320,0.1918,75.0,0.4916,True,0.0298,0.0142,not decided,0.0153,0.006,less than 3%,-0.0,-0.0101,not decided,0.8249,0.6528,not decided,0.2293
+322,0.1804,285.0,0.7161,True,0.1739,0.1433,better,0.1229,0.0996,specific,0.0545,0.0436,the polar cap leads,0.8241,0.6782,most of it is left,0.485
+325,0.1965,0.0,0.6473,True,0.0187,0.0095,less than 3%,0.0168,0.0078,less than 3%,-0.006,-0.0137,not decided,0.5456,-0.0545,not decided,0.0
+328,0.1651,120.0,0.3911,True,0.0666,0.039,better,0.0385,0.0183,specific,0.0275,0.0111,the polar cap leads,0.8076,0.5899,not decided,0.8499
+331,0.1061,60.0,0.6276,True,0.0127,0.0049,less than 3%,0.0057,0.0012,less than 3%,-0.0232,-0.0339,it does not lead,1.1423,0.917,most of it is left,0.1517
+333,0.1734,-45.0,0.0072,False,0.0057,-0.0099,less than 3%,0.0017,-0.0009,less than 3%,0.0059,0.0002,the polar cap leads,0.602,,not decided,0.0
+335,0.1976,0.0,0.5203,False,0.0376,0.0184,better,0.0102,0.0023,less than 3%,-0.002,-0.0129,not decided,0.9472,0.4686,not decided,0.0
+336,0.1939,0.0,0.3469,False,0.0024,-0.0019,less than 3%,0.0036,-0.0019,less than 3%,-0.0179,-0.0367,not decided,1.7197,,not decided,0.0
+341,0.1226,0.0,0.3102,False,0.0191,0.0068,not decided,0.0167,0.0031,not decided,0.0109,-0.0022,not decided,0.7116,0.2456,not decided,0.6221
+352,0.1789,75.0,0.4649,True,0.0159,0.0032,less than 3%,0.0002,-0.006,less than 3%,0.0062,-0.0088,not decided,-28.2445,,not decided,0.2338
+359,0.1144,225.0,0.7587,True,0.1147,0.0916,better,0.0915,0.0711,specific,0.0309,0.0022,the polar cap leads,0.8231,0.7128,most of it is left,0.1715
+364,0.1703,-30.0,0.6446,True,0.0151,0.0069,less than 3%,0.0112,0.0019,less than 3%,-0.019,-0.0383,not decided,0.9273,0.671,most of it is left,0.0
+366,0.1788,90.0,0.4324,False,0.1062,0.0729,better,0.0551,0.0297,specific,0.0227,0.0097,the polar cap leads,0.9231,0.7754,most of it is left,0.0
+367,0.1828,0.0,0.6922,True,0.0356,0.0114,better,0.0117,-0.0006,less than 3%,-0.0008,-0.0075,not decided,0.8741,,not decided,0.8981
+368,0.1659,-60.0,0.4568,True,0.0443,0.019,better,0.0076,-0.0019,less than 3%,-0.0008,-0.0112,not decided,1.0895,,not decided,0.0
+371,0.1694,135.0,0.6966,True,0.0485,0.0293,better,0.0559,0.0403,specific,0.031,0.0071,the polar cap leads,0.8327,0.7099,most of it is left,0.0
+382,0.1741,180.0,0.4592,True,0.026,0.0112,not decided,0.0166,0.0029,less than 3%,0.0086,-0.0007,not decided,0.4659,-0.5868,not decided,0.0
+387,0.1641,165.0,0.5144,True,0.0402,0.0193,better,0.0074,-0.0008,less than 3%,-0.0029,-0.0086,not decided,0.964,,not decided,0.0
+388,0.1505,195.0,0.589,True,0.0705,0.0535,better,0.0448,0.0308,specific,0.0139,0.0033,the polar cap leads,0.787,0.6446,not decided,0.2536
+389,0.1928,90.0,0.589,True,0.0449,0.0181,better,0.0168,0.0035,not decided,0.0089,-0.0028,not decided,0.9501,0.4437,not decided,0.0538
+394,0.1759,60.0,0.4377,True,0.0094,0.0009,less than 3%,0.0008,-0.0029,less than 3%,-0.0012,-0.0077,not decided,0.3474,,not decided,0.0
+403,0.197,210.0,0.6846,True,0.0718,0.0513,better,0.0302,0.0192,specific,0.0148,0.0049,the polar cap leads,0.6028,0.3473,not decided,0.0
+408,0.1904,270.0,0.8522,True,0.3081,0.2758,better,0.2072,0.173,specific,0.0903,0.0726,the polar cap leads,0.9805,0.935,most of it is left,0.9613
+411,0.1824,150.0,0.4038,True,0.0204,0.006,not decided,0.0001,-0.0079,less than 3%,-0.0044,-0.0097,not decided,54.4429,,not decided,0.0
+412,0.1468,120.0,0.6197,True,0.0158,0.0039,less than 3%,0.0047,0.0004,less than 3%,-0.0036,-0.0153,not decided,1.2182,0.0995,not decided,0.4714
+414,0.154,105.0,0.7696,True,0.0611,0.042,better,0.0211,0.0139,a small share is specific,-0.0078,-0.018,not decided,0.7547,0.5145,not decided,0.0
+417,0.1832,75.0,0.5474,True,0.0228,0.0085,not decided,0.005,0.0002,less than 3%,-0.0041,-0.0158,not decided,0.91,-0.1282,not decided,0.0
+421,0.1284,90.0,0.571,True,0.0263,0.0056,not decided,0.0234,0.0133,a small share is specific,0.0134,-0.0069,not decided,0.891,0.5492,not decided,0.0
+423,0.1913,135.0,0.4705,True,0.0285,0.017,not decided,0.0104,0.0018,less than 3%,-0.0039,-0.0177,not decided,0.5707,0.0478,not decided,0.0
+425,0.1988,75.0,0.7665,True,0.0851,0.0627,better,0.0368,0.0199,specific,0.0047,-0.0032,not decided,1.1081,0.9296,most of it is left,0.0
+427,0.1737,225.0,0.4333,True,0.0272,0.004,not decided,0.0059,-0.004,less than 3%,-0.0001,-0.0118,not decided,0.6669,,not decided,0.1723
+432,0.1763,75.0,0.3698,True,0.0042,-0.0043,less than 3%,0.0143,0.0031,less than 3%,-0.009,-0.0382,not decided,1.1121,0.8483,most of it is left,0.0
+437,0.1531,0.0,0.4162,True,0.0392,0.0202,better,0.0199,0.0075,not decided,0.0015,-0.0082,not decided,0.9446,0.6909,most of it is left,0.0
+439,0.1502,60.0,0.5867,True,0.0131,0.0058,less than 3%,0.0075,0.0041,less than 3%,-0.0009,-0.0105,not decided,1.1301,0.9063,most of it is left,0.0886
+443,0.1968,0.0,0.7448,True,0.0453,0.0169,better,0.0086,-0.0046,less than 3%,0.0059,-0.0036,not decided,1.5757,,not decided,0.3523
+447,0.189,45.0,0.2794,True,0.0038,-0.0006,less than 3%,0.0,-0.0036,less than 3%,-0.0134,-0.0213,it does not lead,13.084,,not decided,0.0
+453,0.161,0.0,0.5076,True,0.0297,-0.0035,not decided,-0.0029,-0.0166,less than 3%,0.0009,-0.0141,not decided,,,not decided,0.0
+456,0.1675,240.0,0.6829,True,0.0628,0.0444,better,0.0405,0.0299,specific,0.0106,0.0014,the polar cap leads,0.8314,0.7194,most of it is left,0.1916
+457,0.1926,105.0,0.7398,True,0.0881,0.06,better,0.0495,0.0304,specific,0.0006,-0.0127,not decided,0.8695,0.7349,most of it is left,0.7564
+458,0.1951,105.0,0.5583,True,0.0435,0.0298,better,0.0211,0.0109,a small share is specific,0.0016,-0.0128,not decided,0.8628,0.6242,not decided,0.6195
+459,0.1887,120.0,0.6949,True,0.1475,0.1244,better,0.0774,0.062,specific,-0.0035,-0.0283,not decided,1.0874,0.9986,most of it is left,0.9579
+463,0.1314,120.0,0.6373,True,0.0719,0.0491,better,0.033,0.0209,specific,0.018,0.0049,the polar cap leads,1.1285,0.8865,most of it is left,0.6373
+464,0.1747,15.0,0.8173,True,0.0424,0.0291,better,0.027,0.0192,a small share is specific,-0.0138,-0.0288,not decided,0.9139,0.834,most of it is left,0.3715
+466,0.14,240.0,0.8731,True,0.173,0.1463,better,0.1417,0.1093,specific,0.0757,0.0564,the polar cap leads,0.8702,0.7749,most of it is left,0.0664
+477,0.1561,60.0,0.8583,True,0.095,0.0799,better,0.0994,0.085,specific,-0.1257,-0.1476,it does not lead,0.9639,0.9055,most of it is left,0.6597
+484,0.1656,135.0,0.5796,True,0.0723,0.0539,better,0.0109,0.0018,less than 3%,0.0013,-0.0074,not decided,0.965,0.6312,not decided,0.0
+488,0.1742,0.0,0.4259,True,0.0119,-0.002,less than 3%,0.0133,0.0037,less than 3%,0.0052,-0.0021,not decided,0.8756,0.2519,not decided,0.0
+496,0.1405,45.0,0.5602,True,0.0333,0.0187,better,0.0139,0.0049,less than 3%,0.0006,-0.0063,not decided,0.5421,-0.1513,not decided,0.0
+497,0.1413,0.0,0.7223,True,0.0751,0.0468,better,0.0319,0.0145,specific,0.006,-0.0019,not decided,0.9465,0.802,most of it is left,0.634
+499,0.1918,105.0,0.3386,False,0.0653,0.0411,better,0.0065,-0.0089,less than 3%,0.0004,-0.0137,not decided,1.0914,,not decided,0.8598
+506,0.1253,120.0,0.8488,True,0.1872,0.1646,better,0.1147,0.0885,specific,-0.055,-0.0999,it does not lead,0.9813,0.9219,most of it is left,0.6262
+520,0.1165,195.0,0.699,True,0.132,0.0926,better,0.0656,0.0338,specific,0.0306,0.0182,the polar cap leads,0.738,0.5529,not decided,0.0
+528,0.1919,0.0,0.2796,False,0.0708,0.0436,better,0.0069,-0.0032,less than 3%,0.013,0.0007,the polar cap leads,0.7054,,not decided,0.0
+533,0.1347,0.0,0.4374,True,-0.0031,-0.0128,less than 3%,-0.0037,-0.0076,less than 3%,-0.0323,-0.0499,it does not lead,,,not decided,0.0
+535,0.1801,0.0,0.461,True,-0.0001,-0.0066,less than 3%,0.0104,-0.0008,less than 3%,-0.0016,-0.015,not decided,0.5768,,not decided,0.0
+537,0.1634,120.0,0.8518,True,0.0967,0.0729,better,0.0581,0.0441,specific,0.0427,0.029,the polar cap leads,1.1165,0.9636,most of it is left,0.6946
+545,0.1439,0.0,0.1547,True,0.0129,-0.0048,less than 3%,0.0033,-0.0044,less than 3%,-0.0001,-0.0036,not decided,-0.0841,,not decided,0.0
+554,0.1368,165.0,0.6421,True,0.0659,0.0467,better,0.0371,0.027,specific,0.0112,0.0004,the polar cap leads,0.8754,0.6514,not decided,0.6504
+560,0.1712,195.0,0.5123,True,0.0997,0.0687,better,0.0163,0.0058,less than 3%,0.0219,0.0115,the polar cap leads,1.4061,0.983,most of it is left,0.9028
+561,0.1551,210.0,0.4016,False,0.0871,0.0411,better,0.0065,-0.0109,less than 3%,0.0079,-0.0018,not decided,1.0055,,not decided,0.0
+563,0.1996,75.0,0.7382,True,0.0718,0.0573,better,0.0535,0.0387,specific,-0.0521,-0.0809,it does not lead,0.8577,0.5548,not decided,0.479
+567,0.1683,0.0,0.6773,True,0.0535,0.0377,better,0.0246,0.0171,a small share is specific,-0.0085,-0.0217,not decided,0.8499,0.615,not decided,0.2719
+568,0.1493,-30.0,0.446,True,0.0386,0.0203,better,0.0126,0.001,less than 3%,0.0007,-0.0229,not decided,2.0944,0.9363,most of it is left,0.0
+569,0.1804,0.0,0.9019,True,0.0426,0.0301,better,0.0267,0.0169,a small share is specific,-0.0056,-0.0153,not decided,1.1422,0.9322,most of it is left,0.4983
+572,0.1602,-210.0,0.1007,False,0.0008,-0.0112,less than 3%,-0.0001,-0.006,less than 3%,0.0023,-0.0056,not decided,,,not decided,0.0
+574,0.1913,180.0,0.4075,True,0.0253,0.0109,not decided,0.0022,-0.0055,less than 3%,-0.0034,-0.0108,not decided,4.4321,,not decided,0.0
+578,0.1339,0.0,0.7423,True,0.0499,0.0302,better,0.0313,0.0155,specific,0.0157,0.0017,the polar cap leads,1.0188,0.8122,most of it is left,0.0
+584,0.1837,135.0,0.5161,True,0.0986,0.0758,better,0.0343,0.0194,specific,0.0111,0.0023,the polar cap leads,0.9419,0.7828,most of it is left,0.0
+588,0.1904,180.0,0.5489,False,0.0783,0.0568,better,0.0622,0.0402,specific,0.0351,0.0175,the polar cap leads,0.963,0.7841,most of it is left,0.261
+589,0.1518,120.0,0.7869,True,0.1516,0.13,better,0.0695,0.0571,specific,0.0216,0.0046,the polar cap leads,0.7715,0.6537,not decided,0.5548
+591,0.1644,60.0,0.5599,True,0.0376,0.0197,better,0.0042,-0.0015,less than 3%,-0.0035,-0.0094,not decided,0.9761,,not decided,0.9404
+597,0.1664,-60.0,0.5696,True,0.0181,0.0041,not decided,0.0031,-0.0056,less than 3%,0.0104,-0.0012,not decided,2.0172,,not decided,0.0
+601,0.1507,120.0,0.6249,True,0.0546,0.0391,better,0.0193,0.0056,not decided,-0.0063,-0.0176,not decided,1.3301,0.7889,most of it is left,0.0
+603,0.197,0.0,0.6523,False,0.0294,0.0128,not decided,-0.0004,-0.0114,less than 3%,-0.0051,-0.0182,not decided,,,not decided,0.0
+613,0.1502,-15.0,0.5213,True,0.0017,-0.0027,less than 3%,0.0009,-0.0017,less than 3%,0.0033,-0.0046,not decided,0.167,,not decided,0.0
+617,0.1365,150.0,0.3977,True,0.0332,0.011,better,0.0113,-0.0011,less than 3%,0.0035,-0.0015,not decided,0.6354,,not decided,0.0
+618,0.1796,240.0,0.7227,False,0.241,0.2127,better,0.0764,0.0502,specific,0.0507,0.0325,the polar cap leads,0.9297,0.8053,most of it is left,0.8642
+621,0.1759,150.0,0.5738,True,0.1199,0.0845,better,0.0506,0.0245,specific,0.0435,0.0313,the polar cap leads,0.9199,0.7139,most of it is left,0.8328
+622,0.1699,300.0,0.3731,True,0.0479,0.0305,better,0.033,0.0172,specific,0.0116,0.0007,the polar cap leads,0.7122,0.551,not decided,0.3274
+625,0.1856,0.0,0.6707,True,0.0689,0.0422,better,0.0441,0.0289,specific,0.0125,0.0016,the polar cap leads,0.695,0.4827,not decided,0.0
+627,0.1751,180.0,0.4689,True,0.0392,0.0249,better,0.0138,0.0042,less than 3%,0.005,-0.0022,not decided,0.8558,0.2411,not decided,0.1311
+631,0.1986,225.0,0.6762,True,0.1613,0.1377,better,0.0538,0.0353,specific,0.0339,0.0191,the polar cap leads,0.8151,0.6532,not decided,0.61
+632,0.1914,120.0,0.4191,True,0.0328,0.0199,better,0.0089,0.002,less than 3%,-0.0013,-0.0079,not decided,1.3217,0.9228,most of it is left,0.0
+635,0.1519,255.0,0.5822,False,0.1421,0.1127,better,0.0225,0.0114,a small share is specific,-0.0065,-0.017,not decided,1.0427,0.8238,most of it is left,0.5617
+643,0.1947,210.0,0.7207,True,0.1346,0.1145,better,0.0626,0.0439,specific,0.0219,0.005,the polar cap leads,1.1322,1.0061,most of it is left,0.4189
+649,0.1976,0.0,0.8302,True,0.0719,0.0556,better,0.0588,0.0442,specific,0.0006,-0.0105,not decided,0.8118,0.6685,most of it is left,0.839
+654,0.1901,195.0,0.5466,True,0.0496,0.0308,better,0.0048,-0.0009,less than 3%,0.0141,-0.0018,not decided,0.743,,not decided,0.0
+656,0.1873,225.0,0.6373,True,0.0866,0.0611,better,0.0237,0.0071,not decided,0.0151,0.0031,the polar cap leads,1.1997,0.966,most of it is left,0.375
+657,0.1874,0.0,0.5179,True,0.0097,-0.0076,less than 3%,0.0024,-0.0085,less than 3%,-0.0048,-0.0165,not decided,0.6345,,not decided,0.0
+660,0.162,-15.0,0.4433,True,0.0032,-0.0018,less than 3%,-0.0017,-0.005,less than 3%,-0.0074,-0.0136,it does not lead,,,not decided,0.0
+662,0.1462,270.0,0.6165,True,0.0653,0.0258,better,0.007,-0.013,less than 3%,0.0131,0.0044,the polar cap leads,1.4581,,not decided,0.0
+664,0.1742,180.0,0.3398,False,0.0704,0.0456,better,0.0069,-0.0074,less than 3%,-0.0013,-0.0137,not decided,1.6324,,not decided,0.0
+672,0.1277,255.0,0.8442,True,0.2919,0.2666,better,0.0277,0.0181,a small share is specific,-0.0141,-0.0251,it does not lead,1.1676,0.8531,most of it is left,0.6367
+679,0.137,105.0,0.7685,True,0.0915,0.0711,better,0.0052,0.0019,less than 3%,-0.006,-0.0337,not decided,0.8249,0.3908,not decided,0.0
+682,0.1703,-120.0,0.2979,True,0.0114,0.0005,less than 3%,0.026,0.0129,a small share is specific,0.0113,-0.0019,not decided,0.9788,0.741,most of it is left,0.0
+690,0.1762,0.0,0.5328,True,0.0254,0.0142,not decided,0.0016,-0.003,less than 3%,0.001,-0.0046,not decided,1.6554,,not decided,0.0
+700,0.1942,0.0,0.5872,True,0.0079,-0.002,less than 3%,0.0028,-0.0007,less than 3%,0.002,-0.0137,not decided,0.7721,,not decided,0.0
+704,0.1842,0.0,0.6667,True,0.0302,0.011,better,0.0276,0.0135,a small share is specific,-0.0178,-0.0508,not decided,0.6139,0.0972,not decided,0.8853
+711,0.189,180.0,0.158,False,0.0676,0.0416,better,0.0299,0.0133,a small share is specific,0.0216,0.0042,the polar cap leads,1.2066,0.849,most of it is left,0.216
+713,0.1621,120.0,0.7046,True,0.084,0.065,better,0.0715,0.0534,specific,0.006,-0.0035,not decided,0.9928,0.8357,most of it is left,0.0
+716,0.1488,45.0,0.5434,True,0.0063,-0.0055,less than 3%,-0.0028,-0.0046,less than 3%,-0.0201,-0.0341,it does not lead,,,not decided,0.0
+718,0.185,45.0,0.6055,True,0.0303,0.0054,better,0.0013,-0.0058,less than 3%,-0.0088,-0.0213,not decided,0.7682,,not decided,0.0
+722,0.1581,270.0,0.713,True,0.1619,0.1346,better,0.0728,0.0473,specific,0.013,-0.0026,not decided,1.0398,0.9653,most of it is left,0.5762
+730,0.1033,-30.0,0.491,True,0.0194,0.006,not decided,0.0053,-0.001,less than 3%,-0.006,-0.0148,not decided,0.9786,,not decided,0.0
+747,0.1599,180.0,0.5939,True,0.0775,0.0508,better,0.0172,0.0062,less than 3%,0.0214,0.0086,the polar cap leads,0.9088,0.4758,not decided,0.6947
+752,0.2,135.0,0.6699,True,0.0268,0.0027,not decided,0.0225,0.0089,not decided,-0.0113,-0.0205,it does not lead,0.817,0.3578,not decided,0.0
+766,0.1905,75.0,0.6588,True,0.0188,0.0058,not decided,0.0033,-0.0022,less than 3%,0.0044,-0.0057,not decided,2.2789,,not decided,0.0
+769,0.1796,0.0,0.6085,True,0.0193,0.0063,not decided,0.0157,0.0063,less than 3%,0.0117,0.0012,the polar cap leads,0.9338,0.6958,most of it is left,0.0
+776,0.1477,210.0,0.813,True,0.2879,0.2571,better,0.1929,0.1661,specific,0.0731,0.0288,the polar cap leads,1.0339,0.9983,most of it is left,0.7901
+791,0.1732,195.0,0.6179,True,0.1477,0.1106,better,0.0533,0.0314,specific,0.0293,0.0162,the polar cap leads,0.8777,0.5963,not decided,0.7123
+793,0.1724,285.0,0.5104,True,0.095,0.0662,better,0.014,-0.0019,not decided,0.0118,0.0007,the polar cap leads,1.2481,,not decided,0.3702
+801,0.1828,135.0,0.5846,True,0.0266,0.0115,not decided,0.0106,0.0031,less than 3%,-0.0048,-0.012,not decided,1.0185,0.6984,most of it is left,0.2287
+803,0.1783,0.0,0.586,True,0.0431,0.011,better,0.0016,-0.0056,less than 3%,0.0048,-0.0071,not decided,-0.0974,,not decided,0.1935
+804,0.1969,105.0,0.5684,True,0.0477,0.0318,better,0.01,0.0031,less than 3%,-0.0135,-0.0265,it does not lead,0.7216,0.2142,not decided,0.0
+805,0.1814,120.0,0.3198,True,0.0069,-0.0066,less than 3%,0.0094,0.0,less than 3%,-0.0007,-0.0087,not decided,1.2338,0.7127,most of it is left,0.0
+813,0.1867,75.0,0.6616,True,0.0668,0.0442,better,0.0264,0.0197,a small share is specific,-0.0727,-0.0909,it does not lead,0.9841,0.8861,most of it is left,0.5282
+815,0.1387,225.0,0.5311,True,0.0931,0.0657,better,0.0093,-0.0006,less than 3%,0.0012,-0.0138,not decided,0.5085,,not decided,0.0
+822,0.1705,0.0,0.5794,True,0.0582,0.0247,better,0.0155,0.0042,less than 3%,0.0039,-0.0069,not decided,0.926,0.5611,not decided,0.4013
+824,0.1827,105.0,0.7645,True,0.1034,0.0859,better,0.065,0.0507,specific,-0.0478,-0.0668,it does not lead,0.9353,0.8405,most of it is left,0.573
+826,0.1569,45.0,0.7197,True,0.027,0.0132,not decided,0.0088,0.0026,less than 3%,-0.0023,-0.0115,not decided,0.7412,-0.0123,not decided,0.0
+831,0.1393,165.0,0.8186,True,0.085,0.0675,better,0.0498,0.0373,specific,0.0194,0.0076,the polar cap leads,0.9306,0.7752,most of it is left,0.0
+832,0.0929,165.0,0.4177,True,0.0439,0.02,better,0.0035,-0.0074,less than 3%,-0.0005,-0.01,not decided,-0.3897,,not decided,0.0
+835,0.1987,45.0,0.1271,True,0.0048,-0.0035,less than 3%,0.0002,-0.0036,less than 3%,0.0002,-0.0075,not decided,-1.5188,,not decided,0.0
+836,0.167,135.0,0.4863,True,0.0427,0.017,better,0.0075,0.0009,less than 3%,0.0213,0.004,the polar cap leads,0.7513,-0.6111,not decided,0.7998
+837,0.1415,-360.0,0.0418,False,0.0039,-0.0098,less than 3%,-0.0049,-0.0165,less than 3%,-0.0196,-0.0353,it does not lead,,,not decided,0.0
+838,0.1926,45.0,0.3457,True,0.0296,0.0099,not decided,0.0041,-0.0011,less than 3%,-0.0043,-0.0105,not decided,0.6693,,not decided,0.0
+840,0.168,210.0,0.7304,False,0.1337,0.1103,better,0.1056,0.0838,specific,0.0358,0.0216,the polar cap leads,0.9177,0.785,most of it is left,0.5174
+843,0.1892,240.0,0.0571,False,0.0254,0.0128,not decided,0.0111,0.002,less than 3%,0.0041,-0.0051,not decided,0.6133,-0.7739,not decided,0.1536
+845,0.1915,60.0,0.2024,False,-0.0023,-0.0176,less than 3%,0.0044,-0.0007,less than 3%,0.0003,-0.0198,not decided,1.1416,,not decided,0.0
+853,0.1562,60.0,0.6294,True,0.0574,0.0308,better,0.0086,0.003,less than 3%,-0.0073,-0.0191,not decided,0.8342,0.2549,not decided,0.6854
+855,0.1923,120.0,0.622,True,0.0458,0.0268,better,0.0446,0.024,specific,-0.0205,-0.0377,it does not lead,0.6565,0.3211,not decided,0.0
+859,0.1864,45.0,0.6998,True,0.045,0.0306,better,0.0219,0.0122,a small share is specific,0.0035,-0.0063,not decided,0.9621,0.7961,most of it is left,0.0824
+860,0.1773,105.0,0.6078,True,0.0481,0.0318,better,0.009,0.0001,less than 3%,0.0037,-0.0048,not decided,0.499,0.2012,not decided,0.0
+864,0.121,180.0,0.5981,True,0.0345,0.0159,better,0.0056,-0.0027,less than 3%,-0.0067,-0.0181,not decided,1.9976,,not decided,0.0
+867,0.1522,255.0,0.4316,True,0.07,0.0456,better,0.0209,0.0068,not decided,0.0032,-0.0132,not decided,0.7604,0.5033,not decided,0.5167
+872,0.1894,90.0,0.2501,False,0.039,0.0206,better,0.0162,0.0051,less than 3%,-0.0119,-0.0256,it does not lead,0.9462,0.5957,not decided,0.181
+873,0.1816,60.0,0.5185,True,0.0236,-0.0052,not decided,0.0125,0.0055,less than 3%,-0.0369,-0.0546,it does not lead,0.9112,0.6474,not decided,0.3381
+875,0.1994,0.0,0.7045,True,0.0325,0.0199,better,0.0018,-0.0053,less than 3%,0.001,-0.0113,not decided,1.3557,,not decided,0.0
+890,0.1776,225.0,0.5773,True,0.0264,-0.0029,not decided,0.0009,-0.0124,less than 3%,-0.0011,-0.0097,not decided,0.7312,,not decided,0.1037
+897,0.1537,105.0,0.6794,True,0.0408,0.0147,better,0.0162,0.0044,less than 3%,-0.0092,-0.0205,not decided,1.1064,0.4042,not decided,0.0
+903,0.1647,255.0,0.124,True,0.0348,0.0123,better,0.0038,-0.0077,less than 3%,0.006,-0.0036,not decided,0.7335,,not decided,0.0
+904,0.1617,0.0,0.7799,True,0.0277,0.0105,not decided,0.0073,0.0013,less than 3%,-0.0004,-0.0125,not decided,0.9486,0.3747,not decided,0.0
+909,0.1462,0.0,0.4161,True,0.0053,-0.0084,less than 3%,0.0012,-0.0037,less than 3%,-0.0033,-0.0205,not decided,-0.1507,,not decided,0.0
+914,0.1796,0.0,0.6479,True,0.0098,-0.0007,less than 3%,-0.0052,-0.017,less than 3%,-0.0213,-0.0637,not decided,,,not decided,0.0
+915,0.0856,150.0,0.6496,True,0.0394,0.0294,better,0.0263,0.016,a small share is specific,0.0061,-0.0066,not decided,0.7893,0.4766,not decided,0.2332
+916,0.1767,360.0,0.4593,True,0.0666,0.0502,better,0.006,0.0008,less than 3%,-0.0012,-0.0122,not decided,0.7701,-0.2054,not decided,0.1397
+917,0.1319,210.0,0.692,True,0.0982,0.0634,better,0.0084,0.0041,less than 3%,0.0035,-0.0027,not decided,-0.0243,-2.5243,not decided,0.0
+920,0.1935,75.0,0.6271,True,0.0651,0.0427,better,0.0392,0.0279,specific,-0.0038,-0.0141,not decided,0.9103,0.7039,most of it is left,0.0
+928,0.1758,180.0,0.8808,True,0.2094,0.1663,better,0.1532,0.1224,specific,0.0893,0.0649,the polar cap leads,0.9702,0.9041,most of it is left,0.0
+938,0.1752,75.0,0.4329,True,0.0335,0.0124,better,0.0225,0.0065,not decided,0.0159,0.0064,the polar cap leads,0.8832,-0.2007,not decided,0.0
+943,0.1994,240.0,0.6603,True,0.1082,0.0865,better,0.0109,0.0066,less than 3%,-0.0157,-0.0223,it does not lead,0.6416,0.3822,not decided,0.5955
+948,0.1844,240.0,0.6882,True,0.1601,0.1242,better,0.1118,0.088,specific,0.0361,0.0265,the polar cap leads,0.9748,0.916,most of it is left,0.7205
+949,0.1949,0.0,0.5633,False,0.0149,0.0009,less than 3%,0.0037,-0.0013,less than 3%,-0.0067,-0.0276,not decided,2.0891,,not decided,0.0
+950,0.1369,0.0,0.7225,True,0.0093,-0.0185,not decided,0.0038,-0.0028,less than 3%,-0.0038,-0.0094,not decided,1.4806,,not decided,0.0
+954,0.1888,75.0,0.5651,True,0.0167,0.0081,less than 3%,0.0026,-0.0004,less than 3%,0.002,-0.0095,not decided,0.4092,,not decided,0.0
+956,0.1724,0.0,0.5887,True,0.0044,-0.013,less than 3%,0.0015,-0.0048,less than 3%,0.0075,-0.002,not decided,1.3818,,not decided,0.3321
+960,0.1927,0.0,0.76,True,0.0545,0.0252,better,0.0044,-0.0038,less than 3%,0.0075,-0.004,not decided,1.146,,not decided,0.0
+963,0.1134,120.0,0.7599,True,0.076,0.0553,better,0.035,0.0247,specific,-0.0012,-0.0176,not decided,0.8291,0.7173,most of it is left,0.6768
+965,0.1827,165.0,0.5771,True,0.1023,0.0833,better,0.0159,0.0075,less than 3%,0.002,-0.0083,not decided,0.984,0.7045,most of it is left,0.1325
+968,0.1496,150.0,0.6363,True,0.0291,0.0171,not decided,0.0218,0.0109,a small share is specific,-0.008,-0.022,not decided,0.135,-0.6772,the energy explains a third or more,0.0
+977,0.1575,135.0,0.4439,True,0.0337,0.0127,better,-0.001,-0.0057,less than 3%,0.0021,-0.0033,not decided,,,not decided,0.0
+982,0.1776,0.0,0.6469,True,0.0315,0.0151,better,0.0168,0.0046,less than 3%,-0.0017,-0.0116,not decided,0.9078,0.725,most of it is left,0.0
+983,0.1445,120.0,0.3475,True,0.0505,0.022,better,-0.0025,-0.0059,less than 3%,0.0018,-0.0028,not decided,,,not decided,0.0
+990,0.1883,75.0,0.5184,True,0.045,0.0239,better,0.0039,-0.0019,less than 3%,0.0043,-0.0021,not decided,0.7482,,not decided,0.0
+993,0.1701,90.0,0.6123,True,0.0189,0.0015,not decided,0.0025,-0.0031,less than 3%,-0.0014,-0.0114,not decided,1.2324,,not decided,0.0
+994,0.1345,75.0,0.5246,True,0.0327,0.0162,better,0.0189,0.0059,not decided,0.0018,-0.0078,not decided,0.8753,0.2741,not decided,0.0
+995,0.1808,165.0,0.9131,True,0.3716,0.3492,better,0.326,0.3007,specific,0.0838,0.0718,the polar cap leads,1.0146,0.9991,most of it is left,0.756
+1001,0.1869,105.0,0.7223,True,0.0867,0.068,better,0.0236,0.009,not decided,0.0217,0.0035,the polar cap leads,0.8543,0.4385,not decided,0.059
+1007,0.1402,255.0,0.615,True,0.141,0.1221,better,0.0116,0.0036,less than 3%,-0.0203,-0.0327,it does not lead,1.0807,0.4981,not decided,0.8235
+1018,0.1835,120.0,0.6322,True,0.0632,0.0473,better,0.0195,0.0118,a small share is specific,0.0114,0.0017,the polar cap leads,1.0573,0.9175,most of it is left,0.6501
+1019,0.1829,15.0,0.4764,True,0.0001,-0.0023,less than 3%,-0.0005,-0.0069,less than 3%,-0.0148,-0.0253,it does not lead,,,not decided,0.0
+1020,0.1492,165.0,0.5503,True,0.0454,0.0263,better,0.0195,0.0061,not decided,0.0028,-0.0062,not decided,0.7314,0.1983,not decided,0.0
+1030,0.1991,165.0,0.6262,True,0.0647,0.0429,better,0.0263,0.012,a small share is specific,0.0128,-0.002,not decided,0.9431,0.797,most of it is left,0.2132
+1031,0.1993,225.0,0.5287,True,0.0281,0.0142,not decided,0.0049,0.0013,less than 3%,-0.0155,-0.0277,it does not lead,0.5603,-0.073,not decided,0.0
+1033,0.1499,75.0,0.6795,True,0.0474,0.032,better,0.0093,0.0028,less than 3%,0.0078,-0.0037,not decided,0.9156,0.5168,not decided,0.0
+1034,0.1477,105.0,0.5077,True,0.0431,0.0272,better,0.0228,0.0134,a small share is specific,0.0029,-0.0061,not decided,0.745,0.338,not decided,0.1146
+1035,0.1907,75.0,0.1194,False,0.0071,-0.0074,less than 3%,0.0041,-0.0026,less than 3%,0.0069,-0.0005,not decided,0.7496,,not decided,0.0
+1036,0.1608,180.0,0.6195,True,0.06,0.0397,better,0.0162,0.0036,less than 3%,0.0202,0.0085,the polar cap leads,1.1479,0.9761,most of it is left,0.2039
+1037,0.1944,120.0,0.4263,False,0.0503,0.0258,better,0.0603,0.0463,specific,0.0252,0.0094,the polar cap leads,0.97,0.8475,most of it is left,0.0
+1047,0.167,105.0,0.5845,True,0.0323,0.0171,better,0.0283,0.0165,a small share is specific,0.016,0.0058,the polar cap leads,0.6669,0.4819,not decided,0.0
+1058,0.1668,135.0,0.4777,True,0.0283,0.0174,not decided,0.0003,-0.0038,less than 3%,-0.028,-0.0423,it does not lead,2.997,,not decided,0.105
+1060,0.1658,0.0,0.5936,True,0.0168,-0.0011,not decided,0.0009,-0.0066,less than 3%,-0.0085,-0.0326,not decided,4.4805,,not decided,0.0
+1066,0.1932,0.0,0.798,True,0.0038,-0.0026,less than 3%,-0.0001,-0.0024,less than 3%,0.0048,-0.0083,not decided,,,not decided,0.0
+1072,0.1681,165.0,0.4107,True,0.0256,0.0119,not decided,0.0017,-0.001,less than 3%,0.007,-0.0059,not decided,0.3318,,not decided,0.0
+1074,0.1823,75.0,0.0866,False,0.0092,-0.0019,less than 3%,-0.0033,-0.0075,less than 3%,-0.0132,-0.025,it does not lead,,,not decided,0.0
+1085,0.1986,105.0,0.4938,True,0.0276,0.0165,not decided,-0.0,-0.0084,less than 3%,-0.0005,-0.0093,not decided,,,not decided,0.0
+1086,0.1721,0.0,0.5748,True,0.0337,0.0183,better,0.0138,0.0049,less than 3%,-0.0077,-0.0178,not decided,0.6067,0.1995,not decided,0.0
+1087,0.1949,135.0,0.5836,True,0.0073,-0.004,less than 3%,0.0029,-0.0023,less than 3%,0.0004,-0.0096,not decided,0.8117,,not decided,0.0
+1095,0.1993,15.0,0.5555,True,0.0713,0.0524,better,0.0058,-0.0024,less than 3%,0.0029,-0.0036,not decided,0.6704,,not decided,0.0
+1096,0.1675,255.0,0.6469,True,0.1028,0.0849,better,0.0106,0.005,less than 3%,-0.0288,-0.046,it does not lead,0.7586,0.151,not decided,0.4601
+1099,0.1445,15.0,0.7758,True,0.0215,0.0127,not decided,0.0198,0.011,a small share is specific,0.0206,0.0013,the polar cap leads,0.8792,0.5908,not decided,0.0
+1101,0.1534,30.0,0.6968,True,0.0162,-0.0009,not decided,0.0008,-0.0047,less than 3%,0.004,-0.0038,not decided,1.8011,,not decided,0.1762
+1106,0.1647,105.0,0.5837,True,0.0516,0.0326,better,-0.001,-0.0076,less than 3%,0.0016,-0.0056,not decided,,,not decided,0.0
+1110,0.1879,135.0,0.4354,False,0.0516,0.0249,better,0.0063,0.0004,less than 3%,-0.0006,-0.0072,not decided,0.9352,0.6356,not decided,0.0
+1115,0.1965,240.0,0.6633,True,0.1441,0.115,better,0.1339,0.1007,specific,0.0549,0.0425,the polar cap leads,1.0681,1.0182,most of it is left,0.5433
+1118,0.1848,135.0,0.6938,True,0.0342,0.024,better,0.0212,0.0133,a small share is specific,0.0007,-0.0132,not decided,0.8269,0.6221,not decided,0.21
+1122,0.1754,0.0,0.6441,True,0.0112,0.001,less than 3%,0.0021,-0.0032,less than 3%,0.0056,-0.0007,not decided,0.5463,,not decided,0.0
+1127,0.1649,120.0,0.0611,False,0.0258,0.0034,not decided,0.0322,0.0202,specific,0.0088,-0.0035,not decided,0.9032,0.6418,not decided,0.2633
+1130,0.1888,0.0,0.6906,True,0.0565,0.0352,better,0.0374,0.0204,specific,0.0074,-0.0085,not decided,0.9329,0.7596,most of it is left,0.2626
+1132,0.1762,0.0,0.6993,True,0.0164,0.0029,less than 3%,0.0072,-0.0057,less than 3%,-0.0068,-0.0154,not decided,0.1332,,not decided,0.0
+1137,0.1588,120.0,0.8384,True,0.1352,0.117,better,0.0564,0.0397,specific,0.0074,-0.0079,not decided,0.8352,0.7083,most of it is left,0.6668
+1138,0.1979,60.0,0.6531,True,0.032,0.0161,better,0.0284,0.0108,a small share is specific,-0.0057,-0.0166,not decided,0.4781,-0.1725,not decided,0.0
+1145,0.197,210.0,0.5987,True,0.0651,0.0368,better,0.0123,0.0004,less than 3%,0.0044,-0.0087,not decided,0.4588,-0.6587,not decided,0.0
+1168,0.1672,120.0,0.6918,True,0.055,0.0353,better,0.0439,0.028,specific,0.0048,-0.0023,not decided,0.6948,0.5093,not decided,0.2228
+1170,0.1963,75.0,0.6959,True,0.0475,0.0291,better,0.0334,0.0195,specific,-0.0015,-0.0129,not decided,1.2307,1.0042,most of it is left,0.6609
+1171,0.1403,180.0,0.6779,True,0.1335,0.1004,better,0.106,0.0774,specific,0.0503,0.0369,the polar cap leads,1.0302,0.9698,most of it is left,0.5636
+1172,0.1646,-30.0,0.4124,True,0.0008,-0.0029,less than 3%,-0.0007,-0.0044,less than 3%,-0.0173,-0.0255,it does not lead,,,not decided,0.0
+1176,0.1713,60.0,0.7864,True,0.1017,0.0807,better,0.0817,0.061,specific,-0.1178,-0.1347,it does not lead,0.8487,0.7811,most of it is left,0.6823
+1192,0.196,-120.0,0.2818,True,0.0037,-0.0021,less than 3%,0.0104,0.0011,less than 3%,0.0061,-0.0051,not decided,0.3067,-1.8203,not decided,0.0
+1196,0.186,0.0,0.3205,True,0.0299,0.0165,not decided,0.0021,-0.0053,less than 3%,-0.0022,-0.0061,not decided,3.4263,,not decided,0.0
+1210,0.17,240.0,0.6171,True,0.084,0.0587,better,0.0424,0.0205,specific,0.018,0.0053,the polar cap leads,0.9257,0.7707,most of it is left,0.3099
+1211,0.1477,0.0,0.1435,False,0.0402,0.0169,better,0.0051,-0.0044,less than 3%,-0.0085,-0.0218,not decided,0.9926,,not decided,0.0
+1220,0.1843,195.0,0.262,False,0.0295,0.0182,not decided,-0.0001,-0.005,less than 3%,0.0129,-0.0047,not decided,,,not decided,0.0
+1222,0.1982,0.0,0.5424,True,0.0542,0.0345,better,0.0159,0.008,less than 3%,0.0095,-0.0057,not decided,0.9297,0.528,not decided,0.0
+1231,0.1608,240.0,0.5915,True,0.1124,0.083,better,0.0731,0.0465,specific,0.0249,0.0104,the polar cap leads,1.0189,0.9263,most of it is left,0.6543
+1236,0.1932,120.0,0.5344,True,0.0446,0.0259,better,0.0141,0.0018,less than 3%,0.0052,-0.0043,not decided,0.7254,0.1548,not decided,0.0505
+1237,0.1386,0.0,0.743,True,0.0512,0.0295,better,0.026,0.0131,a small share is specific,-0.0066,-0.0176,not decided,0.8887,0.6737,most of it is left,0.0
+1238,0.1992,60.0,0.4464,True,0.0332,0.0239,better,0.0277,0.0138,a small share is specific,-0.0517,-0.067,it does not lead,0.7408,0.5589,not decided,0.2861
+1243,0.1947,135.0,0.593,True,0.0833,0.0632,better,0.0215,0.0117,a small share is specific,0.02,0.0105,the polar cap leads,0.8683,0.7172,most of it is left,0.9316
+1247,0.178,225.0,0.8651,True,0.2404,0.2092,better,0.1601,0.126,specific,0.0809,0.0665,the polar cap leads,0.8792,0.8196,most of it is left,0.6622
+1251,0.185,90.0,0.5726,True,0.0354,0.0135,better,0.026,0.0088,not decided,-0.0214,-0.0345,it does not lead,1.0811,0.9718,most of it is left,0.9635
+1255,0.1913,360.0,0.0323,False,0.0305,0.0146,better,0.0043,-0.0022,less than 3%,0.0141,-0.0027,not decided,1.3033,,not decided,0.0
+1256,0.1888,210.0,0.2514,False,0.0744,0.0529,better,0.0678,0.0462,specific,0.0293,0.0057,the polar cap leads,1.0515,0.9737,most of it is left,0.346
+1259,0.1585,105.0,0.5695,True,0.052,0.0249,better,0.0135,0.0033,less than 3%,-0.0048,-0.0175,not decided,0.6366,-0.3828,not decided,0.0
+1260,0.1522,135.0,0.7909,True,0.1619,0.1349,better,0.0981,0.0831,specific,0.0392,0.0213,the polar cap leads,0.9339,0.8638,most of it is left,0.8265
+1261,0.1301,0.0,0.682,True,-0.0028,-0.0088,less than 3%,-0.0014,-0.0049,less than 3%,-0.0068,-0.0216,not decided,,,not decided,0.0
+1262,0.1862,0.0,0.6384,True,0.0033,-0.0099,less than 3%,0.0102,0.0035,less than 3%,0.0035,-0.005,not decided,0.6862,0.4424,not decided,0.0
+1265,0.175,210.0,0.2733,False,0.0563,0.02,better,0.0029,-0.0132,less than 3%,0.0059,-0.0035,not decided,0.6418,,not decided,0.0
+1269,0.1899,0.0,0.5761,True,0.0248,0.0084,not decided,0.0036,-0.0032,less than 3%,0.0082,-0.0003,not decided,1.842,,not decided,0.0
+1271,0.1859,30.0,0.5038,True,-0.0017,-0.0122,less than 3%,0.0023,0.0002,less than 3%,-0.0042,-0.0141,not decided,0.9663,0.3619,not decided,0.0
+1273,0.1754,270.0,0.6247,True,0.2154,0.1856,better,0.0856,0.0564,specific,0.0354,0.0277,the polar cap leads,1.0,0.819,most of it is left,0.9409
+1278,0.1667,45.0,0.5439,True,0.0078,-0.003,less than 3%,0.0028,-0.0019,less than 3%,-0.0106,-0.0206,not decided,1.4138,,not decided,0.2175
+1279,0.1708,315.0,0.4778,True,0.096,0.0565,better,0.0429,0.0144,specific,0.0165,0.0003,the polar cap leads,0.5005,-0.1034,not decided,0.4892
+1290,0.1773,-60.0,0.3414,True,0.0145,0.0062,less than 3%,-0.0007,-0.0043,less than 3%,-0.0011,-0.0091,not decided,,,not decided,0.0
+1291,0.1014,0.0,0.5931,True,-0.0013,-0.0089,less than 3%,0.004,-0.0048,less than 3%,0.0066,0.001,the polar cap leads,0.0452,,not decided,0.0
+1293,0.1348,105.0,0.6138,True,0.0679,0.0464,better,0.0275,0.0049,not decided,0.0014,-0.0127,not decided,0.7134,0.4252,not decided,0.0
+1296,0.1921,120.0,0.5708,False,0.0858,0.0642,better,0.0497,0.0357,specific,-0.0026,-0.0133,not decided,0.9146,0.8446,most of it is left,0.5272
+1304,0.1255,240.0,0.792,True,0.1978,0.1724,better,0.089,0.0564,specific,0.0208,0.0045,the polar cap leads,1.0859,0.9976,most of it is left,0.6679
+1305,0.185,0.0,0.5846,True,0.0364,0.0244,better,0.0077,0.0009,less than 3%,0.0051,-0.0061,not decided,0.7804,-0.4124,not decided,0.0
+1307,0.1481,105.0,0.6765,True,0.0352,0.0259,better,0.0151,0.0088,less than 3%,-0.0148,-0.0262,it does not lead,0.812,0.5743,not decided,0.1712
+1313,0.1987,60.0,0.6493,True,0.0344,0.023,better,0.0341,0.0266,specific,-0.0807,-0.1006,it does not lead,0.7973,0.666,not decided,0.3708
+1316,0.1617,150.0,0.5465,True,0.0475,0.0206,better,0.0048,-0.005,less than 3%,0.0076,-0.0061,not decided,1.9873,,not decided,0.4438
+1334,0.1431,165.0,0.5335,True,0.0756,0.0583,better,0.0106,0.0033,less than 3%,-0.0055,-0.0199,not decided,1.1522,0.8354,most of it is left,0.0
+1340,0.1678,60.0,0.5152,True,0.0275,0.0072,not decided,0.0088,0.0028,less than 3%,-0.0037,-0.0139,not decided,0.9397,0.1594,not decided,0.5098
+1346,0.1187,0.0,0.6176,True,0.0241,0.0108,not decided,0.0074,-0.0006,less than 3%,0.0108,0.0025,the polar cap leads,1.5849,,not decided,0.7051
+1351,0.1612,0.0,0.6744,True,0.0325,0.0185,better,0.0125,0.0042,less than 3%,0.0085,-0.0085,not decided,0.6831,0.4126,not decided,0.0
+1357,0.1615,15.0,0.5901,True,0.018,0.0006,not decided,0.0083,-0.0015,less than 3%,-0.0138,-0.0269,it does not lead,0.4769,,not decided,0.0
+1362,0.1407,45.0,0.7981,True,0.0084,0.0025,less than 3%,0.0003,-0.0045,less than 3%,-0.0025,-0.0113,not decided,-1.0367,,not decided,0.0
+1368,0.188,135.0,0.7388,True,0.0715,0.0538,better,0.0312,0.0164,specific,0.0165,0.0053,the polar cap leads,0.9332,0.6199,not decided,0.3232
+1379,0.1273,90.0,0.6295,True,0.0866,0.0617,better,0.0347,0.0185,specific,-0.0293,-0.043,it does not lead,0.7879,0.6789,most of it is left,0.4579
+1381,0.1704,90.0,0.4181,True,0.0237,0.0102,not decided,0.006,-0.0004,less than 3%,-0.0017,-0.0135,not decided,0.5667,,not decided,0.0
+1390,0.1532,150.0,0.4181,True,0.005,-0.0072,less than 3%,0.0021,-0.0055,less than 3%,-0.015,-0.023,it does not lead,1.3934,,not decided,0.0
+1396,0.1655,150.0,0.6031,True,0.0295,0.0163,not decided,0.0239,0.0094,not decided,0.0038,-0.0139,not decided,0.6337,0.3982,not decided,0.0
+1411,0.1874,90.0,0.7959,True,0.1451,0.1253,better,0.0992,0.0829,specific,-0.0995,-0.1214,it does not lead,1.0037,0.9212,most of it is left,0.7767
+1424,0.1744,0.0,0.7083,True,0.0149,-0.0009,less than 3%,-0.0008,-0.0077,less than 3%,0.0074,-0.0127,not decided,,,not decided,0.3226
+1428,0.1974,0.0,0.5487,True,0.0151,0.0068,less than 3%,0.024,0.013,a small share is specific,0.0005,-0.0115,not decided,0.742,0.501,not decided,0.0
+1435,0.1859,105.0,0.5025,False,0.0694,0.0496,better,0.043,0.0279,specific,0.0019,-0.0116,not decided,1.0496,0.9257,most of it is left,0.0
+1442,0.1671,180.0,0.7933,True,0.146,0.1253,better,0.1245,0.1004,specific,0.0485,0.035,the polar cap leads,1.0195,0.9586,most of it is left,0.5372
+1446,0.1776,0.0,0.7073,True,0.0302,0.0197,better,0.0206,0.0102,a small share is specific,-0.0066,-0.0217,not decided,0.9416,0.7249,most of it is left,0.098
+1448,0.1971,0.0,0.3509,True,0.0717,0.0439,better,0.0267,0.0128,a small share is specific,0.0091,-0.0015,not decided,0.957,0.7502,most of it is left,0.5653
+1457,0.1795,0.0,0.6667,True,0.0502,0.0273,better,0.0028,-0.005,less than 3%,0.0044,-0.0028,not decided,2.4629,,not decided,0.8578
+1462,0.1929,0.0,0.5057,True,0.0038,-0.0007,less than 3%,-0.0069,-0.0205,less than 3%,-0.0107,-0.0282,not decided,,,not decided,0.0
+1473,0.1553,210.0,0.5814,True,0.0616,0.0412,better,0.0375,0.0214,specific,0.0077,-0.0079,not decided,0.3194,0.0879,the energy explains a third or more,0.0
+1480,0.1614,105.0,0.6327,True,0.0597,0.0399,better,0.0416,0.0256,specific,0.0163,0.0063,the polar cap leads,1.0465,0.8438,most of it is left,0.8811
+1494,0.1756,0.0,0.6287,True,-0.0009,-0.0107,less than 3%,0.0018,-0.003,less than 3%,-0.0103,-0.0203,it does not lead,0.2896,,not decided,0.0
+1502,0.1856,150.0,0.2947,True,0.0284,0.0148,not decided,0.0136,0.0036,less than 3%,-0.0018,-0.0133,not decided,0.7441,0.4059,not decided,0.0
+1509,0.1671,150.0,0.2358,False,0.0235,0.0116,not decided,0.0126,0.004,less than 3%,0.0115,-0.0024,not decided,0.8445,0.324,not decided,0.58
+1521,0.1805,45.0,0.7072,True,0.0292,0.0117,not decided,0.0288,0.0162,a small share is specific,-0.0048,-0.0307,not decided,0.9471,0.5609,not decided,0.0
+1528,0.1979,90.0,0.2739,False,0.0311,0.0122,better,0.0237,0.0075,not decided,-0.0132,-0.0297,not decided,1.0526,0.728,most of it is left,0.7352
+1534,0.1785,45.0,0.5808,True,0.0292,0.0099,not decided,0.0153,0.0058,less than 3%,-0.0078,-0.0181,not decided,1.0301,0.7203,most of it is left,0.0
+1542,0.1847,105.0,0.5021,True,0.0542,0.032,better,0.0035,-0.0037,less than 3%,-0.0053,-0.0138,not decided,1.8089,,not decided,0.0
+1561,0.1507,75.0,0.6312,True,0.0826,0.0533,better,0.0435,0.0262,specific,-0.0306,-0.0468,it does not lead,1.0212,0.9971,most of it is left,0.6921
+1574,0.1982,105.0,0.5329,True,0.0319,0.0161,better,0.0105,0.0005,less than 3%,-0.005,-0.0126,not decided,0.9525,0.4942,not decided,0.3064
+1585,0.186,360.0,0.3941,True,0.0454,0.0244,better,0.0062,-0.003,less than 3%,0.0127,-0.0009,not decided,0.7231,,not decided,0.0
+1587,0.1904,0.0,0.6025,True,0.0266,0.0113,not decided,0.0035,-0.0013,less than 3%,0.0014,-0.0056,not decided,1.6795,,not decided,0.0637
+1613,0.1454,75.0,0.3565,True,-0.0023,-0.012,less than 3%,-0.0041,-0.0088,less than 3%,-0.0214,-0.0277,it does not lead,,,not decided,0.0
+1623,0.1881,195.0,0.575,True,0.0712,0.0473,better,0.0192,0.0055,not decided,0.0103,0.0023,the polar cap leads,0.6733,0.3973,not decided,0.0
+1641,0.1913,180.0,0.5199,True,0.042,0.0279,better,0.0015,-0.0054,less than 3%,0.006,-0.0032,not decided,-0.4251,,not decided,0.0
+1644,0.1857,0.0,0.6878,True,0.0071,-0.0012,less than 3%,0.003,-0.0036,less than 3%,-0.0026,-0.0185,not decided,0.2931,,not decided,0.0
+1649,0.1942,75.0,0.5739,True,0.0344,0.0201,better,0.0112,0.0015,less than 3%,0.0034,-0.0044,not decided,0.794,0.2879,not decided,0.0
+1656,0.1877,75.0,0.2837,False,0.013,0.0066,less than 3%,0.0015,-0.0016,less than 3%,-0.0033,-0.0331,not decided,0.5098,,not decided,0.0
+1660,0.186,90.0,0.5429,True,0.0287,0.0087,not decided,0.0073,-0.0002,less than 3%,0.0002,-0.0074,not decided,0.9049,,not decided,0.0
+1666,0.198,0.0,0.5974,False,0.0131,0.0042,less than 3%,0.0101,0.0029,less than 3%,0.0065,-0.0056,not decided,0.7754,-0.156,not decided,0.0
+1679,0.1096,120.0,0.5778,True,0.06,0.0422,better,0.0249,0.0131,a small share is specific,0.011,0.0036,the polar cap leads,0.9407,0.7953,most of it is left,0.8109
+1681,0.1721,0.0,0.6744,True,0.0796,0.0643,better,0.0579,0.0328,specific,0.0094,-0.0034,not decided,0.6465,0.4679,not decided,0.1796
+1687,0.158,165.0,0.6253,True,0.039,0.0273,better,0.0296,0.0199,a small share is specific,0.0065,-0.0053,not decided,0.9945,0.7632,most of it is left,0.0
+1703,0.1948,0.0,0.6705,True,0.0048,-0.0078,less than 3%,-0.0001,-0.0048,less than 3%,-0.0083,-0.0159,it does not lead,,,not decided,0.0968
+1719,0.1425,120.0,0.7497,True,0.1536,0.1223,better,0.0774,0.0557,specific,0.0117,-0.0052,not decided,1.011,0.8506,most of it is left,0.463
+1725,0.1806,0.0,0.4627,True,0.0193,0.0018,not decided,0.0044,-0.0072,less than 3%,-0.0006,-0.0207,not decided,1.2373,,not decided,0.0
+1736,0.1912,0.0,0.6473,True,0.0421,0.0276,better,0.0315,0.0202,specific,0.0028,-0.0101,not decided,0.7911,0.7053,most of it is left,0.1376
+1744,0.1855,240.0,0.3973,True,0.0418,0.0173,better,0.0111,-0.0016,less than 3%,-0.008,-0.0163,not decided,1.2208,,not decided,0.367
+1753,0.1896,90.0,0.511,True,0.0332,0.0146,better,0.0041,-0.0003,less than 3%,-0.0041,-0.0135,not decided,-0.1781,,not decided,0.0
+1758,0.1653,-30.0,0.3631,False,0.0,-0.0056,less than 3%,0.0007,-0.0029,less than 3%,0.002,-0.0039,not decided,1.3945,,not decided,0.6656
+1771,0.1571,360.0,0.3508,True,0.0389,0.0254,better,0.011,-0.0005,less than 3%,-0.0032,-0.0141,not decided,0.6284,,not decided,0.0
+1778,0.1694,120.0,0.3096,True,0.0064,-0.0065,less than 3%,0.0004,-0.0051,less than 3%,-0.0066,-0.0164,not decided,-2.2567,,not decided,0.0
+1784,0.1859,150.0,0.6587,True,0.0623,0.0408,better,0.0365,0.0201,specific,-0.0006,-0.0163,not decided,0.8809,0.6702,most of it is left,0.4039
+1794,0.1852,90.0,0.4159,True,0.0128,0.0038,less than 3%,0.0007,-0.0038,less than 3%,-0.0082,-0.0244,not decided,-4.1559,,not decided,0.0
+1797,0.1525,0.0,0.5727,True,0.0508,0.0326,better,0.0223,0.0095,not decided,0.0182,0.0093,the polar cap leads,1.0847,0.8686,most of it is left,0.6158
+1812,0.1371,150.0,0.7145,True,0.0824,0.0547,better,0.0695,0.0393,specific,0.0005,-0.016,not decided,0.883,0.7668,most of it is left,0.1448
+1820,0.1006,105.0,0.7209,True,0.0788,0.053,better,0.0015,-0.0043,less than 3%,-0.0093,-0.0166,it does not lead,11.1272,,not decided,0.0
+1845,0.1876,60.0,0.4069,True,0.0345,0.0163,better,0.0092,0.0005,less than 3%,-0.0013,-0.0115,not decided,0.6018,-0.3685,not decided,0.2582
+1847,0.1887,0.0,0.6814,True,0.0168,0.0073,less than 3%,0.004,-0.0008,less than 3%,0.0162,-0.0056,not decided,1.014,,not decided,0.0
+1854,0.1772,165.0,0.3053,True,0.0102,-0.003,less than 3%,-0.0023,-0.0066,less than 3%,-0.0036,-0.0145,not decided,,,not decided,0.0
+1863,0.1862,90.0,0.7945,True,0.0581,0.0399,better,0.0293,0.0186,a small share is specific,-0.003,-0.0141,not decided,0.9432,0.7966,most of it is left,0.0
+1869,0.1624,240.0,0.3813,False,0.0242,0.0147,not decided,0.0108,0.0031,less than 3%,0.0026,-0.0011,not decided,1.3177,1.0003,most of it is left,0.15
+1874,0.176,180.0,0.7705,True,0.2006,0.1734,better,0.1058,0.0842,specific,0.0256,0.0096,the polar cap leads,0.9104,0.8384,most of it is left,0.0
+1882,0.1799,60.0,0.5891,True,0.04,0.027,better,0.0241,0.0159,a small share is specific,-0.0587,-0.0735,it does not lead,1.0711,1.0056,most of it is left,0.6265
+1894,0.1439,45.0,0.8509,True,0.0633,0.0527,better,0.0476,0.0409,specific,-0.0638,-0.0794,it does not lead,0.9485,0.8726,most of it is left,0.9185
+1906,0.1983,0.0,0.387,True,-0.0035,-0.0072,less than 3%,-0.0012,-0.0079,less than 3%,0.0066,0.0007,the polar cap leads,,,not decided,0.0
+1920,0.177,45.0,0.4828,True,0.0264,0.0161,not decided,0.0084,0.0048,less than 3%,-0.0085,-0.0183,not decided,1.3556,0.9695,most of it is left,0.0
+1935,0.1319,135.0,0.4052,True,0.0222,0.0042,not decided,0.0095,0.0024,less than 3%,0.0062,0.0001,the polar cap leads,0.4111,-0.1058,not decided,0.0
+1941,0.1798,60.0,0.5622,True,0.0265,0.0078,not decided,0.0191,0.0017,not decided,-0.0057,-0.0133,not decided,0.8476,0.3778,not decided,0.0
+1957,0.1531,0.0,0.6544,False,0.0344,0.019,better,0.0158,0.0073,less than 3%,0.0027,-0.0116,not decided,1.0279,0.744,most of it is left,0.0
+1967,0.1266,180.0,0.5179,True,0.0218,0.0123,not decided,0.0045,0.0002,less than 3%,0.0021,-0.0059,not decided,0.3924,-1.4453,not decided,0.0
+1972,0.1956,60.0,0.2006,False,0.0197,0.0084,not decided,0.0021,-0.008,less than 3%,-0.0036,-0.0132,not decided,2.7709,,not decided,0.0
+1977,0.1777,210.0,0.6237,False,0.1966,0.1719,better,0.0972,0.0829,specific,0.0946,0.0681,the polar cap leads,1.0125,0.9528,most of it is left,0.1722
+1985,0.1721,180.0,0.5056,True,0.056,0.0305,better,0.0053,-0.0064,less than 3%,-0.0014,-0.0119,not decided,0.0804,,not decided,0.0
+1991,0.1612,195.0,0.6512,True,0.0442,0.0197,better,0.0158,0.0048,less than 3%,0.0025,-0.0083,not decided,0.8776,0.5587,not decided,0.0
+2001,0.1454,225.0,0.5362,True,0.0693,0.0394,better,0.0405,0.0169,specific,0.0212,0.0026,the polar cap leads,0.9633,0.8366,most of it is left,0.5153
+2014,0.188,225.0,0.6729,True,0.1675,0.1209,better,0.1007,0.0687,specific,0.061,0.0456,the polar cap leads,0.9986,0.901,most of it is left,0.3186
+2020,0.1667,0.0,0.7373,True,0.0282,0.0067,not decided,0.0005,-0.0079,less than 3%,0.0009,-0.0044,not decided,-5.2662,,not decided,0.0
+2022,0.1452,165.0,0.5065,True,0.0781,0.0501,better,0.0055,-0.0025,less than 3%,0.0028,-0.007,not decided,0.875,,not decided,0.8175
+2045,0.1901,75.0,0.5811,True,0.0465,0.0279,better,0.0208,0.0126,a small share is specific,-0.0107,-0.029,not decided,1.033,0.9921,most of it is left,0.1742
+2048,0.1401,90.0,0.6963,True,0.0217,0.0042,not decided,0.0025,-0.0026,less than 3%,-0.0069,-0.0173,not decided,0.9388,,not decided,0.0
+2069,0.1707,105.0,0.7889,True,0.0717,0.0507,better,0.0601,0.0389,specific,-0.0175,-0.0351,not decided,0.8893,0.7093,most of it is left,0.0
+2081,0.1908,0.0,0.6183,True,0.0382,0.0237,better,0.0193,0.0136,a small share is specific,-0.0026,-0.0125,not decided,0.6182,0.0749,not decided,0.0
+2090,0.1853,180.0,0.5718,True,0.0307,0.0162,better,0.003,-0.0022,less than 3%,-0.0051,-0.0138,not decided,0.6432,,not decided,0.0
+2094,0.159,120.0,0.534,True,0.015,0.0045,less than 3%,0.0145,0.0071,less than 3%,-0.0141,-0.024,it does not lead,0.4141,0.1265,the energy explains a third or more,0.0

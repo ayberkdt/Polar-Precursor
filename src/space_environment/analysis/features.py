@@ -3,18 +3,26 @@ past it.
 
 For a forecast issued at ``t0`` the admissible inputs are samples at or
 before ``t0``. Every feature here is computed from ``frame.loc[:t0]`` only:
-instantaneous values are the sample at ``t0``, memory integrals are causal by
-construction (``exponential_memory``), look-back window means end at ``t0``,
-and the shock flag counts only shocks confirmed by ``t0``. ``tests`` check
-that corrupting every sample after ``t0`` leaves the features unchanged.
+the latest values are means over the half hour that ends at ``t0``, memory
+integrals are causal by construction (``exponential_memory``), look-back
+window means end at ``t0``, and the shock clock counts only shocks confirmed
+by ``t0``. ``tests`` check that corrupting every sample after ``t0`` leaves
+the features unchanged.
+
+A model fills an empty feature with its training mean, so a hole in the solar
+wind would turn a storm into an average day. Two rules keep short holes from
+doing that. The latest values need one sample in the half hour, not one at the
+very minute. A memory is the mean over the samples that exist, as long as they
+carry a twentieth of the weight: a pool that asks for half of the last six
+hours allows a hole of three, which leaves the one-hour memory ``exp(-3)``.
 
 Feature names
 -------------
 ``bz_gsm_nt, by_gsm_nt, b_magnitude_nt, flow_speed_km_s, proton_density_cm3,
 flow_pressure_npa, sym_h_nt``
-    OMNI values at ``t0`` (NaN when OMNI has none).
+    Means of the last half hour (NaN when OMNI has no sample in it).
 ``em_mv_m, em_saturated_mv_m, newell``
-    Coupling functions at ``t0``.
+    Coupling functions, minute by minute, averaged over the same half hour.
 ``em_mem_{tau}h, bz_south_mem_{tau}h``
     Exponentially weighted causal means with time constant ``tau`` hours.
 ``em_lag_{a}_{b}h, bz_lag_{a}_{b}h, symh_lag_{a}_{b}h``
@@ -23,7 +31,9 @@ flow_pressure_npa, sym_h_nt``
     Fraction of the last six hours with a merging field value: how much
     driver information exists at all (the OMNI-gap problem).
 ``hours_since_shock``
-    From the latest confirmed shock, NaN if none is known.
+    From the latest confirmed shock, 48 at most: a shock of last week says nothing, and an
+    unbounded clock would run to months in quiet years and carry a linear model away with it.
+    NaN when none is known and the frame does not reach 48 h back.
 """
 
 from __future__ import annotations
@@ -51,16 +61,21 @@ _INSTANT_COLUMNS = (
     "flow_pressure_npa",
     "sym_h_nt",
 )
+_LATEST_COLUMNS = (*_INSTANT_COLUMNS, "em_mv_m", "em_saturated_mv_m", "newell")
 
 
 @dataclass(frozen=True, slots=True)
 class DriverFeatureConfig:
     memory_taus_h: tuple[float, ...] = (1.0, 3.0, 6.0, 10.0, 17.0)
     lag_edges_h: tuple[float, ...] = (0.0, 1.0, 2.0, 3.0, 4.5, 6.0)
-    memory_min_weight_fraction: float = 0.5
+    memory_min_weight_fraction: float = 0.05
     lag_min_valid_fraction: float = 0.5
+    latest_min: int = 30
+    shock_clock_h: float = 48.0
 
     def __post_init__(self) -> None:
+        if self.latest_min < 1 or self.shock_clock_h <= 0.0:
+            raise ValueError("latest_min and shock_clock_h must be positive.")
         if any(tau <= 0.0 for tau in self.memory_taus_h):
             raise ValueError("memory_taus_h must be positive.")
         if list(self.lag_edges_h) != sorted(set(self.lag_edges_h)) or self.lag_edges_h[0] < 0:
@@ -110,14 +125,9 @@ class DriverFeatureBuilder:
         self._frame = frame
         self._memory_columns = [column for column in frame.columns if "_mem_" in column]
         self._index = pd.DatetimeIndex(frame.index)
-        self._at_epoch = [
-            *_INSTANT_COLUMNS,
-            "em_mv_m",
-            "em_saturated_mv_m",
-            "newell",
-            *self._memory_columns,
-        ]
-        self._now = frame[self._at_epoch].to_numpy(dtype=np.float64)
+        self._at_epoch = [*_LATEST_COLUMNS, *self._memory_columns]
+        half_hour = frame[list(_LATEST_COLUMNS)].rolling(self.config.latest_min, min_periods=1)
+        self._now = np.column_stack([half_hour.mean(), frame[self._memory_columns]])
         self._windows = {
             prefix: frame[source].to_numpy(dtype=np.float64)
             for prefix, source in (("em", "em_mv_m"), ("bz", "bz_gsm_nt"), ("symh", "sym_h_nt"))
@@ -132,10 +142,7 @@ class DriverFeatureBuilder:
             for near, far in zip(edges[:-1], edges[1:], strict=True)
         ]
         return [
-            *_INSTANT_COLUMNS,
-            "em_mv_m",
-            "em_saturated_mv_m",
-            "newell",
+            *_LATEST_COLUMNS,
             *self._memory_columns,
             *lag_names,
             "em_valid_6h",
@@ -173,7 +180,11 @@ class DriverFeatureBuilder:
                 )
         recent = self._windows["em"][max(position + 1 - 360, 0) : position + 1]
         features["em_valid_6h"] = float(np.count_nonzero(~np.isnan(recent)) / 360.0)
-        features["hours_since_shock"] = hours_since_last_shock(self.shocks, t0)
+        clock = self.config.shock_clock_h
+        since = hours_since_last_shock(self.shocks, t0)
+        if np.isnan(since) and position >= clock * 60.0:
+            since = clock
+        features["hours_since_shock"] = float(np.minimum(since, clock))
         return features
 
     def table(self, epochs: Iterable[pd.Timestamp]) -> pd.DataFrame:

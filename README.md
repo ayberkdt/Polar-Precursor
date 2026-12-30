@@ -1,12 +1,24 @@
 # Polar Precursor
 
-Yüksek enlem termosfer yoğunluğu, alçak enlem yoğunluğunu 1-4 saat önceden
-kestirmeye güneş rüzgarı sürücülerinin ve kendi geçmişinin ötesinde katkı
-veriyor mu? CHAMP ve GRACE ivmeölçer yoğunlukları, 2001-2015 CME fırtınaları.
-Bu depo tezin araştırma planlarını, kanıt betiklerini ve `space_environment`
+CME fırtınalarında bir uydunun kutup geçişleri, alçak enlem termosfer yoğunluğunun
+1-4,5 saat sonraki değerini, sürücülerin ve uydunun öteki enlemlerde ölçtüklerinin ötesinde ne
+kadar iyi öngörtür, ve bu kazanç nereden gelir? CHAMP ve GRACE ivmeölçer yoğunlukları,
+2001-2015. Bu depo tezin araştırma planlarını, kanıt betiklerini ve `space_environment`
 paketini tutar.
 
-## Durum (28 Aralık 2026)
+| Araştırma sorusu ([`plans/19`](plans/19_arastirma_sorulari.md)) | Keşif: CHAMP, 24 küme |
+| --- | --- |
+| **1. Değer.** Öngörü hatası ne kadar azalıyor? | +%10,7 [+7,5, +14,4] |
+| **2. Kutba özgülük.** Aynı altı saatin alçak ve orta enlemi de bilinince ne kalıyor? | +%1,9 [+0,8, +2,8]; ölçüt %3 |
+| **3. Öncülük.** Kutup önden mi gidiyor, yoksa bütün enlemler birlikte mi oynuyor? | Önde: kazanç süreyle büyüyor, +4,0 puan [+2,3, +5,5] |
+| **4. Atmosfer mi, alet mi?** Kutbu başka bir uydu ölçünce kazanç kalıyor mu? | Bakılmadı |
+| **5. Kaçan enerji mi?** Enerji ölçüleri de tabandayken kazancın ne kadarı kalıyor? | %68 [35, 99]; üçte iki sınırına göre karar verilemedi |
+
+Keşfin en açık sonucu tek şekilde: ne kadar uzağa bakılırsa, haber o kadar kutba yakın enlemde
+([`fig17`](plans/kanit/kesif_enlem_2026-12-30.png)). Keşif, pilotun gördüğü fırtınalardır; doğrulama
+ana koşuyla gelecek.
+
+## Durum (30 Aralık 2026)
 
 - Veri erişimi doğrulandı (ESA/TU Delft CDF, OMNI, GFZ, Kyoto, SET, SILSO,
   Richardson-Cane); okuyucular gerçek veri kesitleriyle test ediliyor.
@@ -22,24 +34,26 @@ paketini tutar.
   parçalar → örnekler → fırtına tablosu → tasarım matrisi ve koşu kaydı, 29 Ekim
   2003 gününde ölçüldü (`plans/kanit/uctan_uca_2003_10_29_cikti.txt`).
 - Pilot koşuldu (CHAMP 2001-2005, 30 fırtına kümesi, 20 525 örnek): M vs B3 göreli
-  RMSE azalması +6,0 % [+3,3, +9,9], permütasyon p = 0,001; kazanç 105-270 dk
+  RMSE azalması +6,0 % [+3,3, +9,9], 28 Aralık koduyla +8,4 % [+6,6, +10,2]; kazanç 105-270 dk
   kutularında (`plans/14_pilot_2001_2005.md`). Statü: keşif, ön kayıt öncesi.
 - Ana analiz, yanındaki bütün karşılaştırmalar ve şekiller yazıldı (28 Aralık 2026); sentetik ham
   dosyalarla baştan sona, gerçek veride yalnız **keşif** olarak koştu (CHAMP, pilotun kümelerinden 24'ü):
-  M / B3 +%9,3 [+7,0, +11,6], Mc / B3c +%2,9 [+1,2, +4,4]. Ana analiz koşulmadı. Ön kayıt sürüm 1 onaylı
+  M / B3 +%10,7 [+7,5, +14,4], Mc / B3c +%1,9 [+0,8, +2,8]; ham dosyalardan, projenin kodu olmadan
+  ikinci bir hesap aynı yanıtları veriyor (`plans/kanit/bagimsiz_hesap_2026-12-30.py`). Ana analiz koşulmadı. Ön kayıt sürüm 1 onaylı
   ([`plans/15`](plans/15_on_kayit_taslagi.md)), sürüm 2 öneri ([`plans/17`](plans/17_on_kayit_surum2_onerisi.md));
   EGU 2027 planı [`plans/16`](plans/16_egu27_plani.md), karşılaştırmalar [`plans/18`](plans/18_genisletilmis_analizler.md).
-- **Pilotun +%6'sına dikkat:** M, kutuptan hiçbir bilgi gelmediğinde de B3'ü geçiyor, çünkü daha çok
-  ölçüm görüyor ve doğrusal tabanı onarıyor (`plans/18`, ilk bölüm). Kontrolü eklendi (B3c → Mc);
-  keşifte kazancın üçte bire yakını ona karşı da kalıyor. Pilotun 20 525 satırından 471'i iki kez
-  sayılmıştı, düzeltildi.
+- **M / B3 kazancı tek başına "kutup bilgisi" demek değil:** M, kutuptan hiçbir bilgi gelmediğinde de
+  B3'ü geçiyor, çünkü daha çok ölçüm görüyor ve doğrusal tabanı onarıyor (`plans/18`). Kontrolü
+  B3c → Mc; keşifte kazancın beşte birinden azı ona karşı da kalıyor.
+- Ekimdeki pilotta 20 525 satırın 501'i yinelenmişti ve F10.7 taraması yoktu; ikisi de düzeldi
+  (`plans/14`, son bölüm).
 - Henüz yok: danışman onayı, ana analiz, tez metni. Durum ve kararlar: [`plans/00_genel_bakis.md`](plans/00_genel_bakis.md).
 
 ## Yapı
 
 ```
 00_ana_plan.md         Tez araştırma planı (kaynak belge)
-plans/                 00-18 numaralı tasarım, durum ve karar belgeleri
+plans/                 00-21 numaralı tasarım, durum ve karar belgeleri
 plans/kanit/           Ölçüm betikleri ve çıktıları; plandaki her sayının kaynağı
 configs/               Deney yapılandırmaları (pilot.toml, main.toml), veri kaydı, yayımlanmış skorlar
 paper/                 Makale iskeleti ve sunum planı; sayılar ve tablolar koşudan gelir
@@ -81,7 +95,7 @@ Sidera entegrasyonu: [`plans/12_sidera_entegrasyon_tasarimi.md`](plans/12_sidera
 | `validation` | Fırtına gruplu, epok sıralı katlar; 57 saat tampon denetimi; iç içe çapraz doğrulama, satırlarla ve fırtına toplamlarıyla iki ayrı uygulama |
 | `statistics` | Küme bootstrap, bütün fırtına permütasyonu, güç, Holm, model güven kümesi, Diebold-Mariano, Clark-West, fırtına düzeyinde konformal aralık |
 | `synthetic`, `twin` | Bilinen kutup katkılı sentetik tasarım tablosu; aynı şey ham dosya biçimlerinde |
-| `experiment` | Hazırlık, ana koşu, karar kuralı, ikincil analizler, şekiller, makale tabloları |
+| `experiment` | Hazırlık, ana koşu, karar kuralı, beş sorunun yanıtı, ikincil analizler, uydurma yoğunluklu kör dünyalar, şekiller, makale tabloları |
 
 Ayrıntı ve ölçülen iskelet sonuçları: [`plans/13_deney_katmani.md`](plans/13_deney_katmani.md).
 
@@ -113,7 +127,9 @@ Zenodo arşivi), `reference` (pymsis, sakin NRLMSIS referansı), `run` (parquet 
 
 Büyük ham dosyalara bağlı testler `requires_data` işaretlidir ve dosya yoksa
 atlanır; Sidera köprüsü testleri Sidera kurulu değilse atlanır. Aynı kapılar
-`.github/workflows/ci.yml` ile her push'ta koşar; zincir testi Linux ve Windows'ta.
+`.github/workflows/ci.yml` ile her push'ta koşar; bütün testler Linux'ta ve Windows'ta.
+`.github/workflows/gercek_dosyalar.yml` elle başlatılır: ham veriyi sağlayıcılardan indirir, her
+dosyayı denetler ve kör provayı GitHub'ın makinesinde koşar.
 
 Sentetik iskelet testi (plan 07; gerçek veride birincil test bundan önce koşulmaz):
 
@@ -128,23 +144,34 @@ PYTHONPATH=src .venv/Scripts/python.exe scripts/ana_analiz.py ikiz      # sentet
 PYTHONPATH=src .venv/Scripts/python.exe scripts/indir_dst.py 2006 2015
 PYTHONPATH=src .venv/Scripts/python.exe scripts/indir_istege_bagli.py set heating
 PYTHONPATH=src .venv/Scripts/python.exe scripts/ana_analiz.py durum     # ne var, ne eksik
+PYTHONPATH=src .venv/Scripts/python.exe scripts/veri_denetimi.py --icerik --kayit   # her dosyayı aç; kör
 PYTHONPATH=src .venv/Scripts/python.exe scripts/ana_analiz.py hepsi --pilot results/pilot_20261006
 ```
 
 `hepsi` etiket istemeyen bütün adımları yapar (hazırlık, kör havuz sayımı, pilotun kümeleriyle
-keşif, ikincil analizler, şekiller, zip) ve yarıda kalırsa aynı komutla sürer. Sonradan inen bir
+keşif, ikincil analizler, şekiller, zip, kör prova), ana koşudan önce ne eksik onu yazar ve yarıda
+kalırsa aynı komutla sürer. **Kör prova** ana analizin tamamıdır: gerçek fırtınalar, yörüngeler ve
+sürücüler, ama uydurma yoğunluk; onaydan önce koşulabilir ([`plans/20`](plans/20_kosu_oncesi_sinavlar.md)). Sonradan inen bir
 yoğunluk günü, yenilenen bir indeks dosyası ya da değişen bir ayar varsa yalnız ona bağlı olanlar
-yeniden yapılır; elle önbellek silmek gerekmez. Onaydan sonra:
+yeniden yapılır; elle önbellek silmek gerekmez.
+
+`scripts/kor_dunyalar.py 20` aynı kör denemeyi beş tür uydurma dünyada yirmişer kez koşar: kutuptan
+hiçbir şeyin taşınmadığı üç tür, taşındığı iki tür. Beş sorunun kurallarının gerçek fırtınalarda ne
+sıklıkta yanıldığını sayar. `--rastgele` ile dünyaların ayarları da rastgele çekilir. Fırtınalar bir
+kez kurulur, sonra dünya başına saniyeler; kesilirse kaldığı dünyadan devam eder.
+
+Onaydan sonra:
 
 ```bash
 git tag on-kayit-v2
+PYTHONPATH=src .venv/Scripts/python.exe scripts/ana_analiz.py onkontrol --pilot results/pilot_20261006
 PYTHONPATH=src .venv/Scripts/python.exe scripts/ana_analiz.py kos --pilot results/pilot_20261006
 PYTHONPATH=src .venv/Scripts/python.exe scripts/ana_analiz.py genislet results/ana_<tarih>
 PYTHONPATH=src .venv/Scripts/python.exe scripts/ana_analiz.py sekiller results/ana_<tarih>
 PYTHONPATH=src .venv/Scripts/python.exe scripts/capraz_denetim.py results/ana_<tarih>
 ```
 
-`kos` yalnız ön kayıt etiketini taşıyan, değişikliksiz bir çalışma ağacında çalışır. Bütün komutlar:
+`kos` yalnız ön kayıt etiketini taşıyan, değişikliksiz bir çalışma ağacında ve yalnız bir kez çalışır. Bütün komutlar:
 `ana_analiz.py --help`. Karşılaştırmaların ne sorduğu: [`plans/18`](plans/18_genisletilmis_analizler.md).
 
 ## Veri

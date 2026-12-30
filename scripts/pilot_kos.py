@@ -34,7 +34,7 @@ from polar_precursor.design.drivers import CombinedDrivers
 from polar_precursor.experiment.dataset import build_dataset
 from polar_precursor.experiment.manifest import build_manifest, write_manifest
 from polar_precursor.experiment.pipeline import run_experiment
-from polar_precursor.experiment.report import gate_report
+from polar_precursor.experiment.report import gate_report, utf8_output
 from space_environment.analysis.catalog import build_storm_catalog, read_richardson_cane
 from space_environment.analysis.features import DriverFeatureBuilder
 from space_environment.analysis.index_features import IndexFeatureBuilder
@@ -89,6 +89,7 @@ def select_clusters(storms: pd.DataFrame, *, take_all: bool) -> pd.DataFrame:
 
 
 def main(argv: list[str]) -> int:
+    utf8_output()
     take_all = "--all" in argv
     with_permutation = "--no-permutation" not in argv
     years = [int(a) for a in argv if not a.startswith("--")]

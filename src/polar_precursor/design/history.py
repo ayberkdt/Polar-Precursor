@@ -57,11 +57,11 @@ def lagged_blocks(
     inputs_low: int = 4,
     inputs_polar: int = 4,
 ) -> pd.DataFrame:
-    """``low_*``, ``persistence``, ``polar_*``, matched ``mid_*`` and ``mid_same`` per design row.
+    """``low_*``, ``persistence``, ``older_*``, ``polar_*``, ``mid_*``, ``mid_out_*``, ``mid_same``.
 
     ``latency_min`` is one number for all density data or ``{"low": ..., "polar": ...}``; the
-    matched mid-latitude block follows the polar one. ``polar_from`` names the satellite whose
-    polar and matched mid-latitude passes are used (default: the row's own).
+    mid-latitude blocks follow the polar one. ``polar_from`` names the satellite whose polar and
+    mid-latitude blocks are used (default: the row's own).
 
     ``info_newest_polar_h`` in the result is the age of the newest polar pass used.
     """
@@ -72,12 +72,14 @@ def lagged_blocks(
     if min(late.values()) < 0.0:
         raise ValueError("a latency cannot be negative.")
     same = max(1, inputs_low // 2)
+    sectors = [(name, k) for name in ("same", "other") for k in range(same, inputs_polar)]
     names = [
         PERSISTENCE,
         *(f"low_lag{k + 1}" for k in range(inputs_low)),
         *(f"low_same_lag{k + 1}" for k in range(same)),
         *(f"low_other_lag{k + 1}" for k in range(same)),
-        *(f"{b}_{h}_lag{k + 1}" for h in ("north", "south") for b in ("polar", "mid")
+        *(f"older_{name}_lag{k + 1}" for name, k in sectors),
+        *(f"{b}_{h}_lag{k + 1}" for h in ("north", "south") for b in ("polar", "mid", "mid_out")
           for k in range(inputs_polar)),
         "mid_same",
         "info_newest_polar_h",
@@ -98,17 +100,21 @@ def lagged_blocks(
 
         low = own[own["band"] == "low"]
         ends = _ends(low)
-        recent = _last(ends, low["target_mean"].to_numpy(), cut_low, inputs_low)
+        reach = max(inputs_low, 2 * inputs_polar)
+        recent = _last(ends, low["target_mean"].to_numpy(), cut_low, reach)
         for k in range(inputs_low):
             out[f"low_lag{k + 1}"][rows] = recent[:, k]
         rising = _last(
-            ends, (low["direction"] == "ascending").to_numpy(dtype=np.float64), cut_low, inputs_low
+            ends, (low["direction"] == "ascending").to_numpy(dtype=np.float64), cut_low, reach
         )
         wanted = (direction[rows] == "ascending").astype(np.float64)[:, None]
         for name, mask in (("same", rising == wanted), ("other", rising == 1.0 - wanted)):
-            picked = _first_true(mask, recent, same)
+            picked = _first_true(mask[:, :inputs_low], recent[:, :inputs_low], same)
             for k in range(same):
                 out[f"low_{name}_lag{k + 1}"][rows] = picked[:, k]
+            before = _first_true(mask[:, inputs_low:], recent[:, inputs_low:], inputs_polar - same)
+            for k in range(same, inputs_polar):
+                out[f"older_{name}_lag{k + 1}"][rows] = before[:, k - same]
         out[PERSISTENCE][rows] = out["low_same_lag1"][rows]
 
         polar, mid = donor[donor["band"] == "polar"], donor[donor["band"] == "mid"]
@@ -128,6 +134,13 @@ def lagged_blocks(
                     out[f"{band}_{hemisphere}_lag{k + 1}"][rows] = lags[:, k]
             hours = (ends - np.datetime64(0, "ns")) / np.timedelta64(1, "h")
             newest.append(_last(ends, hours, cut_polar, 1)[:, 0])
+            away = "descending" if hemisphere == "north" else "ascending"
+            outbound = mid[(mid["hemisphere"] == hemisphere) & (mid["direction"] == away)]
+            lags = _last(
+                _ends(outbound), outbound["target_mean"].to_numpy(), cut_polar, inputs_polar
+            )
+            for k in range(inputs_polar):
+                out[f"mid_out_{hemisphere}_lag{k + 1}"][rows] = lags[:, k]
         issue = (t0[rows] - np.datetime64(0, "ns")) / np.timedelta64(1, "h")
         with np.errstate(invalid="ignore"):
             out["info_newest_polar_h"][rows] = issue - np.fmax(*newest)

@@ -28,10 +28,11 @@ PAIR_NAME = {
     "B3": "linear drivers + own history (B3)",
     "B3m": "B3 + matched mid latitudes",
     "B3n": "B3 + nonlinear drivers",
-    "B3c": "B3 + mid latitudes + nonlinear drivers",
+    "B3c": "full control: low and middle latitudes (B3c)",
     "B3a": "B3 + auroral indices",
     "B3h": "B3 + modelled polar heating",
     "B3e": "B3 + published models",
+    "B3g": "full control + indices and heating",
     "B3x": "B3 + all of these",
     "B2": "own history only, no solar wind",
     "B3 trees": "B3 inputs, boosted trees",
@@ -49,23 +50,26 @@ MODEL_NAME = {
     "B3k": "B3 with drivers up to the target time",
     "B3m": "B3 + mid latitudes",
     "B3n": "B3 + nonlinear drivers",
-    "B3c": "B3 + mid latitudes + nonlinear drivers",
+    "B3c": "full control (low and middle latitudes)",
     "B3a": "B3 + auroral indices",
     "B3h": "B3 + polar heating",
     "B3e": "B3 + published models",
+    "B3g": "full control + indices and heating",
     "B3x": "B3 + everything but polar",
     "M": "M: B3 + polar",
     "Mm": "B3 + mid latitudes + polar",
     "Mn": "B3 + nonlinear drivers + polar",
-    "Mc": "B3 + mid lat. + nonlinear drivers + polar",
+    "Mc": "full control + polar",
     "Ma": "auroral indices + polar",
     "Mh": "polar heating + polar",
     "Me": "published models + polar",
+    "Mg": "full control + indices, heating + polar",
     "Mx": "everything + polar",
 }
 
 
-def _pyplot() -> Any:
+def plotting() -> Any:
+    """matplotlib's pyplot with the type, colours and lines of this project."""
     import matplotlib
 
     matplotlib.use("Agg")
@@ -238,6 +242,13 @@ def _epoch(folder: Folder, plt: Any) -> Any | None:
     return figure
 
 
+def _with_holes(part: pd.DataFrame, limit_h: float = 4.0) -> pd.DataFrame:
+    """The rows and an empty one inside every gap, so that no line crosses missing days."""
+    late = part["target_mid_utc"].diff() > pd.Timedelta(limit_h, unit="h")
+    hole = part.loc[late, ["target_mid_utc"]] - pd.Timedelta(1, unit="min")
+    return pd.concat([part, hole]).sort_values("target_mid_utc")
+
+
 def _storm(folder: Folder, plt: Any) -> Any | None:
     table = folder.table("example_storm")
     if table is None:
@@ -249,7 +260,7 @@ def _storm(folder: Folder, plt: Any) -> Any | None:
         constrained_layout=True,
     )  # fmt: skip
     for ax, side in zip(axes[:, 0], sides, strict=True):
-        part = table[table["target_direction"] == side]
+        part = _with_holes(table[table["target_direction"] == side])
         when = part["target_mid_utc"].dt.tz_localize(None)
         ax.plot(when, np.exp(part["target_value"]), color=INK, linewidth=0.9, alpha=0.45)
         ax.plot(
@@ -382,6 +393,111 @@ def _lead(folder: Folder, plt: Any) -> Any | None:
     return figure
 
 
+def _direction(folder: Folder, plt: Any) -> Any | None:
+    """Research question 3: the gain each way against the lead time, over the full control."""
+    table = folder.table("direction_lead")
+    if table is None:
+        return None
+    table = table[table["baseline"] == "B3c"]
+    figure, ax = plt.subplots(figsize=(0.62 * WIDE, 2.7), constrained_layout=True)
+    ax.axhline(0.0, color=SOFT, linewidth=0.8)
+    ways = (
+        ("pole to equator", ORANGE, -0.09, "polar passes, forecast of low latitudes"),
+        ("equator to pole", GREY, 0.09, "low-latitude passes, forecast of the polar cap"),
+    )
+    for way, colour, shift, label in ways:
+        part = table[table["direction"] == way].reset_index(drop=True)
+        x = np.arange(len(part)) + shift
+        gain = 100 * part["relative_rmse_reduction"]
+        ax.plot(x, gain, color=colour, linewidth=1.2, alpha=0.6)
+        ax.vlines(x, 100 * part["ci_low"], 100 * part["ci_high"], color=colour, linewidth=1.8)
+        ax.plot(
+            x, gain, "o", color=colour, markersize=6.5, markeredgecolor="white",
+            markeredgewidth=1.0, label=label,
+        )  # fmt: skip
+        ax.set_xticks(np.arange(len(part)), part["lead_bin"])
+    ax.margins(y=0.08)
+    ax.grid(axis="x", visible=False)
+    ax.set_xlabel("lead time, minutes")
+    ax.set_ylabel("RMSE reduction over\nthe full control, %")
+    ax.legend(loc="lower left", bbox_to_anchor=(0.0, 1.0), ncols=1)
+    return figure
+
+
+#: The nearer the pole, the darker; the low latitudes keep the grey they have in fig16.
+LATITUDE_COLOUR = {
+    "< 30": GREY,
+    "30-40": "#8fc1f2",
+    "40-55": "#4c97e4",
+    "55-63": "#1f66b8",
+    "> 63": "#0d3263",
+}
+
+
+def _latitudes(folder: Folder, plt: Any) -> Any | None:
+    """Eight more passes from one latitude: what each is worth, and the cap against the middle."""
+    table, shift = folder.table("latitudes"), folder.table("latitudes_shift")
+    if table is None or shift is None:
+        return None
+    figure, axes = plt.subplots(
+        1, 3, figsize=(WIDE, 2.7), width_ratios=(1.12, 1.12, 0.9), constrained_layout=True
+    )
+    axes[1].sharey(axes[0])
+    clear = {"facecolor": "white", "edgecolor": "none", "pad": 0.8}
+    panels = (
+        ("pole to equator", "Forecast of low latitudes"),
+        ("equator to pole", "Forecast of the polar cap"),
+    )
+    for ax, (way, title) in zip(axes[:2], panels, strict=True):
+        ends = []
+        for source, part in table[table["direction"] == way].groupby("source_deg", sort=False):
+            hours, gain = _hours(part["lead_bin"]), 100 * part["relative_rmse_reduction"]
+            look = {"color": LATITUDE_COLOUR[str(source)], "zorder": 3}
+            ax.plot(hours, gain, linewidth=2.0, **look)
+            ax.plot(hours, gain, "o", markersize=5.5, markeredgecolor="white", **look)
+            ends.append((float(gain.iloc[-1]), f"{source}°"))
+        for height, (_, name) in zip(_apart([y for y, _ in ends], 1.2), ends, strict=True):
+            ax.text(4.42, height, name, va="center", fontsize=7.5, color=INK, bbox=clear)
+        ax.set(title=title, xlim=(1.0, 5.4))
+    axes[0].set_ylabel("RMSE reduction by eight more\npasses at one latitude, %")
+    bottom, top = axes[0].get_ylim()
+    axes[0].set_ylim(bottom - 0.9, top)  # room for the lowest label
+    ahead = shift[(shift["direction"] == "pole to equator") & ~shift["lead_bin"].str.contains(" ")]
+    hours, colour = _hours(ahead["lead_bin"]), LATITUDE_COLOUR["> 63"]
+    ax = axes[2]
+    ax.vlines(hours, 100 * ahead["ci_low"], 100 * ahead["ci_high"], color=colour, linewidth=1.8)
+    ax.plot(
+        hours, 100 * ahead["difference"], "o", color=colour, markersize=6.0,
+        markeredgecolor="white", markeredgewidth=1.0,
+    )  # fmt: skip
+    ax.set(title="> 63° minus 40-55°", xlim=(1.0, 4.65), ylabel="points, 95 % interval")
+    for ax in axes:
+        ax.axhline(0.0, color=SOFT, linewidth=0.8)
+        ax.set_xticks((1, 2, 3, 4))
+        ax.grid(axis="x", visible=False)
+        ax.set_xlabel("lead time, hours")
+    return figure
+
+
+def _hours(bins: pd.Series) -> np.ndarray:
+    """The middle of lead-time bins like ``60-105``, in hours."""
+    edges = bins.str.split("-", expand=True).astype(np.float64)
+    return np.asarray(edges.mean(axis=1) / 60.0)
+
+
+def _apart(heights: list[float], gap: float) -> list[float]:
+    """The heights of labels, moved so that neighbours are at least ``gap`` apart."""
+    order = np.argsort(heights)
+    out = np.asarray(heights, dtype=np.float64)
+    for _ in range(50):
+        for low, high in zip(order[:-1], order[1:], strict=True):
+            short = gap - (out[high] - out[low])
+            if short > 1e-9:
+                out[low] -= short / 2
+                out[high] += short / 2
+    return [float(height) for height in out]
+
+
 def _latency(folder: Folder, plt: Any) -> Any | None:
     table = folder.table("latency")
     if table is None:
@@ -447,18 +563,26 @@ def _travel(folder: Folder, plt: Any) -> Any | None:
     ax.axhline(0.0, color=SOFT, linewidth=0.8)
     ax.axvline(0.0, color=SOFT, linewidth=0.8)
     _wash(ax, table["lag_h"], table, BLUE, scale=1.0)
-    ax.plot(table["lag_h"], table["correlation"], color=BLUE)
-    ahead = table[table["lag_h"] > 0.0]
-    if ahead["correlation"].notna().any():
-        best = ahead.iloc[int(np.nanargmax(ahead["correlation"].to_numpy(dtype=np.float64)))]
+    ax.plot(
+        table["lag_h"], table["correlation"], "o", color=GREY, markersize=3.0, markeredgewidth=0,
+        label="every half orbit",
+    )  # fmt: skip
+    ax.plot(
+        table["orbit_lag_h"], table["correlation_orbit"], color=BLUE, label="mean over an orbit"
+    )
+    found = folder.table("travel_time")
+    if found is not None and np.isfinite(found["lag_h"].iloc[0]):
+        row = found.iloc[0]
+        level = float(row["correlation"])
+        ax.hlines(level, row["lag_ci_low"], row["lag_ci_high"], color=INK, linewidth=1.4)
         ax.plot(
-            best["lag_h"], best["correlation"], "o", color=BLUE, markersize=6.5,
-            markeredgecolor="white",
-        )  # fmt: skip
+            row["lag_h"], level, "o", color=BLUE, markersize=6.5, markeredgecolor="white", zorder=5
+        )
         ax.annotate(
-            f"{best['lag_h']:.1f} h", (best["lag_h"], best["correlation"]), xytext=(6, 4),
-            textcoords="offset points",
+            f"{row['lag_h']:.1f} h [{row['lag_ci_low']:.1f}, {row['lag_ci_high']:.1f}]",
+            (row["lag_h"], level), xytext=(0, 9), textcoords="offset points", ha="center",
         )  # fmt: skip
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncols=2)
     ax.set_xlabel("hours from the polar pass to the low-latitude pass")
     ax.set_ylabel("correlation of what the\ndrivers do not explain")
     return figure
@@ -759,6 +883,8 @@ FIGURES: dict[str, Callable[[Folder, Any], Any | None]] = {
     "fig13_power": _power,
     "fig14_injection": _injection,
     "fig15_satellites": _satellites,
+    "fig16_direction": _direction,
+    "fig17_latitudes": _latitudes,
 }
 
 
@@ -767,7 +893,7 @@ def draw_all(run_dir: Path) -> tuple[list[Path], list[str]]:
 
     One broken figure must not take the others with it: its error goes to ``hata_<name>.txt``.
     """
-    plt = _pyplot()
+    plt = plotting()
     folder = Folder(run_dir)
     drawn: list[Path] = []
     failed: list[str] = []

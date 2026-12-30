@@ -80,6 +80,8 @@ Ana plan: 30 fırtına, şiddet sınıflarına orantılı, yalnız CHAMP, 2002-2
 
 Kabul ölçütü (öneri, nitel): yukarıdaki dört zamanlamadan en az üçü ±1 kutu içinde. Sayısal eşleşme beklenmez (farklı yoğunluk ürünü, farklı referans model, farklı fırtına kümesi).
 
+*Koşuldu, 29 Aralık 2026* (`scripts/epok_dogrulama.py CHAMP`, pilotun kümelerindeki günlerle 32 fırtına, `kanit/epok_dogrulama_2026-12-29.md`): dört zamanlamadan üçü tutuyor. Kutup ve ekvator ilk kutuda (1,5 sa) yükseliyor, kutup 21. saatten sonra düşüyor. Kutbun tepesi 6. saatte değil: 2. ve 10. saat dolayında iki tümsek var, aralıklar (±0,09) ikisini ayırmıyor.
+
 ## Kapı
 
 Ana plandaki karar tablosu geçerli. Ekler:

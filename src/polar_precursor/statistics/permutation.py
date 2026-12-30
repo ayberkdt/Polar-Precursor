@@ -1,6 +1,6 @@
 """Confirmatory test: permute the polar input block across storms, refit, compare.
 
-Two units can be exchanged (``config.test.permutation_unit``).
+Three units can be exchanged (``config.test.permutation_unit``).
 
 ``"row"`` (pre-registration v1, item 8): the polar columns are shuffled between single samples
 within strata of storm class and lead-time bin. A row then gets a polar block that has nothing to
@@ -17,7 +17,10 @@ shorter donor series is repeated from its start. This is the exchangeable unit o
 one that the bootstrap already resamples (block permutation: Winkler et al. 2015, NeuroImage 123,
 253-268; not re-read in this project).
 
-The penalty chosen on the real data is reused per fold in both cases. The inner loop is not
+``"conditional"``: as ``"storm"``, but every storm keeps the polar passes that its own drivers and
+history lead one to expect; only what is left over changes places (``statistics.conditional``).
+
+The penalty chosen on the real data is reused per fold in all cases. The inner loop is not
 repeated for every permutation; the penalty is a nuisance parameter here.
 """
 
@@ -34,6 +37,7 @@ from polar_precursor.design.ladder import GROUP, INTENSITY, TARGET, polar_column
 from polar_precursor.metrics.scores import per_storm_losses
 from polar_precursor.models.ridge import column_statistics
 from polar_precursor.statistics.bootstrap import relative_rmse_reduction
+from polar_precursor.statistics.conditional import expected_polar
 from polar_precursor.statistics.exchange import StormExchange
 from polar_precursor.validation.crossval import (
     CvResult,
@@ -56,6 +60,8 @@ class PermutationResult:
     #: Clusters that are alone in their stratum: they keep their own polar series in every
     #: rearrangement, which pulls the null towards the observed value (the safe direction).
     n_fixed: int = 0
+    #: Unit "conditional" only: share of the polar block that the reference's inputs explain.
+    explained: float = float("nan")
 
     @property
     def p_value(self) -> float:
@@ -68,7 +74,11 @@ class PermutationResult:
 
     def line(self) -> str:
         side = "one-sided" if self.one_sided else "two-sided"
-        unit = "" if self.unit == "row" else f", whole {self.unit}s exchanged"
+        unit = {
+            "row": "",
+            "storm": ", whole storms exchanged",
+            "conditional": ", unexpected part of whole storms exchanged",
+        }[self.unit]
         return (
             f"permutation ({side}, {self.n_resamples} resamples, seed {self.seed}{unit}): observed "
             f"{100 * self.observed:+.2f}%, null mean {100 * self.null.mean():+.2f}% "
@@ -270,6 +280,7 @@ def _storm_null(
     candidate: str,
     n: int,
     seed: int,
+    stays: np.ndarray | None = None,
 ) -> np.ndarray:
     rng = np.random.default_rng(seed)
     identity = np.arange(len(series.clusters))
@@ -284,6 +295,7 @@ def _storm_null(
         strata=series.strata,
         cv_result=cv_result,
         config=config,
+        stays=stays,
     )
     losses = np.stack([exchange.losses(order) for order in orders])
     by_satellite = config.cv.satellite_models == "separate"
@@ -318,21 +330,28 @@ def permutation_test(
     seed: int | None = None,
     reference: str | None = None,
     candidate: str | None = None,
+    unit: str | None = None,
 ) -> PermutationResult:
-    """Null distribution of the primary metric with the polar block permuted across storms."""
+    """Null distribution of the primary metric with the polar block permuted across storms.
+
+    ``unit`` overrides ``config.test.permutation_unit``.
+    """
     reference = config.test.reference_model if reference is None else reference
     candidate = config.test.candidate_model if candidate is None else candidate
     n = config.test.permutation_resamples if n_resamples is None else n_resamples
     used_seed = config.test.permutation_seed if seed is None else seed
     weight = config.test.storm_weight
-    unit = config.test.permutation_unit
+    unit = config.test.permutation_unit if unit is None else unit
     by_satellite = config.cv.satellite_models == "separate"
     observed_losses = per_storm_losses(
         design, cv_result.predictions, [reference, candidate], by_satellite=by_satellite
     )
     observed = _statistic(observed_losses, reference, candidate, weight)
-    if unit == "storm":
-        series = PolarSeries.of(design)
+    if unit in ("storm", "conditional"):
+        expected = None
+        if unit == "conditional":
+            expected = expected_polar(design, config, reference=reference, fold=cv_result.fold)
+        series = PolarSeries.of(design if expected is None else expected.remainder(design))
         null = _storm_null(
             design,
             series,
@@ -343,6 +362,7 @@ def permutation_test(
             candidate=candidate,
             n=n,
             seed=used_seed,
+            stays=None if expected is None else expected.values,
         )
         return PermutationResult(
             reference,
@@ -354,6 +374,7 @@ def permutation_test(
             config.test.one_sided,
             unit,
             series.n_fixed,
+            float("nan") if expected is None else expected.explained,
         )
     reference_losses = observed_losses[reference]
     rng = np.random.default_rng(used_seed)

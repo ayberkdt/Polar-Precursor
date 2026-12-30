@@ -161,3 +161,23 @@ def test_every_polar_pass_has_the_mid_latitude_segment_before_it(segments):
         polar_ids = row[f"input_polar_{hemisphere}_segments"]
         matched = row[f"input_mid_{hemisphere}_segments"]
         assert matched == tuple(partners[i] for i in polar_ids)
+
+
+def test_the_control_holds_all_that_was_seen_outside_the_caps(segments):
+    """Low and middle latitudes of the hours that the polar block spans, without a gap."""
+    row = build_samples(segments).iloc[-1]
+    t0, usable = row["t0_utc"], segments[segments["complete"]]
+    seen = usable[usable["end_utc"] <= t0]
+    low = seen.loc[seen["band"] == "low", "segment_id"].tolist()
+    assert [*row["input_low_older_segments"], *row["input_low_segments"]] == low[-8:]
+    blocks = [
+        f"input_mid_{way}{side}_segments" for way in ("", "out_") for side in ("north", "south")
+    ]
+    chosen = [i for name in blocks for i in row[name]]
+    mid = seen[seen["band"] == "mid"].set_index("segment_id")
+    assert len(chosen) == len(set(chosen)) == 16
+    assert set(chosen) == set(mid.index[-16:])  # four orbits cross the middle latitudes 16 times
+    # flown away from the pole of its hemisphere, which the segment before the cap is not
+    for side, away in (("north", "descending"), ("south", "ascending")):
+        assert set(mid.loc[list(row[f"input_mid_out_{side}_segments"]), "direction"]) == {away}
+        assert away not in set(mid.loc[list(row[f"input_mid_{side}_segments"]), "direction"])

@@ -119,7 +119,8 @@ def test_the_radio_burst_screen_is_the_one_look_ahead_that_stays(sources):
 def test_the_pilot_used_features_outside_layer_a(sources):
     """What pre-registration v1 item 5 says of the pilot does not hold for its code."""
     features = _drivers(**sources)(pd.Timestamp(EPOCHS[0]))
-    frame = pd.DataFrame([{f"drv_{k}": v for k, v in features.items()} | {"low_lag1": 0.0}])
+    other = {"low_lag1": 0.0, "geo_lead_time_h": 1.0}
+    frame = pd.DataFrame([{f"drv_{k}": v for k, v in features.items()} | other])
     pilot = load_config(ROOT / "configs/pilot.toml")
     main = load_config(ROOT / "configs/main.toml")
     used = LADDER["B3"].columns(frame, exclude=pilot.drivers.exclude)

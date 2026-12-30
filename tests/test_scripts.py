@@ -10,6 +10,7 @@ import importlib
 import json
 import os
 import shutil
+import subprocess
 import sys
 import zipfile
 from dataclasses import replace
@@ -250,6 +251,15 @@ def test_pilot_storms_are_read_from_its_folder(script, tmp_path: Path):
     assert len(script.pilot_disturbances(tmp_path)) == 2
 
 
+def test_two_runs_in_one_minute_keep_their_own_folders(script, tmp_path):
+    made = []
+    for _ in range(3):
+        run = script.new_run(Paths(tmp_path), "kesif")
+        run.mkdir(parents=True)
+        made.append(run.name)
+    assert len(set(made)) == 3 and all(name.startswith("kesif_20") for name in made)
+
+
 def test_exploratory_and_confirmatory_runs_from_prepared_files(script, monkeypatch, tmp_path):
     """Synthetic rows in the place of the prepared files; both runs must end in a report."""
     pytest.importorskip("pyarrow")
@@ -293,6 +303,8 @@ def test_exploratory_and_confirmatory_runs_from_prepared_files(script, monkeypat
     }
     report = (folder / "report.md").read_text(encoding="utf-8")
     assert "clusters the pilot never saw" in report and "were fitted twice" in report
+    with pytest.raises(script.NotRegistered, match="tek koşu"):  # registered: once
+        script.confirmatory(script.paths, config, pilot, script.log)
     packed = script.pack(folder, script.paths, script.log)
     with zipfile.ZipFile(packed) as archive:
         names = archive.namelist()
@@ -351,6 +363,9 @@ def test_cross_check_accepts_our_numbers_and_notices_a_wrong_one(script):
     wrong = decision.assign(relative_rmse_reduction=boot.relative_rmse_reduction + 0.001)
     _, agree = check.cross_check(losses, lead, numbers, wrong)
     assert not agree
+    # question 3: a gain that grows from 10 to 20 percent one way and stays at 10 the other way
+    storms = [(1.0, 0.64, 2.0, 1.62, 1.0, 0.81, 3.0, 2.43), (2.0, 1.28, 1.0, 0.81) * 2]
+    assert check.growth(storms[:1]) == pytest.approx(0.1)
 
 
 def test_dst_download_is_checked_against_the_calendar(script):
@@ -359,3 +374,85 @@ def test_dst_download_is_checked_against_the_calendar(script):
     path = script.paths.raw / "kyoto/hour_dst_final_20031001_20031201.csv"
     gaps = downloads.missing_hours(path, script.paths.dst_info, 2003, 2003)
     assert len(gaps) == 8760 - 61 * 24 and gaps[0] == pd.Timestamp("2003-01-01", tz="UTC")
+
+
+def test_the_code_counts_as_unchanged_only_from_a_clean_commit(script, monkeypatch, tmp_path):
+    """Pages may change after a rehearsal; code and settings may not."""
+    monkeypatch.setattr(script, "REPO", tmp_path)
+    identity = ["-c", "user.name=t", "-c", "user.email=t@example.org"]
+
+    def git(*args: str) -> str:
+        done = subprocess.run(
+            ["git", "-C", str(tmp_path), *identity, *args], capture_output=True, text=True
+        )
+        assert done.returncode == 0, done.stderr
+        return done.stdout.strip()
+
+    for name in ("src/a.py", "configs/main.toml", "plans/a.md"):
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text("1\n", encoding="utf-8")
+    git("init", "-q")
+    git("add", "src", "configs", "plans")
+    git("commit", "-q", "-m", "first")
+    run = tmp_path / "results/kor_1"
+    run.mkdir(parents=True)
+
+    def ran_at(commit: str) -> bool:
+        (run / "manifest.json").write_text(json.dumps({"code_commit": commit}), encoding="utf-8")
+        return script.code_unchanged(run)
+
+    first = script.code_commit()
+    assert first == git("rev-parse", "HEAD") and ran_at(first) and not ran_at("")
+    (tmp_path / "plans/a.md").write_text("2\n", encoding="utf-8")  # a page, not yet committed
+    assert script.code_commit() == first and ran_at(first)
+    git("add", "plans")
+    git("commit", "-q", "-m", "a page")
+    assert script.code_commit() != first and ran_at(first)
+    (tmp_path / "src/b.py").write_text("2\n", encoding="utf-8")  # untracked code counts
+    assert script.code_commit() == "" and not ran_at(first)
+    git("add", "src")
+    git("commit", "-q", "-m", "code")
+    assert script.code_commit() and not ran_at(first)
+
+
+def test_a_world_without_a_gain_has_no_share_to_average(monkeypatch, tmp_path):
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    many = importlib.import_module("kor_dunyalar")
+    columns = ["world", "seed", "number", "value", "ci_low", "ci_high", "answer"]
+    gain = [("a", 1, 2, 0.04, 0.02, 0.06, "specific"), ("a", 1, 5, 0.9, 0.7, 1.1, "left")]
+    none = [("a", 2, 2, 0.0, -0.01, 0.01, "small"), ("a", 2, 5, -505.0, np.nan, np.nan, "open")]
+    for name, rows in (("gain", gain), ("none", none), ("run/genis", [])):
+        (tmp_path / name).mkdir(parents=True)
+        pd.DataFrame(rows, columns=columns).to_csv(tmp_path / name / "dunyalar.csv", index=False)
+    measured = pd.DataFrame({"value": [0.09, 0.03, 0.03, np.nan, 0.96]})
+    measured.to_csv(tmp_path / "run/genis/sorular.csv", index=False)
+    both = many.summary([tmp_path / "gain", tmp_path / "none"], tmp_path / "run").set_index("soru")
+    assert both["sayı"].to_dict() == {2: 2, 5: 1}
+    assert both.loc[5, "ortalama"] == pytest.approx(90.0)
+    assert both.loc[5, "yanıtlar"].count("1 x") == 2 and both.loc[5, "p"] == pytest.approx(0.5)
+    text = many.as_text(many.summary([tmp_path / "none"], tmp_path / "run"))
+    assert "| 5 | 0 | — | — | — | — | — | — | — | 1 x open |" in text and "505" not in text
+
+
+def test_worlds_are_drawn_beside_the_measured_numbers(monkeypatch, tmp_path, capsys):
+    pytest.importorskip("matplotlib")
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    many = importlib.import_module("kor_dunyalar")
+    rows = [
+        (world, seed, number, 0.01 * seed, 0.0, 0.03, "answer")
+        for world in ("kutup_onde", "bos", "mine")
+        for seed in range(3)
+        for number in range(1, 6)
+    ]
+    columns = ["world", "seed", "number", "value", "ci_low", "ci_high", "answer"]
+    pd.DataFrame(rows, columns=columns).to_csv(tmp_path / "dunyalar.csv", index=False)
+    run = tmp_path / "run"
+    (run / "genis").mkdir(parents=True)
+    measured = pd.DataFrame({"value": 0.02, "ci_low": 0.01, "ci_high": 0.03}, index=range(5))
+    measured.to_csv(run / "genis/sorular.csv", index=False)
+    picture = tmp_path / "dunyalar.png"
+    asked = ["--ozet", str(tmp_path), "--kosu", str(run), "--sekil", str(picture)]
+    assert many.main(asked) == 0 and picture.stat().st_size > 10_000
+    assert "| mine | 1 | 3 |" in capsys.readouterr().out
+    with pytest.raises(SystemExit):  # nothing to draw beside
+        many.main(["--ozet", str(tmp_path), "--sekil", str(picture)])

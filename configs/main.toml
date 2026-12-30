@@ -62,7 +62,8 @@ permutation_unit = "storm"         # s2; s1: "row", which rejects a true null to
 permutation_strata = ["intensity", "lead_bin"]   # used by "row" only
 one_sided = true                   # item 11
 minimum_effect = 0.03              # item 9
-# s2; s1: [["B3t", "M"], ["B3t2", "M"]] (item 15). B3c has the mid-latitude part of the same passes
-# as M's polar block and drivers that may bend: neither fresh density nor a baseline that is wrong
-# along a curve can pass for polar information. B3m -> Mm is reported beside it.
+# s2; s1: [["B3t", "M"], ["B3t2", "M"]] (item 15). B3c has every pass of the low and middle
+# latitudes in the six hours that M's polar block spans, and drivers that may bend: neither more
+# density, fresher or older, nor a baseline that is wrong along a curve can pass for polar
+# information. B3m -> Mm (as many mid-latitude values as polar ones) is reported beside it.
 specificity_pairs = [["B3c", "Mc"]]

@@ -143,8 +143,8 @@ class ExperimentConfig:
             raise ValueError("storm_weight must be 'equal' or 'samples'.")
         if self.cv.satellite_models not in ("pooled", "separate"):
             raise ValueError("satellite_models must be 'pooled' or 'separate'.")
-        if self.test.permutation_unit not in ("row", "storm"):
-            raise ValueError("permutation_unit must be 'row' or 'storm'.")
+        if self.test.permutation_unit not in ("row", "storm", "conditional"):
+            raise ValueError("permutation_unit must be 'row', 'storm' or 'conditional'.")
         edges = self.samples.lead_bin_edges_min
         if list(edges) != sorted(set(edges)) or len(edges) < 2:
             raise ValueError("lead_bin_edges_min must be strictly increasing.")

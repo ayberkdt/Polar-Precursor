@@ -1,0 +1,7 @@
+
+Kutup gerçekte kaç dakika önde | dünya | evet, %: 1. 2. 3. 5. soru | 2, 3 ve 5 birlikte
+| nothing shared | 19 | 26 | 16 | 16 | 16 | 11 |
+| under 1 h | 119 | 39 | 23 | 11 | 22 | 1 |
+| 1-2 h | 89 | 72 | 37 | 8 | 35 | 3 |
+| 2-3 h | 79 | 75 | 48 | 28 | 42 | 18 |
+| over 3 h | 83 | 90 | 51 | 57 | 46 | 35 |

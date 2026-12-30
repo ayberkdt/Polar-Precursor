@@ -29,6 +29,7 @@ import hashlib
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Protocol
 
 import numpy as np
 import pandas as pd
@@ -70,6 +71,15 @@ FILE_PREFIX: dict[str, str] = {
 }
 
 
+class DensityStandIn(Protocol):
+    """Density at the positions of a track that is handed over without its own density."""
+
+    @property
+    def label(self) -> str: ...
+
+    def __call__(self, positions: pd.DataFrame, satellite: str) -> np.ndarray: ...
+
+
 @dataclass(frozen=True, slots=True)
 class Extras:
     """What a build adds to, or changes in, the registered design."""
@@ -82,6 +92,8 @@ class Extras:
     #: ``"quasi-dipole"`` (apexpy) or ``"dipole"`` (stand-in for synthetic files).
     magnetic: str = "quasi-dipole"
     track_cache: Path | None = None
+    #: Takes the place of the measured density (``experiment.blind``); None: the files count.
+    stand_in: DensityStandIn | None = None
     #: Digest of the driver and index values behind ``drivers``, ``layers`` and ``models``: a
     #: stored storm is built again when they change.
     inputs: str = ""
@@ -104,6 +116,8 @@ class Extras:
             )
         if self.magnetic != "quasi-dipole":
             parts.append(f"magnetic={self.magnetic}")
+        if self.stand_in is not None:
+            parts.append(f"density={self.stand_in.label}")
         if self.inputs:
             parts.append(f"inputs={self.inputs}")
         return ";".join(parts)
@@ -164,6 +178,21 @@ def reach_beyond(storm: pd.Series, storms: pd.DataFrame, lead_max_min: float) ->
     ]
     # half an hour more, so that the last target pass is complete
     return pd.Timedelta(lead_max_min + 30.0 if len(later) else 0.0, unit="min")
+
+
+def known_at_low_ends(
+    segments: pd.DataFrame, drivers: DriverFunction, start: pd.Timestamp, end: pd.Timestamp
+) -> pd.DataFrame:
+    """``drv_*`` at the end of every complete low-latitude pass inside a storm window, else NaN.
+
+    The design holds the drivers at the ends of polar passes. The experiment with the roles
+    exchanged (``experiment.mechanism``) forecasts from the ends of low-latitude passes and has
+    to know what was known then, not one crossing earlier.
+    """
+    low = segments["complete"] & (segments["band"] == "low")
+    at = segments.loc[low & segments["end_utc"].between(start, end), "end_utc"]
+    rows = pd.DataFrame([drivers(when.floor("min")) for when in at], index=at.index)
+    return rows.add_prefix("drv_").reindex(segments.index)
 
 
 def storm_days(start: pd.Timestamp, end: pd.Timestamp) -> list[pd.Timestamp]:
@@ -445,6 +474,9 @@ def build_storm(
     )
     if track.empty:
         return StormBuild(nothing, nothing, coverage(len(found), "none", cached=False))
+    if extra.stand_in is not None:
+        positions = track.drop(columns="density_kg_m3")
+        track = positions.assign(density_kg_m3=extra.stand_in(positions, satellite))
     valid = float((track["validity_flag"] == 0).mean())
     segments = segment_track(
         track,
@@ -457,6 +489,9 @@ def build_storm(
         counts = {"records": len(track), "valid": valid}
         return StormBuild(nothing, nothing, coverage(len(found), magnetic, cached=False, **counts))
     passes = segments.assign(satellite=satellite, storm_row=storm_row, group=group)
+    if drivers is not None:
+        known = known_at_low_ends(segments, drivers, storm["disturbance_utc"], end)
+        passes = pd.concat([passes, known], axis=1)
     for model in extra.models:
         passes[f"emp_{model.name}"] = pass_means(track, segments, segments, model)
     samples = build_samples(

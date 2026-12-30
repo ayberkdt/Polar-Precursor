@@ -330,6 +330,11 @@ def innovation_lags(
     count). Pairs are formed within a storm and satellite. Positive lags: the polar pass came
     first. If the polar cap leads, the curve peaks at a positive lag; a curve symmetric about zero
     would mean a common cause that the drivers do not carry.
+
+    One satellite meets its two local-time sectors in turn, every half orbit (0.77 h), and that
+    alone gives neighbouring bins different values. ``correlation_orbit`` pools a bin with the next
+    one, so every value covers a whole orbit; its peak, with a storm-bootstrap interval, is in
+    ``attrs`` (``peak_h``, ``peak_low_h``, ``peak_high_h``).
     """
     keys = ["satellite", "info_storm_row"]
     polar = design.drop_duplicates([*keys, "info_polar_segment"]).reset_index(drop=True)
@@ -383,38 +388,64 @@ def innovation_lags(
 
     rng = np.random.default_rng(config.test.bootstrap_seed)
     draws = rng.integers(0, len(storms), size=(n_resamples, len(storms)))
-    resampled = correlation(sums[draws].sum(axis=1))
-    low_ci, high_ci = np.nanquantile(resampled, [0.025, 0.975], axis=0)
-    return pd.DataFrame(
+    totals = sums[draws].sum(axis=1)
+    low_ci, high_ci = np.nanquantile(correlation(totals), [0.025, 0.975], axis=0)
+    whole = sums.sum(axis=0)
+    orbit = correlation(whole[:-1] + whole[1:])
+    turns = edges[1:-1]  # a pooled pair of bins is centred on the edge between them
+    table = pd.DataFrame(
         {
             "lag_h": 0.5 * (edges[:-1] + edges[1:]),
-            "correlation": correlation(sums.sum(axis=0)),
+            "correlation": correlation(whole),
             "ci_low": low_ci,
             "ci_high": high_ci,
-            "pairs": sums[..., 3].sum(axis=0).astype(np.int64),
+            "orbit_lag_h": np.append(turns, np.nan),
+            "correlation_orbit": np.append(orbit, np.nan),
+            "pairs": whole[..., 3].astype(np.int64),
             "n_storms": len(storms),
         }
     )
+    if np.isfinite(orbit).all():
+        peaks = turns[np.argmax(correlation(totals[:, :-1] + totals[:, 1:]), axis=1)]
+        low, high = np.quantile(peaks, [0.025, 0.975])
+        table.attrs |= {
+            "peak_h": float(turns[int(np.argmax(orbit))]),
+            "peak_low_h": float(low),
+            "peak_high_h": float(high),
+        }
+    return table
 
 
 def travel_time(lags: pd.DataFrame, *, distance_km: float = 5_300.0) -> dict[str, float]:
-    """Lag of the largest positive-lag correlation and the speed it implies.
+    """Lag at which the two surprises agree best, with its interval, and the speeds it allows.
 
     ``distance_km`` is the arc from 63 to 15 degrees latitude. Published speeds of travelling
     disturbances: 460 to 730 m/s (Bruinsma and Forbes 2007, one event), i.e. two to three hours.
+    A speed is given only for a lag above zero; the slowest and the fastest follow from the ends
+    of the interval, and are missing when an end is not above zero.
     """
-    ahead = lags[lags["lag_h"] > 0.0]
-    if ahead.empty or not ahead["correlation"].notna().any():
-        return {"lag_h": np.nan, "speed_m_s": np.nan, "correlation": np.nan}
-    best = ahead.iloc[int(np.nanargmax(ahead["correlation"].to_numpy(dtype=np.float64)))]
-    hours = float(best["lag_h"])
+
+    def speed(hours: float) -> float:
+        return distance_km * 1000.0 / (hours * 3600.0) if hours > 0.0 else np.nan
+
+    peak = float(lags.attrs.get("peak_h", np.nan))
+    low, high = (float(lags.attrs.get(f"peak_{end}_h", np.nan)) for end in ("low", "high"))
+    if not np.isfinite(peak):
+        return {"lag_h": np.nan, "lag_ci_low": np.nan, "lag_ci_high": np.nan}
+    at = lags.dropna(subset=["orbit_lag_h", "correlation_orbit"])
+
+    def agreement(hours: float) -> float:
+        return float(np.interp(hours, at["orbit_lag_h"], at["correlation_orbit"]))
+
     return {
-        "lag_h": hours,
-        "speed_m_s": distance_km * 1000.0 / (hours * 3600.0),
-        "correlation": float(best["correlation"]),
-        "correlation_at_minus_lag": float(
-            np.interp(-hours, lags["lag_h"], lags["correlation"].to_numpy(dtype=np.float64))
-        ),
+        "lag_h": peak,
+        "lag_ci_low": low,
+        "lag_ci_high": high,
+        "speed_m_s": speed(peak),
+        "slowest_m_s": speed(high),
+        "fastest_m_s": speed(low),
+        "correlation": agreement(peak),
+        "correlation_at_minus_lag": agreement(-peak),
     }
 
 

@@ -180,7 +180,7 @@ def test_the_curve_counts_no_analysis_twice(crossed):
     )
     design = dense_design(world, seed=2)
     assert design["satellite"].nunique() == 1
-    pairs = (("B3", "M"),)
+    pairs = (("B3", "M"),) if crossed else (("B3", "M"), ("B3c", "Mc"))
     curve = specification_curve(design, config, pairs=pairs, crossed=crossed, n_resamples=50)
     assert not {"satellite", "satellites in the model", "years"} & set(curve.columns)
     assert "everything, as in the pilot" not in set(curve["drivers"])
@@ -188,4 +188,6 @@ def test_the_curve_counts_no_analysis_twice(crossed):
         curve["passes per hemisphere"]
     )
     decisions = list(curve.columns[: list(curve.columns).index("baseline")])
-    assert len(curve) > 10 and not curve.duplicated(decisions).any()
+    assert len(curve) > 10 and not curve.duplicated([*decisions, "baseline"]).any()
+    if not crossed:  # with two passes per pole the control has no older passes: it still runs
+        assert set(curve.loc[curve["baseline"] == "B3c", "passes per hemisphere"]) >= {"two", "one"}

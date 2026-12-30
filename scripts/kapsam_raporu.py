@@ -27,6 +27,7 @@ import pandas as pd
 from polar_precursor.config import load_config
 from polar_precursor.design.matrix import cluster_classes
 from polar_precursor.experiment.dataset import build_dataset
+from polar_precursor.experiment.report import utf8_output
 from space_environment.analysis.catalog import build_storm_catalog, read_richardson_cane
 from space_environment.analysis.reference_density import QuietNrlmsisReference
 from space_environment.io.omni import read_omni_hro
@@ -43,6 +44,7 @@ ORDER = ["weak", "moderate", "strong", "severe", "extreme"]
 
 
 def main(argv: list[str]) -> int:
+    utf8_output()
     only = None
     if "--block" in argv:
         first_s, last_s = argv[argv.index("--block") + 1].split("-")

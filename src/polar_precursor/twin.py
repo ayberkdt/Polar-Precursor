@@ -15,6 +15,12 @@ What is true in this world is known, and that is the point:
   are useless beyond the drivers, and the analysis must say so;
 - with ``own_sd`` above zero low and middle latitudes vary on their own as well, unforeseeable by
   drivers and polar passes; it sets how large the errors are;
+- with ``shared_sd`` above zero all latitudes vary together in a way that no driver shows, and
+  nothing travels; with ``wobble_sd`` above zero the error of each instrument changes within
+  hours; with ``driver_error_sd`` above zero the monitor at L1 misjudges the field that reaches
+  the Earth, and every latitude answers the true one at its own pace, as do the indices that
+  magnetometers on the ground measure. All three are other explanations of a gain from polar
+  passes (``plans/21``);
 - each satellite has a slow calibration drift that all its latitudes share;
 - some storms have no L1 data in their main phase, some density records are flagged or missing.
 
@@ -24,7 +30,7 @@ Densities, drivers and storms are invented. Nothing computed from this folder is
 from __future__ import annotations
 
 import json
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
 import numpy as np
@@ -64,9 +70,28 @@ class TwinConfig:
     polar_gain: float = 0.25
     storm_scale: float = 1.0  # field of the ejecta; smaller: more moderate storms
     response_scale: float = 1.0  # how strongly density answers the merging field
+    #: polar, middle, low: strength of the answer, times ``response_scale``; how long the field is
+    #: remembered; how late the answer comes (at low latitudes up to 100 min later still, by hour)
+    band_scale: tuple[float, float, float] = (1.0, 1.0, 1.0)
+    memory_min: tuple[float, float, float] = (120.0, 200.0, 240.0)
+    lag_min: tuple[float, float, float] = (30.0, 60.0, 60.0)
     mid_share: float = 0.2
     hidden_sd: float = 0.16
+    hidden_memory_min: float = 330.0
+    travel_min: float = 130.0  # from the polar cap to low latitudes; up to 40 min more by hour
     own_sd: float = 0.0  # low and middle latitudes: variability that nothing else shows
+    middle_own_sd: float | None = None  # middle latitudes, where they differ from the low ones
+    #: polar, middle, low: what changes from one pass to the next and never travels
+    rough_sd: tuple[float, float, float] = (0.0, 0.0, 0.0)
+    #: low and middle latitudes: the day side goes up while the night side goes down
+    side_sd: float = 0.0
+    hemisphere_sd: float = 0.0  # polar cap and middle latitudes: north up, south down
+    shared_sd: float = 0.0  # all latitudes at once: variability that no driver shows
+    shared_memory_min: float = 330.0
+    wobble_sd: float = 0.0  # one instrument at all latitudes: an error that changes within hours
+    driver_error_sd: float = 0.0  # of ln(true / measured merging field), changing within hours
+    driver_error_memory_min: float = 180.0
+    index_error_sd: float = 0.0  # of ln AE and ln PC around what the true field makes of them
     l1_gap_share: float = 0.15  # storms that lose the solar wind for 6 to 22 hours
     drift_sd: float = 0.08  # slow calibration drift of an instrument, common to all latitudes
     saturation: float | None = 7.0  # level (mV/m) at which the response bends; None: linear
@@ -84,8 +109,28 @@ class TwinConfig:
 #: density; here about 13.5, 12.5, 22, 11), with the law of Liu et al. (2010).
 PILOT_LIKE = TwinConfig(own_sd=0.10, drift_sd=0.22, storm_scale=0.8, saturation=None, additive=True)
 
+#: For a density that answers the field which L1, PC and AE show together (``experiment/felt.py``).
+#: CHAMP's passes in the 24 clusters of the pilot remember that field for about six hours in every
+#: band, the pole at once, low latitudes about two hours later. The rest is set so that every band
+#: changes from orbit to orbit, and is forecast, about as well as there
+#: (``plans/kanit/dunya_ayari_2026-12-29.py``). What is hidden in the polar cap reaches the middle
+#: latitudes in full; ``polar_gain`` decides whether any of it goes on to the low ones.
+MEASURED_LIKE = replace(
+    PILOT_LIKE,
+    polar_gain=0.0,
+    band_scale=(2.0, 2.4, 2.6),
+    memory_min=(360.0, 360.0, 360.0),
+    lag_min=(0.0, 30.0, 60.0),
+    hidden_sd=0.12,
+    mid_share=1.0,
+    own_sd=0.03,
+    rough_sd=(0.10, 0.05, 0.02),
+    side_sd=0.06,
+    hemisphere_sd=0.07,
+)
 
-def _red(rng: np.random.Generator, n: int, tau: float) -> np.ndarray:
+
+def red_noise(rng: np.random.Generator, n: int, tau: float) -> np.ndarray:
     """Stationary first-order noise of unit variance with memory ``tau`` steps."""
     return _memory(rng.normal(size=n), tau) / np.sqrt(
         (1 - np.exp(-1 / tau)) / (1 + np.exp(-1 / tau))
@@ -93,11 +138,72 @@ def _red(rng: np.random.Generator, n: int, tau: float) -> np.ndarray:
 
 
 def _memory(x: np.ndarray, tau: float, lag: int = 0) -> np.ndarray:
-    """Causal exponential mean with memory ``tau`` steps, ``lag`` steps late."""
-    size = 2 * len(x)
-    kernel = np.exp(-np.arange(len(x)) / tau) * (1.0 - np.exp(-1.0 / tau))
-    out = np.fft.irfft(np.fft.rfft(x, size) * np.fft.rfft(kernel, size), size)[: len(x)]
+    """Causal exponential mean with memory ``tau`` steps, ``lag`` steps late; zero before."""
+    before = np.concatenate([[0.0], x])
+    out = pd.Series(before).ewm(alpha=1.0 - np.exp(-1.0 / tau), adjust=False).mean().to_numpy()[1:]
     return out if lag == 0 else np.concatenate([np.full(lag, out[0]), out[:-lag]])
+
+
+@dataclass(frozen=True, slots=True)
+class States:
+    """What moves the density, on a regular grid of times."""
+
+    times: pd.DatetimeIndex
+    merging: np.ndarray  # the field that reaches the Earth; the monitor may see another
+    forcing: dict[str, np.ndarray]  # the true merging field as each band remembers it
+    hidden: np.ndarray  # polar cap
+    rough: np.ndarray  # (3, n): polar cap, middle, low; gone within half an hour
+    own: np.ndarray  # (2, n): low and middle latitudes
+    sides: np.ndarray  # (3, n): day against night, dawn against dusk, north against south
+    shared: np.ndarray  # every latitude at once
+    wobble: dict[str, np.ndarray]  # satellite: error of its instrument
+
+
+def make_states(
+    config: TwinConfig, times: pd.DatetimeIndex, merging: np.ndarray, rng: np.random.Generator
+) -> States:
+    """The states for a merging field without gaps. Signals beyond the drivers come from ``rng``
+    and from generators of their own, so that switching one on leaves the others as they were."""
+    n = len(times)
+    per_min = pd.Timedelta(1, unit="m") / (times[1] - times[0])  # steps in a minute
+    tau = 330.0 * per_min
+    activity = 0.35 + np.minimum(_memory(merging, 360.0 * per_min) / 3.0, 1.3)
+    hidden = config.hidden_sd * activity * red_noise(rng, n, config.hidden_memory_min * per_min)
+    extra = np.random.default_rng([config.seed, 2])
+    middle_sd = config.own_sd if config.middle_own_sd is None else config.middle_own_sd
+    own = np.stack([red_noise(extra, n, tau) for _ in range(2)])
+    own = np.array([[config.own_sd], [middle_sd]]) * activity * own
+    slow = config.shared_memory_min * per_min
+    shared = (
+        config.shared_sd * activity * red_noise(np.random.default_rng([config.seed, 3]), n, slow)
+    )
+
+    def three(kind: int, memory: float) -> np.ndarray:
+        seeds = ([config.seed, kind, k] for k in range(3))
+        return np.stack([red_noise(np.random.default_rng(seed), n, memory) for seed in seeds])
+
+    rough = np.reshape(config.rough_sd, (3, 1)) * activity * three(10, 30.0 * per_min)
+    uneven = (config.side_sd, config.side_sd, config.hemisphere_sd)
+    sides = np.reshape(uneven, (3, 1)) * activity * three(11, 1440.0 * per_min)
+    wobble = {
+        name: config.wobble_sd * red_noise(np.random.default_rng([config.seed, 4, k]), n, tau)
+        for k, name in enumerate(config.satellites)
+    }
+    true = merging * true_over_measured(config, times)
+    forcing = {}
+    for band, memory in zip(("polar", "middle", "low"), config.memory_min, strict=True):
+        level, field = config.saturation, _memory(true, memory * per_min)
+        forcing[band] = field if level is None else level * np.tanh(field / level)
+    return States(times, true, forcing, hidden, rough, own, sides, shared, wobble)
+
+
+def true_over_measured(config: TwinConfig, times: pd.DatetimeIndex) -> np.ndarray:
+    """What the monitor misses, as a factor of mean one that remembers some hours."""
+    if config.driver_error_sd <= 0.0:
+        return np.ones(len(times))
+    memory = config.driver_error_memory_min * pd.Timedelta(1, unit="m") / (times[1] - times[0])
+    slip = red_noise(np.random.default_rng([config.seed, 8]), len(times), memory)
+    return np.asarray(np.exp(config.driver_error_sd * slip - config.driver_error_sd**2 / 2.0))
 
 
 @dataclass(frozen=True, slots=True)
@@ -107,11 +213,9 @@ class World:
     config: TwinConfig
     minutes: pd.DatetimeIndex
     solar_wind: pd.DataFrame
-    merging: np.ndarray
+    merging: np.ndarray  # as the monitor measures it
     symh: np.ndarray
-    hidden: np.ndarray
-    own: np.ndarray  # (2, n): low and middle latitudes
-    forcing: dict[str, np.ndarray]  # the field as each band remembers it
+    states: States
     storms: pd.DataFrame
 
 
@@ -120,9 +224,9 @@ def make_world(config: TwinConfig) -> World:
     begin, stop = f"{config.year}-01-01", f"{config.last_year + 1}-01-01"
     minutes = pd.date_range(begin, stop, freq="min", tz="UTC", inclusive="left")
     n = len(minutes)
-    speed = 410.0 + 55.0 * _red(rng, n, 2 * 1440.0)
-    by, bz = 2.6 * _red(rng, n, 70.0), 2.2 * _red(rng, n, 60.0)
-    density = np.exp(1.6 + 0.35 * _red(rng, n, 400.0))
+    speed = 410.0 + 55.0 * red_noise(rng, n, 2 * 1440.0)
+    by, bz = 2.6 * red_noise(rng, n, 70.0), 2.2 * red_noise(rng, n, 60.0)
+    density = np.exp(1.6 + 0.35 * red_noise(rng, n, 400.0))
     storms = _storm_times(config, rng)
     since = (minutes - minutes[0]) / pd.Timedelta(1, unit="m")
     gap = np.zeros(n, dtype=bool)
@@ -147,12 +251,8 @@ def make_world(config: TwinConfig) -> World:
             start = a + int(rng.integers(0, 240))
             gap[start : start + int(rng.integers(360, 1300))] = True
     merging = np.asarray(merging_electric_field_mv_m(speed, by, bz))
-    symh = _ring_current(speed, bz, density)
-    activity = 0.35 + np.minimum(_memory(merging, 360.0) / 3.0, 1.3)
-    hidden = config.hidden_sd * activity * _red(rng, n, 330.0)
-    # A generator of its own: the rest of the world stays the same whatever own_sd is.
-    extra = np.random.default_rng([config.seed, 2])
-    own = config.own_sd * activity * np.stack([_red(extra, n, 330.0) for _ in range(2)])
+    symh = _ring_current(speed, bz * true_over_measured(config, minutes), density)
+    states = make_states(config, minutes, np.asarray(merging), rng)
     wind = pd.DataFrame(
         {
             "flow_speed_km_s": speed,
@@ -165,11 +265,7 @@ def make_world(config: TwinConfig) -> World:
         },
         index=minutes,
     )
-    forcing = {}
-    for band, memory in (("polar", 120.0), ("middle", 200.0), ("low", 240.0)):
-        level, field = config.saturation, _memory(merging, memory)
-        forcing[band] = field if level is None else level * np.tanh(field / level)
-    return World(config, minutes, wind, merging, symh, hidden, own, forcing, storms)
+    return World(config, minutes, wind, merging, symh, states, storms)
 
 
 def _storm_times(config: TwinConfig, rng: np.random.Generator) -> pd.DataFrame:
@@ -238,7 +334,8 @@ def _write_omni(world: World, folder: Path, rng: np.random.Generator) -> None:
 
     n = len(world.minutes)
     wind = world.solar_wind
-    ae = 70.0 + 170.0 * _memory(world.merging, 15.0, 25) * np.exp(0.12 * _red(rng, n, 30.0))
+    felt = world.states.merging
+    ae = 70.0 + 170.0 * _memory(felt, 15.0, 25) * np.exp(0.12 * red_noise(rng, n, 30.0))
     values: dict[str, np.ndarray] = {
         "year": np.asarray(world.minutes.year),
         "day_of_year": np.asarray(world.minutes.dayofyear),
@@ -248,8 +345,14 @@ def _write_omni(world: World, folder: Path, rng: np.random.Generator) -> None:
         "al_nt": -np.round(0.65 * ae),
         "au_nt": np.round(0.35 * ae),
         "sym_h_nt": np.round(world.symh),
-        "pc_n": 0.3 + 0.8 * _memory(world.merging, 10.0, 20) + 0.2 * _red(rng, n, 20.0),
+        "pc_n": 0.3 + 0.8 * _memory(felt, 10.0, 20) + 0.2 * red_noise(rng, n, 20.0),
     }
+    if world.config.index_error_sd > 0.0:
+        sd = world.config.index_error_sd
+        for number, names in enumerate((("ae_nt", "al_nt", "au_nt"), ("pc_n",))):
+            slip = red_noise(np.random.default_rng([world.config.seed, 9, number]), n, 60.0)
+            for name in names:
+                values[name] = values[name] * np.exp(sd * slip - sd**2 / 2.0)
     for name in wind.columns.drop("gap"):
         values[name] = np.where(wind["gap"], np.nan, wind[name])
     columns = {}
@@ -279,9 +382,9 @@ def _write_gfz(world: World, daily: Path, half_hourly: Path, rng: np.random.Gene
     flux = (
         125.0
         + 18.0 * np.sin(2 * np.pi * np.arange(len(days)) / 27.0)
-        + 6.0 * _red(rng, len(days), 5.0)
+        + 6.0 * red_noise(rng, len(days), 5.0)
     )
-    lagged = _memory(world.merging, 40.0, 20)
+    lagged = _memory(world.states.merging, 40.0, 20)
     by_slot = pd.Series(lagged, index=world.minutes)
     three = (
         by_slot.resample("3h")
@@ -365,7 +468,7 @@ def _write_jb2008(world: World, flux: pd.Series, folder: Path) -> None:
         julian = 2400000.5 + (when - pd.Timestamp("1858-11-17", tz="UTC")).days + 0.5
         lines.append(f"  {when.year} {when.dayofyear:3d}   {julian:.1f} {pairs}  1111")
     (folder / "SOLFSMY.TXT").write_text("\n".join(lines) + "\n", encoding="ascii")
-    change = 45.0 + 95.0 * 5.0 * np.tanh(_memory(world.merging, 180.0, 60) / 5.0)
+    change = 45.0 + 95.0 * 5.0 * np.tanh(_memory(world.states.merging, 180.0, 60) / 5.0)
     hourly = pd.Series(change, index=world.minutes).resample("3h").mean().resample("h").ffill()
     hourly = hourly.reindex(world.minutes[::60]).ffill()
     rows = []
@@ -390,37 +493,57 @@ def _write_heating(world: World, path: Path) -> None:
         handle["OKFLAG"] = (~world.solar_wind["gap"].to_numpy()[::4]).astype(np.int64)
 
 
-def density_field(world: World, track: pd.DataFrame, *, gain: float | None = None) -> np.ndarray:
+def density_field(
+    config: TwinConfig, states: States, track: pd.DataFrame, *, gain: float | None = None
+) -> np.ndarray:
     """``ln(rho / rho_ref)`` of the thermosphere along a track, without instrument errors."""
-    cfg = world.config
-    share = cfg.polar_gain if gain is None else gain
-    second = np.asarray(
-        (pd.DatetimeIndex(track.index) - world.minutes[0]) / pd.Timedelta(1, unit="m")
-    )
-    grid = np.arange(len(world.minutes), dtype=np.float64)
+    share = config.polar_gain if gain is None else gain
 
     def at(series: np.ndarray, lag: np.ndarray | float) -> np.ndarray:
-        return np.interp(second - lag, grid, series)
+        return _at(states, series, track.index, lag)
 
     def response(x: np.ndarray) -> np.ndarray:
-        return np.log1p(np.maximum(x, 0.0)) if cfg.additive else x
+        return np.log1p(np.maximum(x, 0.0)) if config.additive else x
 
     local = track["local_solar_time_h"].to_numpy(dtype=np.float64)
     latitude = np.abs(track["qd_latitude_deg"].to_numpy(dtype=np.float64))
     slow = 1.0 - np.exp(-(((local - 7.0 + 12.0) % 24.0 - 12.0) ** 2) / 8.0)  # dawn answers first
     cusp = 0.12 * np.exp(-(((track["mlt_h"].to_numpy(dtype=np.float64) - 12.0) / 1.5) ** 2))
-    scale = cfg.response_scale
-    polar = response(0.15 * scale * at(world.forcing["polar"], 30.0)) + at(world.hidden, 0.0) + cusp
-    middle = response(0.13 * scale * at(world.forcing["middle"], 60.0))
-    middle = middle + cfg.mid_share * at(world.hidden, 45.0) + at(world.own[1], 0.0)
-    low = response(0.11 * scale * at(world.forcing["low"], 60.0 + 100.0 * slow))
-    low = low + share * at(world.hidden, 130.0 + 40.0 * slow) + at(world.own[0], 0.0)
+    scale, forcing = config.response_scale * np.asarray(config.band_scale), states.forcing
+    late = config.lag_min
+    polar = response(0.15 * scale[0] * at(forcing["polar"], late[0]))
+    polar = polar + at(states.hidden, 0.0) + cusp
+    polar = polar + at(states.rough[0], 0.0)
+    middle = response(0.13 * scale[1] * at(forcing["middle"], late[1]))
+    middle = middle + config.mid_share * at(states.hidden, 45.0) + at(states.own[1], 0.0)
+    middle = middle + at(states.rough[1], 0.0)
+    low = response(0.11 * scale[2] * at(forcing["low"], late[2] + 100.0 * slow))
+    travel = config.travel_min + 40.0 * slow
+    low = low + share * at(states.hidden, travel) + at(states.own[0], 0.0)
+    low = low + at(states.rough[2], 0.0)
+    hour = 2.0 * np.pi * (local - 15.0) / 24.0
+    side = at(states.sides[0], 0.0) * np.cos(hour) + at(states.sides[1], 0.0) * np.sin(hour)
+    north = np.sign(track["qd_latitude_deg"].to_numpy(dtype=np.float64)) * at(states.sides[2], 0.0)
+    polar, middle, low = polar + north, middle + north + side, low + side
     w_polar = 1.0 / (1.0 + np.exp(-(latitude - 59.0) / 2.5))
     w_low = 1.0 / (1.0 + np.exp((latitude - 36.0) / 2.5))
     shape = 0.08 * np.cos(2.0 * np.pi * (local - 15.0) / 24.0)
-    return np.asarray(
-        shape + w_polar * polar + w_low * low + np.clip(1.0 - w_polar - w_low, 0.0, 1.0) * middle
-    )
+    bands = w_polar * polar + w_low * low + np.clip(1.0 - w_polar - w_low, 0.0, 1.0) * middle
+    return np.asarray(shape + bands + at(states.shared, 0.0))
+
+
+def _at(
+    states: States, series: np.ndarray, times: pd.Index, lag_min: np.ndarray | float = 0.0
+) -> np.ndarray:
+    minute = pd.Timedelta(1, unit="m")
+    grid = np.asarray((states.times - states.times[0]) / minute, dtype=np.float64)
+    when = np.asarray((pd.DatetimeIndex(times) - states.times[0]) / minute, dtype=np.float64)
+    return np.asarray(np.interp(when - lag_min, grid, series))
+
+
+def instrument_wobble(states: States, satellite: str, times: pd.Index) -> np.ndarray:
+    """Error of the instrument that changes within hours, in ln density."""
+    return _at(states, states.wobble[satellite], times)
 
 
 def orbit(satellite: str, times: pd.DatetimeIndex) -> pd.DataFrame:
@@ -463,7 +586,7 @@ def _write_density(
         last = (storm["icme_end"] + pd.Timedelta(24, unit="h")).floor("D")
         days.update(pd.date_range(first, last, freq="D"))
     span = 400 + 366 * (cfg.years - 1)
-    drift = cfg.drift_sd * (_red(rng, span, 25.0) + float(rng.normal(0.0, 1.0)))
+    drift = cfg.drift_sd * (red_noise(rng, span, 25.0) + float(rng.normal(0.0, 1.0)))
     per_day = 86400 // cfg.cadence_s
     for day in sorted(days):
         inside = cfg.year <= day.year <= cfg.last_year
@@ -481,8 +604,12 @@ def _write_density(
         log_ref = np.interp(np.arange(per_day), nodes, np.log(quiet))
         since = (day - world.minutes[0]).days + 1
         bias = float(np.interp(since, np.arange(span), drift))
-        noise = 0.035 * _red(rng, per_day, 90.0 / cfg.cadence_s) + rng.normal(0, 0.008, per_day)
-        density = np.exp(log_ref + density_field(world, track) + bias + noise)
+        noise = 0.035 * red_noise(rng, per_day, 90.0 / cfg.cadence_s) + rng.normal(
+            0, 0.008, per_day
+        )
+        truth = density_field(cfg, world.states, track)
+        wobble = instrument_wobble(world.states, satellite, times)
+        density = np.exp(log_ref + truth + bias + wobble + noise)
         flag = np.zeros(per_day, dtype=np.int8)
         if rng.random() < 0.15:
             start = int(rng.integers(0, per_day - 1))
@@ -549,10 +676,14 @@ def solar_declination(times: pd.DatetimeIndex) -> np.ndarray:
 
 
 __all__ = [
+    "States",
     "TwinConfig",
     "World",
     "density_field",
+    "instrument_wobble",
+    "make_states",
     "make_world",
     "orbit",
+    "red_noise",
     "write_twin",
 ]

@@ -17,7 +17,7 @@ import hashlib
 import importlib.util
 import json
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -33,6 +33,7 @@ from polar_precursor.design.matrix import (
     cluster_classes,
 )
 from polar_precursor.experiment.dataset import (
+    DensityStandIn,
     Extras,
     StormCoverage,
     build_tables,
@@ -41,6 +42,7 @@ from polar_precursor.experiment.dataset import (
     storm_window,
     write_parquet,
 )
+from polar_precursor.experiment.memory import DriverMemory
 from space_environment.analysis.catalog import build_storm_catalog, read_richardson_cane
 from space_environment.analysis.empirical_models import (
     Dtm2020Model,
@@ -146,6 +148,12 @@ class Paths:
     @property
     def results(self) -> Path:
         return self.root / "results"
+
+    def with_tables_in(self, folder: Path) -> Paths:
+        """The same raw files and caches; ``prepare`` writes its tables to ``folder``."""
+        other = Paths(self.root)
+        object.__setattr__(other, "work", folder)
+        return other
 
     def omni(self, year: int) -> Path:
         return self.raw / f"omni/yearly_min/omni_min{year}.asc"
@@ -382,6 +390,7 @@ def make_extras(
     magnetic: str = "quasi-dipole",
     bands: tuple[Band, ...] = DEFAULT_BANDS,
     with_dtm: bool = False,
+    with_models: bool = True,
     tables: Sequence[pd.DataFrame] = (),
 ) -> Extras:
     """Layers and published models for one block of years, as far as their files are there.
@@ -410,7 +419,7 @@ def make_extras(
         models.append(Dtm2020Model(provider))
     return Extras(
         layers=layers,
-        models=tuple(models),
+        models=tuple(models) if with_models else (),
         bands=bands,
         magnetic=magnetic,
         track_cache=paths.derived / "track_cache",
@@ -434,13 +443,21 @@ def prepare(
     magnetic: str = "quasi-dipole",
     bands: tuple[Band, ...] = DEFAULT_BANDS,
     with_dtm: bool = False,
+    with_models: bool = True,
     suffix: str = "",
+    stand_in: DensityStandIn | None = None,
+    memory: DriverMemory | None = None,
     log: Callable[[str], None] = print,
 ) -> Prepared:
     """Build and store catalogue, design, coverage and passes. No score is computed.
 
-    ``suffix`` names a variant (other latitude bands); its tables lie beside the main ones.
+    ``suffix`` names a variant (other latitude bands, or an invented density); its tables lie
+    beside the main ones. ``with_models = False`` leaves the published density models out; the
+    research questions do without them. ``memory`` carries the drivers from one invented
+    density to the next on the same storms; such storms are not cached.
     """
+    if stand_in is not None and not suffix:
+        raise ValueError("tables with an invented density need a suffix of their own.")
     fingerprint = inputs_fingerprint(paths, config)
     dst = dst_series(paths, config)
     provider = GfzIndexProvider.from_file(paths.gfz, geomagnetic="measured")
@@ -461,19 +478,24 @@ def prepare(
     designs, coverages, passes = [], [], []
     names: dict[str, list[str]] = {}
     for first, last in blocks_of(config):
-        omni = omni_block(paths, config, first, last)
-        solar_wind = DriverFeatureBuilder(omni, shocks=detect_shocks(omni))
-        drivers = CombinedDrivers(solar_wind=solar_wind, indices=indices)
-        extras = make_extras(
-            paths,
-            omni,
-            solar_wind,
-            provider,
-            magnetic=magnetic,
-            bands=bands,
-            with_dtm=with_dtm,
-            tables=tables,
-        )
+
+        def block(first: int = first, last: int = last) -> tuple[DriverFunction, Extras]:
+            omni = omni_block(paths, config, first, last)
+            solar_wind = DriverFeatureBuilder(omni, shocks=detect_shocks(omni))
+            return CombinedDrivers(solar_wind=solar_wind, indices=indices), make_extras(
+                paths,
+                omni,
+                solar_wind,
+                provider,
+                magnetic=magnetic,
+                bands=bands,
+                with_dtm=with_dtm,
+                with_models=with_models,
+                tables=tables,
+            )
+
+        drivers, extras = block() if memory is None else memory.block((first, last), block)
+        extras = replace(extras, stand_in=stand_in)
         names = {
             "layers": sorted(extras.layers),
             "models": [model.label for model in extras.models],
@@ -502,13 +524,15 @@ def prepare(
                 config=config,
                 extras=extras,
                 storm_rows=list(rows),
-                cache_dir=paths.derived / "design_cache" / satellite,
+                cache_dir=paths.derived / "design_cache" / satellite if memory is None else None,
                 progress=tick,
             )
             coverages.append(built.coverage.assign(satellite=satellite))
             if not built.design.empty:
                 designs.append(built.design)
                 passes.append(built.passes)
+        if memory is not None:
+            memory.forget_the_files()
     if not designs:
         raise ValueError("no storm window holds a density file; see data/README.md.")
     design = pd.concat(designs, ignore_index=True)
@@ -523,6 +547,7 @@ def prepare(
         "inputs": fingerprint,
         "bands": [f"{b.name} {b.lower_deg:g}-{b.upper_deg:g}" for b in bands],
         "magnetic": labels,
+        "density": "files" if stand_in is None else stand_in.label,
         "optional_inputs": optional_inputs(paths),
         "rows": len(design),
         "clusters": int(design["group"].nunique()),
@@ -556,13 +581,18 @@ def read_storms(path: Path) -> pd.DataFrame:
     return storms
 
 
-def is_current(paths: Paths, config: ExperimentConfig) -> bool:
+def is_current(
+    paths: Paths, config: ExperimentConfig, *, suffix: str = "", density: str = "files"
+) -> bool:
     """Whether the prepared tables are those that ``prepare`` would write now."""
-    notes = paths.prepared("hazirlik.json")
-    if not notes.exists() or not paths.prepared("design.parquet").exists():
+    notes = paths.prepared(f"hazirlik{suffix}.json")
+    if not notes.exists() or not paths.prepared(f"design{suffix}.parquet").exists():
         return False
-    made_with = json.loads(notes.read_text(encoding="utf-8")).get("inputs")
-    return bool(made_with == inputs_fingerprint(paths, config))
+    found = json.loads(notes.read_text(encoding="utf-8"))
+    return bool(
+        found.get("inputs") == inputs_fingerprint(paths, config)
+        and found.get("density", "files") == density
+    )
 
 
 def load_prepared(paths: Paths, *, suffix: str = "") -> Prepared:

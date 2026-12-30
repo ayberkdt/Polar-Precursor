@@ -1,0 +1,168 @@
+Ana koşu gününün provası, 29 Aralık 2026: README'deki komutlar, sırasıyla, sentetik dosyalarla (2001-2015, iki uydu, 144 küme).
+Kod 94a0ea8, on-kayit-v2 etiketi yalnız denemenin yapıldığı kopyada. Sayılar SENTETİK: konan yanıt, kutup
+değişkenliğinin dörtte biri 130-170 dakika sonra alçak enlemde. Uzun kısımlar kesildi (…).
+
+=== ana_analiz.py hepsi --kok kok --pilot pilot/results/pilot_20261228
+[      0 s] hepsi: yapılandırma main ffa991affad0
+…
+[   1905 s] konan yanıt: kutup değişkenliğinin 0.25 kadarı 130-170 dk sonra alçak enlemde
+[   1905 s] araştırma sorularının yanıtları: kok/results/kor_20261229_1634/genis/sorular.csv
+
+[x] zorunlu girdiler
+[x] tablolar bugünkü dosya ve ayarlarla
+[x] pilot klasörü verildi ve okunuyor
+[x] keşif bu tablolardan ve eksiksiz
+[x] kör prova bu kodla ve eksiksiz
+[x] ana koşu daha önce yapılmamış
+[x] diskte yer: 43 GB
+[x] etiket: etiketli: 94a0ea8
+
+kör provanın yanıtları (kor_20261229_1634, uydurma yoğunluk):
+  1 Value: how much better are forecasts with polar passes?: better
+  2 Specificity: how much of it is specific to the polar cap?: specific
+  3 Lead: does the polar cap run ahead, or do all latitudes share a state?: the polar cap leads
+  4 Instrument: does it survive polar passes of another satellite?: it survives
+  5 Missed energy: how much is left once ground measures of the energy are known?: most of it is left
+
+ana koşu için hazır
+exit 0; 1913 s wall, 1818 s cpu, peak 2.36 GB
+=== ana_analiz.py onkontrol --kok kok --pilot pilot/results/pilot_20261228
+[x] zorunlu girdiler
+[x] tablolar bugünkü dosya ve ayarlarla
+[x] pilot klasörü verildi ve okunuyor
+[x] keşif bu tablolardan ve eksiksiz
+[x] kör prova bu kodla ve eksiksiz
+[x] ana koşu daha önce yapılmamış
+[x] diskte yer: 43 GB
+[x] etiket: etiketli: 94a0ea8
+
+kör provanın yanıtları (kor_20261229_1634, uydurma yoğunluk):
+  1 Value: how much better are forecasts with polar passes?: better
+  2 Specificity: how much of it is specific to the polar cap?: specific
+  3 Lead: does the polar cap run ahead, or do all latitudes share a state?: the polar cap leads
+  4 Instrument: does it survive polar passes of another satellite?: it survives
+  5 Missed energy: how much is left once ground measures of the energy are known?: most of it is left
+
+ana koşu için hazır
+exit 0; 2 s wall, 1 s cpu, peak 0.13 GB
+=== ana_analiz.py kos --kok kok --pilot pilot/results/pilot_20261228
+[      0 s] kos: yapılandırma main ffa991affad0
+[      0 s] kayıtlı sürüm 94a0ea8f; pilotun gördüğü küme: 25
+[     79 s] H1 and H1b supported: polar passes carry information that neither as many mid-latitude passes nor drivers with a nonlinear answer have.
+[     79 s] M vs B3: relative RMSE reduction +8.13% [+6.84%, +9.39%] (95% cluster bootstrap, 10000 resamples, seed 20270207, G = 142); storms improved 85%, bootstrap p 0.0001; permutation (one-sided, 1000 resamples, seed 20270207, whole storms exchanged): observed +8.13%, null mean -0.08% (SD 0.08%), p = 0.0010; clusters without an exchange partner: 1
+[     79 s] rapor: kok/results/ana_20261229_1655/report.md
+exit 0; 79 s wall, 78 s cpu, peak 1.30 GB
+koşu klasörü: kok/results/ana_20261229_1655
+=== ana_analiz.py genislet kok/results/ana_20261229_1655 --kok kok
+[      0 s] genislet: yapılandırma main ffa991affad0
+[    370 s] models: done (369.9 s)
+[    383 s] conditions: done (12.6 s)
+[    424 s] latency: done (40.7 s)
+[    427 s] satellites: done (3.0 s)
+[    427 s] travel: done (0.6 s)
+[    469 s] mechanism: done (41.5 s)
+[    470 s] epochs: done (1.1 s)
+[    474 s] orbit: done (4.5 s)
+[    487 s] intervals: done (13.0 s)
+[    549 s]   25 analyses
+[    562 s]   50 analyses
+[    576 s]   75 analyses
+…
+[    713 s]   350 analyses
+[    728 s]   375 analyses
+[    742 s]   400 analyses
+[    757 s]   425 analyses
+[    759 s] choices: done (272.0 s)
+[   1075 s] nulls: done (315.8 s)
+[   1088 s] injection: done (12.9 s)
+[   1099 s] power: done (11.2 s)
+[   1099 s] example: done (0.0 s)
+[   1099 s] ikincil rapor: kok/results/ana_20261229_1655/genis/rapor.md
+exit 0; 1100 s wall, 1078 s cpu, peak 1.34 GB
+=== ana_analiz.py sekiller kok/results/ana_20261229_1655 --kok kok
+[      0 s] sekiller: yapılandırma main ffa991affad0
+[      8 s] 16 şekil: kok/results/ana_20261229_1655/sekiller; 15 tablo: kok/results/ana_20261229_1655/makale
+exit 0; 9 s wall, 8 s cpu, peak 0.20 GB
+=== capraz_denetim.py kok/results/ana_20261229_1655
+# Çapraz denetim: ana_20261229_1655
+
+Uncertis ile 10000 yeniden örnekleme, tohum 20270412.
+
+| sayı | polar_precursor | uncertis | sonuç |
+| --- | --- | --- | --- |
+| azalma (%) | 8.1300 | 8.1256 | uyuşuyor |
+| aralık altı (%) | 6.8400 | 6.8311 | uyuşuyor |
+| aralık üstü (%) | 9.3900 | 9.3933 | uyuşuyor |
+| Mc vs B3c: azalma (%) | 4.9600 | 4.9572 | uyuşuyor |
+| Mc vs B3c: aralık altı (%) | 3.9200 | 3.8819 | uyuşuyor |
+| Mc vs B3c: aralık üstü (%) | 5.9900 | 6.0019 | uyuşuyor |
+| 3. soru: büyüme farkı (puan) | 1.7082 | 1.7082 | uyuşuyor |
+| 3. soru: aralık altı (puan) | 0.9158 | 0.9309 | uyuşuyor |
+| 3. soru: aralık üstü (puan) | 2.5013 | 2.5341 | uyuşuyor |
+| Holm p, 60-105 dk | 0.0005 | 0.0005 | uyuşuyor |
+| Holm p, 105-150 dk | 0.0005 | 0.0005 | uyuşuyor |
+| Holm p, 150-195 dk | 0.0005 | 0.0005 | uyuşuyor |
+| Holm p, 195-240 dk | 0.0005 | 0.0005 | uyuşuyor |
+| Holm p, 240-270 dk | 0.0005 | 0.0005 | uyuşuyor |
+| t sınaması p (tek yönlü) | 0.0000 | 0.0000 | uyuşuyor |
+| Wilcoxon p (tek yönlü) |  | 0.0000 | ek bilgi |
+| işaret testi p (tek yönlü) |  | 0.0000 | ek bilgi |
+
+İki uygulama uyuşuyor.
+
+exit 0; 3 s wall, 3 s cpu, peak 0.14 GB
+=== reddedilmesi gerekenler
+=== ana_analiz.py kos --kok kok --pilot pilot/results/pilot_20261228
+[      0 s] kos: yapılandırma main ffa991affad0
+[      0 s] durdu: ana_20261229_1655 zaten bitmiş bir ana koşu; ön kayıt tek koşu diyor. Gerekçesi plans/15'e yazılmadan ikincisi yapılmaz; yazıldıysa eski klasörü yeniden adlandır.
+exit 1; 1 s wall, 1 s cpu, peak 0.11 GB
+=== ana_analiz.py kos --kok kok --pilot pilot/results/pilot_20261228
+[      0 s] kos: yapılandırma main ffa991affad0
+[      0 s] durdu: the work tree has changes:
+?? configs/main.toml.deneme
+exit 1; 1 s wall, 1 s cpu, peak 0.11 GB
+=== ana koşudan sonra hepsi yeniden
+=== ana_analiz.py hepsi --kok kok --pilot pilot/results/pilot_20261228
+[      0 s] hepsi: yapılandırma main ffa991affad0
+…
+[     10 s] paket: kok/results/kesif_20261229_0805_paket.zip (2.0 MB)
+
+[x] zorunlu girdiler
+[x] tablolar bugünkü dosya ve ayarlarla
+[x] pilot klasörü verildi ve okunuyor
+[x] keşif bu tablolardan ve eksiksiz
+[x] kör prova bu kodla ve eksiksiz
+[ ] ana koşu daha önce yapılmamış
+      -> ana_20261229_1655
+[x] diskte yer: 43 GB
+[x] etiket: etiketli: 94a0ea8
+
+kör provanın yanıtları (kor_20261229_1634, uydurma yoğunluk):
+  1 Value: how much better are forecasts with polar passes?: better
+  2 Specificity: how much of it is specific to the polar cap?: specific
+  3 Lead: does the polar cap run ahead, or do all latitudes share a state?: the polar cap leads
+  4 Instrument: does it survive polar passes of another satellite?: it survives
+  5 Missed energy: how much is left once ground measures of the energy are known?: most of it is left
+
+1 madde eksik; kos başlatma
+exit 0; 12 s wall, 11 s cpu, peak 0.93 GB
+=== ana_analiz.py durum --kok kok
+Python 3.12.3; numpy 2.5.3, pandas 2.3.3, pymsis 0.13.0, apexpy 2.1.1, cdflib 1.3.14, pyarrow 27.0.0, scikit-learn 1.10.0, h5py 3.16.0
+kök: kok
+yapılandırma: main ffa991affad0; etiketli: 94a0ea8
+
+zorunlu girdiler: tam
+
+isteğe bağlı girdiler (yoksa o karşılaştırma atlanır):
+  var  JB2008 (raw/set)
+  var  W05 heating (raw/heating)
+  yok  DTM2020 (package swami)
+  var  gradient boosting (package scikit-learn)
+
+hazırlanmış veri: 81310 satır, 144 küme, 2026-12-29T05:05:09+00:00 (tasarım sürümü 6)
+koşu kesif_20261229_0805: ikincil 14/14, şekiller var
+koşu kor_20261229_0816: ikincil 13/14, şekiller var
+koşu kor_20261229_1634: ikincil 14/14, şekiller var
+koşu ana_20261229_1655: ikincil 14/14, şekiller var
+exit 0; 1 s wall, 1 s cpu, peak 0.13 GB
+BITTI

@@ -35,9 +35,12 @@ class StormExchange:
         strata: np.ndarray,
         cv_result: CvResult,
         config: ExperimentConfig,
+        stays: np.ndarray | None = None,
     ) -> None:
         """``cluster``, ``satellite``, ``step``: positions per row; ``values`` the series
-        (satellite, cluster, step, column); ``strata``: which clusters may exchange."""
+        (satellite, cluster, step, column); ``strata``: which clusters may exchange. ``stays``
+        (row, column) is a part of the polar block that does not move with the series; it is added
+        to whatever series a storm gets."""
         polar = polar_columns(design)
         columns = spec.columns(design, exclude=config.drivers.exclude)
         if not set(polar) <= set(columns):
@@ -59,8 +62,9 @@ class StormExchange:
                 self.count[s, c] = len(rows)
                 v = np.isfinite(fixed[rows]).astype(np.float64)
                 x = np.where(v > 0.0, fixed[rows], 0.0)
+                own = 0.0 if stays is None else stays[rows]
                 for d in np.where(strata == strata[c])[0]:
-                    block = values[s, d][step[rows]]
+                    block = values[s, d][step[rows]] + own
                     present = np.isfinite(block).astype(np.float64)
                     p = np.where(present > 0.0, block, 0.0)
                     self._pairs[s, c, int(d)] = (

@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 import time
 import traceback
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -24,7 +24,7 @@ import numpy as np
 import pandas as pd
 
 from polar_precursor.config import ExperimentConfig
-from polar_precursor.design.ladder import INTENSITY
+from polar_precursor.design.ladder import GROUP, INTENSITY
 from polar_precursor.experiment.application import intervals, orbit_effect
 from polar_precursor.experiment.benchmark import run_benchmark
 from polar_precursor.experiment.conditions import (
@@ -36,7 +36,10 @@ from polar_precursor.experiment.conditions import (
 )
 from polar_precursor.experiment.epochs import EPOCHS, arrival_hours, epoch_curves, example_storm
 from polar_precursor.experiment.inputs import link_passes
+from polar_precursor.experiment.latitudes import has_belts, scan
+from polar_precursor.experiment.mechanism import mechanism, reversed_design
 from polar_precursor.experiment.pipeline import with_needed_terms
+from polar_precursor.experiment.questions import answers
 from polar_precursor.experiment.report import markdown_table
 from polar_precursor.experiment.robustness import (
     curve_summary,
@@ -77,6 +80,9 @@ class Part:
     run: Callable[[Material], tuple[Tables, list[str]]]
     #: Tables shown in the report (others are only written as files).
     show: tuple[str, ...] = field(default=())
+    #: Goes up when a part writes a table that it did not write before. A run of older code lacks
+    #: that table; the part then counts as missing and is run again.
+    version: int = 1
 
 
 def _models(m: Material) -> tuple[Tables, list[str]]:
@@ -118,15 +124,45 @@ def _satellites(m: Material) -> tuple[Tables, list[str]]:
 def _travel(m: Material) -> tuple[Tables, list[str]]:
     lags = innovation_lags(m.design, m.config)
     found = travel_time(lags)
-    note = "No positive lag has a correlation."
+    notes = [
+        "Not a measured speed. Synthetic years in which nothing travels can peak at the same lag, "
+        "because the polar cap answers the drivers sooner and the regression leaves part of that "
+        "answer behind (plans/19)."
+    ]
     if np.isfinite(found["lag_h"]):
-        note = (
-            f"The correlation is largest {found['lag_h']:.1f} h after the polar pass, "
-            f"r = {found['correlation']:.2f}; at the opposite lag it is "
-            f"{found['correlation_at_minus_lag']:.2f}. Over 5300 km the lag means "
-            f"{found['speed_m_s']:.0f} m/s."
+        notes.insert(
+            0,
+            f"The two surprises agree best {found['lag_h']:.1f} h "
+            f"[{found['lag_ci_low']:.1f}, {found['lag_ci_high']:.1f}] after the polar pass, "
+            f"r = {found['correlation']:.2f}; at the opposite lag r = "
+            f"{found['correlation_at_minus_lag']:.2f}.",
         )
-    return {"travel_lags": lags, "travel_time": pd.DataFrame([found])}, [note]
+    return {"travel_lags": lags, "travel_time": pd.DataFrame([found])}, notes
+
+
+def _mechanism(m: Material) -> tuple[Tables, list[str]]:
+    tables = mechanism(m.design, m.passes, m.storms, m.config)
+    if not tables:
+        return {}, ["Too few storms to forecast the polar cap as well; not run."]
+    return dict(tables), [
+        "A state that all latitudes share helps both ways, most at the shortest lead time. A polar "
+        "cap that runs ahead helps the low latitudes only, and only once its lead has passed. The "
+        "last row of each pair in `timing.csv` is zero in the first case and positive in the "
+        "second."
+    ]
+
+
+def _latitudes(m: Material) -> tuple[Tables, list[str]]:
+    if not has_belts(m.passes):
+        return {}, ["The table of passes has no belts between the bands; prepare the data again."]
+    turned = reversed_design(m.design, m.passes, m.storms, m.config)
+    if turned.empty or turned[GROUP].nunique() < m.config.cv.outer_folds:
+        return {}, ["Too few storms to forecast the polar cap as well; not run."]
+    return scan(m.design, turned, m.passes, m.config), [
+        "Eight added segments per candidate, the same passes, one model per lead time. Order in "
+        "time, not travel: a high latitude that answers hidden energy at once and a low one that "
+        "answers it hours later look the same (plans/19)."
+    ]
 
 
 def _epochs(m: Material) -> tuple[Tables, list[str]]:
@@ -176,7 +212,8 @@ def _nulls(m: Material) -> tuple[Tables, list[str]]:
     table = null_tests(m.design, m.config, n_resamples=m.null_resamples, n_refits=m.refits)
     return {"nulls": table}, [
         "The registered test is the first of each block; the others ask whether it depends on "
-        "how the null world is made."
+        "how the null world is made. In the second, every storm keeps the polar passes that its "
+        "own drivers and history lead one to expect; only the unexpected part changes places."
     ]
 
 
@@ -205,7 +242,8 @@ PARTS: dict[str, Part] = {
         "Does the polar block still help a stronger or a different baseline, and how do the "
         "published models do?",
         _models,
-        ("added", "models", "model_set", "phases_sigma", "nowcast"),
+        ("added", "remaining", "models", "model_set", "phases_sigma", "nowcast"),
+        version=2,
     ),
     "conditions": Part(
         "When and where",
@@ -231,6 +269,18 @@ PARTS: dict[str, Part] = {
         _travel,
         ("travel_time",),
     ),
+    "mechanism": Part(
+        "Ahead, or together?",
+        "Does the polar cap run ahead of the low latitudes, or do all latitudes share a state?",
+        _mechanism,
+        ("timing", "direction"),
+    ),
+    "latitudes": Part(
+        "Which latitude tells the future?",
+        "Eight more measurements from one latitude: from which one, for which lead time?",
+        _latitudes,
+        ("latitudes", "latitudes_shift"),
+    ),
     "epochs": Part(
         "Mean storm", "Response of the three bands after the epoch.", _epochs, ("epoch_arrival",)
     ),
@@ -247,7 +297,7 @@ PARTS: dict[str, Part] = {
         _choices,
         ("choices_summary",),
     ),
-    "nulls": Part("Null tests", "Four ways to make a world without a gain.", _nulls, ("nulls",)),
+    "nulls": Part("Null tests", "Five ways to make a world without a gain.", _nulls, ("nulls",)),
     "injection": Part(
         "Signals of known size",
         "What gain does a polar signal of a given size produce?",
@@ -284,6 +334,15 @@ def load_material(
     )
 
 
+def is_done(name: str, record: Mapping[str, object] | None) -> bool:
+    """Has this part been run, by code that writes the tables of today?"""
+    return (
+        record is not None
+        and bool(record.get("done"))
+        and record.get("version", 1) == PARTS[name].version
+    )
+
+
 def run_extended(
     run_dir: Path,
     material: Material,
@@ -304,7 +363,7 @@ def run_extended(
     if unknown:
         raise ValueError(f"unknown parts {unknown}; known: {list(PARTS)}.")
     for name in wanted:
-        if state.get(name, {}).get("done") and not again:
+        if is_done(name, state.get(name)) and not again:
             material.log(f"{name}: already done")
             continue
         started = time.perf_counter()
@@ -314,6 +373,7 @@ def run_extended(
             for label, table in tables.items():
                 table.to_csv(out / f"{label}.csv", index=False)
             record = {"done": True, "tables": list(tables), "notes": notes}
+            record["version"] = PARTS[name].version
         except Exception as problem:  # noqa: BLE001 - one part must not take the others with it
             record |= {"error": f"{type(problem).__name__}: {problem}"}
             (out / f"hata_{name}.txt").write_text(traceback.format_exc(), encoding="utf-8")
@@ -323,18 +383,37 @@ def run_extended(
         state_file.write_text(json.dumps(state, indent=2, ensure_ascii=False), encoding="utf-8")
         verdict = "done" if record["done"] else str(record["error"])
         material.log(f"{name}: {verdict} ({record['seconds']} s)")
-    (out / "rapor.md").write_text(extended_report(out, state, title=title), encoding="utf-8")
+    found = answers(run_dir, material.config)
+    found.to_csv(out / "sorular.csv", index=False)
+    text = extended_report(out, state, title=title, questions=found)
+    (out / "rapor.md").write_text(text, encoding="utf-8")
     return state
 
 
-def extended_report(out: Path, state: dict[str, dict[str, object]], *, title: str) -> str:
-    """All parts in one Markdown file, in the order of ``PARTS``."""
+def extended_report(
+    out: Path,
+    state: dict[str, dict[str, object]],
+    *,
+    title: str,
+    questions: pd.DataFrame | None = None,
+) -> str:
+    """The research questions, then all parts, in one Markdown file."""
     lines = [f"# {title or 'Secondary analyses'}", ""]
     lines += [
         "Everything here is secondary. Gains are relative reductions of the RMSE of ln density; "
         "0.05 means 5 percent. Intervals resample storm clusters.",
         "",
     ]
+    if questions is not None:
+        lines += [
+            "## The research questions",
+            "",
+            "Each has one measure and one rule, written down before the confirmatory run "
+            "(plans/19). An answer from an exploratory run is a reason to test, not a finding.",
+            "",
+            markdown_table(questions, floats="{:.3f}"),
+            "",
+        ]
     for name, part in PARTS.items():
         record = state.get(name)
         lines += [f"## {part.title}", "", part.question, ""]

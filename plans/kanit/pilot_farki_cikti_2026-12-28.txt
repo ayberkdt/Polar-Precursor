@@ -1,0 +1,23 @@
+RMSE 100 x ln yoğunluk; azalma yüzde, 30 küme
+
+ekimdeki tasarım, olduğu gibi                  n = 20525  B3 10.77  M 10.13  M / B3 +5.99 [+3.27, +9.85]
+ekimdeki tasarım, her örnek bir kez            n = 20054  B3 10.48  M  9.90  M / B3 +5.60 [+2.46, +9.58]
+bugünkü tasarım, yalnız ekimin örnekleri       n = 20024  B3  9.22  M  8.44  M / B3 +8.44 [+6.57, +10.23]
+bugünkü tasarım                                n = 20049  B3  9.22  M  8.44  M / B3 +8.42 [+6.55, +10.21]
+
+aynı küme, an ve süreyle yinelenen satır: 471
+yalnız ekimde: 30, yalnız bugün: 25
+yalnız ekimde olup aynı hedef geçişin kesilmiş hali: 30
+
+hedefi 0,005'ten çok değişen kümeler (ekim - bugün, ln yoğunluk):
+       median  largest
+group                 
+16     -0.000    0.008
+17     -0.008    0.009
+19     -0.027    1.414
+28     -0.013    0.014
+40      0.000    0.011
+45     -0.042    0.048
+67     -0.008    0.009
+68     -0.119    0.130
+72     -0.137    0.143

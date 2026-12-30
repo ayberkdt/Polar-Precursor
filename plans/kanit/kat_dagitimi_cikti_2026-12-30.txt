@@ -1,0 +1,17 @@
+24 küme, 150 rastgele dağıtım
+
+| | kayıtlı dağıtım | rastgele dağıtımlar: ortanca [çeyrekler], en küçük | kayıpların dağıtımlar üstünden ortalaması |
+| --- | --- | --- | --- |
+| 1. soru, % | +10.7 [+7.5, +14.5] | +10.0 [+9.8, +10.2], +9.0 | +10.0 [+7.2, +13.3] |
+| 2. soru, % | +1.9 [+0.8, +2.8] | +1.8 [+1.7, +1.9], +1.1 | +1.8 [+0.7, +2.8] |
+| 3. soru, puan | +4.0 [+2.3, +5.5] | +3.0 [+2.6, +3.4], -12.6 | +2.9 [+1.3, +4.3] |
+| 5. soru, % | +67.6 [+35.0, +99.6] | +66.6 [+61.3, +72.6], +36.0 | +66.9 [+28.4, +97.0] |
+
+kutup_onde_zayif, 103 küme, 15 örneklem x 10 dağıtım: standart sapma
+
+| | aynı fırtınalar, başka katlar | başka fırtınalar |
+| --- | --- | --- |
+| 1. soru, % | 0.11 | 0.55 |
+| 2. soru, % | 0.08 | 0.29 |
+| 3. soru, puan | 0.17 | 0.36 |
+| 5. soru, % | 5.03 | 10.13 |

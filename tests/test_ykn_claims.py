@@ -234,7 +234,7 @@ def test_rebuilt_blocks():
     design, passes = champ_day()
     blocks = lagged_blocks(design, passes)
     shared = [name for name in blocks.columns if name in design.columns]
-    assert len(shared) == 26  # 1 mean before the storm, 8 low, 8 polar, 8 + 1 mid-latitude
+    assert len(shared) == 38  # persistence, 8 + 4 low, 8 polar, 8 + 8 + 1 mid-latitude
     for name in shared:
         np.testing.assert_array_equal(blocks[name], design[name], err_msg=name)
 
@@ -254,7 +254,7 @@ def test_late_passes(latency):
         moved += int((altered["target_mean"] == 1.0e3).sum())
         # by comparison: the same row on altered data; the storm's quiet mean is taken before it
         found = lagged_blocks(row, altered, latency_min=latency)
-        blocks = [name for name in found if name.startswith(("low_", "polar_", "mid_"))]
+        blocks = [n for n in found if n.startswith(("low_", "older_", "polar_", "mid_"))]
         pd.testing.assert_frame_equal(found[blocks], whole.loc[row.index, blocks])
     assert moved > 0
 

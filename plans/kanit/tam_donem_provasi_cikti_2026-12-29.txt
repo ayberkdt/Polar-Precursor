@@ -1,0 +1,294 @@
+Tam dönem provası, 29 Aralık 2026. SENTETİK DOSYALAR: buradaki hiçbir sayı bulgu değildir.
+
+28 Aralık'taki klasörün aynısı (tam_donem_provasi_cikti_2026-12-28.txt: 2001-2015, 150 fırtına, iki uydu, kutup payı
+0,25), sonuçları silinmiş olarak; depo 77febce. Sırayla: ham dosyaların kör denetimi, `hepsi` (keşif, kör prova, denetim
+listesi), ve `hepsi` bir kez daha. Linux, Python 3.12, iki çekirdekte yanında iki üç iş daha koşarken. İlerleme
+satırları çıkarıldı. Yoğunluk denetimindeki "EKSİK", kayıttaki 400 dosyalık alt sınırdan: bu klasörde 362 CHAMP günü var.
+
+=== veri_denetimi --icerik
+                                veri durum  dosya  gereken     MB                                        getir
+                     Yoğunluk, CHAMP EKSİK    362      400   49.8 scripts/indir_champ_pencereleri.py 2001 2010
+                   Yoğunluk, GRACE-A   tam    499      400   69.0
+               OMNI 1 dakika, yıllık   tam     15       15 2167.1
+                   GFZ Kp, ap, F10.7   tam      1        1    0.9
+                      GFZ Hp30, ap30   tam      1        1   12.0
+                    Kyoto Dst, kesin   tam      3        3    3.7
+        Richardson-Cane ICME listesi   tam      1        1    0.0
+JB2008 indeksleri (SOLFSMY, DTCFILE)   tam      2        2    1.2
+                    W05 ısıtma ve ΔT   tam      1        1   78.9
+
+# Ham dosyaların içeriği (kör denetim: hiçbir puan, hiçbir ilişki)
+
+## Yoğunluk
+
+| satellite | year | files | records | holes | good_share | files_with_a_problem |
+| --- | --- | --- | --- | --- | --- | --- |
+| CHAMP | 2001 | 35 | 100800 | 0 | 0.995 | 0 |
+| CHAMP | 2002 | 38 | 109440 | 0 | 0.997 | 0 |
+| CHAMP | 2003 | 39 | 112320 | 0 | 0.997 | 0 |
+| CHAMP | 2004 | 37 | 106560 | 0 | 0.997 | 0 |
+| CHAMP | 2005 | 36 | 103680 | 0 | 0.997 | 0 |
+| CHAMP | 2006 | 37 | 106560 | 0 | 0.998 | 0 |
+| CHAMP | 2007 | 38 | 109440 | 0 | 0.997 | 0 |
+| CHAMP | 2008 | 39 | 112320 | 0 | 0.996 | 0 |
+| CHAMP | 2009 | 38 | 109440 | 0 | 0.998 | 0 |
+| CHAMP | 2010 | 25 | 72000 | 0 | 0.997 | 0 |
+| GRACE-A | 2002 | 14 | 40320 | 0 | 0.999 | 0 |
+| GRACE-A | 2003 | 39 | 112320 | 0 | 0.996 | 0 |
+| GRACE-A | 2004 | 38 | 109440 | 0 | 0.996 | 0 |
+| GRACE-A | 2005 | 37 | 106560 | 0 | 0.999 | 0 |
+| GRACE-A | 2006 | 37 | 106560 | 0 | 0.997 | 0 |
+| GRACE-A | 2007 | 37 | 106560 | 0 | 0.996 | 0 |
+| GRACE-A | 2008 | 39 | 112320 | 0 | 0.996 | 0 |
+| GRACE-A | 2009 | 38 | 109440 | 0 | 0.996 | 0 |
+| GRACE-A | 2010 | 36 | 103680 | 0 | 0.996 | 0 |
+| GRACE-A | 2011 | 37 | 106560 | 0 | 0.997 | 0 |
+| GRACE-A | 2012 | 37 | 106560 | 0 | 0.998 | 0 |
+| GRACE-A | 2013 | 36 | 103680 | 0 | 0.998 | 0 |
+| GRACE-A | 2014 | 39 | 112320 | 0 | 0.997 | 0 |
+| GRACE-A | 2015 | 35 | 100800 | 0 | 0.997 | 0 |
+
+Sorunlu dosya: 0.
+
+## Güneş rüzgarı (OMNI; eksik dakikaların payı)
+
+| year | problem | bz_gsm_nt_missing | by_gsm_nt_missing | flow_speed_km_s_missing | proton_density_cm3_missing | sym_h_nt_missing | ae_nt_missing | pc_n_missing | longest_hole_h |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2001 |  | 0.004 | 0.004 | 0.004 | 0.004 | 0.000 | 0.000 | 0.000 | 19.217 |
+| 2002 |  | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| 2003 |  | 0.002 | 0.002 | 0.002 | 0.002 | 0.000 | 0.000 | 0.000 | 17.233 |
+| 2004 |  | 0.002 | 0.002 | 0.002 | 0.002 | 0.000 | 0.000 | 0.000 | 21.467 |
+| 2005 |  | 0.003 | 0.003 | 0.003 | 0.003 | 0.000 | 0.000 | 0.000 | 14.367 |
+| 2006 |  | 0.005 | 0.005 | 0.005 | 0.005 | 0.000 | 0.000 | 0.000 | 17.550 |
+| 2007 |  | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| 2008 |  | 0.002 | 0.002 | 0.002 | 0.002 | 0.000 | 0.000 | 0.000 | 20.317 |
+| 2009 |  | 0.003 | 0.003 | 0.003 | 0.003 | 0.000 | 0.000 | 0.000 | 13.300 |
+| 2010 |  | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| 2011 |  | 0.004 | 0.004 | 0.004 | 0.004 | 0.000 | 0.000 | 0.000 | 13.333 |
+| 2012 |  | 0.004 | 0.004 | 0.004 | 0.004 | 0.000 | 0.000 | 0.000 | 21.267 |
+| 2013 |  | 0.008 | 0.008 | 0.008 | 0.008 | 0.000 | 0.000 | 0.000 | 20.317 |
+| 2014 |  | 0.002 | 0.002 | 0.002 | 0.002 | 0.000 | 0.000 | 0.000 | 8.500 |
+| 2015 |  | 0.002 | 0.002 | 0.002 | 0.002 | 0.000 | 0.000 | 0.000 | 15.600 |
+
+## İndeksler, fırtına listesi, isteğe bağlı dosyalar
+
+| series | count | problem | note |
+| --- | --- | --- | --- |
+| Kp, ap | 5478 |  |  |
+| F10.7 on storm days | 628 |  | 0 days of the period have no flux; 0 radio bursts replaced |
+| Hp30 | 262944 |  |  |
+| Dst | 131472 |  |  |
+| storm list | 150 |  |  |
+| JB2008 solar indices | 5478 |  |  |
+| JB2008 DTC | 131472 |  |  |
+| W05 heating | 131472 |  |  |
+
+exit 1; 83 s wall, 46 s cpu, peak 0.53 GB
+=== hepsi
+[      0 s] hepsi: yapılandırma main ffa991affad0
+Python 3.12.3; numpy 2.5.3, pandas 2.3.3, pymsis 0.13.0, apexpy 2.1.1, cdflib 1.3.14, pyarrow 27.0.0, scikit-learn 1.10.0, h5py 3.16.0
+kök: <kök>
+yapılandırma: main ffa991affad0; doğrulayıcı koşu şimdi yapılamaz: HEAD does not carry the tag 'on-kayit-v2'. The confirmatory run stands on the registered code: tag it first, or try the chain with 'prova'.
+
+zorunlu girdiler: tam
+
+isteğe bağlı girdiler (yoksa o karşılaştırma atlanır):
+  var  JB2008 (raw/set)
+  var  W05 heating (raw/heating)
+  yok  DTM2020 (package swami)
+  var  gradient boosting (package scikit-learn)
+
+hazırlanmış veri: yok (hazirla)
+[      4 s] catalogue: 150 ICMEs, 149 clusters
+[      4 s] CHAMP: 350 of 364 storm days on disk; absent: 2004 (1), 2005 (1), 2006 (1), 2010 (11). scripts/indir_champ_pencereleri.py 2004 2010 --satellite CHAMP fetches them; a day without a product stays absent
+[      4 s] GRACE-A: 481 of 508 storm days on disk; absent: 2002 (24), 2006 (1), 2007 (1), 2011 (1). scripts/indir_champ_pencereleri.py 2002 2011 --satellite GRACE-A fetches them; a day without a product stays absent
+[     38 s] CHAMP 2001-2002: 20 storms
+[     72 s] GRACE-A 2001-2002: 10 storms
+[    112 s] CHAMP 2003-2004: 20 storms
+[    134 s] GRACE-A 2003-2004: 20 storms
+[    181 s] CHAMP 2005-2006: 19 storms
+[    202 s] GRACE-A 2005-2006: 19 storms
+[    242 s] CHAMP 2007-2008: 18 storms
+[    261 s] GRACE-A 2007-2008: 18 storms
+[    300 s] CHAMP 2009-2010: 20 storms
+[    319 s] GRACE-A 2009-2010: 20 storms
+[    363 s] GRACE-A 2011-2012: 20 storms
+[    407 s] GRACE-A 2013-2014: 19 storms
+[    438 s] GRACE-A 2015-2015: 9 storms
+[    449 s] hazır: <kök>/results/ana
+# Birincil havuz, 2026-12-29 08:05 (puan hesaplanmadı)
+
+Yapılandırma `main` (ffa991affad0).
+
+| rule | clusters | two_satellites | rows | weak | moderate | strong | severe | extreme |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| all clusters with samples | 144 | 78 | 81310 | 0 | 72 | 47 | 21 | 4 |
+| cluster class at least moderate | 144 | 78 | 81310 | 0 | 72 | 47 | 21 | 4 |
+| from 2001-05-01 to 2015-12-31 | 142 | 78 | 80236 | 0 | 72 | 46 | 20 | 4 |
+| without GRACE-A 2007-2009 | 142 | 50 | 70073 | 0 | 72 | 46 | 20 | 4 |
+| days found at least 70% | 142 | 49 | 69863 | 0 | 72 | 46 | 20 | 4 |
+| L1 drivers in 50% of the last 6 h | 142 | 49 | 66885 | 0 | 72 | 46 | 20 | 4 |
+| at least 100 rows per satellite | 142 | 49 | 66885 | 0 | 72 | 46 | 20 | 4 |
+
+Madde 14 eşiği başka olsaydı (kural 1'den sonraki satırlar):
+
+| min_driver_fraction | rows | share_of_rows | clusters | pairs_below_100_rows |
+| --- | --- | --- | --- | --- |
+| 0.25 | 78671 | 0.97 | 144 | 0 |
+| 0.50 | 78067 | 0.96 | 144 | 0 |
+| 0.75 | 77448 | 0.95 | 144 | 0 |
+| 0.90 | 77051 | 0.95 | 144 | 0 |
+
+[    450 s] keşif: pilotun gördüğü 25 küme
+[    459 s] KEŞİF, doğrulama değil. M vs B3: relative RMSE reduction +11.79% [+7.27%, +16.94%] (95% cluster bootstrap, 10000 resamples, seed 20270207, G = 24); storms improved 88%, bootstrap p 0.0001; permutation (one-sided, 1000 resamples, seed 20270207, whole storms exchanged): observed +11.79%, null mean +0.77% (SD 0.55%), p = 0.0010
+[    459 s] rapor: <kök>/results/kesif_20261229_0805/report.md
+[    523 s] models: done (63.5 s)
+[    524 s] conditions: done (1.4 s)
+[    530 s] latency: done (5.5 s)
+[    530 s] satellites: done (0.0 s)
+[    530 s] travel: done (0.1 s)
+[    535 s] mechanism: done (5.5 s)
+[    535 s] epochs: done (0.1 s)
+[    536 s] orbit: done (0.2 s)
+[    536 s] intervals: done (0.3 s)
+[    568 s] choices: done (31.9 s)
+[    618 s] nulls: done (50.3 s)
+[    620 s] injection: done (1.8 s)
+[    625 s] power: done (5.2 s)
+[    625 s] example: done (0.0 s)
+[    625 s] ikincil rapor: <kök>/results/kesif_20261229_0805/genis/rapor.md
+[    632 s] 15 şekil: <kök>/results/kesif_20261229_0805/sekiller; 15 tablo: <kök>/results/kesif_20261229_0805/makale
+[    632 s] paket: <kök>/results/kesif_20261229_0805_paket.zip (2.0 MB)
+[    637 s] kör prova: gerçek dosyalar, uydurma yoğunluk (invented:0cae6812d491)
+[    638 s] catalogue: 150 ICMEs, 149 clusters
+[    638 s] CHAMP: 350 of 364 storm days on disk; absent: 2004 (1), 2005 (1), 2006 (1), 2010 (11). scripts/indir_champ_pencereleri.py 2004 2010 --satellite CHAMP fetches them; a day without a product stays absent
+[    638 s] GRACE-A: 481 of 508 storm days on disk; absent: 2002 (24), 2006 (1), 2007 (1), 2011 (1). scripts/indir_champ_pencereleri.py 2002 2011 --satellite GRACE-A fetches them; a day without a product stays absent
+[    660 s] CHAMP 2001-2002: 20 storms
+[    683 s] GRACE-A 2001-2002: 10 storms
+[    710 s] CHAMP 2003-2004: 20 storms
+[    734 s] GRACE-A 2003-2004: 20 storms
+[    779 s] CHAMP 2005-2006: 19 storms
+[    801 s] GRACE-A 2005-2006: 19 storms
+[    845 s] CHAMP 2007-2008: 18 storms
+[    865 s] GRACE-A 2007-2008: 18 storms
+[    908 s] CHAMP 2009-2010: 20 storms
+[    928 s] GRACE-A 2009-2010: 20 storms
+[    976 s] GRACE-A 2011-2012: 20 storms
+[   1023 s] GRACE-A 2013-2014: 19 storms
+[   1060 s] GRACE-A 2015-2015: 9 storms
+[   1133 s] KÖR PROVA, bulgu değil. M vs B3: relative RMSE reduction +4.96% [+3.20%, +6.44%] (95% cluster bootstrap, 10000 resamples, seed 20270207, G = 142); storms improved 79%, bootstrap p 0.0001; permutation (one-sided, 1000 resamples, seed 20270207, whole storms exchanged): observed +4.96%, null mean -0.03% (SD 0.08%), p = 0.0010; clusters without an exchange partner: 1
+[   1418 s] models: done (285.3 s)
+[   1429 s] conditions: done (10.7 s)
+[   1464 s] latency: done (35.6 s)
+[   1468 s] satellites: done (3.1 s)
+[   1468 s] travel: done (0.6 s)
+[   1501 s] mechanism: done (33.4 s)
+[   1502 s] epochs: done (1.0 s)
+[   1508 s] orbit: done (5.1 s)
+[   1518 s] intervals: done (10.7 s)
+[   1830 s] choices: done (312.2 s)
+[   2140 s] nulls: done (309.3 s)
+[   2154 s] injection: done (14.6 s)
+[   2165 s] power: done (11.0 s)
+[   2165 s] example: done (0.0 s)
+[   2165 s] ikincil rapor: <kök>/results/kor_20261229_0816/genis/rapor.md
+[   2175 s] 16 şekil: <kök>/results/kor_20261229_0816/sekiller; 15 tablo: <kök>/results/kor_20261229_0816/makale
+[   2175 s] paket: <kök>/results/kor_20261229_0816_paket.zip (2.7 MB)
+[   2175 s] konan yanıt: kutup değişkenliğinin 0.25 kadarı 130-170 dk sonra alçak enlemde
+[   2175 s] dört sorunun yanıtları: <kök>/results/kor_20261229_0816/genis/sorular.csv
+
+[x] zorunlu girdiler
+[x] tablolar bugünkü dosya ve ayarlarla
+[x] pilot klasörü verildi ve okunuyor
+[x] keşif bu tablolardan ve eksiksiz
+[x] kör prova bu kodla ve eksiksiz
+[x] ana koşu daha önce yapılmamış
+[x] diskte yer: 44 GB
+[ ] etiket: doğrulayıcı koşu şimdi yapılamaz: HEAD does not carry the tag 'on-kayit-v2'. The confirmatory run stands on the registered code: tag it first, or try the chain with 'prova'.
+      -> danışman onayından sonra: git tag on-kayit-v2
+
+kör provanın yanıtları (kor_20261229_0816, uydurma yoğunluk):
+  1 Value: how much better are forecasts with polar passes?: better
+  2 Specificity: how much of it is specific to the polar cap?: specific
+  3 Lead: does the polar cap run ahead, or do all latitudes share a state?: the polar cap leads
+  4 Instrument: does it survive polar passes of another satellite?: it survives
+
+1 madde eksik; kos başlatma
+exit 0; 2177 s wall, 1941 s cpu, peak 2.26 GB
+=== hepsi, bir daha
+[      0 s] hepsi: yapılandırma main ffa991affad0
+Python 3.12.3; numpy 2.5.3, pandas 2.3.3, pymsis 0.13.0, apexpy 2.1.1, cdflib 1.3.14, pyarrow 27.0.0, scikit-learn 1.10.0, h5py 3.16.0
+kök: <kök>
+yapılandırma: main ffa991affad0; doğrulayıcı koşu şimdi yapılamaz: HEAD does not carry the tag 'on-kayit-v2'. The confirmatory run stands on the registered code: tag it first, or try the chain with 'prova'.
+
+zorunlu girdiler: tam
+
+isteğe bağlı girdiler (yoksa o karşılaştırma atlanır):
+  var  JB2008 (raw/set)
+  var  W05 heating (raw/heating)
+  yok  DTM2020 (package swami)
+  var  gradient boosting (package scikit-learn)
+
+hazırlanmış veri: 81310 satır, 144 küme, 2026-12-29T05:05:09+00:00 (tasarım sürümü 6)
+koşu kesif_20261229_0805: ikincil 14/14, şekiller var
+koşu kor_20261229_0816: ikincil 14/14, şekiller var
+# Birincil havuz, 2026-12-29 08:34 (puan hesaplanmadı)
+
+Yapılandırma `main` (ffa991affad0).
+
+| rule | clusters | two_satellites | rows | weak | moderate | strong | severe | extreme |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| all clusters with samples | 144 | 78 | 81310 | 0 | 72 | 47 | 21 | 4 |
+| cluster class at least moderate | 144 | 78 | 81310 | 0 | 72 | 47 | 21 | 4 |
+| from 2001-05-01 to 2015-12-31 | 142 | 78 | 80236 | 0 | 72 | 46 | 20 | 4 |
+| without GRACE-A 2007-2009 | 142 | 50 | 70073 | 0 | 72 | 46 | 20 | 4 |
+| days found at least 70% | 142 | 49 | 69863 | 0 | 72 | 46 | 20 | 4 |
+| L1 drivers in 50% of the last 6 h | 142 | 49 | 66885 | 0 | 72 | 46 | 20 | 4 |
+| at least 100 rows per satellite | 142 | 49 | 66885 | 0 | 72 | 46 | 20 | 4 |
+
+Madde 14 eşiği başka olsaydı (kural 1'den sonraki satırlar):
+
+| min_driver_fraction | rows | share_of_rows | clusters | pairs_below_100_rows |
+| --- | --- | --- | --- | --- |
+| 0.25 | 78671 | 0.97 | 144 | 0 |
+| 0.50 | 78067 | 0.96 | 144 | 0 |
+| 0.75 | 77448 | 0.95 | 144 | 0 |
+| 0.90 | 77051 | 0.95 | 144 | 0 |
+
+[      3 s] models: already done
+[      3 s] conditions: already done
+[      3 s] latency: already done
+[      3 s] satellites: already done
+[      3 s] travel: already done
+[      3 s] mechanism: already done
+[      3 s] epochs: already done
+[      3 s] orbit: already done
+[      3 s] intervals: already done
+[      3 s] choices: already done
+[      3 s] nulls: already done
+[      3 s] injection: already done
+[      3 s] power: already done
+[      3 s] example: already done
+[      3 s] ikincil rapor: <kök>/results/kesif_20261229_0805/genis/rapor.md
+[     12 s] 15 şekil: <kök>/results/kesif_20261229_0805/sekiller; 15 tablo: <kök>/results/kesif_20261229_0805/makale
+[     12 s] paket: <kök>/results/kesif_20261229_0805_paket.zip (2.0 MB)
+
+[x] zorunlu girdiler
+[x] tablolar bugünkü dosya ve ayarlarla
+[x] pilot klasörü verildi ve okunuyor
+[x] keşif bu tablolardan ve eksiksiz
+[x] kör prova bu kodla ve eksiksiz
+[x] ana koşu daha önce yapılmamış
+[x] diskte yer: 44 GB
+[ ] etiket: doğrulayıcı koşu şimdi yapılamaz: HEAD does not carry the tag 'on-kayit-v2'. The confirmatory run stands on the registered code: tag it first, or try the chain with 'prova'.
+      -> danışman onayından sonra: git tag on-kayit-v2
+
+kör provanın yanıtları (kor_20261229_0816, uydurma yoğunluk):
+  1 Value: how much better are forecasts with polar passes?: better
+  2 Specificity: how much of it is specific to the polar cap?: specific
+  3 Lead: does the polar cap run ahead, or do all latitudes share a state?: the polar cap leads
+  4 Instrument: does it survive polar passes of another satellite?: it survives
+
+1 madde eksik; kos başlatma
+exit 0; 15 s wall, 8 s cpu, peak 0.93 GB
+BITTI

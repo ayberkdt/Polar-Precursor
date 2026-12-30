@@ -40,8 +40,8 @@ from polar_precursor.validation.moments import fast_cross_validate
 from space_environment.physics.storm_phase import PHASES, threshold_phase
 
 STEPS: tuple[str, ...] = (
-    "B0", "B1", "B2", "B2p", "D", "Db", "B3", "B3m", "B3n", "B3c", "B3a", "B3h", "B3e", "B3x",
-    "B3k", "M", "Mm", "Mn", "Mc", "Ma", "Mh", "Me", "Mx",
+    "B0", "B1", "B2", "B2p", "D", "Db", "B3", "B3m", "B3n", "B3c", "B3a", "B3h", "B3e", "B3g",
+    "B3x", "B3k", "M", "Mm", "Mn", "Mc", "Ma", "Mh", "Me", "Mg", "Mx",
 )  # fmt: skip
 #: (without polar passes, with them): the two differ by the polar block and nothing else.
 ADDED: tuple[tuple[str, str], ...] = (
@@ -52,6 +52,7 @@ ADDED: tuple[tuple[str, str], ...] = (
     ("B3a", "Ma"),
     ("B3h", "Mh"),
     ("B3e", "Me"),
+    ("B3g", "Mg"),
     ("B3x", "Mx"),
     ("B2", "B2p"),
     ("B3 trees", "M trees"),
@@ -152,6 +153,61 @@ def added_value(
     if not out.empty:
         out.insert(8, "p_holm", holm_adjust(out["p_raw"].to_numpy()))
     return out
+
+
+def what_remains(
+    design: pd.DataFrame,
+    predictions: pd.DataFrame,
+    config: ExperimentConfig,
+    first: tuple[str, str] = ("B3c", "Mc"),
+    then: tuple[str, str] = ("B3g", "Mg"),
+) -> pd.DataFrame:
+    """The share of one gain that is left over a stronger baseline (research question 5).
+
+    ``B3g`` knows, beyond ``B3c``, what magnetometers on the ground and a heating model say about
+    the energy that reaches the polar cap. If they said what a polar pass says, most of the gain
+    would go. The interval resamples storms, both gains on the same ones; it is empty when the first
+    gain itself is not above zero in 97.5 percent of the resamples.
+    """
+    if not {*first, *then} <= set(predictions.columns):
+        return pd.DataFrame()
+    losses = _losses(design, predictions, config.cv.satellite_models == "separate")
+    n, test = len(losses), config.test
+    draws = np.random.default_rng(test.bootstrap_seed).integers(
+        0, n, size=(test.bootstrap_resamples, n)
+    )
+
+    def gain(pair: tuple[str, str], rows: np.ndarray) -> np.ndarray:
+        reference, candidate = (losses[name].to_numpy(dtype=np.float64)[rows] for name in pair)
+        return np.asarray(1.0 - np.sqrt(candidate.mean(axis=-1) / reference.mean(axis=-1)))
+
+    whole = np.arange(n)
+    one, two = float(gain(first, whole)), float(gain(then, whole))
+    ones, twos = gain(first, draws), gain(then, draws)
+    positive = ones > 0.0
+    low = high = float("nan")
+    if positive.mean() >= 0.975:
+        low, high = np.quantile(twos[positive] / ones[positive], [0.025, 0.975])
+    return pd.DataFrame(
+        [
+            {
+                "n_storms": n,
+                f"gain_over_{first[0]}": one,
+                f"gain_over_{then[0]}": two,
+                "share_left": two / one if one > 0.0 else float("nan"),
+                "ci_low": float(low),
+                "ci_high": float(high),
+            }
+        ]
+    )
+
+
+def energy_share(design: pd.DataFrame, config: ExperimentConfig) -> pd.DataFrame:
+    """``what_remains`` for a design whose further baselines are not wanted."""
+    names = ["B3c", "Mc", "B3g", "Mg"]
+    rows = with_needed_terms(design, names)
+    result = fast_cross_validate(rows, [step(name) for name in names], config)
+    return what_remains(rows, result.predictions, config)
 
 
 def score_table(
@@ -370,6 +426,7 @@ def run_benchmark(
         kinds["B3k"] = "measured indices"
     tables["models"] = score_table(design, everything, kinds, config)
     tables["added"] = added_value(design, everything, config)
+    tables["remaining"] = what_remains(design, everything, config)
     tables["model_set"] = confidence_set(design, everything, kinds, config)
     if storms["ap80_first_utc"].notna().any():
         shown = ["B1", "B3", "M", *published.columns]
@@ -391,7 +448,9 @@ __all__ = [
     "nowcast_table",
     "phase_table",
     "prestorm_offset",
+    "energy_share",
     "published_forecasts",
+    "what_remains",
     "run_benchmark",
     "score_table",
     "storm_phases",

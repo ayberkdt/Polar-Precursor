@@ -1,0 +1,30 @@
+dunya_ayari_2026-12-29.py, gerçek CHAMP 2001-2005, pilotun gördüğü 24 küme. 'güç', uydurma yasanın eski birimiyle
+(kutup 0,15, orta 0,13, alçak 0,11 / mV/m). 'öbür yan': yarım yörünge sonraki geçişten fark, fırtına ortalaması çıkarılmış.
+
+L1, PC ve AE'nin birlikte bıraktığı belirsizlik: 0.20 ln
+
+| kuşak | hafıza | gecikme | güç | artık, % | fırtına içi yayılım, % |
+| --- | --- | --- | --- | --- | --- |
+| kutup | 6 sa | 0 dk | 2.0 | 16.3 | 23.8 |
+| orta | 6 sa | 30 dk | 2.4 | 15.9 | 23.7 |
+| alçak | 6 sa | 120 dk | 2.6 | 13.6 | 21.7 |
+
+Yörüngeden yörüngeye değişim, RMS, %; dünyalar 3 tohumun ortalaması
+
+| kuşak | ne kadar sonra | gerçek | l1_olculen | l1_hizli | kutup_onde |
+| --- | --- | --- | --- | --- | --- |
+| kutup | 1,5 sa | 13.8 | 15.3 | 13.6 | 15.3 |
+| kutup | 3 sa | 18.0 | 18.5 | 17.9 | 18.5 |
+| kutup | 6 sa | 21.9 | 23.3 | 23.2 | 23.3 |
+| kutup | 12 sa | 30.8 | 29.9 | 29.2 | 29.9 |
+| kutup | öbür yan | 16.1 | 15.7 | 14.2 | 15.7 |
+| orta | 1,5 sa | 11.3 | 11.7 | 11.9 | 11.7 |
+| orta | 3 sa | 15.2 | 15.5 | 15.5 | 15.5 |
+| orta | 6 sa | 20.3 | 21.1 | 20.9 | 21.2 |
+| orta | 12 sa | 29.2 | 28.5 | 27.6 | 28.6 |
+| orta | öbür yan | 10.5 | 11.8 | 12.0 | 11.8 |
+| alçak | 1,5 sa | 7.7 | 6.1 | 6.4 | 6.8 |
+| alçak | 3 sa | 12.3 | 9.4 | 10.1 | 10.1 |
+| alçak | 6 sa | 17.4 | 14.7 | 15.6 | 15.5 |
+| alçak | 12 sa | 26.3 | 22.2 | 22.6 | 22.8 |
+| alçak | öbür yan | 12.1 | 10.2 | 10.3 | 10.4 |

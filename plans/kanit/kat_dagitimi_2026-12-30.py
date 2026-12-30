@@ -115,12 +115,16 @@ def exploration(run: Path, count: int) -> None:
     ]
     every = np.array([answers(one) for one in dealt_again])
     print(f"{len(picks)} küme, {count} rastgele dağıtım\n")
-    print("| | kayıtlı dağıtım | rastgele dağıtımlar | kayıpların dağıtımlar üstünden ortalaması |")
+    print(
+        "| | kayıtlı dağıtım | rastgele dağıtımlar: ortanca [çeyrekler], en küçük | "
+        "kayıpların dağıtımlar üstünden ortalaması |"
+    )
     print("| --- | --- | --- | --- |")
     both = [(answers(p), *interval(p)) for p in (registered, average)]
     for q, name in enumerate(QUESTIONS):
         cells = [f"{v[q]:+.1f} [{low[q]:+.1f}, {high[q]:+.1f}]" for v, low, high in both]
-        spread = f"{every[:, q].mean():+.1f} ± {every[:, q].std():.1f}"
+        low, middle, high = np.quantile(every[:, q], [0.25, 0.5, 0.75])
+        spread = f"{middle:+.1f} [{low:+.1f}, {high:+.1f}], {every[:, q].min():+.1f}"
         print(f"| {name} | {cells[0]} | {spread} | {cells[1]} |")
 
 

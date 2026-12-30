@@ -41,6 +41,9 @@ def test_tables_escape_align_and_mark_gaps():
     assert r"\caption{50\% of $\mu$}" in text and r"\begin{tabular}{rlrr}" in text
     assert r"$\sigma$, \% & a\_b & p & n \\" in text
     assert r"12.5 & x \& y & $<$ 0.001 & 3 \\" in text and r"-- & z & 0.020 & 40 \\" in text
+    ladder = latex_table(ladder_table(), caption="x", label="tab:y")
+    assert r"\begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}X}" in ladder
+    assert r"\end{tabularx}" in ladder and "adjustbox" not in ladder and "tabularx" not in text
     steps = ladder_table().set_index("model")["inputs"]
     assert steps["Mc"] == steps["B3c"] + ", polar passes"
 

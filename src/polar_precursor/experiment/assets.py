@@ -36,6 +36,7 @@ _ESCAPES = (
     ("–", "--"),
 )
 _NUMBER = re.compile(r"[<>]?\s*[+-]?\d[\d.]*")
+_LONG_CELL = 45  # characters
 _DIGITS = ("Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine")
 
 
@@ -57,15 +58,26 @@ def _is_number(cells: Iterable[str]) -> bool:
 
 
 def latex_table(frame: pd.DataFrame, *, caption: str, label: str) -> str:
-    """Words to the left, numbers to the right; needs ``booktabs`` and ``adjustbox``."""
+    """Words to the left, numbers to the right; needs ``booktabs``, ``adjustbox``, ``tabularx``.
+
+    A column of long words breaks into lines: shrunk to one line, nobody could read it.
+    """
     cells = frame.astype(object).where(frame.notna(), "").astype(str)
-    align = "".join("r" if _is_number(cells[c]) else "l" for c in cells.columns)
+    long = {c for c in cells.columns if cells[c].str.len().max() > _LONG_CELL}
+    align = "".join(
+        r">{\raggedright\arraybackslash}X" if c in long else "r" if _is_number(cells[c]) else "l"
+        for c in cells.columns
+    )
+    if long:
+        begin, close = [rf"\begin{{tabularx}}{{\linewidth}}{{{align}}}"], [r"\end{tabularx}"]
+    else:
+        begin = [r"\begin{adjustbox}{max width=\linewidth}", rf"\begin{{tabular}}{{{align}}}"]
+        close = [r"\end{tabular}", r"\end{adjustbox}"]
     lines = [
         r"\begin{table}[t]",
         rf"\caption{{{_escape(caption)}}}",
         rf"\label{{{label}}}",
-        r"\begin{adjustbox}{max width=\linewidth}",
-        rf"\begin{{tabular}}{{{align}}}",
+        *begin,
         r"\toprule",
         " & ".join(_escape(str(c)) for c in cells.columns) + r" \\",
         r"\midrule",
@@ -74,8 +86,7 @@ def latex_table(frame: pd.DataFrame, *, caption: str, label: str) -> str:
         " & ".join(_escape(v) or "--" for v in row) + r" \\"
         for row in cells.itertuples(index=False)
     ]
-    end = (r"\bottomrule", r"\end{tabular}", r"\end{adjustbox}", r"\end{table}", "")
-    return "\n".join([*lines, *end])
+    return "\n".join([*lines, r"\bottomrule", *close, r"\end{table}", ""])
 
 
 def _fixed(values: pd.Series, digits: int) -> list[str]:

@@ -6,7 +6,7 @@
 \usepackage[margin=25mm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{amsmath,booktabs,graphicx,xcolor}
+\usepackage{amsmath,booktabs,graphicx,tabularx,xcolor}
 \usepackage[export]{adjustbox}
 \usepackage[round]{natbib}
 \usepackage[hidelinks]{hyperref}
@@ -17,7 +17,7 @@
 \newcommand{\slot}[1]{{\color{gray}\itshape [#1]}}
 % An exploratory run has one satellite and so no fig15; what a run lacks is named in its place.
 \newcommand{\fig}[3]{\begin{figure}[t]\centering
-  \IfFileExists{\run/sekiller/#1.pdf}{\includegraphics[max width=\linewidth]{#1}}%
+  \IfFileExists{\run/sekiller/#1.pdf}{\includegraphics[max size={\linewidth}{0.85\textheight}]{#1}}%
   {\slot{This run has no \detokenize{#1}}}\caption{\slot{#2}}\label{#3}\end{figure}}
 \newcommand{\tab}[1]{\IfFileExists{\run/makale/tablo_#1.tex}%
   {{\footnotesize\setlength{\tabcolsep}{4pt}\input{\run/makale/tablo_#1.tex}}}%

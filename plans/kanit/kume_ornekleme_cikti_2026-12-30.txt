@@ -1,47 +1,63 @@
-l1_olculen, 103 küme, 300 tekrar
-  1: +2.5 ± 0.4; aralık gerçeği %93 içeriyor, alt ucu %1 gerçeğin üstünde
-  2: +0.4 ± 0.2; aralık gerçeği %93 içeriyor, alt ucu %2 gerçeğin üstünde
-  3: -1.0 ± 0.4; aralık gerçeği %94 içeriyor, alt ucu %4 gerçeğin üstünde
-  ahead only: +0.2 ± 0.2; aralık gerçeği %93 içeriyor, alt ucu %3 gerçeğin üstünde
-  5: kalan pay ortanca %59 (%5-95: 24-116)
-  evet, %: 1. 10, 2. 0, 3. 0, 5. 2, 2+3+5. 0
-
 l1_hizli, 103 küme, 300 tekrar
   1: +5.6 ± 0.7; aralık gerçeği %94 içeriyor, alt ucu %1 gerçeğin üstünde
-  2: +2.3 ± 0.3; aralık gerçeği %94 içeriyor, alt ucu %3 gerçeğin üstünde
-  3: +0.3 ± 0.6; aralık gerçeği %92 içeriyor, alt ucu %4 gerçeğin üstünde
-  ahead only: +0.8 ± 0.3; aralık gerçeği %91 içeriyor, alt ucu %5 gerçeğin üstünde
-  5: kalan pay ortanca %59 (%5-95: 47-73)
-  evet, %: 1. 100, 2. 98, 3. 21, 5. 0, 2+3+5. 0
+  2: +2.2 ± 0.3; aralık gerçeği %95 içeriyor, alt ucu %3 gerçeğin üstünde
+  3: +0.3 ± 0.6; aralık gerçeği %93 içeriyor, alt ucu %4 gerçeğin üstünde
+  ahead only: +0.7 ± 0.3; aralık gerçeği %92 içeriyor, alt ucu %5 gerçeğin üstünde
+  5: kalan pay ortanca %55 (%5-95: 42-72)
+  evet, %: 1. 100, 2. 97, 3. 20, 5. 0, 2+3+5. 0
+
+l1_olculen, 103 küme, 300 tekrar
+  1: +2.5 ± 0.4; aralık gerçeği %93 içeriyor, alt ucu %1 gerçeğin üstünde
+  2: +0.4 ± 0.1; aralık gerçeği %94 içeriyor, alt ucu %2 gerçeğin üstünde
+  3: -1.0 ± 0.4; aralık gerçeği %94 içeriyor, alt ucu %4 gerçeğin üstünde
+  ahead only: +0.2 ± 0.2; aralık gerçeği %93 içeriyor, alt ucu %4 gerçeğin üstünde
+  5: kalan pay ortanca %57 (%5-95: 19-88)
+  evet, %: 1. 10, 2. 0, 3. 0, 5. 1, 2+3+5. 0
 
 kutup_onde, 103 küme, 300 tekrar
   1: +10.9 ± 0.6; aralık gerçeği %97 içeriyor, alt ucu %1 gerçeğin üstünde
-  2: +3.3 ± 0.3; aralık gerçeği %95 içeriyor, alt ucu %2 gerçeğin üstünde
-  3: +3.3 ± 0.8; aralık gerçeği %93 içeriyor, alt ucu %2 gerçeğin üstünde
-  ahead only: +4.3 ± 0.7; aralık gerçeği %93 içeriyor, alt ucu %3 gerçeğin üstünde
-  5: kalan pay ortanca %93 (%5-95: 85-101)
-  evet, %: 1. 100, 2. 100, 3. 100, 5. 98, 2+3+5. 98
+  2: +3.2 ± 0.3; aralık gerçeği %92 içeriyor, alt ucu %4 gerçeğin üstünde
+  3: +3.5 ± 0.9; aralık gerçeği %93 içeriyor, alt ucu %3 gerçeğin üstünde
+  ahead only: +4.5 ± 0.8; aralık gerçeği %95 içeriyor, alt ucu %2 gerçeğin üstünde
+  5: kalan pay ortanca %91 (%5-95: 82-98)
+  evet, %: 1. 100, 2. 100, 3. 100, 5. 97, 2+3+5. 97
 
-l1_olculen, 24 küme, 400 tekrar
-  1: +2.6 ± 1.1; aralık gerçeği %88 içeriyor, alt ucu %1 gerçeğin üstünde
-  2: +0.4 ± 0.4; aralık gerçeği %87 içeriyor, alt ucu %2 gerçeğin üstünde
-  3: -1.1 ± 1.6; aralık gerçeği %90 içeriyor, alt ucu %6 gerçeğin üstünde
-  ahead only: +0.2 ± 1.2; aralık gerçeği %92 içeriyor, alt ucu %3 gerçeğin üstünde
-  5: kalan pay ortanca %55 (%5-95: -337-489)
-  evet, %: 1. 32, 2. 0, 3. 0, 5. 1, 2+3+5. 0
+kutup_onde_zayif, 103 küme, 300 tekrar
+  1: +8.0 ± 0.5; aralık gerçeği %96 içeriyor, alt ucu %1 gerçeğin üstünde
+  2: +2.2 ± 0.3; aralık gerçeği %95 içeriyor, alt ucu %3 gerçeğin üstünde
+  3: +1.9 ± 0.6; aralık gerçeği %94 içeriyor, alt ucu %2 gerçeğin üstünde
+  ahead only: +3.0 ± 0.4; aralık gerçeği %94 içeriyor, alt ucu %3 gerçeğin üstünde
+  5: kalan pay ortanca %87 (%5-95: 76-97)
+  evet, %: 1. 100, 2. 100, 3. 100, 5. 91, 2+3+5. 91
 
-l1_hizli, 24 küme, 400 tekrar
-  1: +6.1 ± 1.6; aralık gerçeği %86 içeriyor, alt ucu %1 gerçeğin üstünde
-  2: +2.4 ± 1.0; aralık gerçeği %88 içeriyor, alt ucu %2 gerçeğin üstünde
-  3: +0.2 ± 2.4; aralık gerçeği %84 içeriyor, alt ucu %8 gerçeğin üstünde
-  ahead only: +0.8 ± 2.0; aralık gerçeği %88 içeriyor, alt ucu %5 gerçeğin üstünde
-  5: kalan pay ortanca %60 (%5-95: 13-108)
-  evet, %: 1. 98, 2. 48, 3. 12, 5. 4, 2+3+5. 0
+l1_hizli, 24 küme, 250 tekrar
+  1: +6.0 ± 1.5; aralık gerçeği %88 içeriyor, alt ucu %1 gerçeğin üstünde
+  2: +2.3 ± 0.9; aralık gerçeği %87 içeriyor, alt ucu %3 gerçeğin üstünde
+  3: +0.4 ± 2.1; aralık gerçeği %82 içeriyor, alt ucu %4 gerçeğin üstünde
+  ahead only: +0.9 ± 1.7; aralık gerçeği %83 içeriyor, alt ucu %2 gerçeğin üstünde
+  5: kalan pay ortanca %58 (%5-95: 18-109)
+  evet, %: 1. 98, 2. 47, 3. 8, 5. 1, 2+3+5. 0
 
-kutup_onde, 24 küme, 400 tekrar
-  1: +11.2 ± 1.5; aralık gerçeği %90 içeriyor, alt ucu %2 gerçeğin üstünde
-  2: +3.4 ± 0.9; aralık gerçeği %86 içeriyor, alt ucu %5 gerçeğin üstünde
-  3: +3.4 ± 2.6; aralık gerçeği %89 içeriyor, alt ucu %3 gerçeğin üstünde
-  ahead only: +4.5 ± 2.4; aralık gerçeği %88 içeriyor, alt ucu %2 gerçeğin üstünde
-  5: kalan pay ortanca %94 (%5-95: 70-121)
-  evet, %: 1. 100, 2. 90, 3. 86, 5. 69, 2+3+5. 58
+l1_olculen, 24 küme, 250 tekrar
+  1: +2.6 ± 1.0; aralık gerçeği %88 içeriyor, alt ucu %0 gerçeğin üstünde
+  2: +0.4 ± 0.4; aralık gerçeği %86 içeriyor, alt ucu %2 gerçeğin üstünde
+  3: -1.0 ± 1.2; aralık gerçeği %87 içeriyor, alt ucu %7 gerçeğin üstünde
+  ahead only: +0.3 ± 0.8; aralık gerçeği %90 içeriyor, alt ucu %2 gerçeğin üstünde
+  5: kalan pay ortanca %55 (%5-95: -117-260)
+  evet, %: 1. 30, 2. 0, 3. 0, 5. 0, 2+3+5. 0
+
+kutup_onde, 24 küme, 250 tekrar
+  1: +11.2 ± 1.4; aralık gerçeği %89 içeriyor, alt ucu %2 gerçeğin üstünde
+  2: +3.3 ± 0.9; aralık gerçeği %86 içeriyor, alt ucu %4 gerçeğin üstünde
+  3: +3.6 ± 1.5; aralık gerçeği %86 içeriyor, alt ucu %5 gerçeğin üstünde
+  ahead only: +4.6 ± 1.3; aralık gerçeği %86 içeriyor, alt ucu %3 gerçeğin üstünde
+  5: kalan pay ortanca %92 (%5-95: 65-117)
+  evet, %: 1. 100, 2. 91, 3. 90, 5. 66, 2+3+5. 57
+
+kutup_onde_zayif, 24 küme, 250 tekrar
+  1: +8.4 ± 1.3; aralık gerçeği %88 içeriyor, alt ucu %2 gerçeğin üstünde
+  2: +2.3 ± 0.7; aralık gerçeği %85 içeriyor, alt ucu %5 gerçeğin üstünde
+  3: +1.9 ± 1.4; aralık gerçeği %88 içeriyor, alt ucu %4 gerçeğin üstünde
+  ahead only: +3.1 ± 1.2; aralık gerçeği %89 içeriyor, alt ucu %2 gerçeğin üstünde
+  5: kalan pay ortanca %88 (%5-95: 55-132)
+  evet, %: 1. 100, 2. 65, 3. 58, 5. 37, 2+3+5. 19

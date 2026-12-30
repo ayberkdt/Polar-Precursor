@@ -1,4 +1,4 @@
-# EXPLORATORY. Secondary analyses of kesif_20261230_0520
+# EXPLORATORY. Secondary analyses of kesif_20261230_1738
 
 Everything here is secondary. Gains are relative reductions of the RMSE of ln density; 0.05 means 5 percent. Intervals resample storm clusters.
 
@@ -9,10 +9,10 @@ Each has one measure and one rule, written down before the confirmatory run (pla
 | question | measure | value | ci_low | ci_high | n_storms | rule | answer |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 Value: how much better are forecasts with polar passes? | M over B3 | 0.107 | 0.075 | 0.144 | 24 | at least 3%, interval above zero, p < 0.05 | better |
-| 2 Specificity: how much of it is specific to the polar cap? | Mc over B3c | 0.035 | 0.021 | 0.047 | 24 | at least 3%, interval above zero, p < 0.05; a small share if the interval starts above 1% | specific |
-| 3 Lead: does the polar cap run ahead, or do all latitudes share a state? | Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole | 0.043 | 0.016 | 0.066 | 24 | interval above zero | the polar cap leads |
+| 2 Specificity: how much of it is specific to the polar cap? | Mc over B3c | 0.019 | 0.008 | 0.028 | 24 | at least 3%, interval above zero, p < 0.05; a small share if the interval starts above 1% | less than 3% |
+| 3 Lead: does the polar cap run ahead, or do all latitudes share a state? | Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole | 0.040 | 0.023 | 0.055 | 24 | interval above zero | the polar cap leads |
 | 4 Instrument: does it survive polar passes of another satellite? | Mo over B3c |  |  |  | 0 | interval above zero | not run |
-| 5 Missed energy: how much is left once ground measures of the energy are known? | (Mg over B3g) as a share of (Mc over B3c) | 0.875 | 0.618 | 1.101 | 24 | interval above two thirds | not decided |
+| 5 Missed energy: how much is left once ground measures of the energy are known? | (Mg over B3g) as a share of (Mc over B3c) | 0.676 | 0.354 | 0.990 | 24 | interval above two thirds | not decided |
 
 ## Against other models
 
@@ -27,12 +27,12 @@ Clark-West asks whether the larger model knows anything more at all. In syntheti
 | B3 | M | 24 | 0.094 | 0.107 | 0.075 | 0.144 | < 0.001 | 0.001 | < 0.001 | < 0.001 |
 | B3m | Mm | 24 | 0.086 | 0.036 | 0.024 | 0.047 | < 0.001 | 0.001 | < 0.001 | < 0.001 |
 | B3n | Mn | 24 | 0.090 | 0.113 | 0.082 | 0.141 | < 0.001 | 0.001 | < 0.001 | < 0.001 |
-| B3c | Mc | 24 | 0.081 | 0.035 | 0.021 | 0.047 | < 0.001 | 0.001 | < 0.001 | < 0.001 |
+| B3c | Mc | 24 | 0.078 | 0.019 | 0.008 | 0.028 | < 0.001 | 0.001 | 0.003 | < 0.001 |
 | B3a | Ma | 24 | 0.090 | 0.079 | 0.058 | 0.100 | < 0.001 | 0.001 | < 0.001 | < 0.001 |
 | B3h | Mh | 24 | 0.092 | 0.092 | 0.067 | 0.116 | < 0.001 | 0.001 | < 0.001 | < 0.001 |
 | B3e | Me | 24 | 0.085 | 0.085 | 0.063 | 0.111 | < 0.001 | 0.001 | < 0.001 | < 0.001 |
-| B3g | Mg | 24 | 0.080 | 0.030 | 0.016 | 0.044 | < 0.001 | 0.001 | 0.001 | < 0.001 |
-| B3x | Mx | 24 | 0.076 | 0.024 | 0.012 | 0.036 | < 0.001 | 0.001 | 0.001 | < 0.001 |
+| B3g | Mg | 24 | 0.077 | 0.013 | 0.004 | 0.021 | 0.002 | 0.005 | 0.007 | < 0.001 |
+| B3x | Mx | 24 | 0.073 | 0.009 | 0.001 | 0.018 | 0.011 | 0.023 | 0.027 | < 0.001 |
 | B2 | B2p | 24 | 0.118 | 0.200 | 0.178 | 0.218 | < 0.001 | 0.001 | < 0.001 | < 0.001 |
 | B3 trees | M trees | 24 | 0.095 | 0.082 | 0.045 | 0.118 | < 0.001 | 0.001 | 0.001 | < 0.001 |
 | B3m trees | Mm trees | 24 | 0.089 | 0.017 | -0.008 | 0.041 | 0.089 | 0.089 | 0.097 | < 0.001 |
@@ -41,20 +41,20 @@ Clark-West asks whether the larger model knows anything more at all. In syntheti
 
 | n_storms | gain_over_B3c | gain_over_B3g | share_left | ci_low | ci_high |
 | --- | --- | --- | --- | --- | --- |
-| 24 | 0.035 | 0.030 | 0.875 | 0.618 | 1.101 |
+| 24 | 0.019 | 0.013 | 0.676 | 0.354 | 0.990 |
 
 `models.csv`
 
 | model | kind | share_of_rows | n_storms | rmse | gain_over_B3 | gain_over_B3_low | gain_over_B3_high | M_gain_over_it | M_gain_over_it_low | M_gain_over_it_high | correlation | mu_o_over_m | sigma_percent |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Mx | ladder | 1.000 | 24 | 0.074 | 0.213 | 0.157 | 0.261 | -0.135 | -0.173 | -0.089 | 0.963 | 0.998 | 7.819 |
-| B3x | ladder | 1.000 | 24 | 0.076 | 0.193 | 0.138 | 0.244 | -0.107 | -0.147 | -0.065 | 0.961 | 0.997 | 7.986 |
+| Mx | ladder | 1.000 | 24 | 0.073 | 0.225 | 0.176 | 0.268 | -0.153 | -0.184 | -0.115 | 0.964 | 1.000 | 7.665 |
+| B3x | ladder | 1.000 | 24 | 0.073 | 0.218 | 0.170 | 0.261 | -0.142 | -0.174 | -0.105 | 0.964 | 0.999 | 7.726 |
+| Mg | ladder | 1.000 | 24 | 0.076 | 0.185 | 0.146 | 0.226 | -0.096 | -0.116 | -0.076 | 0.961 | 1.001 | 7.970 |
+| Mc | ladder | 1.000 | 24 | 0.077 | 0.181 | 0.145 | 0.219 | -0.090 | -0.107 | -0.072 | 0.961 | 1.000 | 8.013 |
 | Me | ladder | 1.000 | 24 | 0.077 | 0.175 | 0.128 | 0.220 | -0.084 | -0.107 | -0.055 | 0.960 | 0.999 | 8.136 |
-| Mg | ladder | 1.000 | 24 | 0.078 | 0.172 | 0.124 | 0.216 | -0.078 | -0.107 | -0.046 | 0.960 | 1.000 | 8.131 |
-| Mc | ladder | 1.000 | 24 | 0.078 | 0.169 | 0.126 | 0.210 | -0.075 | -0.100 | -0.049 | 0.960 | 1.000 | 8.166 |
+| B3g | ladder | 1.000 | 24 | 0.077 | 0.175 | 0.136 | 0.216 | -0.082 | -0.104 | -0.060 | 0.960 | 1.000 | 8.069 |
+| B3c | ladder | 1.000 | 24 | 0.078 | 0.165 | 0.131 | 0.205 | -0.070 | -0.091 | -0.049 | 0.960 | 1.000 | 8.158 |
 | Mn | ladder | 1.000 | 24 | 0.079 | 0.154 | 0.116 | 0.191 | -0.056 | -0.074 | -0.036 | 0.958 | 1.000 | 8.355 |
-| B3g | ladder | 1.000 | 24 | 0.080 | 0.146 | 0.096 | 0.193 | -0.046 | -0.083 | -0.011 | 0.958 | 0.998 | 8.354 |
-| B3c | ladder | 1.000 | 24 | 0.081 | 0.139 | 0.097 | 0.182 | -0.038 | -0.066 | -0.010 | 0.957 | 0.999 | 8.437 |
 | Mm | ladder | 1.000 | 24 | 0.083 | 0.121 | 0.086 | 0.162 | -0.016 | -0.026 | -0.007 | 0.956 | 0.999 | 8.568 |
 | Ma | ladder | 1.000 | 24 | 0.083 | 0.113 | 0.076 | 0.152 | -0.007 | -0.015 | 0.001 | 0.954 | 1.001 | 8.672 |
 | Mh | ladder | 1.000 | 24 | 0.084 | 0.107 | 0.075 | 0.146 | -0.001 | -0.006 | 0.005 | 0.954 | 1.000 | 8.747 |
@@ -90,25 +90,25 @@ Clark-West asks whether the larger model knows anything more at all. In syntheti
 
 | model | rmse | p_mcs | in_set |
 | --- | --- | --- | --- |
-| Mx | 0.074 | 1.000 | True |
-| B3x | 0.076 | 0.114 | True |
-| Me | 0.077 | 0.114 | True |
-| Mg | 0.078 | 0.114 | True |
-| Mc | 0.078 | 0.097 | False |
-| Mn | 0.079 | 0.031 | False |
-| B3g | 0.080 | 0.031 | False |
-| B3c | 0.081 | 0.031 | False |
-| Mm trees | 0.087 | 0.031 | False |
-| Mm | 0.082 | 0.031 | False |
-| B3e | 0.084 | 0.031 | False |
-| M trees | 0.087 | 0.031 | False |
-| Ma | 0.083 | 0.031 | False |
-| Mh | 0.083 | 0.028 | False |
-| M | 0.084 | 0.018 | False |
-| B3m trees | 0.089 | 0.012 | False |
-| B3m | 0.085 | 0.007 | False |
-| B3n | 0.089 | 0.002 | False |
+| Mx | 0.073 | 1.000 | True |
+| B3x | 0.073 | 0.033 | False |
+| Mc | 0.077 | 0.015 | False |
+| Mg | 0.076 | 0.015 | False |
+| Me | 0.077 | 0.015 | False |
+| B3g | 0.077 | 0.015 | False |
+| B3c | 0.078 | 0.015 | False |
+| Mn | 0.079 | 0.005 | False |
+| Mm trees | 0.087 | 0.005 | False |
+| M trees | 0.087 | 0.005 | False |
+| Mm | 0.082 | 0.005 | False |
+| B3e | 0.084 | 0.005 | False |
+| Mh | 0.083 | 0.005 | False |
+| Ma | 0.083 | 0.005 | False |
+| B3m trees | 0.089 | 0.005 | False |
+| M | 0.084 | 0.005 | False |
+| B3m | 0.085 | 0.002 | False |
 | B3 trees | 0.095 | 0.002 | False |
+| B3n | 0.089 | 0.002 | False |
 | Liu et al. 2010, recalibrated | 0.101 | 0.002 | False |
 | B3h | 0.091 | 0.002 | False |
 | B2p | 0.094 | 0.002 | False |
@@ -276,16 +276,84 @@ A state that all latitudes share helps both ways, most at the shortest lead time
 | B3 | M | pole to equator | 24 | 0.141 | 0.098 | 0.186 | 0.114 | 0.073 | 0.155 | 0.027 | 0.008 | 0.044 | 0.002 |
 | B3 | M | equator to pole | 24 | 0.042 | 0.022 | 0.063 | 0.060 | 0.040 | 0.081 | -0.018 | -0.031 | -0.005 | 0.997 |
 | B3 | M | pole to equator minus equator to pole | 24 |  |  |  |  |  |  | 0.045 | 0.021 | 0.066 | < 0.001 |
-| B3c | Mc | pole to equator | 24 | 0.052 | 0.031 | 0.072 | 0.021 | 0.005 | 0.036 | 0.031 | 0.016 | 0.044 | < 0.001 |
-| B3c | Mc | equator to pole | 24 | 0.037 | 0.019 | 0.057 | 0.049 | 0.031 | 0.066 | -0.012 | -0.029 | 0.006 | 0.900 |
-| B3c | Mc | pole to equator minus equator to pole | 24 |  |  |  |  |  |  | 0.043 | 0.016 | 0.066 | 0.001 |
+| B3c | Mc | pole to equator | 24 | 0.032 | 0.013 | 0.047 | 0.003 | -0.004 | 0.010 | 0.029 | 0.015 | 0.040 | < 0.001 |
+| B3c | Mc | equator to pole | 24 | 0.011 | 0.004 | 0.018 | 0.023 | 0.015 | 0.029 | -0.012 | -0.020 | -0.004 | 0.998 |
+| B3c | Mc | pole to equator minus equator to pole | 24 |  |  |  |  |  |  | 0.040 | 0.023 | 0.055 | < 0.001 |
 
 `direction.csv`
 
 | baseline | with_polar | n_storms | pole_to_equator_gain | pole_to_equator_ci_low | pole_to_equator_ci_high | equator_to_pole_gain | equator_to_pole_ci_low | equator_to_pole_ci_high | difference | ci_low | ci_high | p_one_sided |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | B3 | M | 24 | 0.107 | 0.075 | 0.144 | 0.030 | 0.011 | 0.051 | 0.077 | 0.037 | 0.112 | < 0.001 |
-| B3c | Mc | 24 | 0.035 | 0.021 | 0.047 | 0.023 | 0.008 | 0.037 | 0.011 | -0.009 | 0.033 | 0.144 |
+| B3c | Mc | 24 | 0.019 | 0.008 | 0.028 | 0.004 | -0.003 | 0.011 | 0.015 | 0.004 | 0.026 | 0.004 |
+
+## Which latitude tells the future?
+
+Eight more measurements from one latitude: from which one, for which lead time?
+
+Eight added segments per candidate, the same passes, one model per lead time. Order in time, not travel: a high latitude that answers hidden energy at once and a low one that answers it hours later look the same (plans/19).
+
+`latitudes.csv`
+
+| direction | source_deg | lead_bin | n_storms | rmse_base | relative_rmse_reduction | ci_low | ci_high |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| pole to equator | 30-40 | 60-105 | 24 | 0.056 | 0.062 | 0.033 | 0.088 |
+| pole to equator | 40-55 | 60-105 | 24 | 0.056 | 0.101 | 0.063 | 0.134 |
+| pole to equator | 55-63 | 60-105 | 24 | 0.056 | 0.094 | 0.051 | 0.131 |
+| pole to equator | > 63 | 60-105 | 24 | 0.056 | 0.081 | 0.048 | 0.109 |
+| pole to equator | 30-40 | 105-150 | 24 | 0.081 | 0.071 | 0.035 | 0.103 |
+| pole to equator | 40-55 | 105-150 | 24 | 0.081 | 0.117 | 0.073 | 0.159 |
+| pole to equator | 55-63 | 105-150 | 24 | 0.081 | 0.125 | 0.075 | 0.172 |
+| pole to equator | > 63 | 105-150 | 24 | 0.081 | 0.120 | 0.081 | 0.154 |
+| pole to equator | 30-40 | 150-195 | 24 | 0.082 | 0.058 | 0.028 | 0.087 |
+| pole to equator | 40-55 | 150-195 | 24 | 0.082 | 0.119 | 0.075 | 0.158 |
+| pole to equator | 55-63 | 150-195 | 24 | 0.082 | 0.132 | 0.083 | 0.177 |
+| pole to equator | > 63 | 150-195 | 24 | 0.082 | 0.135 | 0.090 | 0.174 |
+| pole to equator | 30-40 | 195-240 | 24 | 0.094 | 0.042 | 0.017 | 0.067 |
+| pole to equator | 40-55 | 195-240 | 24 | 0.094 | 0.094 | 0.055 | 0.131 |
+| pole to equator | 55-63 | 195-240 | 24 | 0.094 | 0.113 | 0.071 | 0.151 |
+| pole to equator | > 63 | 195-240 | 24 | 0.094 | 0.126 | 0.090 | 0.154 |
+| pole to equator | 30-40 | 240-270 | 24 | 0.101 | 0.027 | 0.007 | 0.044 |
+| pole to equator | 40-55 | 240-270 | 24 | 0.101 | 0.068 | 0.030 | 0.106 |
+| pole to equator | 55-63 | 240-270 | 24 | 0.101 | 0.090 | 0.050 | 0.130 |
+| pole to equator | > 63 | 240-270 | 24 | 0.101 | 0.100 | 0.061 | 0.133 |
+| equator to pole | 55-63 | 60-105 | 24 | 0.114 | -0.002 | -0.014 | 0.010 |
+| equator to pole | 40-55 | 60-105 | 24 | 0.114 | 0.004 | -0.009 | 0.017 |
+| equator to pole | 30-40 | 60-105 | 24 | 0.114 | 0.025 | 0.013 | 0.037 |
+| equator to pole | < 30 | 60-105 | 24 | 0.114 | 0.046 | 0.033 | 0.059 |
+| equator to pole | 55-63 | 105-150 | 24 | 0.147 | 0.000 | -0.014 | 0.015 |
+| equator to pole | 40-55 | 105-150 | 24 | 0.147 | 0.007 | -0.007 | 0.023 |
+| equator to pole | 30-40 | 105-150 | 24 | 0.147 | 0.019 | 0.002 | 0.033 |
+| equator to pole | < 30 | 105-150 | 24 | 0.147 | 0.028 | 0.012 | 0.044 |
+| equator to pole | 55-63 | 150-195 | 24 | 0.150 | -0.002 | -0.011 | 0.009 |
+| equator to pole | 40-55 | 150-195 | 24 | 0.150 | 0.004 | -0.008 | 0.017 |
+| equator to pole | 30-40 | 150-195 | 24 | 0.150 | 0.008 | -0.004 | 0.020 |
+| equator to pole | < 30 | 150-195 | 24 | 0.150 | 0.021 | 0.010 | 0.032 |
+| equator to pole | 55-63 | 195-240 | 24 | 0.162 | -0.007 | -0.021 | 0.011 |
+| equator to pole | 40-55 | 195-240 | 24 | 0.162 | -0.001 | -0.015 | 0.017 |
+| equator to pole | 30-40 | 195-240 | 24 | 0.162 | 0.010 | -0.003 | 0.023 |
+| equator to pole | < 30 | 195-240 | 24 | 0.162 | 0.018 | 0.003 | 0.034 |
+| equator to pole | 55-63 | 240-270 | 24 | 0.165 | -0.009 | -0.028 | 0.014 |
+| equator to pole | 40-55 | 240-270 | 24 | 0.165 | 0.001 | -0.017 | 0.022 |
+| equator to pole | 30-40 | 240-270 | 24 | 0.165 | 0.003 | -0.013 | 0.021 |
+| equator to pole | < 30 | 240-270 | 24 | 0.165 | 0.013 | -0.000 | 0.027 |
+
+`latitudes_shift.csv`
+
+| direction | measure | lead_bin | difference | ci_low | ci_high |
+| --- | --- | --- | --- | --- | --- |
+| pole to equator | > 63 minus 40-55 | 60-105 | -0.020 | -0.041 | -0.002 |
+| pole to equator | > 63 minus 40-55 | 105-150 | 0.002 | -0.019 | 0.023 |
+| pole to equator | > 63 minus 40-55 | 150-195 | 0.016 | -0.006 | 0.038 |
+| pole to equator | > 63 minus 40-55 | 195-240 | 0.031 | 0.011 | 0.053 |
+| pole to equator | > 63 minus 40-55 | 240-270 | 0.032 | 0.012 | 0.052 |
+| pole to equator | > 63 minus 40-55 | 150-195 minus 60-105 | 0.037 | 0.021 | 0.051 |
+| equator to pole | < 30 minus 40-55 | 60-105 | 0.042 | 0.024 | 0.060 |
+| equator to pole | < 30 minus 40-55 | 105-150 | 0.021 | -0.001 | 0.041 |
+| equator to pole | < 30 minus 40-55 | 150-195 | 0.018 | 0.003 | 0.031 |
+| equator to pole | < 30 minus 40-55 | 195-240 | 0.019 | -0.002 | 0.039 |
+| equator to pole | < 30 minus 40-55 | 240-270 | 0.012 | -0.009 | 0.033 |
+| equator to pole | < 30 minus 40-55 | 150-195 minus 60-105 | -0.024 | -0.044 | -0.004 |
 
 ## Mean storm
 
@@ -343,9 +411,9 @@ Coverage for a new storm, and the width it takes.
 | M | 0.500 | 0.522 | 0.099 | 0.201 | 0.376 | 0.499 | 24 | -0.071 | 1.051 |
 | M | 0.800 | 0.834 | 0.208 | 0.299 | 0.717 | 0.795 | 24 | -0.094 | 1.109 |
 | M | 0.900 | 0.938 | 0.308 | 0.386 | 0.864 | 0.897 | 24 | -0.108 | 1.167 |
-| Mc | 0.500 | 0.523 | 0.092 | 0.188 | 0.380 | 0.508 | 24 | -0.135 | 1.047 |
-| Mc | 0.800 | 0.834 | 0.199 | 0.279 | 0.711 | 0.798 | 24 | -0.132 | 1.105 |
-| Mc | 0.900 | 0.938 | 0.290 | 0.355 | 0.876 | 0.898 | 24 | -0.161 | 1.156 |
+| Mc | 0.500 | 0.522 | 0.092 | 0.185 | 0.380 | 0.501 | 24 | -0.137 | 1.047 |
+| Mc | 0.800 | 0.833 | 0.193 | 0.274 | 0.695 | 0.796 | 24 | -0.159 | 1.101 |
+| Mc | 0.900 | 0.938 | 0.284 | 0.351 | 0.858 | 0.897 | 24 | -0.178 | 1.152 |
 
 ## Other choices
 
@@ -357,9 +425,9 @@ The comparison under other defensible analyses.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | B3 | M | 17 | 0.107 | 0.044 | 0.137 | 1.000 | 1.000 | 1.000 | one change |
 | B3m | Mm | 17 | 0.036 | 0.017 | 0.045 | 1.000 | 1.000 | 0.882 | one change |
-| B3c | Mc | 17 | 0.034 | 0.018 | 0.044 | 1.000 | 0.941 | 0.882 | one change |
+| B3c | Mc | 17 | 0.019 | 0.008 | 0.031 | 1.000 | 0.941 | 0.059 | one change |
 | B3 | M | 144 | 0.100 | 0.068 | 0.138 | 1.000 | 1.000 | 1.000 | all combinations |
-| B3c | Mc | 144 | 0.034 | -0.020 | 0.066 | 0.944 | 0.722 | 0.604 | all combinations |
+| B3c | Mc | 144 | 0.019 | -0.012 | 0.043 | 0.938 | 0.646 | 0.181 | all combinations |
 
 ## Null tests
 
@@ -377,12 +445,12 @@ The registered test is the first of each block; the others ask whether it depend
 | B3 | M | 0.107 | random sign per storm (wild cluster) | -0.001 | 0.018 | 99 | 0.010 |
 | B3 | M | 0.107 | t-test of the loss difference (Diebold-Mariano) |  |  | 0 | < 0.001 |
 | B3 | M | 0.107 | t-test for nested models (Clark-West) |  |  | 0 | < 0.001 |
-| B3c | Mc | 0.035 | whole storms exchanged, penalties kept | -0.003 | 0.002 | 999 | 0.001 |
-| B3c | Mc | 0.035 | only the unexpected part exchanged (conditional) | -0.002 | 0.002 | 999 | 0.001 |
-| B3c | Mc | 0.035 | whole storms exchanged, penalties tuned again | -0.003 | 0.002 | 99 | 0.010 |
-| B3c | Mc | 0.035 | random sign per storm (wild cluster) | -0.003 | 0.006 | 99 | 0.010 |
-| B3c | Mc | 0.035 | t-test of the loss difference (Diebold-Mariano) |  |  | 0 | < 0.001 |
-| B3c | Mc | 0.035 | t-test for nested models (Clark-West) |  |  | 0 | < 0.001 |
+| B3c | Mc | 0.019 | whole storms exchanged, penalties kept | -0.003 | 0.002 | 999 | 0.001 |
+| B3c | Mc | 0.019 | only the unexpected part exchanged (conditional) | -0.002 | 0.002 | 999 | 0.001 |
+| B3c | Mc | 0.019 | whole storms exchanged, penalties tuned again | -0.003 | 0.002 | 99 | 0.010 |
+| B3c | Mc | 0.019 | random sign per storm (wild cluster) | -0.002 | 0.004 | 99 | 0.010 |
+| B3c | Mc | 0.019 | t-test of the loss difference (Diebold-Mariano) |  |  | 0 | 0.003 |
+| B3c | Mc | 0.019 | t-test for nested models (Clark-West) |  |  | 0 | < 0.001 |
 
 ## Signals of known size
 
@@ -393,15 +461,15 @@ What gain does a polar signal of a given size produce?
 | share_added | sd_added | baseline | with_polar | relative_rmse_reduction | ci_low | ci_high |
 | --- | --- | --- | --- | --- | --- | --- |
 | 0.000 | 0.000 | B3 | M | 0.107 | 0.075 | 0.143 |
-| 0.000 | 0.000 | B3c | Mc | 0.035 | 0.022 | 0.047 |
+| 0.000 | 0.000 | B3c | Mc | 0.019 | 0.009 | 0.028 |
 | 0.100 | 0.013 | B3 | M | 0.128 | 0.095 | 0.165 |
-| 0.100 | 0.013 | B3c | Mc | 0.052 | 0.036 | 0.066 |
+| 0.100 | 0.013 | B3c | Mc | 0.032 | 0.019 | 0.044 |
 | 0.200 | 0.025 | B3 | M | 0.150 | 0.115 | 0.188 |
-| 0.200 | 0.025 | B3c | Mc | 0.069 | 0.052 | 0.085 |
+| 0.200 | 0.025 | B3c | Mc | 0.047 | 0.031 | 0.061 |
 | 0.400 | 0.050 | B3 | M | 0.184 | 0.153 | 0.219 |
-| 0.400 | 0.050 | B3c | Mc | 0.101 | 0.080 | 0.119 |
+| 0.400 | 0.050 | B3c | Mc | 0.076 | 0.057 | 0.092 |
 | 0.800 | 0.100 | B3 | M | 0.221 | 0.193 | 0.254 |
-| 0.800 | 0.100 | B3c | Mc | 0.132 | 0.109 | 0.151 |
+| 0.800 | 0.100 | B3c | Mc | 0.116 | 0.095 | 0.133 |
 
 ## Power
 

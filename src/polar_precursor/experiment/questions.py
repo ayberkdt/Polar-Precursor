@@ -40,13 +40,14 @@ from polar_precursor.validation.moments import fast_cross_validate
 
 #: Question 2, below the smallest effect that counts: from this lower bound on a small share is
 #: called specific to the polar cap. In 300 draws of the size of the main analysis, from a world in
-#: which nothing travels and L1 errs as much as it does, no interval started above +0.6 percent.
+#: which nothing travels and L1 errs as much as it does, no interval started above +0.5 percent;
+#: from one in which the pole's share is about that of the exploration, all 300 started above 1.
 SMALL_SHARE = 0.01
 #: Question 5: more than two thirds of the gain is left, so the energy that the monitor missed is
 #: not the reason for it. The ground measures know that energy only roughly: in the strongest world
-#: in which it is the whole reason they leave 0.6 of the gain. A limit of one half, the first
-#: choice, takes two in five of such worlds of the size of the main analysis for the opposite, this
-#: one fewer than one in a hundred (plans/19).
+#: in which it is the whole reason they leave 0.55 of the gain. A limit of one half, the first
+#: choice, takes one in five of such worlds of the size of the main analysis for the opposite, this
+#: one none of 300 (plans/19).
 SHARE_LEFT = 2.0 / 3.0
 APART = "pole to equator minus equator to pole"
 

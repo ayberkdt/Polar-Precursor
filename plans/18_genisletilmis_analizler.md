@@ -4,26 +4,27 @@
 
 ## Keşif: gerçek fırtınalar
 
-CHAMP 2001-2005, pilotun kümelerinden orta ve üstü 24'ü, 17 081 örnek, 30 Aralık'taki düzeltilmiş kod. Bu fırtınaları pilot görmüştü: **keşiftir, doğrulama değildir**. Raporlar: `kanit/kesif_rapor_2026-12-30.md`, `kanit/kesif_ikincil_2026-12-30.md`. Yüzdeler RMSE azalması, köşeli ayraç %95 aralık.
+CHAMP 2001-2005, pilotun kümelerinden orta ve üstü 24'ü, 17 081 örnek, 30 Aralık akşamının kodu. Bu fırtınaları pilot görmüştü: **keşiftir, doğrulama değildir**. Raporlar: `kanit/kesif_rapor_2026-12-30.md`, `kanit/kesif_ikincil_2026-12-30.md`. Yüzdeler RMSE azalması, köşeli ayraç %95 aralık.
 
 | Soru | Sonuç |
 | --- | --- |
 | H1: M / B3 | **+10,7 [+7,5, +14,4]**, p = 0,001 |
-| H1b: Mc / B3c (tam kontrol) | **+3,5 [+2,1, +4,7]**, p = 0,001. %3 eşiğinin hemen üstünde: kurala göre "desteklendi" |
-| Kazancı hangi kontrol alıyor | Orta enlem parçaları: B3m → Mm +3,6 [+2,4, +4,7]. Eğrilebilen sürücüler almıyor: B3n → Mn +11,3 [+8,2, +14,1] |
-| En güçlü taban, B3x → Mx | +2,4 [+1,2, +3,6] |
+| H1b: Mc / B3c (tam kontrol) | **+1,9 [+0,8, +2,8]**, p = 0,001. %3 eşiğinin altında: kurala göre "desteklenmedi" |
+| Kazancı hangi kontrol alıyor | Önce orta enlem: yalnız kutba giderken geçilen parçalarla B3m → Mm +3,6 [+2,4, +4,7]; altı saatin bütün geçişleriyle +1,9. Eğrilebilen sürücüler almıyor: B3n → Mn +11,3 [+8,2, +14,1] |
+| Hangi enlem, ne kadar önceden | Bir buçuk saat sonrası için en iyisi 40-55°, 2,9 saatten sonra kutup (`19`, `fig17`) |
+| En güçlü taban, B3x → Mx | +0,9 [+0,1, +1,8] |
 | Aynı soru ağaçlarla | B3 → M +8,2 [+4,5, +11,8]; B3m → Mm +1,7 [−0,8, +4,0] |
-| Enerji ölçüleri de tabandayken, B3g → Mg (5. soru) | +3,0 [+1,6, +4,4]: AE, AL, PC ve modellenmiş ısıtma kazancın çoğunu almıyor; %87'si kalıyor [%62, %110] (`19`) |
-| Öngörü süresi, Mc / B3c, süreye ayrı model | Beş kutu: +2,1, +3,9, +5,2, +5,1, +3,9. Kayıtlı tek modelle ilk kutu −0,2 çıkıyor, çünkü bütün sürelere aynı katsayıyı veriyor |
-| Kutup önden mi gidiyor (3. soru) | Kazancın süreyle büyümesi, kutuptan ekvatora eksi ekvatordan kutba: +4,3 puan [+1,6, +6,6] (`19`) |
-| Yalnız kutup geçişi geç gelirse, Mc / B3c | 45 dk: +3,7. 90 dk: +4,0. 3 saat: +0,2. 24 saat: −0,5 |
+| Enerji ölçüleri de tabandayken, B3g → Mg (5. soru) | +1,3 [+0,4, +2,1]: 2. sorunun kazancından %68'i kalıyor [%35, %99]; karar verilemedi (`19`) |
+| Öngörü süresi, Mc / B3c, süreye ayrı model | Beş kutu: +0,3, +1,9, +3,2, +3,4, +2,9. Kayıtlı tek modelle ilk kutu −1,4 çıkıyor, çünkü bütün sürelere aynı katsayıyı veriyor |
+| Kutup önden mi gidiyor (3. soru) | Kazancın süreyle büyümesi, kutuptan ekvatora eksi ekvatordan kutba: +4,0 puan [+2,3, +5,5] (`19`) |
+| Yalnız kutup geçişi geç gelirse, Mc / B3c | 45 dk: +2,9. 90 dk: +3,4. 3 saat: +0,1. 24 saat: −0,3 |
 | Kutuptaki sapma ekvatorda ne zaman | En çok 3 saat sonra uyuşuyor [2,3, 3,0]. Hız ölçümü değil: hiçbir şey taşınmayan sentetik yıllarda da böyle tepe çıkıyor (`19`) |
-| 144 seçenek bileşimi, Mc / B3c | Ortanca +3,5; %94'ünde kazanç var, %72'sinde aralık sıfırın üstünde |
+| 144 seçenek bileşimi, Mc / B3c | Ortanca +1,9; %94'ünde kazanç var, %65'inde aralık sıfırın üstünde, %18'inde kazanç ≥ %3 |
 | H4: kendi geçmişi, adil rakibe (Db) karşı | +51 [+44, +57] |
-| Hata, 100 × ln yoğunluk | Mc 7,8; M 8,4; B3 9,4; Liu 2010 ayarlı 10,1; NRLMSIS 2.1 ayarlı 11,9; JB2008 ayarlı 12,3 |
+| Hata, 100 × ln yoğunluk | Mc 7,7; M 8,4; B3 9,4; Liu 2010 ayarlı 10,1; NRLMSIS 2.1 ayarlı 11,9; JB2008 ayarlı 12,3 |
 
-- **Kazancın üçte ikisi kutba özgü değil.** Aynı geçişlerin orta enlemi tabana girince gidiyor. Örüntü, aşağıdaki sentetik yıllarınkiyle aynı.
-- **%3 eşiğinde H1b yazı tura.** Gerçek pay %3 ise kural 24, 60 ve 103 kümede %29, %46 ve %50 olasılıkla "desteklendi" diyor; %5 ise %80, %95 ve %99 (`power.csv`). Ne yapılacağı `17`'de soruldu.
+- **Kazancın beşte dördünden çoğu kutba özgü değil.** Aynı altı saatin alçak ve orta enlemi tabana girince gidiyor. Kalanı 55°'nin kutup tarafına özgü; hangi enlemin ne kadar önceden haber verdiği `19`'da.
+- **%3 eşiği bu boyda bir pay için yüksek.** Gerçek pay %2 ise kural 103 kümede %14 olasılıkla "desteklendi" diyor, %3 ise %50, %5 ise %99 (`power.csv`). Ne yapılacağı `17`'de soruldu.
 - **Bir fırtına 1. sorunun üçte birini taşıyor.** Ekim 2003 (küme 45) çıkarılıp her şey baştan kurulunca H1 +7,2; H1b az değişiyor (+3,2). Öteki fırtınalar ve katların dağıtımı: `19`, "Sayılar ne kadar oynak".
 
 ### 30 Aralık düzeltmesi
@@ -37,11 +38,13 @@ Aynı soruların yanıtı ham dosyalardan, projenin kodu olmadan ikinci kez hesa
 | Hafıza sütunları | — | Ağırlığın yarısı eksikse boş | Yirmide biri yeter: havuz kuralının izin verdiği 3 saatlik boşlukta 1 saatlik hafıza da dolu kalır |
 | Ters deneyin sürücüleri (3. soru) | t0'da bilinenler | Bir önceki kutup geçişinden, 25 dakikaya kadar bayat | Kendi t0'ından |
 
-Boşluk kuralı kutupsuz modellerin hatasıyla seçildi, kazanca bakılarak değil: B3c'nin hatası 8,34'ten 8,08'e indi. Kazançlar da değişti: H1 +9,3'ten +10,7'ye, H1b +2,9'dan +3,5'e, 3. soru +2,7'den +4,3'e, 5. soru %96'dan %87'ye. Hepsi eski aralıkların içinde. 29 Aralık'taki paketin sayılarını kullanma.
+Boşluk kuralı kutupsuz modellerin hatasıyla seçildi, kazanca bakılarak değil: B3c'nin hatası 8,34'ten 8,08'e indi. Kazançlar da değişti: H1 +9,3'ten +10,7'ye, H1b +2,9'dan +3,5'e, 3. soru +2,7'den +4,3'e, 5. soru %96'dan %87'ye. Hepsi eski aralıkların içinde.
+
+**Aynı günün akşamı kontrol tamamlandı.** Buradaki H1b +%3,5 ve 5. soru %87, kontrolün altı saatin yalnız yarısını bildiği sürümden. Şimdiki sayılar yukarıdaki tabloda; neden ve ne kadar değiştiği `19`, "Kontrol neden değişti". İkinci elden hesap yeni kontrolle de tutuyor: H1b ikisinde de +%1,9, 3. soru +4,2 ve +4,0. 29 Aralık'ın ve bu sabahın paketindeki sayıları kullanma.
 
 ## Önce şunu bil: M'nin B3'ü geçmesi kutup bilgisi demek değil
 
-Sentetik yıllarda, kutuptan ekvatora **hiçbir şey taşınmıyorken** de M, B3'ten iyi çıkıyor. Dünyaların hata düzeyi pilotunkine ayarlı; doğru yanıt sıfır (betik ve çıktı: `kanit/sahte_kazanc_2026-12-28.py`, `…_cikti_2026-12-28.txt`):
+Sentetik yıllarda, kutuptan ekvatora **hiçbir şey taşınmıyorken** de M, B3'ten iyi çıkıyor. Dünyaların hata düzeyi pilotunkine ayarlı; doğru yanıt sıfır (betik ve çıktı: `kanit/sahte_kazanc_2026-12-28.py`, `…_cikti_2026-12-28.txt`; 28 Aralık'ın daha gevşek kontrolüyle):
 
 | Dünya | Küme | M / B3 | Mm / B3m | Mn / B3n | **Mc / B3c** |
 | --- | --- | --- | --- | --- | --- |
@@ -66,9 +69,9 @@ B3'e karşı %2 dolayında bir kazanç hiçbir şey söylemiyor; ana analiz boyu
 
 Bu yüzden:
 
-1. Merdivene **B3c** eklendi: B3 + M'nin sekiz kutup geçişinin hemen önündeki sekiz orta enlem parçası + dört sürücünün eğrilebilen terimleri (3 ve 6 saatlik Em hafızası, son üç saatin ap30'u, son Dst; 16 sütun, sabitleri önceden belli). **Mc** = B3c + kutup. Kontrol, M'nin kutup olmayan her üstünlüğünü alıyor.
+1. Merdivene **B3c** eklendi: B3 + alçak ve orta enlemin, kutup bloğunun altı saatindeki bütün geçişleri + dört sürücünün eğrilebilen terimleri (3 ve 6 saatlik Em hafızası, son üç saatin ap30'u, son Dst; 16 sütun, sabitleri önceden belli). **Mc** = B3c + kutup. 30 Aralık akşamına kadar kontrol alçak enlemin üç saatini, orta enlemin de yarısını biliyordu (`19`).
 2. `17`'de H1b artık Mc'nin B3c'yi geçmesini istiyor.
-3. Gerçek veride ucuz bir denetim daha var: `latency.csv` içinde "polar passes only" satırının 24 saatlik ucu. Bir gün önceki kutup geçişi hâlâ kazandırıyorsa, o pay fırtınanın zamanlamasından gelmiyor. Keşifte bu uç sıfır (−0,5).
+3. Gerçek veride ucuz bir denetim daha var: `latency.csv` içinde "polar passes only" satırının 24 saatlik ucu. Bir gün önceki kutup geçişi hâlâ kazandırıyorsa, o pay fırtınanın zamanlamasından gelmiyor. Keşifte bu uç sıfır (−0,3).
 
 Terim sayısı bilerek az. Bütün sürücülerden 86 terim üretilince zayıf fırtınalı bir dünyada kontrolün hatası 12,7'den 13,5'e çıkıyor ve kutup bloğu +%8,5 [−0,0, +19,2] kazandırıyor görünüyor; 16 terimle hata 12,4, kazanç +%1,3 [−0,7, +3,0] (`kanit/terim_sayisi_2026-12-28.py`).
 
@@ -95,6 +98,7 @@ Her biri `<koşu>/genis/` altına tablo yazar; hepsi `rapor.md` içinde toplanı
 | `satellites` | Kazanç termosferden mi, aletten mi: öteki uydunun kutup geçişleri | `cross_satellite.csv` (iki uydulu koşuda) |
 | `travel` | Kutuptaki sapma ekvatordakiyle kaç saat arayla uyuşuyor (hız ölçümü değil) | `travel_time.csv` |
 | `mechanism` | Kutup önden mi gidiyor, yoksa bütün enlemler aynı durumu mu paylaşıyor | `timing.csv`, `direction.csv`, `direction_lead.csv` |
+| `latitudes` | Öngörüye sekiz geçiş daha eklenecekse hangi enlemden, ne kadar önceden (`19`) | `latitudes.csv`, `latitudes_shift.csv` |
 | `epochs`, `example` | Ortalama fırtına ve ortanca kazançlı tek fırtına | `epoch_curves.csv` |
 | `orbit` | 4,5 saat sonra iz boyunca kaç metre | `orbit.csv` |
 | `intervals` | Yeni bir fırtına için %50, 80, 90 aralığı: kapsama ve genişlik | `intervals.csv` |
@@ -108,8 +112,8 @@ Her biri `<koşu>/genis/` altına tablo yazar; hepsi `rapor.md` içinde toplanı
 | Taban → kutuplu | Tabana eklenen | Ne sorar |
 | --- | --- | --- |
 | B3 → M | (kayıtlı ana karşılaştırma) | H1 |
-| **B3c → Mc** | Aynı geçişlerin orta enlem parçaları + eğrilebilen sürücü terimleri | **Kutba özgü mü (H1b)** |
-| B3m → Mm | Yalnız orta enlem parçaları | Fazladan taze yoğunluk mu |
+| **B3c → Mc** | Aynı altı saatin alçak ve orta enlem geçişleri + eğrilebilen sürücü terimleri | **Kutba özgü mü (H1b)** |
+| B3m → Mm | Yalnız kutba giderken geçilen sekiz orta enlem parçası | Fazladan taze yoğunluk mu |
 | B3n → Mn | Yalnız eğrilebilen terimler | Tepkinin eğriliği mi |
 | B3a → Ma | AE, AL, PC | Kutup indeksleri yetiyor mu |
 | B3h → Mh | W05 ısıtması ve ΔT | Modellenmiş kutup ısınması yetiyor mu |

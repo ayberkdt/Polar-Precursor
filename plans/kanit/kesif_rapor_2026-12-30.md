@@ -4,16 +4,16 @@ Configuration `main` (digest `7c93a9330f8b`), 24 storm clusters, 17081 samples, 
 
 ## Decision (pre-registration, section C)
 
-H1 and H1b supported: polar passes carry information that neither as many mid-latitude passes nor drivers with a nonlinear answer have.
+H1 supported, H1b not: polar passes improve the linear model, as they can without any information from the polar cap (more density measurements, a repaired baseline); the part specific to the polar cap is smaller than 3%.
 
 | hypothesis | comparison | n_storms | relative_rmse_reduction | ci_low | ci_high | p_permutation | failed | outcome |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | H1 | M vs B3 | 24 | 0.1066 | 0.0748 | 0.1439 | 0.0010 | none | supported |
-| H1b | Mc vs B3c | 24 | 0.0346 | 0.0213 | 0.0469 | 0.0010 | none | supported |
+| H1b | Mc vs B3c | 24 | 0.0191 | 0.0084 | 0.0281 | 0.0010 | point estimate | no effect of that size |
 
 M vs B3: relative RMSE reduction +10.66% [+7.48%, +14.39%] (95% cluster bootstrap, 10000 resamples, seed 20270207, G = 24); storms improved 92%, bootstrap p 0.0001; permutation (one-sided, 1000 resamples, seed 20270207, whole storms exchanged): observed +10.66%, null mean -0.20% (SD 0.30%), p = 0.0010
 
-Mc vs B3c: permutation (one-sided, 1000 resamples, seed 20270207, whole storms exchanged): observed +3.46%, null mean -0.26% (SD 0.17%), p = 0.0010
+Mc vs B3c: permutation (one-sided, 1000 resamples, seed 20270207, whole storms exchanged): observed +1.91%, null mean -0.29% (SD 0.18%), p = 0.0010
 
 ## Pool, rule by rule
 
@@ -41,9 +41,9 @@ Rows and clusters at other driver-coverage thresholds:
 | subset | comparison | n_storms | relative_rmse_reduction | ci_low | ci_high |
 | --- | --- | --- | --- | --- | --- |
 | primary pool | M vs B3 | 24 | 0.1066 | 0.0748 | 0.1439 |
-| primary pool | Mc vs B3c | 24 | 0.0346 | 0.0213 | 0.0469 |
+| primary pool | Mc vs B3c | 24 | 0.0191 | 0.0084 | 0.0281 |
 | samples without L1 drivers only | M vs B3 | 9 | -0.0168 | -0.0870 | 0.2852 |
-| samples without L1 drivers only | Mc vs B3c | 9 | -0.1123 | -0.1745 | 0.1848 |
+| samples without L1 drivers only | Mc vs B3c | 9 | -0.0829 | -0.1214 | 0.1112 |
 
 ## Each satellite alone (secondary)
 
@@ -67,11 +67,11 @@ The same over the control of H1b:
 
 | reference | candidate | lead_bin | n_storms | relative_rmse_reduction | ci_low | ci_high | mean_loss_difference | fraction_storms_improved | p_raw | p_holm | significant_holm |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| B3c | Mc | 60-105 | 24 | -0.0020 | -0.0207 | 0.0159 | -0.0000 | 0.5000 | 0.5929 | 0.5929 | False |
-| B3c | Mc | 105-150 | 24 | 0.0375 | 0.0214 | 0.0524 | 0.0004 | 0.8333 | 0.0001 | 0.0005 | True |
-| B3c | Mc | 150-195 | 24 | 0.0473 | 0.0300 | 0.0631 | 0.0005 | 0.7917 | 0.0001 | 0.0005 | True |
-| B3c | Mc | 195-240 | 24 | 0.0475 | 0.0343 | 0.0596 | 0.0007 | 0.8750 | 0.0001 | 0.0005 | True |
-| B3c | Mc | 240-270 | 24 | 0.0307 | 0.0158 | 0.0451 | 0.0006 | 0.7500 | 0.0001 | 0.0005 | True |
+| B3c | Mc | 60-105 | 24 | -0.0137 | -0.0357 | 0.0038 | -0.0001 | 0.2917 | 0.9316 | 0.9316 | False |
+| B3c | Mc | 105-150 | 24 | 0.0201 | 0.0063 | 0.0314 | 0.0002 | 0.6667 | 0.0022 | 0.0044 | True |
+| B3c | Mc | 150-195 | 24 | 0.0278 | 0.0147 | 0.0392 | 0.0003 | 0.7917 | 0.0001 | 0.0005 | True |
+| B3c | Mc | 195-240 | 24 | 0.0295 | 0.0197 | 0.0383 | 0.0004 | 0.8750 | 0.0001 | 0.0005 | True |
+| B3c | Mc | 240-270 | 24 | 0.0196 | 0.0100 | 0.0289 | 0.0004 | 0.7500 | 0.0001 | 0.0005 | True |
 
 ## Ladder and controls (secondary)
 
@@ -84,7 +84,7 @@ The same over the control of H1b:
 | B3k | M | control: polar vs oracle drivers | all | 24 | 0.0372 | 0.0039 | 0.0686 | 0.0006 | 0.6667 | 0.0132 |
 | B3m | M | control: polar block vs as many mid-latitude values | all | 24 | 0.0204 | 0.0041 | 0.0354 | 0.0003 | 0.7083 | 0.0089 |
 | B3m | Mm | control: polar block on top of the mid-latitude values | all | 24 | 0.0359 | 0.0237 | 0.0466 | 0.0005 | 0.8333 | 0.0001 |
-| B3c | Mc | control: polar block on top of mid-latitude values and nonlinear drivers (H1b) | all | 24 | 0.0346 | 0.0213 | 0.0469 | 0.0004 | 0.8333 | 0.0001 |
+| B3c | Mc | control: polar block on top of six hours of low and middle latitudes (H1b) | all | 24 | 0.0191 | 0.0084 | 0.0281 | 0.0002 | 0.7500 | 0.0003 |
 | Db | B3 | H4 with a fair opponent: drivers that know the pre-storm level | all | 24 | 0.5133 | 0.4382 | 0.5689 | 0.0284 | 1.0000 | 0.0001 |
 | B1 | B2 | ladder: autoregression over persistence | all | 24 | 0.0504 | 0.0313 | 0.0642 | 0.0015 | 0.8333 | 0.0001 |
 | B2 | B3 | ladder: drivers over own history | all | 24 | 0.2022 | 0.1491 | 0.2425 | 0.0050 | 0.9583 | 0.0001 |
@@ -101,10 +101,10 @@ The same over the control of H1b:
 | B3t | 17081 | -0.0012 | 0.0890 | 0.0890 | 0.9477 | 0.4730 | 0.1288 |
 | B3t2 | 17081 | -0.0005 | 0.0935 | 0.0935 | 0.9421 | 0.4189 | 0.0393 |
 | B3m | 17081 | -0.0018 | 0.0852 | 0.0853 | 0.9521 | 0.5167 | 0.2009 |
-| B3c | 17081 | -0.0014 | 0.0810 | 0.0810 | 0.9569 | 0.5636 | 0.2785 |
+| B3c | 17081 | 0.0000 | 0.0784 | 0.0784 | 0.9596 | 0.5910 | 0.3239 |
 | M | 17081 | -0.0002 | 0.0840 | 0.0840 | 0.9536 | 0.5313 | 0.2252 |
 | Mm | 17081 | -0.0008 | 0.0822 | 0.0822 | 0.9555 | 0.5506 | 0.2570 |
-| Mc | 17081 | -0.0003 | 0.0785 | 0.0785 | 0.9595 | 0.5903 | 0.3227 |
+| Mc | 17081 | 0.0004 | 0.0771 | 0.0771 | 0.9610 | 0.6049 | 0.3468 |
 
 ## Gain against storm strength (H3, two-sided, secondary)
 

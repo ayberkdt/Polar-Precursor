@@ -800,12 +800,15 @@ def _orbit(folder: Folder, plt: Any) -> Any | None:
     if table is None:
         return None
     part = table[table["satellite"] == "both"]
-    part = part[part["model"].isin(["B1", "B3", "M"])]
+    shown = part["model"].isin(["B1", "B3", "M", "Mc"])
+    part = part[shown | part["model"].str.endswith("recalibrated")]
+    part = part.sort_values("rms_m CHAMP", ascending=False, kind="stable")
     objects = [c.removeprefix("rms_m ") for c in table.columns if c.startswith("rms_m ")]
-    figure, axes = plt.subplots(1, len(objects), figsize=(WIDE, 1.7), constrained_layout=True)
+    size = (WIDE, 0.19 * len(part) + 0.95)
+    figure, axes = plt.subplots(1, len(objects), figsize=size, sharey=True, constrained_layout=True)
     for ax, name in zip(np.atleast_1d(axes), objects, strict=True):
         values = part[f"rms_m {name}"].to_numpy(dtype=np.float64)
-        colours = [BLUE if m == "M" else GREY for m in part["model"]]
+        colours = [{"M": BLUE, "Mc": ORANGE}.get(str(m), GREY) for m in part["model"]]
         ax.barh(np.arange(len(part))[::-1], values, height=0.55, color=colours)
         for row, value in enumerate(values):
             ax.annotate(
@@ -813,9 +816,9 @@ def _orbit(folder: Folder, plt: Any) -> Any | None:
                 (value, len(part) - 1 - row), xytext=(3, 0), textcoords="offset points",
                 va="center", fontsize=7.5,
             )  # fmt: skip
-        ax.set_yticks(
-            np.arange(len(part))[::-1], ["persistence" if m == "B1" else m for m in part["model"]]
-        )
+        names = ["persistence" if m == "B1" else str(m) for m in part["model"]]
+        names = [n.replace(", recalibrated", ", recal.") for n in names]
+        ax.set_yticks(np.arange(len(part))[::-1], names)
         ax.tick_params(axis="y", length=0)
         ax.grid(axis="y", visible=False)
         ax.set_xlim(0, 1.25 * values.max())
@@ -926,6 +929,61 @@ def _satellites(folder: Folder, plt: Any) -> Any | None:
     return figure
 
 
+#: This work in the colours of the other figures; what was published, thin and dark.
+_BESIDE: dict[str, tuple[str, dict[str, Any]]] = {
+    "B1": ("persistence", {"color": GREY, "linestyle": (0, (1, 1.5)), "linewidth": 1.4}),
+    "B3": ("B3", {"color": GREY, "linewidth": 2.0, "marker": "o"}),
+    "M": ("M: B3 + polar", {"color": BLUE, "linewidth": 2.0, "marker": "o"}),
+    "Mc": ("Mc: full control + polar", {"color": ORANGE, "linewidth": 2.0, "marker": "o"}),
+    "NRLMSIS 2.1": ("NRLMSIS 2.1", {"color": INK, "linewidth": 1.0}),
+    "JB2008": ("JB2008", {"color": INK, "linewidth": 1.0, "linestyle": (0, (5, 2))}),
+    "DTM2020": ("DTM2020", {"color": INK, "linewidth": 1.0, "linestyle": (0, (5, 2, 1, 2))}),
+    "Liu et al. 2010": (
+        "Liu et al. 2010",
+        {"color": INK, "linewidth": 1.0, "linestyle": (0, (1, 1))},
+    ),
+}
+
+
+def _beside(folder: Folder, plt: Any) -> Any | None:
+    """This work and the published models on the same passes, against the lead time."""
+    table = folder.table("engineering")
+    if table is None or not table["model"].str.contains("recalibrated").any():
+        return None
+    table = table[table["lead_bin"] != "all"]
+    figure, axes = plt.subplots(1, 2, figsize=(WIDE, 2.9), constrained_layout=True)
+    panels = (
+        ("error_percent", "All low-latitude passes"),
+        ("peak_percent", "The highest pass of each storm"),
+    )
+    clear = {"facecolor": "white", "edgecolor": "none", "pad": 0.6}
+    for ax, (column, title) in zip(axes, panels, strict=True):
+        ends = []
+        for model, (name, look) in _BESIDE.items():
+            known = model if model in ("B1", "B3", "M", "Mc") else f"{model}, recalibrated"
+            part = table[table["model"] == known]
+            if part.empty:
+                continue
+            part = part.assign(hours=_hours(part["lead_bin"])).sort_values("hours")
+            ax.plot(part["hours"], part[column], markersize=4.5, markeredgecolor="white", **look)
+            ends.append((float(part[column].iloc[-1]), name))
+        bottom, top = ax.get_ylim()
+        ax.set_ylim(min(bottom, 0.0), top)
+        gap = 0.062 * (top - min(bottom, 0.0))
+        heights = _apart([y for y, _ in ends], gap)
+        for height, (_, name) in zip(heights, ends, strict=True):
+            ax.text(4.38, height, name, va="center", fontsize=7.0, color=INK, bbox=clear)
+        ax.set(title=title, xlim=(1.0, 6.2), xlabel="lead time, hours")
+        ax.set_xticks((1, 2, 3, 4))
+        ax.grid(axis="x", visible=False)
+    axes[0].set_ylabel("RMS error of ln density, 1/100\n(about percent)")
+    axes[0].text(
+        0.02, 0.03, "black: published models with the indices known\nat issue, recalibrated on the "
+        "last pass", transform=axes[0].transAxes, fontsize=6.5, color=SOFT, va="bottom",
+    )  # fmt: skip
+    return figure
+
+
 FIGURES: dict[str, Callable[[Folder, Any], Any | None]] = {
     "fig01_mean_storm": _epoch,
     "fig02_one_storm": _storm,
@@ -944,6 +1002,7 @@ FIGURES: dict[str, Callable[[Folder, Any], Any | None]] = {
     "fig15_satellites": _satellites,
     "fig16_direction": _direction,
     "fig17_latitudes": _latitudes,
+    "fig19_beside_published": _beside,
 }
 #: Drawn as well for a run of ``ana_analiz.py dis``.
 OUTSIDE_FIGURES: dict[str, Callable[[Folder, Any], Any | None]] = {"fig18_new_cycle": _new_cycle}

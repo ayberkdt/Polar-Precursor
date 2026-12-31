@@ -106,6 +106,31 @@ def test_no_layer_a_feature_sees_past_the_forecast_time(epoch):
     assert "ap_daily" in moved  # the feature that made the rule necessary
 
 
+@pytest.mark.parametrize("epoch", ["2003-10-28T12:00:30Z", "2003-10-29T04:40:50Z"])
+def test_the_running_minute_is_read_only_without_the_rule_of_whole_minutes(epoch):
+    """A design row asks for the drivers at t0 floored to the minute (``design.matrix``)."""
+    t0, sources = pd.Timestamp(epoch), _sources()
+    altered = _altered_after(t0, sources)
+    omni = sources["omni"].copy()
+    omni.loc[omni.index + pd.Timedelta(1, "min") > t0] = -1.0  # the running minute as well
+    altered["omni"] = omni
+
+    def moved(whole: bool) -> set[str]:
+        before, after = (
+            dataclasses.replace(_drivers(**s), whole_minutes=whole)(t0.floor("min"))
+            for s in (sources, altered)
+        )
+        return {
+            name
+            for name, value in before.items()
+            if not np.isclose(value, after[name], rtol=1e-12, atol=0.0, equal_nan=True)
+            and not is_excluded_driver(f"drv_{name}", LAYER_A_EXCLUDED)
+        }
+
+    assert "em_mem_1h" in moved(whole=False)
+    assert moved(whole=True) == set()
+
+
 def test_the_radio_burst_screen_is_the_one_look_ahead_that_stays(sources):
     """A burst day is recognised by the days around it, so the day after a burst reads an F10.7
     that later days helped to correct. Plan 02 counts 12 such days in 2001-2015."""

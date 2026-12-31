@@ -182,7 +182,11 @@ def reach_beyond(storm: pd.Series, storms: pd.DataFrame, lead_max_min: float) ->
 
 
 def known_at_low_ends(
-    segments: pd.DataFrame, drivers: DriverFunction, start: pd.Timestamp, end: pd.Timestamp
+    segments: pd.DataFrame,
+    drivers: DriverFunction,
+    start: pd.Timestamp,
+    end: pd.Timestamp,
+    prefix: str = "drv_",
 ) -> pd.DataFrame:
     """``drv_*`` at the end of every complete low-latitude pass inside a storm window, else NaN.
 
@@ -193,7 +197,7 @@ def known_at_low_ends(
     low = segments["complete"] & (segments["band"] == "low")
     at = segments.loc[low & segments["end_utc"].between(start, end), "end_utc"]
     rows = pd.DataFrame([drivers(when.floor("min")) for when in at], index=at.index)
-    return rows.add_prefix("drv_").reindex(segments.index)
+    return rows.add_prefix(prefix).reindex(segments.index)
 
 
 def storm_days(start: pd.Timestamp, end: pd.Timestamp) -> list[pd.Timestamp]:
@@ -491,8 +495,11 @@ def build_storm(
         return StormBuild(nothing, nothing, coverage(len(found), magnetic, cached=False, **counts))
     passes = segments.assign(satellite=satellite, storm_row=storm_row, group=group)
     if drivers is not None:
-        known = known_at_low_ends(segments, drivers, storm["disturbance_utc"], end)
-        passes = pd.concat([passes, known], axis=1)
+        begin = storm["disturbance_utc"]
+        known = [known_at_low_ends(segments, drivers, begin, end)]
+        if "l1" in extra.layers:
+            known.append(known_at_low_ends(segments, extra.layers["l1"], begin, end, "l1_"))
+        passes = pd.concat([passes, *known], axis=1)
     for model in extra.models:
         passes[f"emp_{model.name}"] = pass_means(track, segments, segments, model)
     samples = build_samples(

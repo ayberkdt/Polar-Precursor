@@ -101,6 +101,7 @@ from polar_precursor.experiment.main_run import (
 )
 from polar_precursor.experiment.manifest import build_manifest, write_manifest
 from polar_precursor.experiment.pool import driver_coverage_table, select_pool
+from polar_precursor.experiment.rawcheck import years_with_copied_dst
 from polar_precursor.experiment.report import markdown_table, utf8_output
 from polar_precursor.synthetic import DenseConfig, dense_coverage, dense_design
 from space_environment.analysis.passes import Band
@@ -209,6 +210,10 @@ def preflight(paths: Paths, config: ExperimentConfig, magnetic: str, pilot: Path
     rows.append((not absent, "zorunlu girdiler", f"{me} durum  ({len(absent)} eksik)"))
     current = not absent and is_current(paths, config)
     rows.append((current, "tablolar bugünkü dosya ve ayarlarla", f"{me} hazirla"))
+    copied = [] if absent or is_twin(paths) else years_with_copied_dst(paths, config)
+    span = f"{copied[0]}-{copied[-1]}" if copied else ""
+    remedy = f"{span} SYM-H'den yapılmış vekil; indir_dst.py ile Kyoto'nunkini indir"
+    rows.append((not absent and not copied, "Dst Kyoto'nun kendi serisi", remedy))
     given = pilot is not None and all(
         (pilot / name).exists() for name in ("storms.csv", "clusters.csv")
     )
@@ -463,6 +468,11 @@ def confirmatory(paths: Paths, config: ExperimentConfig, pilot: Path | None, log
         raise NotRegistered(
             f"{before[0].name} zaten bitmiş bir ana koşu; ön kayıt tek koşu diyor. Gerekçesi "
             "plans/15'e yazılmadan ikincisi yapılmaz; yazıldıysa eski klasörü yeniden adlandır."
+        )
+    if not twin and (copied := years_with_copied_dst(paths, config)):
+        raise NotRegistered(
+            f"{copied[0]}-{copied[-1]} Dst'si SYM-H'den yapılmış bir vekil. Ana koşu kesin seriyi "
+            "ister: scripts/indir_dst.py."
         )
     data = load_prepared(paths)
     seen = clusters_of(data.storms, pilot_disturbances(pilot)) if pilot is not None else []

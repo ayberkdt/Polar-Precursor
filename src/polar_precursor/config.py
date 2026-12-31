@@ -90,7 +90,7 @@ class PrimaryTest:
 
 @dataclass(frozen=True, slots=True)
 class DriverLayer:
-    """Which driver features the fitted steps may use (item 5).
+    """Which driver features the fitted steps may use, and until when they are read (item 5).
 
     ``exclude`` holds feature names without the ``drv_`` / ``drv_oracle_`` prefix; a trailing
     ``*`` matches a family. The columns stay in the design, only the ladder ignores them, so a
@@ -98,6 +98,9 @@ class DriverLayer:
     """
 
     exclude: tuple[str, ...] = ()
+    #: One-minute records carry the time their minute begins. False: a forecast reads the minute it
+    #: is issued in, up to 59 seconds of which lie ahead. True: only minutes that are over.
+    whole_minutes: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -179,6 +182,8 @@ class ExperimentConfig:
         not rebuild hours of designs.
         """
         text = repr(sorted(_flatten(asdict(self.samples)).items()))
+        if self.drivers.whole_minutes:
+            text += "|whole minutes"
         return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 

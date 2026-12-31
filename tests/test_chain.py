@@ -87,9 +87,9 @@ def test_prepared_tables_hold_every_layer(paths, config, script):
     data = load_prepared(paths)
     design = data.design
     assert set(design["satellite"]) == {"CHAMP", "GRACE-A"}
-    assert data.notes["layers"] == ["aur", "heat"] and len(data.notes["models"]) == 3
+    assert data.notes["layers"] == ["aur", "heat", "l1"] and len(data.notes["models"]) == 3
     assert data.notes["magnetic"] == ["centred dipole (stand-in)"]
-    for prefix in ("drv_", "aur_", "heat_", "emp_known_", "emp_oracle_", "info_", "polar_"):
+    for prefix in ("drv_", "aur_", "heat_", "l1_", "emp_known_", "emp_oracle_", "info_", "polar_"):
         columns = [c for c in design.columns if c.startswith(prefix)]
         assert columns and design[columns].notna().any().all(), prefix
     # storms that follow each other within hours share a cluster and no forecast time
@@ -221,6 +221,18 @@ def test_every_secondary_analysis_figure_and_table(script, config, paths, run_di
     subsets = pd.read_csv(run_dir / "subsets.csv")
     subsets = subsets[subsets["subset"] == "clusters the pilot never saw"]
     np.testing.assert_allclose(unseen["value"][:2], subsets["relative_rmse_reduction"], rtol=1e-9)
+    # the wind that L1 had seen coming does not explain a signal that starts at the pole
+    ahead = pd.read_csv(run_dir / "genis/l1_lead.csv")
+    assert (ahead["question"] == questions["question"]).all()
+    assert ahead["answer"].tolist()[:2] == built_in[:2] and "not run" not in set(ahead["answer"])
+    assert not np.allclose(ahead["value"], questions["value"], rtol=1e-6)
+    beside = pd.read_csv(run_dir / "genis/engineering.csv")
+    assert beside["lead_bin"].nunique() == 6 and beside["model"].nunique() == 10
+    whole = beside[beside["lead_bin"] == "all"].set_index("model")
+    assert (whole["rows"] == whole["rows"].iloc[0]).all()  # every line on the same passes
+    assert whole["error_percent"]["Mc"] < whole["error_percent"]["JB2008, recalibrated"]
+    orbit = pd.read_csv(run_dir / "genis/orbit.csv")
+    assert set(whole.index) <= set(orbit["model"])
     control = pd.read_csv(run_dir / "genis/latitudes_control.csv").iloc[0]
     assert control["relative_rmse_reduction"] == pytest.approx(questions["value"][1], rel=1e-9)
     apart = pd.read_csv(run_dir / "genis/altitude_or_sun.csv")

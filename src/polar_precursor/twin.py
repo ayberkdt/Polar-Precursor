@@ -36,6 +36,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from polar_precursor.design.drivers import L1_TO_BOW_SHOCK_KM
 from space_environment.analysis.reference_density import QuietNrlmsisReference
 from space_environment.io.omni import _HRO_FIELDS
 from space_environment.physics.astronomy import modified_julian_date, sun_position
@@ -359,6 +360,7 @@ def _write_omni(world: World, folder: Path, rng: np.random.Generator) -> None:
                 values[name] = values[name] * np.exp(sd * slip - sd**2 / 2.0)
     for name in wind.columns.drop("gap"):
         values[name] = np.where(wind["gap"], np.nan, wind[name])
+    values["timeshift_s"] = np.round(L1_TO_BOW_SHOCK_KM / values["flow_speed_km_s"])
     columns = {}
     for name, fill in _HRO_FIELDS:
         column = np.asarray(values.get(name, np.full(n, np.nan)), dtype=np.float64)

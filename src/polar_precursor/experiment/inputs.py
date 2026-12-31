@@ -25,7 +25,12 @@ import numpy as np
 import pandas as pd
 
 from polar_precursor.config import ExperimentConfig
-from polar_precursor.design.drivers import CombinedDrivers
+from polar_precursor.design.drivers import (
+    CombinedDrivers,
+    SolarWindAhead,
+    delay_from_l1,
+    one_minute_earlier,
+)
 from polar_precursor.design.matrix import (
     DESIGN_VERSION,
     INTENSITY_ORDER,
@@ -87,6 +92,7 @@ OMNI_COLUMNS = [
     "proton_density_cm3",
     "flow_pressure_npa",
     "sym_h_nt",
+    "timeshift_s",
     *AURORAL_COLUMNS,
 ]
 _CATALOG_COLUMNS = ["sym_h_nt", "bz_gsm_nt", "flow_speed_km_s", "proton_density_cm3"]
@@ -409,15 +415,21 @@ def make_extras(
     bands: tuple[Band, ...] = DEFAULT_BANDS,
     with_dtm: bool = False,
     with_models: bool = True,
+    whole_minutes: bool = False,
     tables: Sequence[pd.DataFrame] = (),
 ) -> Extras:
     """Layers and published models for one block of years, as far as their files are there.
 
-    ``tables`` are the ``index_tables`` that the drivers were made from.
+    ``tables`` are the ``index_tables`` that the drivers were made from. What only the comparisons
+    need (the models, the solar wind known ahead at L1) stays out with ``with_models = False``.
     """
     seen: list[pd.DataFrame | pd.Series] = [omni, *tables]
     reference = QuietNrlmsisReference(provider)
     layers: dict[str, DriverFunction] = {"aur": AuroralFeatureBuilder(omni)}
+    if with_models:
+        layers["l1"] = SolarWindAhead(drivers, delay_from_l1(omni))
+    if whole_minutes:
+        layers = {name: one_minute_earlier(layer) for name, layer in layers.items()}
     available = optional_inputs(paths)
     if available["W05 heating (raw/heating)"]:
         table = read_heating_deltat(
@@ -434,7 +446,8 @@ def make_extras(
         solar, storm_heat = read_solfsmy(paths.solfsmy), read_dtcfile(paths.dtcfile)
         models.append(Jb2008Model(solar, storm_heat))
         seen += [solar, storm_heat]
-    models.append(LiuStormResponse(drivers.memory("em_mem_3h"), reference))
+    memory = drivers.memory("em_mem_3h")
+    models.append(LiuStormResponse(memory.shift(1) if whole_minutes else memory, reference))
     if with_dtm and available["DTM2020 (package swami)"]:
         models.append(Dtm2020Model(provider))
     return Extras(
@@ -472,9 +485,10 @@ def prepare(
     """Build and store catalogue, design, coverage and passes. No score is computed.
 
     ``suffix`` names a variant (other latitude bands, or an invented density); its tables lie
-    beside the main ones. ``with_models = False`` leaves the published density models out; the
-    research questions do without them. ``memory`` carries the drivers from one invented
-    density to the next on the same storms; such storms are not cached.
+    beside the main ones. ``with_models = False`` leaves out what the research questions do
+    without: the published density models and the solar wind known ahead at L1. ``memory`` carries
+    the drivers from one invented density to the next on the same storms; such storms are not
+    cached.
     """
     if stand_in is not None and not suffix:
         raise ValueError("tables with an invented density need a suffix of their own.")
@@ -502,7 +516,9 @@ def prepare(
         def block(first: int = first, last: int = last) -> tuple[DriverFunction, Extras]:
             omni = omni_block(paths, config, first, last)
             solar_wind = DriverFeatureBuilder(omni, shocks=detect_shocks(omni))
-            return CombinedDrivers(solar_wind=solar_wind, indices=indices), make_extras(
+            whole = config.drivers.whole_minutes
+            known = CombinedDrivers(solar_wind=solar_wind, indices=indices, whole_minutes=whole)
+            return known, make_extras(
                 paths,
                 omni,
                 solar_wind,
@@ -511,6 +527,7 @@ def prepare(
                 bands=bands,
                 with_dtm=with_dtm,
                 with_models=with_models,
+                whole_minutes=whole,
                 tables=tables,
             )
 

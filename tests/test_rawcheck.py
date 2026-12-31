@@ -119,3 +119,19 @@ def test_a_period_that_ends_in_april_asks_for_no_later_minute(tmp_path, monkeypa
 def test_absent_series_are_listed_together(tmp_path):
     table = rawcheck.index_series(Paths(tmp_path), CONFIG)
     assert set(table["problem"]) == {"not on disk"} and len(table) == 8
+
+
+def test_a_dst_made_from_symh_is_found_out(monkeypatch):
+    config = ExperimentConfig(
+        storms=replace(CONFIG.storms, period_start="2003-01-01", period_end="2004-12-31")
+    )
+    index = pd.date_range("2003-01-01", "2005-01-01", freq="min", tz="UTC", inclusive="left")
+    symh = pd.Series(-30.0 + 25.0 * np.sin(np.arange(len(index)) / 900.0), index=index)
+    hourly = symh.resample("1h").mean().round()
+    own = hourly + np.where(np.arange(len(hourly)) % 7 == 0, 0.0, 4.0)  # another network
+    dst = own.where(own.index.year == 2003, hourly).to_frame("dst_nt")
+    monkeypatch.setattr(
+        rawcheck, "omni_year", lambda paths, year: symh[index.year == year].to_frame("sym_h_nt")
+    )
+    monkeypatch.setattr(rawcheck, "dst_series", lambda paths, config: dst)
+    assert rawcheck.years_with_copied_dst(Paths(Path(".")), config) == [2004]

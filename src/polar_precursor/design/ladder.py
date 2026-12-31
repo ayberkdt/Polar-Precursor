@@ -30,6 +30,8 @@ A design frame has one row per forecast sample and these column families:
                             pass and on the latest pass of its sector (B3e, Me)
 ``emp_oracle_*``            the same models with measured indices; never a feature
 ``other_*``                 polar passes of the other satellite (Mo, Mb)
+``l1_*``                    the solar wind that L1 had measured by t0, arrived or not; no step uses
+                            it, ``design.expansion.knowing_ahead`` puts it in the place of ``drv_*``
 ``geo_*``                   geometry: lead time, target local time, day of year, altitude
 ``info_*``                  facts for breakdowns and links; never a feature
 ``group``                   storm cluster id (the independent unit)

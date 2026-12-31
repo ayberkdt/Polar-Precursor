@@ -1,0 +1,51 @@
+CHAMP: 340 dosya
+  birim time               {'-': 340}
+  birim altitude           {'m': 340}
+  birim latitude           {'deg': 340}
+  birim longitude          {'deg': 340}
+  birim local_solar_time   {'h': 340}
+  birim density            {'kg/m3': 340}
+  zaman sistemi {'UTC': 340}; bayraklar {0: 2901618, 1: 35982}; 'iyi' bayraklı ama boş yoğunluk 0
+  dosyadaki yerel saat eksi UTC, boylam ve Güneş'in yerinden hesaplanan: en çok 3.0 s (GPS ile UTC karışsaydı 13-17 s çıkardı)
+  adım / yörünge hızı: 2937259 adımda en az 0.9951, en çok 1.0083; gece yarısını geçerken 273 kez, 0.9955 ile 1.0082 arası
+GRACE-A: 483 dosya
+  birim time               {'-': 483}
+  birim altitude           {'m': 483}
+  birim latitude           {'deg': 483}
+  birim longitude          {'deg': 483}
+  birim local_solar_time   {'h': 483}
+  birim density            {'kg/m3': 483}
+  zaman sistemi {'UTC': 483}; bayraklar {0: 4123266, 1: 49854}; 'iyi' bayraklı ama boş yoğunluk 0
+  dosyadaki yerel saat eksi UTC, boylam ve Güneş'in yerinden hesaplanan: en çok 3.1 s (GPS ile UTC karışsaydı 13-17 s çıkardı)
+  adım / yörünge hızı: 4155117 adımda en az 0.9958, en çok 1.0075; gece yarısını geçerken 387 kez, 0.9960 ile 1.0073 arası
+OMNI 2001-2005: basınç / (2e-6 n V²) ortanca 1.000 (%1-%99 0.993-1.007); elektrik alanı / (-V Bz) ortanca 1.000 (%1-%99 0.992-1.008)
+  L1'den yay şokuna kaydırma: ortanca 42 dk, %5-%95 -2-72 dk. Dakikaların %7.7'inde eksi (ortanca -3.5 dk): rüzgarı Dünya'ya yakın bir uydu, yay şokuna vardıktan sonra ölçmüş
+Aynı şeyi gören iki seri (sıra sayısı korelasyonu; + ikinci seri ileri alınmış demek):
+  SYM-H (OMNI) ve Dst (20010101_20060101)              en iyi kayma +0 saat  (-2: 0.793  -1: 0.832  +0: 0.855  +1: 0.825  +2: 0.786); saatlerin %5'inde aynı sayı
+  AE (OMNI) ve ap (GFZ)                                en iyi kayma +0 x 3 saat  (-2: 0.591  -1: 0.701  +0: 0.860  +1: 0.701  +2: 0.591)
+  ap30 ve ap (GFZ)                                     en iyi kayma +0 x 3 saat  (-2: 0.681  -1: 0.799  +0: 0.982  +1: 0.805  +2: 0.690)
+  AE (OMNI) ve ap30 (GFZ)                              en iyi kayma +0 x 30 dk  (-2: 0.720  -1: 0.770  +0: 0.810  +1: 0.786  +2: 0.732)
+  F10.7 (GFZ) ve f10_sfu (SET)                         en iyi kayma +0 gün  (-2: 0.963  -1: 0.983  +0: 0.995  +1: 0.983  +2: 0.962); oran ortanca 1.000, %1-%99 0.876-1.000
+  ap (GFZ) ve JB2008 dTc (SET)                         en iyi kayma -6 saat  (-9: 0.852  -6: 0.921  -3: 0.749  +0: 0.645  +3: 0.576)
+  AE (OMNI) ve W05 delta_t_k                           en iyi kayma -2 saat  (-2: 0.680  -1: 0.669  +0: 0.641  +1: 0.597  +2: 0.557)
+OMNI 2006-2010: basınç / (2e-6 n V²) ortanca 1.000 (%1-%99 0.994-1.006); elektrik alanı / (-V Bz) ortanca 1.000 (%1-%99 0.990-1.010)
+  L1'den yay şokuna kaydırma: ortanca 55 dk, %5-%95 16-96 dk. Dakikaların %1.8'inde eksi (ortanca -3.8 dk): rüzgarı Dünya'ya yakın bir uydu, yay şokuna vardıktan sonra ölçmüş
+Aynı şeyi gören iki seri (sıra sayısı korelasyonu; + ikinci seri ileri alınmış demek):
+  SYM-H (OMNI) ve Dst (20060101_20160101)              en iyi kayma +0 saat  (-2: 0.883  -1: 0.953  +0: 1.000  +1: 0.953  +2: 0.883); saatlerin %100'inde aynı sayı -> VEKİL SERİ
+  AE (OMNI) ve ap (GFZ)                                en iyi kayma +0 x 3 saat  (-2: 0.561  -1: 0.668  +0: 0.826  +1: 0.686  +2: 0.591)
+  ap30 ve ap (GFZ)                                     en iyi kayma +0 x 3 saat  (-2: 0.650  -1: 0.773  +0: 0.968  +1: 0.777  +2: 0.658)
+  AE (OMNI) ve ap30 (GFZ)                              en iyi kayma +0 x 30 dk  (-2: 0.679  -1: 0.722  +0: 0.761  +1: 0.738  +2: 0.693)
+  F10.7 (GFZ) ve f10_sfu (SET)                         en iyi kayma +0 gün  (-2: 0.944  -1: 0.972  +0: 0.995  +1: 0.971  +2: 0.943); oran ortanca 1.000, %1-%99 0.967-1.023
+  ap (GFZ) ve JB2008 dTc (SET)                         en iyi kayma -6 saat  (-9: 0.842  -6: 0.921  -3: 0.722  +0: 0.614  +3: 0.550)
+  AE (OMNI) ve W05 delta_t_k                           en iyi kayma -2 saat  (-2: 0.701  -1: 0.689  +0: 0.664  +1: 0.626  +2: 0.590)
+OMNI 2011-2015: basınç / (2e-6 n V²) ortanca 1.000 (%1-%99 0.993-1.007); elektrik alanı / (-V Bz) ortanca 1.000 (%1-%99 0.991-1.009)
+  L1'den yay şokuna kaydırma: ortanca 57 dk, %5-%95 28-94 dk. Dakikaların %0.3'inde eksi (ortanca -7.9 dk): rüzgarı Dünya'ya yakın bir uydu, yay şokuna vardıktan sonra ölçmüş
+Aynı şeyi gören iki seri (sıra sayısı korelasyonu; + ikinci seri ileri alınmış demek):
+  SYM-H (OMNI) ve Dst (20060101_20160101)              en iyi kayma +0 saat  (-2: 0.899  -1: 0.958  +0: 1.000  +1: 0.958  +2: 0.899); saatlerin %100'inde aynı sayı -> VEKİL SERİ
+  AE (OMNI) ve ap (GFZ)                                en iyi kayma +0 x 3 saat  (-2: 0.559  -1: 0.670  +0: 0.833  +1: 0.671  +2: 0.558)
+  ap30 ve ap (GFZ)                                     en iyi kayma +0 x 3 saat  (-2: 0.633  -1: 0.765  +0: 0.975  +1: 0.773  +2: 0.642)
+  AE (OMNI) ve ap30 (GFZ)                              en iyi kayma +0 x 30 dk  (-2: 0.692  -1: 0.738  +0: 0.776  +1: 0.753  +2: 0.703)
+  F10.7 (GFZ) ve f10_sfu (SET)                         en iyi kayma +0 gün  (-2: 0.918  -1: 0.967  +0: 0.999  +1: 0.967  +2: 0.917); oran ortanca 1.000, %1-%99 0.990-1.003
+  ap (GFZ) ve JB2008 dTc (SET)                         en iyi kayma -6 saat  (-9: 0.828  -6: 0.906  -3: 0.705  +0: 0.592  +3: 0.522)
+  AE (OMNI) ve W05 delta_t_k                           en iyi kayma -2 saat  (-2: 0.724  -1: 0.711  +0: 0.682  +1: 0.635  +2: 0.591)
+

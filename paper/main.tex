@@ -67,8 +67,10 @@ Table~\ref{tab:havuz}.}
 \subsection{Target and reference}
 \slot{$y=\ln(\rho/\rho_{\mathrm{ref}})$, NRLMSIS~2.1 \citep{Emmert2022Msis21} with ap~=~4: plans/03.}
 \subsection{Samples and issue time}
-\slot{A forecast is issued at the end of a polar pass; targets 60 to 270 min ahead; nothing after
-$t_0$ enters: plans/04, configs/main.toml.}
+\slot{A forecast is issued at the end of a polar pass; targets 60 to 270 min ahead. Nothing measured
+after $t_0$ enters, down to the running minute: every later value of the real files was destroyed and
+no input moved (plans/20, plans/23). One exception by definition, the centred 81-day flux of the
+reference.}
 \subsection{Models}
 \slot{Ridge regression, one model per satellite. Why the control B3c exists: plans/17, item 15,
 and plans/18.}
@@ -119,11 +121,19 @@ polar heating: \ppMissedEnergyPoints\,\% [\ppMissedEnergyLowPoints, \ppMissedEne
 the monitor misjudges the solar wind and nothing travels, questions 1 to 4 can come out positive, and
 well over a third of the gain goes here: plans/21. How large the error at L1 is: our estimate from three measures
 of the same field \citep{Stoffelen1998Triple}, and a published one \citep{Sivadas2026Regression}.}
+\subsection{Wind on its way from L1}
+\slot{OMNI stamps the wind with its arrival at the bow shock; L1 measured it 20 to 60 min before. The
+questions once more, with every model knowing what L1 had measured by $t_0$: plans/23.}
+\tab{l1_onculugu}
 \subsection{Questions 2, 3 and 5 together}
 \slot{Only if all three say yes may the text say that a polar pass shows a disturbance on its way. How often
 that rule errs, in worlds with a known answer: plans/21.}
 \subsection{Against published models}
-\slot{Scores of other studies are for other latitudes and storms: configs/published\_scores.toml.}
+\slot{Scores of other studies are for other latitudes and storms: configs/published\_scores.toml. Say
+where this work does not win, the highest pass of a storm above all.}
+\tab{muhendislik}
+\fig{fig19_beside_published}{This work and the published models on the same passes, against the lead
+time: all passes, and the highest pass of each storm}{fig:beside}
 \tab{modeller}
 \fig{fig03_models}{All forecasts}{fig:models}
 \subsection{When and where}
@@ -153,7 +163,9 @@ abstract too. Questions 4 and 5 cannot be asked. The lags seen in the strongest 
 \tab{sorular}
 \tab{gorulmemis}
 \slot{What a gain of this size means and what it does not: hindcast with final indices; two
-satellites near 400 and 480 km; other latitudes of target; the polar cap answers the same drivers.}
+satellites near 400 and 480 km; other latitudes of target; the polar cap answers the same drivers.
+An accelerometer cannot tell wind along the track from density: 500 m/s over the polar cap look like
+13 percent. The forecast is worth the same; the reading ``density rose at the pole'' is not.}
 
 \section{Conclusions}
 \slot{At most three sentences, each with a number of this paper.}
@@ -169,7 +181,7 @@ applies.}
 
 \appendix
 \section{Deviations from the registration}
-\slot{plans/17: what version 2 changed, when, and what had been seen by then.}
+\slot{plans/17 and plans/23: what version 2 changed, when, and what had been seen by then.}
 
 \bibliographystyle{plainnat}
 \bibliography{references}

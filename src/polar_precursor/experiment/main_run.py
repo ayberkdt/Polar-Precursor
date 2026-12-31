@@ -372,6 +372,9 @@ def main_report(result: MainResult, *, title: str) -> str:
         lines += [
             "## Gain against storm strength (H3, two-sided, secondary)",
             "",
+            "The relative gain answers H3. The difference of squared errors grows with the errors "
+            "of a strong storm whatever the model, and is listed beside it.",
+            "",
             markdown_table(tables["severity"]),
             "",
         ]

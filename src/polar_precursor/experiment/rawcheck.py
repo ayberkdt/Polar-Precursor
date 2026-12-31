@@ -179,6 +179,24 @@ def solar_wind_years(paths: Paths, config: ExperimentConfig) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def years_with_copied_dst(paths: Paths, config: ExperimentConfig) -> list[int]:
+    """Years whose "Dst" is the hourly mean of SYM-H under another name.
+
+    Two networks of stations and two pairs of hands: the final Dst and the rounded mean of SYM-H
+    give the same number in one hour out of twenty (2001-2005). A stand-in made from SYM-H, which
+    a rehearsal may use while the download from Kyoto is missing, agrees in all of them.
+    """
+    dst = dst_series(paths, config)["dst_nt"]
+    year_of = pd.DatetimeIndex(dst.index).year
+    copied = []
+    for year in years_of(config):
+        hourly = omni_year(paths, year)["sym_h_nt"].resample("1h").mean().round()
+        both = pd.concat([hourly, dst[year_of == year]], axis=1, join="inner").dropna()
+        if len(both) and float((both.iloc[:, 0] == both.iloc[:, 1]).mean()) > 0.5:
+            copied.append(year)
+    return copied
+
+
 def _longest_run(mask: np.ndarray) -> int:
     edges = np.flatnonzero(np.diff(np.concatenate([[False], mask, [False]]).astype(np.int8)))
     return int((edges[1::2] - edges[::2]).max()) if len(edges) else 0
@@ -315,4 +333,5 @@ __all__ = [
     "inspect_day",
     "solar_wind_years",
     "storm_day_list",
+    "years_with_copied_dst",
 ]

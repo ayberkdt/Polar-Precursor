@@ -297,6 +297,10 @@ def test_exploratory_and_confirmatory_runs_from_prepared_files(script, monkeypat
     with pytest.raises(script.NotRegistered):
         script.confirmatory(script.paths, replace(config, required_tag="no-tag"), pilot, script.log)
     monkeypatch.setattr(script, "confirm_registration", lambda root, config: "0" * 40)
+    monkeypatch.setattr(script, "years_with_copied_dst", lambda paths, config: [2006, 2007])
+    with pytest.raises(script.NotRegistered, match="vekil"):  # a stand-in for the Kyoto series
+        script.confirmatory(script.paths, config, pilot, script.log)
+    monkeypatch.setattr(script, "years_with_copied_dst", lambda paths, config: [])
     folder = script.confirmatory(script.paths, config, pilot, script.log)
     assert {"report.md", "numbers.json", "per_storm.csv", "lead.csv", "null.csv"} <= {
         f.name for f in folder.iterdir()

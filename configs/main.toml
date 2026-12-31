@@ -1,7 +1,7 @@
 # Main analysis (plans/15, pre-registration). Produced from version 1 of 30 Nov 2026 plus the
-# changes PROPOSED in plans/17 (version 2). Lines marked "s2" are the proposals; the comment
-# gives what version 1 says. Nothing here is registered until plans/17 is approved and the
-# commit carries the tag below.
+# changes PROPOSED in plans/17 (version 2) and plans/23 (what the audit of 31 Dec added). Lines
+# marked "s2" are the proposals; the comment gives what version 1 says. Nothing here is registered
+# until both are approved and the commit carries the tag below.
 
 name = "main"
 description = "CHAMP and GRACE-A, 2001-05 .. 2015-12, clusters of class moderate and above"
@@ -26,6 +26,9 @@ inputs_polar = 4
 # s1 says this, but the code of the pilot did not do it: SYM-H (6 columns), the Kp of the running
 # 3-hour interval, the Ap of the running day and the centred 81-day F10.7 were all in B3 and M.
 exclude = ["sym_h_nt", "symh_lag_*", "kp_current_3h", "ap_daily", "f107a_centred_sfu"]
+whole_minutes = true               # plans/23, item 2: a forecast reads one-minute records up to
+                                   # the last minute that is over. Without it, the minute of t0
+                                   # itself counts, of which up to 59 s lie ahead.
 
 [pool]
 min_class = "moderate"             # item 1

@@ -191,6 +191,30 @@ def paper_tables(folder: Folder) -> dict[str, tuple[pd.DataFrame, str]]:
             "The same models and measures, counting only the errors on storms that the pilot never "
             "saw. Questions 3 and 5 were written after looking at the others.",
         )
+    ahead = folder.table("l1_lead")
+    if ahead is not None and asked is not None and len(asked) == len(ahead):
+        shown = pd.DataFrame(
+            {
+                "question": asked["question"].str.split(":").str[0],
+                "wind that has arrived, %": _percent(asked, "value", "ci_low", "ci_high"),
+                "wind that L1 has measured, %": _percent(ahead, "value", "ci_low", "ci_high"),
+                "answer with the latter": ahead["answer"],
+            }
+        )
+        out["l1_onculugu"] = (
+            shown,
+            "The questions once more with every model, the baselines included, knowing the solar "
+            "wind that L1 had measured by the time of the forecast but that had not arrived yet.",
+        )
+    beside = folder.table("engineering")
+    if beside is not None:
+        out["muhendislik"] = (
+            _beside(beside, folder.table("orbit")),
+            "This work and the published models on the same passes: RMS error of ln density, all "
+            "lead times and the shortest and longest; relative error of the drag; error and bias "
+            "on the highest pass of a storm; along-track error of CHAMP after 4.5 h. Published "
+            "models as they are and recalibrated on the last pass of the same satellite.",
+        )
     added = folder.table("added")
     if added is not None:
         shown = pd.DataFrame(
@@ -236,6 +260,28 @@ def paper_tables(folder: Folder) -> dict[str, tuple[pd.DataFrame, str]]:
             "Models learned from the storms of the main run, unchanged, on those of the next "
             "solar cycle. The last two questions in percentage points.",
         )
+    return out
+
+
+def _beside(table: pd.DataFrame, orbit: pd.DataFrame | None) -> pd.DataFrame:
+    """One line per forecast: how wrong the density, the drag, the peak and the orbit are."""
+    whole = table[table["lead_bin"] == "all"].reset_index(drop=True)
+    by_lead = table.pivot(index="model", columns="lead_bin", values="error_percent")
+    bins = sorted((b for b in by_lead.columns if b != "all"), key=lambda b: int(b.split("-")[0]))
+    out = pd.DataFrame(
+        {
+            "model": [MODEL_NAME.get(str(m), str(m)) for m in whole["model"]],
+            "density, %": _fixed(whole["error_percent"], 1),
+        }
+    )
+    for name in (bins[0], bins[-1]):
+        out[f"{name} min"] = _fixed(by_lead[name].reindex(whole["model"]), 1)
+    out["drag, %"] = _fixed(whole["drag_percent"], 1)
+    out["peak, %"] = _fixed(whole["peak_percent"], 1)
+    out["peak bias, %"] = [f"{v:+.1f}" for v in whole["peak_bias_percent"]]
+    if orbit is not None:
+        both = orbit[orbit["satellite"] == "both"].set_index("model")["rms_m CHAMP"]
+        out["track, m"] = _fixed(both.reindex(whole["model"]), 1)
     return out
 
 

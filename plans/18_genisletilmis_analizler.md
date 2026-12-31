@@ -97,6 +97,8 @@ Her biri `<koşu>/genis/` altına tablo yazar; hepsi `rapor.md` içinde toplanı
 | `unseen` | Beş sorunun yanıtı yalnız pilotun görmediği kümelerde değişiyor mu: modeller koşunun kendi modelleri, sayılan hata yalnız o kümelerin (31 Aralık'ta eklendi; koşu `--pilot` ile yapılmışsa) | `unseen.csv` |
 | `models` | Kutup bloğu daha güçlü ya da başka türden bir tabanı da geçiyor mu; yayımlanmış modeller nerede duruyor | `added.csv`, `models.csv`, `model_set.csv`, `phases_sigma.csv` |
 | `conditions` | Fırtına evresi, yerel zaman, yarımküre, mevsim, şiddet, yükseklik. Yükseklik mi, güneş etkinliği mi: biri değişirken öteki sabit (31 Aralık'ta eklendi: `21`, "Kazanç iki yarıda aynı değil") | `conditions.csv`, `altitude_or_sun.csv` |
+| `l1_lead` | L1 rüzgarı varmadan yarım saat ile bir saat önce ölçüyor. Bütün modeller bunu bilseydi beş soru ne derdi (31 Aralık'ta eklendi: `23`) | `l1_lead.csv` |
+| `engineering` | Yayımlanmış modellerin yanında, aynı geçişlerde: yoğunluk, sürüklenme ve fırtına tepesi hatası, beş öngörü süresinde (31 Aralık'ta eklendi: `23`) | `engineering.csv` |
 | `latency` | Veri 45 dk ile 1 gün geç gelirse kazançtan ne kalıyor | `latency.csv` |
 | `satellites` | Kazanç termosferden mi, aletten mi: öteki uydunun kutup geçişleri | `cross_satellite.csv` (iki uydulu koşuda) |
 | `travel` | Kutuptaki sapma ekvatordakiyle kaç saat arayla uyuşuyor (hız ölçümü değil) | `travel_time.csv` |
@@ -104,7 +106,7 @@ Her biri `<koşu>/genis/` altına tablo yazar; hepsi `rapor.md` içinde toplanı
 | `latitudes` | Öngörüye sekiz geçiş daha eklenecekse hangi enlemden, ne kadar önceden (`19`). Kontrol 30-40° ve 55-63°'yi de bilseydi 2. sorudan ne kalırdı | `latitudes.csv`, `latitudes_shift.csv`, `latitudes_control.csv` |
 | `level` | Kazanç, eklenen geçişlerin onardığı bir düzeyden fazlası mı: her yoğunluk son geçişe göre, yükseklik ve F10.7 yok (31 Aralık'ta eklendi, `22`) | `level.csv`, `level_timing.csv` |
 | `epochs`, `example` | Ortalama fırtına ve ortanca kazançlı tek fırtına | `epoch_curves.csv` |
-| `orbit` | 4,5 saat sonra iz boyunca kaç metre | `orbit.csv` |
+| `orbit` | 4,5 saat sonra iz boyunca kaç metre; yayımlanmış modeller de içinde | `orbit.csv` |
 | `intervals` | Yeni bir fırtına için %50, 80, 90 aralığı: kapsama ve genişlik | `intervals.csv` |
 | `choices` | Başka savunulabilir seçimlerle sonuç değişir miydi (bu fırtınalarda hiçbir şeyi değiştirmeyen seçenek sayılmaz) | `choices_summary.csv` |
 | `nulls` | Sıfır dünyası başka türlü kurulsa p değişir miydi: beş yol, biri kutbun sürücülerle bağını koruyor | `nulls.csv` |
@@ -136,7 +138,7 @@ Bütün satırlar aynı katlarla ve fırtınalar eşit ağırlıkla puanlanır; 
 | NRLMSIS 2.1, fırtına kipi | `pymsis` | t0'da bilinen son tam ap aralığıyla |
 | JB2008 | `physics/jb2008.py` | pyatmos'un çevirisinin numpy'ye aktarımı; 4 000 noktada göreli fark 1e-13'ün altında |
 | Liu ve ark. 2010 | ρ = 0,5·Em + ρ_ortam, Em 3 saat hafızalı ve gecikmeli | Yalnız alçak enlem |
-| DTM2020 | kullanıcının kurduğu `swami` | İsteğe bağlı, `hazirla --dtm`; gerçek paketle burada denenmedi |
+| DTM2020 | kullanıcının kurduğu `swami` | İsteğe bağlı, `hazirla --dtm`. Kaynağı ve lisansı okundu (sürüm `a488a7c`), çalıştırılmadı: kullanmak lisansı kabul etmek demek (`23`, madde 7). Yoğunluğu g/cm³ veriyor, uyarlayıcının varsaydığı gibi. Paket her nokta için ayrı bir program başlatıyor; kabul edilirse noktaları toplu veren küçük bir sürücü yazılacak |
 
 Her biri üç biçimde: olduğu gibi; aynı sektörün son geçişine göre ayarlanmış; hedef anının **ölçülmüş** indeksleriyle (öngörü değil, üst sınır). Wang ve ark. 2026 ile Bruinsma ve ark. 2021'in bildirdiği değerler `configs/published_scores.toml` içinde ve tabloda yan yana; onların enlem ve uydu karışımı bizimkinden farklı, doğrudan yarıştırma.
 
@@ -156,7 +158,10 @@ Her biri üç biçimde: olduğu gibi; aynı sektörün son geçişine göre ayar
 - Gecikme eğrisi kesin ürünle hesaplanır; hızlı ürün ayrıca daha gürültülüdür, yani gerçek kayıp daha büyük olur.
 - `orbit` yalnız alçak enlemdeki 1-4,5 saatlik öngörünün hatasını sayar; toplam iz boyu hatası daha büyüktür.
 - JB2008 için bilinen ΔTc son tam saatin değeridir; bir kurum burada kendi Dst öngörüsünü kullanırdı.
-- Sürücüler, öngörünün yapıldığı dakikanın kendi değerini de içeriyor. t0 dakikanın başında değilse bu, en çok 59 saniye sonrasını görmek demek. İkinci hesap o dakikayı hiç kullanmıyor ve 2., 3. ve 5. soruda aynı yanıtları veriyor.
+- **Öngörünün kendi dakikası.** Buradaki keşif sayılarında sürücüler, öngörünün yapıldığı dakikanın değerini de içeriyor: en çok 59 saniye sonrası. 31 Aralık'ta kural değişti, yalnız bitmiş dakikalar okunuyor (`23`, madde 2); onay bekliyor. Aynı keşif yeni kuralla: M / B3 +%9,5 [+7,2, +12,0], Mc / B3c +%1,9 [+0,8, +2,8], 3. soru +4,2 [+2,4, +5,6], 5. soru %66 [34, 91]. M / B3'teki inişin nedeni, L1 kuralının sınırında kalan on satırın artık havuzda olmaması.
+- **OMNI'nin damgası.** Rüzgar, yay şokuna vardığı anla damgalı. 2001-2006'da dakikaların %6-12'sini Dünya'ya yakın bir uydu (çoğunlukla Geotail) ölçmüş, vardıktan birkaç dakika sonra. Ana havuzdaki öngörü anlarının %3,7'sinde son bir saatin içinde böyle, o anda henüz ölçülmemiş bir dakika var (ortanca 3 dakika sonra ölçülmüş). Tabanda da kutuplu modelde de aynı; düzeltilmedi.
+- **Sakin başvuru 40 gün sonrasını biliyor.** NRLMSIS, F10.7'nin güne ortalanmış 81 günlük ortalamasını ister. Yalnız önceki 81 günle kurulunca yoğunluk oranları ortanca %8 kayıyor, ama bir fırtınanın bütün geçişleri birlikte; yanıtlar değişmiyor: +%10,2, +%2,2, +3,4 puan, %75 (`kanit/f107_ortalamasi_2026-12-31.py`).
+- **Rüzgar mı, yoğunluk mu.** İvmeölçer, iz boyunca esen rüzgarı yoğunluktan ayıramaz: kutupta 500 m/s, %13 yoğunluk gibi görünür. Öngörünün değerini etkilemez; "kutupta yoğunluk arttı" okumasını etkiler. Büyüklüğü bir rüzgar modeliyle verilmedi.
 - Koşul tabloları çok sayıda karşılaştırma içerir. Bir satır öne çıkıyorsa hipotezdir, bulgu değildir.
 
 ## Süre

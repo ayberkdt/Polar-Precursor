@@ -90,8 +90,12 @@ def test_main_configuration_is_the_version_2_proposal():
     assert main.test.specificity_pairs == (("B3c", "Mc"),)
     assert {"Db", "B3m", "Mm", "B3c", "Mc"} <= set(main.ladder)
     assert main.pool.excluded_years == {"GRACE-A": (2007, 2009)}
-    # the design rows do not depend on any of this, so the pilot's cache stays valid
-    assert main.design_digest() == load_config(ROOT / "configs/pilot.toml").design_digest()
+    # of all this only the rule of whole minutes (plans/23) changes a design row
+    pilot = load_config(ROOT / "configs/pilot.toml")
+    assert main.drivers.whole_minutes and not pilot.drivers.whole_minutes
+    assert main.design_digest() != pilot.design_digest()
+    running = replace(main, drivers=replace(main.drivers, whole_minutes=False))
+    assert running.design_digest() == pilot.design_digest()
 
 
 # ----------------------------------------------------------- design columns

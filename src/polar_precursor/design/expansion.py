@@ -27,7 +27,10 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from polar_precursor.design.drivers import MINUTES_AHEAD
+
 PREFIX = "nl_"
+AHEAD = "l1_"
 FIELDS: tuple[str, ...] = ("em_mem_3h", "em_mem_6h")
 INDICES: tuple[str, ...] = ("ap30_lag_0_3h", "dst_latest_hour_nt")
 BEND_MV_M = 4.0
@@ -71,7 +74,25 @@ def add_driver_terms(design: pd.DataFrame) -> pd.DataFrame:
     return pd.concat([design, pd.DataFrame(out, index=design.index)], axis=1)
 
 
+def knowing_ahead(table: pd.DataFrame) -> pd.DataFrame:
+    """The design, or its table of passes, for a forecaster at L1: every ``l1_*`` in the place of
+    the ``drv_*`` it stands for (``design.drivers.SolarWindAhead``).
+
+    The nonlinear terms go: ``add_driver_terms`` makes them again from the new values.
+    """
+    ahead = [c for c in table.columns if c.startswith(AHEAD) and c != f"{AHEAD}{MINUTES_AHEAD}"]
+    if not ahead:
+        raise ValueError(
+            "the table does not say what L1 had measured by the time of a forecast; prepare the "
+            "data again (ana_analiz.py hazirla)."
+        )
+    gone = [c for c in table.columns if c.startswith((AHEAD, PREFIX))]
+    arrived = {f"drv_{c.removeprefix(AHEAD)}": table[c] for c in ahead}
+    return table.drop(columns=gone).assign(**arrived)
+
+
 __all__ = [
+    "AHEAD",
     "BEND_MV_M",
     "CAP_MV_M",
     "FIELDS",
@@ -79,4 +100,5 @@ __all__ = [
     "PREFIX",
     "add_driver_terms",
     "driver_of_term",
+    "knowing_ahead",
 ]

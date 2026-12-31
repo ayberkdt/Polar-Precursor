@@ -24,8 +24,16 @@ import numpy as np
 import pandas as pd
 
 from polar_precursor.config import ExperimentConfig
+from polar_precursor.design.drivers import MINUTES_AHEAD
+from polar_precursor.design.expansion import AHEAD, knowing_ahead
 from polar_precursor.design.ladder import GROUP, INTENSITY
-from polar_precursor.experiment.application import intervals, orbit_effect
+from polar_precursor.experiment.application import (
+    COMPARED,
+    engineering_table,
+    intervals,
+    orbit_effect,
+    with_published,
+)
 from polar_precursor.experiment.benchmark import run_benchmark
 from polar_precursor.experiment.conditions import (
     HEIGHT,
@@ -122,6 +130,38 @@ def _unseen(m: Material) -> tuple[Tables, list[str]]:
         f"{m.design[GROUP].nunique() - len(left)}. Fewer storms: a wider interval alone does not "
         "contradict the table above, another sign would. p is the share of resamples without a "
         "gain; nothing is permuted here."
+    ]
+
+
+def _l1_lead(m: Material) -> tuple[Tables, list[str]]:
+    ahead = f"{AHEAD}{MINUTES_AHEAD}"
+    if ahead not in m.design.columns or ahead not in m.passes.columns:
+        return {}, ["The tables do not say what L1 had measured ahead; prepare the data again."]
+    minutes = m.design.drop_duplicates(["satellite", "t0_utc"])[ahead]
+    design, passes = knowing_ahead(m.design), knowing_ahead(m.passes)
+    turned = reversed_design(design, passes, m.storms, m.config)
+    table, _ = quick_answers(design, turned, m.config, passes=passes)
+    return {"l1_lead": table}, [
+        "OMNI stamps the wind with its arrival at the bow shock. The registered baseline knows "
+        "what has arrived by t0; here every model knows what L1 had measured by t0, with no time "
+        f"for telemetry: {minutes.median():.0f} min more in the median (10th to 90th percentile "
+        f"{minutes.quantile(0.1):.0f} to {minutes.quantile(0.9):.0f}). Models, storms, folds and "
+        "rules are the same. A gain that is gone here was wind on its way to the Earth. p is the "
+        "share of resamples without a gain; nothing is permuted here."
+    ]
+
+
+def _engineering(m: Material) -> tuple[Tables, list[str]]:
+    table = engineering_table(m.design, with_published(m.design, m.predictions), m.config)
+    if table["model"].nunique() <= len(COMPARED):
+        return {"engineering": table}, ["The design holds no published model."]
+    whole = table[table["lead_bin"] == "all"]
+    return {"engineering": table, "engineering_all": whole}, [
+        "Every line on the same passes. Published models know the indices of t0; 'recalibrated' "
+        "adds the error that they made on the last pass of the same satellite, which M uses as "
+        "well. Without recalibration they use no density, so a late measurement changes nothing "
+        "for them; for the others see the part on late data. Percent; drag as relative error of "
+        "the drag acceleration; the peak is the highest pass of a storm."
     ]
 
 
@@ -245,7 +285,10 @@ def _epochs(m: Material) -> tuple[Tables, list[str]]:
 
 
 def _orbit(m: Material) -> tuple[Tables, list[str]]:
-    table, shifts = orbit_effect(m.design, m.predictions, m.passes, m.config)
+    forecasts = with_published(m.design, m.predictions)
+    published = [c for c in forecasts.columns if c not in m.predictions.columns]
+    models = ("B0", *COMPARED, *published)
+    table, shifts = orbit_effect(m.design, forecasts, m.passes, m.config, models=models)
     return {"orbit": table, "orbit_shifts": shifts}, [
         "Only errors on low-latitude passes 1 to 4.5 h ahead count; the whole error is larger."
     ]
@@ -314,6 +357,19 @@ PARTS: dict[str, Part] = {
         ("added", "remaining", "models", "model_set", "phases_sigma", "nowcast"),
         version=2,
     ),
+    "l1_lead": Part(
+        "The wind that L1 had seen coming",
+        "L1 measures the solar wind up to an hour before it arrives. Is the gain what a forecaster "
+        "at L1 knew already?",
+        _l1_lead,
+        ("l1_lead",),
+    ),
+    "engineering": Part(
+        "Beside the published models",
+        "Density, drag and storm peak on the same passes, by lead time.",
+        _engineering,
+        ("engineering_all",),
+    ),
     "conditions": Part(
         "When and where",
         "Storm phase, local time, hemisphere, season, altitude, solar flux.",
@@ -361,7 +417,7 @@ PARTS: dict[str, Part] = {
     "epochs": Part(
         "Mean storm", "Response of the three bands after the epoch.", _epochs, ("epoch_arrival",)
     ),
-    "orbit": Part("Along the track", "Metres after 4.5 hours.", _orbit, ("orbit",)),
+    "orbit": Part("Along the track", "Metres after 4.5 hours.", _orbit, ("orbit",), version=2),
     "intervals": Part(
         "Forecast intervals",
         "Coverage for a new storm, and the width it takes.",

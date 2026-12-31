@@ -39,7 +39,8 @@ ana koşuyla gelecek.
 - Ana analiz, yanındaki bütün karşılaştırmalar ve şekiller yazıldı (28 Aralık 2026); sentetik ham
   dosyalarla baştan sona, gerçek veride yalnız **keşif** olarak koştu (CHAMP, pilotun kümelerinden 24'ü):
   M / B3 +%10,7 [+7,5, +14,4], Mc / B3c +%1,9 [+0,8, +2,8]; ham dosyalardan, projenin kodu olmadan
-  ikinci bir hesap aynı yanıtları veriyor (`plans/kanit/bagimsiz_hesap_2026-12-30.py`). Ana analiz koşulmadı. Ön kayıt sürüm 1 onaylı
+  yapılan ikinci hesap aynı yanıtları veriyor; M / B3'teki farkı (+%9,3) çoğunlukla tek bir öngörü anından
+  (`plans/18`). Ana analiz koşulmadı. Ön kayıt sürüm 1 onaylı
   ([`plans/15`](plans/15_on_kayit_taslagi.md)), sürüm 2 öneri ([`plans/17`](plans/17_on_kayit_surum2_onerisi.md));
   EGU 2027 planı [`plans/16`](plans/16_egu27_plani.md), karşılaştırmalar [`plans/18`](plans/18_genisletilmis_analizler.md).
 - **M / B3 kazancı tek başına "kutup bilgisi" demek değil:** M, kutuptan hiçbir bilgi gelmediğinde de
@@ -49,7 +50,8 @@ ana koşuyla gelecek.
   (`plans/14`, son bölüm).
 - Ana koşunun bütün gerçek dosyaları **kör** denendi (31 Aralık): 802 yoğunluk günü açıldı, ana analizin
   tamamı bunların 102 kümesinde uydurma yoğunlukla 34 dakikada bitti. Ölçülmüş yoğunlukla puan
-  hesaplanmadı ([`plans/20`](plans/20_kosu_oncesi_sinavlar.md)).
+  hesaplanmadı ([`plans/20`](plans/20_kosu_oncesi_sinavlar.md)). Ana koşu beş soruyu, pilotun görmediği
+  78 kümenin hatasıyla bir kez daha yanıtlayacak ([`plans/21`](plans/21_sorularin_sinavlari.md)).
 - Ana koşudan sonrası için bir **dış sınama** hazır ([`plans/22`](plans/22_dis_sinama_onerisi.md), öneri): eski
   fırtınalardan öğrenen modeller 2021-2026 fırtınalarında ve GRACE-FO'da. Hiçbir GRACE-FO yoğunluğuna
   bakılmadı.

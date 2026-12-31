@@ -156,6 +156,7 @@ Her biri üç biçimde: olduğu gibi; aynı sektörün son geçişine göre ayar
 - Gecikme eğrisi kesin ürünle hesaplanır; hızlı ürün ayrıca daha gürültülüdür, yani gerçek kayıp daha büyük olur.
 - `orbit` yalnız alçak enlemdeki 1-4,5 saatlik öngörünün hatasını sayar; toplam iz boyu hatası daha büyüktür.
 - JB2008 için bilinen ΔTc son tam saatin değeridir; bir kurum burada kendi Dst öngörüsünü kullanırdı.
+- Sürücüler, öngörünün yapıldığı dakikanın kendi değerini de içeriyor. t0 dakikanın başında değilse bu, en çok 59 saniye sonrasını görmek demek. İkinci hesap o dakikayı hiç kullanmıyor ve 2., 3. ve 5. soruda aynı yanıtları veriyor.
 - Koşul tabloları çok sayıda karşılaştırma içerir. Bir satır öne çıkıyorsa hipotezdir, bulgu değildir.
 
 ## Süre

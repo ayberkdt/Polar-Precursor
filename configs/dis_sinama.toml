@@ -1,0 +1,19 @@
+# Outside test (plans/22): models learned from the storms of the main run on those of solar cycle 25,
+# seen by GRACE-FO. Only what differs from configs/main.toml stands here; every other setting is taken from
+# there. Nothing here is registered until plans/22 is approved and the commit carries the tag below.
+
+name = "dis_sinama"
+description = "GRACE-FO, 2021-01 .. 2026-04, clusters of class moderate and above"
+required_tag = "dis-sinama-v1"
+
+# Satellites of the main run whose models are tried. The first one answers the questions: GRACE-A
+# flew the same orbit with the same kind of accelerometer. CHAMP flew lower and shows how much that
+# matters.
+learn_from = ["GRACE-A", "CHAMP"]
+
+[storms]
+# From 2021 on: near the solar minimum of 2018-2020 the density at 500 km lies within the noise of
+# the instrument, the reason for which the main analysis leaves out GRACE-A in 2007-2009.
+period_start = "2021-01-01"
+period_end = "2026-04-30"          # last day on the server of ESA on 30 December 2026
+satellites = ["GRACE-FO"]

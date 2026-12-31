@@ -11,6 +11,7 @@ can reuse the penalties instead of re-tuning.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -125,6 +126,36 @@ def cross_validate(
     return CvResult(predictions, fold, {name: tuple(v) for name, v in alphas.items()})
 
 
+def forecast_elsewhere(
+    learn: pd.DataFrame, new: pd.DataFrame, specs: Sequence[ModelSpec], config: ExperimentConfig
+) -> CvResult:
+    """Predictions for ``new`` by models that only ever saw ``learn``, penalties included.
+
+    Nothing of ``new`` enters a fit: not its means, not its scales, not the choice of a penalty.
+    """
+    same_columns(learn, new, specs, config)
+    predictions: dict[str, np.ndarray] = {}
+    alphas: dict[str, tuple[float, ...]] = {}
+    for spec in specs:
+        predictions[spec.name], chosen = predict_step(spec, learn, new, alpha=None, config=config)
+        alphas[spec.name] = (chosen,)
+    return CvResult(pd.DataFrame(predictions), np.zeros(len(new), dtype=np.int64), alphas)
+
+
+def same_columns(
+    learn: pd.DataFrame, new: pd.DataFrame, specs: Sequence[ModelSpec], config: ExperimentConfig
+) -> None:
+    """Refuse two designs in which a model would not find the same features."""
+    for spec in specs:
+        if not spec.fitted:
+            continue
+        here, there = (
+            set(spec.columns(design, exclude=config.drivers.exclude)) for design in (learn, new)
+        )
+        if here != there:
+            raise ValueError(f"{spec.name}: only one design has {sorted(here ^ there)}.")
+
+
 def alpha_key(model: str, satellite: str | None) -> str:
     return model if satellite is None else f"{satellite}/{model}"
 
@@ -173,5 +204,7 @@ __all__ = [
     "alpha_key",
     "cross_validate",
     "cross_validate_by_satellite",
+    "forecast_elsewhere",
     "predict_step",
+    "same_columns",
 ]

@@ -20,6 +20,11 @@ onkontrol  Ana koşudan önce ne eksik: veri, tablolar, keşif, kör prova, temi
 kesif      Kayıtlı analiz, yalnız pilotun zaten baktığı kümelerde ve yalnız CHAMP ile
            (--pilot results/pilot_...). Etiket istemez; sonucu keşiftir.
 kos        Doğrulayıcı koşu. Yalnız `required_tag` etiketli, değişikliksiz bir çalışma ağacında.
+dis        Dış sınama (plans/22): biten ana koşunun fırtınalarından öğrenen modeller yeni güneş
+           çevriminin fırtınalarında (GRACE-FO, 2021-2026). Ana koşudan sonra, bir kez, kendi
+           etiketiyle. Klasör verilmezse son ana koşu: ana_analiz.py dis [results/ana_...]
+disprova   Aynısının provası: GRACE-FO'nun gerçek yörüngesi ve sürücüleri, UYDURMA yoğunluk;
+           modeller son kör provadan (korprova). Etiket istemez, sonuç hakkında bir şey söylemez.
 genislet   Biten bir koşunun ikincil analizleri: ana_analiz.py genislet results/<koşu>
            Karşılaştırmalar, gecikme, çapraz uydu, yörünge, dayanıklılık ... Kesilirse sürer.
            --yalniz models,latency   --agacsiz (gradient boosting yok)   --hizli   --yeniden
@@ -57,6 +62,20 @@ from polar_precursor.design.expansion import PREFIX
 from polar_precursor.design.matrix import INTENSITY_ORDER
 from polar_precursor.experiment.dataset import UnreadableDay, write_parquet
 from polar_precursor.experiment.extended import PARTS, is_done, load_material, run_extended
+from polar_precursor.experiment.external import (
+    AS_IS_FOLDER,
+    AS_IS_NAME,
+    Outside,
+    answers_outside,
+    baseline_holds,
+    carried_over,
+    found_in,
+    found_in_run,
+    level_free,
+    load_outside,
+    outside_report,
+    storms_of,
+)
 from polar_precursor.experiment.inputs import (
     Paths,
     Prepared,
@@ -89,6 +108,7 @@ from space_environment.common.provenance import sha256_file
 
 REPO = Path(__file__).resolve().parents[1]
 CONFIG = REPO / "configs/main.toml"
+OUTSIDE = REPO / "configs/dis_sinama.toml"
 #: Sentetik dünyanın işareti; bu dosyanın olduğu kökte etiket aranmaz, çıktı "sentetik" der.
 MARK = "data/ikiz.json"
 #: Dayanıklılık: kayıtlı 63° ve 30° yerine başka kenarlar.
@@ -153,6 +173,10 @@ def status(paths: Paths, config: ExperimentConfig, magnetic: str) -> int:
     print("\nisteğe bağlı girdiler (yoksa o karşılaştırma atlanır):")
     for name, there in optional_inputs(paths).items():
         print(f"  {'var' if there else 'yok'}  {name}")
+    if not is_twin(paths):
+        outside = missing_inputs(paths, load_outside(OUTSIDE, config).config, magnetic=magnetic)
+        state = "tam" if not outside else f"{len(outside)} eksik (ana analiz bunlarsız koşar)"
+        print(f"\ndış sınamanın girdileri (dis): {state}")
     notes = paths.prepared("hazirlik.json")
     if notes.exists():
         found = json.loads(notes.read_text(encoding="utf-8"))
@@ -530,6 +554,139 @@ def blind_rehearsal(
     return code
 
 
+def last_run(paths: Paths, kind: str) -> Path | None:
+    """Bu türden son biten koşu."""
+    runs = [run for run in run_folders(paths) if run.name.startswith(f"{kind}_")]
+    return runs[-1] if runs else None
+
+
+def outside_of(paths: Paths, config: ExperimentConfig) -> Outside:
+    """Dış sınamanın ayarları; sentetik kökte dönem ve uydu, oradaki dosyalarınkidir."""
+    outside = load_outside(OUTSIDE, config)
+    if not is_twin(paths):
+        return outside
+    truth = json.loads((paths.root / MARK).read_text(encoding="utf-8"))
+    there = twin_period(outside.config, truth["year"], truth.get("years", 1))
+    storms = replace(there.storms, satellites=tuple(truth["satellites"]))
+    return replace(outside, config=replace(there, storms=storms))
+
+
+def outside_test(
+    paths: Paths,
+    outside: Outside,
+    learned: Path,
+    log: Log,
+    *,
+    magnetic: str,
+    gain: float | None = None,
+) -> int:
+    """``learned`` koşusunun modelleri başka fırtınalarda. ``gain`` verilirse yoğunluk uydurma."""
+    from polar_precursor.experiment.blind import invent
+    from polar_precursor.twin import PILOT_LIKE
+
+    config, blind = outside.config, gain is not None
+    there = paths.with_tables_in(paths.results / "dis")
+    if absent := missing_inputs(there, config, magnetic=magnetic):
+        years = f"{config.storms.period_start[:4]} {config.storms.period_end[:4]}"
+        print("eksik:\n  " + "\n  ".join(absent))
+        print(
+            f"\nsırayla:\n  scripts/indir_omni_yillik.py {years}\n  scripts/indir_dst.py {years}"
+            f"\n  scripts/indir_champ_pencereleri.py {years} --satellite GRACE-FO"
+        )
+        return 1
+    density, suffix = None, ""
+    if blind:
+        satellites = config.storms.satellites
+        truth = replace(PILOT_LIKE, polar_gain=gain, seed=BLIND_SEED + 1, satellites=satellites)
+        density, suffix = invent(there, config, truth), BLIND
+    label = "files" if density is None else density.label
+    if is_current(there, config, suffix=suffix, density=label):
+        log("dış sınamanın tabloları: var")
+        data = load_prepared(there, suffix=suffix)
+    else:
+        settings = {"magnetic": magnetic, "suffix": suffix, "stand_in": density}
+        data = prepare(there, config, with_models=False, log=log, **settings)
+    log(f"modeller: {learned.name}; yeni fırtınalar: {data.design['group'].nunique()} küme")
+    severity = cluster_severity(data.storms)
+    result = analyse(data.design, data.coverage, config, severity=severity)
+    out = new_run(paths, "disprova" if blind else "dis")
+    invented = is_twin(paths) or blind
+    names = (f"design{suffix}.parquet", f"passes{suffix}.parquet", f"coverage{suffix}.csv")
+    write_result(
+        out,
+        result,
+        config,
+        title=("INVENTED density, no findings. " if invented else "")
+        + "The registered analysis on the new storms alone, with models of their own",
+        extra={
+            "data_files": [CONFIG, OUTSIDE, *(there.prepared(n) for n in names)],
+            "extra": {
+                "synthetic": invented,
+                "learned_from_run": learned.name,
+                "learn_from": list(outside.learn_from),
+                "code_commit": code_commit(),
+            },
+        },
+        data=data,
+    )
+    code = extend(paths, config, out, log, parts=["mechanism", "latitudes"], trees=False)
+    known = [
+        pd.read_parquet(learned / "design.parquet").drop(columns="fold", errors="ignore"),
+        pd.read_parquet(learned / "passes.parquet"),
+        read_storms(learned / "storms.csv"),
+    ]
+    new = storms_of(result.pool.design, data.passes, data.storms, config)
+    sides, first = {}, f"models from {outside.learn_from[0]}"  # yanıtı ilk uydunun modelleri verir
+    for satellite in outside.learn_from:
+        teachers = storms_of(*known, config, satellite=satellite)
+        versions = {f"models from {satellite}": (satellite, level_free)}
+        if satellite == outside.learn_from[0]:
+            versions[f"{first}{AS_IS_NAME}"] = (f"{satellite}{AS_IS_FOLDER}", None)
+        for name, (place, view) in versions.items():
+            sides[name] = carried_over(teachers, new, config, view=view, severity=severity)
+            folder = out / "dis" / place
+            folder.mkdir(parents=True, exist_ok=True)
+            for table_name, table in sides[name].items():
+                table.to_csv(folder / f"{table_name}.csv", index=False)
+            log(f"{name}: denendi")
+    numbers = {"main run": found_in_run(learned)}
+    numbers |= {name: found_in(tables) for name, tables in sides.items()}
+    numbers["new storms alone"] = found_in_run(out)
+    holds = baseline_holds(sides[first])
+    answers = answers_outside(numbers, config, decides=first, holds=holds)
+    answers.to_csv(out / "dis/sorular.csv", index=False)
+    title = ("INVENTED density, no findings. " if invented else "") + "Outside test"
+    text = outside_report(answers, sides, title=title)
+    (out / "dis/rapor.md").write_text(text, encoding="utf-8")
+    for _, row in answers.iterrows():
+        log(f"{row['question']} {row['answer']}")
+    code = draw(out, paths, log) or code
+    pack(out, there, log)
+    log(f"rapor: {out / 'dis/rapor.md'}")
+    return code
+
+
+def outside_command(
+    args: argparse.Namespace, paths: Paths, config: ExperimentConfig, log: Log, magnetic: str
+) -> int:
+    """``dis`` ve ``disprova``: hangi koşudan öğrenilecek, şimdi yapılabilir mi?"""
+    outside, blind = outside_of(paths, config), args.komut == "disprova"
+    learned = args.kosu or last_run(paths, "kor" if blind else "ana")
+    if learned is None or not (learned / "predictions.parquet").exists():
+        print("önce korprova koşulmalı" if blind else "önce ana koşu (kos) bitmeli; plans/22")
+        return 2
+    if not blind and not is_twin(paths):
+        confirm_registration(REPO, outside.config)
+        if not learned.name.startswith("ana_"):
+            raise NotRegistered(f"{learned.name} bir ana koşu değil; modeller oradan alınmaz.")
+        if before := last_run(paths, "dis"):
+            raise NotRegistered(
+                f"{before.name} zaten bitmiş bir dış sınama; plans/22 tek koşu diyor."
+            )
+    gain = args.sinyal if blind else None
+    return outside_test(paths, outside, learned, log, magnetic=magnetic, gain=gain)
+
+
 def rehearsal(paths: Paths, config: ExperimentConfig, *, full: bool, log: Log) -> Path:
     """Kayıtlı analizi sentetik tasarım tablosuyla dener. Sayıları bulgu değildir."""
     world = DenseConfig(
@@ -746,7 +903,7 @@ def parse(argv: list[str]) -> argparse.Namespace:
     )
     commands = (
         "durum", "prova", "ikiz", "hazirla", "havuz", "korprova", "onkontrol", "kesif", "kos",
-        "genislet", "sekiller", "paket", "hepsi",
+        "dis", "disprova", "genislet", "sekiller", "paket", "hepsi",
     )  # fmt: skip
     parser.add_argument("komut", choices=commands)
     parser.add_argument("kosu", nargs="?", type=Path, help="koşu klasörü (genislet/sekiller/paket)")
@@ -760,7 +917,7 @@ def parse(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--hizli", action="store_true", help="genislet: az yineleme")
     parser.add_argument("--yeniden", action="store_true", help="genislet: biten parçaları da")
     parser.add_argument(
-        "--sinyal", type=float, default=0.25, help="ikiz, korprova: kutuptan aktarılan pay"
+        "--sinyal", type=float, default=0.25, help="ikiz, kör provalar: kutuptan aktarılan pay"
     )
     parser.add_argument("--firtina", type=int, default=40, help="ikiz: yılda kaç fırtına")
     parser.add_argument("--yil", type=int, default=1, help="ikiz: kaç yıl (5: gerçek boyut)")
@@ -797,6 +954,8 @@ def run_command(args: argparse.Namespace, paths: Paths, config: ExperimentConfig
         print(f"{args.komut} için --pilot <pilot klasörü> gerekli")
         return 2
     trees = not args.agacsiz
+    if args.komut in ("dis", "disprova"):
+        return outside_command(args, paths, config, log, magnetic)
     if args.komut == "prova":
         rehearsal(paths, config, full=args.tam, log=log)
     elif args.komut == "hazirla":

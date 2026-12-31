@@ -109,6 +109,17 @@ Yöntem öncülü: arXiv 2206.13992, manyetosfer-iyonosferde aktarım entropisi 
 
 Skorlar `configs/published_scores.toml` içinde; enlem ve uydu karışımları bizimkinden farklı.
 
+## Mayıs 2024 fırtınası: kutuptan ekvatora gecikmeyi ölçenler (31 Ara 2026)
+
+| Çalışma | Ne buldu | Bizim için |
+| --- | --- | --- |
+| Ai ve ark. 2026, Earth Planet. Phys. 10(1), 105-116, doi 10.26464/epp2026003 `[ÖZET + arama özetleri]` | Beş TianMu-1 uydusu, aynı fırtına, ayrı yerel saatler. Büyük ölçekli bozulmalar yüksek enlemde başlıyor, ekvator yakınında yaklaşık 3 saat sonra görünüyor; gecikme grafikten okunmuş | Gecikmenin büyüklüğü bizim en iyi öngörü süremizle aynı. Tek fırtına, istatistik yok, öngörü yok |
+| Wei ve ark. 2026, GRL 53(12), e2026GL123318, doi 10.1029/2026GL123318 `[ÖZET]` | 14 uydu (TianMu, Swarm, GRACE-FO), ~510 km. Atmosfer dalgaları 450-1100 m/s ile iniyor, iyonosferdekilerin yarım saat kadar gerisinde | O hızla 63°'den 15°'ye 1,5-3,6 saat: 60-270 dakikalık pencerenin içinde. Kutup ölçümü öngörücü olarak sınanmamış |
+
+Weimer ve ark. 2023'ün gecikmeleri de uyumlu: 60°'nin kutup tarafında bir saatten az, 30°'nin altında 3-5 saat; aradaki 2-4,3 saat, kutbun öne geçtiği sürelerle aynı aralık.
+
+İkisi de `22`'deki dış sınamanın en güçlü fırtınasını inceliyor. Soru hâlâ açık: gecikme biliniyor, ama kutup geçişinin, sürücüler ve uydunun kendi geçmişi verilmişken, ne kadar öngörttüğü ölçülmemiş.
+
 ## Konumlama cümlesi (taslak, tam metin okumalarından sonra kesinleşir)
 
 Fiziksel gecikme iyi belgelenmiş (ekvatora ortalama 3 saat, aşırı fırtınada 1,5 saat). Makine öğrenmesi modelleri ya ölçülmüş yoğunluğu hiç kullanmıyor ya da uydunun tüm geçmişini enlem ayırmadan kullanıyor. Açık kalan soru: yüksek enlem ölçümünün, sürücüler ve alçak enlem geçmişi bilinirken, kattığı ek tahmin değeri.

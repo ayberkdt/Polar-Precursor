@@ -1,7 +1,7 @@
 """Fırtına pencerelerini kapsayan günlük yoğunluk dosyalarını indir (ESA Swarm DISS).
 
     PYTHONPATH=src .venv/Scripts/python.exe scripts/indir_champ_pencereleri.py 2001 2010
-        [--satellite CHAMP|GRACE-A|GRACE-B] [--dry-run] [--denetle]
+        [--satellite CHAMP|GRACE-A|GRACE-B|GRACE-FO] [--dry-run] [--denetle]
 
 Adımlar: data/raw/omni/yearly_min/omni_min<YYYY>.asc dosyalarından (önce
 scripts/indir_omni_yillik.py) ve Richardson-Cane listesinden fırtına tablosu kurulur
@@ -43,12 +43,14 @@ SATELLITES: dict[str, tuple[str, str]] = {  # uydu -> (dosya öneki, uzak dizin;
     "CHAMP": ("CH_OPER_DNS_ACC_2__", "swarm/Multimission/CHAMP/DNS"),
     "GRACE-A": ("GR_OPER_DNS1ACC_2__", "swarm/Multimission/GRACE/DNS/Sat_1/{year}"),
     "GRACE-B": ("GR_OPER_DNS2ACC_2__", "swarm/Multimission/GRACE/DNS/Sat_2/{year}"),
+    # Dış sınama (plans/22). 30 Aralık 2026'da liste: 2018 - 30 Nisan 2026, hep 0003 sürümü.
+    "GRACE-FO": ("GF_OPER_DNS1ACC_2__", "swarm/Multimission/GRACE-FO/DNS/Sat_1/{year}"),
 }
 DERIVED = ROOT / "data/derived"
 ESA = "https://swarm-diss.eo.esa.int/"
 PAGE = 2000  # listenin bir sayfası; CHAMP'ın 3500 günü tek dizinde
 PRE_HOURS = 6.0
-EXPECTED_BYTES = 563_686  # CHAMP; GRACE-A 563 699 (1279 dosyanın hepsinde)
+EXPECTED_BYTES = 563_686  # CHAMP; GRACE-A 563 699 (1279 dosyanın hepsinde), GRACE-FO 563 705
 _CDF_STARTS = (b"\xcd\xf3\x00\x01\x00\x00\xff\xff", b"\xcd\xf3\x00\x01\xcc\xcc\x00\x01")
 
 

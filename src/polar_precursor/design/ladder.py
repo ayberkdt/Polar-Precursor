@@ -310,6 +310,14 @@ def polar_columns(frame: pd.DataFrame) -> list[str]:
     return [column for column in frame.columns if _belongs(column, Family.POLAR)]
 
 
+def measured_columns(frame: pd.DataFrame) -> list[str]:
+    """Columns that hold the mean of one pass, the target among them: ln of density over
+    reference, as this satellite measured it."""
+    single = (TARGET, PERSISTENCE, "mid_same", "mid_after")
+    blocks = (Family.LOW, Family.POLAR, Family.MID_MATCHED, Family.MID_OUT, Family.OLDER)
+    return [c for c in frame.columns if c in single or any(_belongs(c, f) for f in blocks)]
+
+
 __all__ = [
     "EXTENDED",
     "GROUP",
@@ -323,6 +331,7 @@ __all__ = [
     "ModelSpec",
     "is_excluded_driver",
     "ladder",
+    "measured_columns",
     "polar_columns",
     "step",
 ]

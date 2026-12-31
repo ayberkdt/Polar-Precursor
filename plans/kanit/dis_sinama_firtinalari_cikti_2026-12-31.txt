@@ -1,0 +1,22 @@
+ana analiz (2001-01-01 - 2015-12-31): 334 ICME, 197 küme; Dst <= -50: 111, Dst <= -100: 49, Dst <= -200: 9; bu kümelerin günleri: 654
+dış sınama (2021-01-01 - 2026-04-30): 115 ICME, 77 küme; Dst <= -50: 43, Dst <= -100: 15, Dst <= -200: 6; bu kümelerin günleri: 249
+
+Dış sınamanın en güçlü on kümesi (listenin Dst'si, nT):
+  2024-05-10   -406  3 ICME
+  2024-10-06   -333  4 ICME
+  2026-01-19   -236  1 ICME
+  2025-11-07   -217  5 ICME
+  2023-04-18   -213  2 ICME
+  2024-12-31   -212  2 ICME
+  2024-08-10   -188  1 ICME
+  2023-03-23   -163  1 ICME
+  2025-04-15   -138  1 ICME
+  2023-02-27   -132  3 ICME
+
+Yıl başına, Dst <= -50:
+  {2021: 4, 2022: 8, 2023: 12, 2024: 8, 2025: 6, 2026: 5}
+
+Fırtına başlarında F10.7, önceki gün ve 81 günlük ortalama (Dst <= -50):
+  GRACE-A 2002-2006: ortanca 120, en çok 227; 81 günlük en çok 185
+  GRACE-A 2010-2015: ortanca 120, en çok 203; 81 günlük en çok 160
+  GRACE-FO: ortanca 159, en çok 306; 81 günlük en çok 224

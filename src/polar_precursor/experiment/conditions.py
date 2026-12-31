@@ -1,7 +1,8 @@
 """When, where and for how late a polar pass helps.
 
 ``breakdown``        the gain on subsets of the same out-of-fold rows: storm phase, local time of
-                     the target, hemisphere and magnetic local time of the pass, season, strength.
+                     the target, hemisphere and magnetic local time of the pass, season, strength,
+                     altitude.
 ``latency_curve``    the gain when density data arrive minutes to a day after the measurement.
 ``cross_satellite``  polar passes of the *other* satellite: the thermosphere without the
                      instrument.
@@ -104,6 +105,11 @@ def condition_labels(design: pd.DataFrame, storms: pd.DataFrame) -> dict[str, np
         values = flux.to_numpy(dtype=np.float64)
         labels["solar flux F10.7"] = np.where(
             values < 100.0, "below 100", np.where(values < 150.0, "100-150", "above 150")
+        ).astype(object)
+    if "geo_altitude_km" in design:
+        height = design["geo_altitude_km"].to_numpy(dtype=np.float64)
+        labels["altitude"] = np.where(
+            height < 400.0, "below 400 km", np.where(height < 450.0, "400-450 km", "above 450 km")
         ).astype(object)
     return labels
 

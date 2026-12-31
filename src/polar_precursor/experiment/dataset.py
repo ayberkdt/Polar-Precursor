@@ -17,10 +17,10 @@ data arrival, the polar passes of the other satellite or a superposed epoch, sta
 the CDF files, the coordinates and the reference model take most of the time, and a second build
 with other latitude bands then takes minutes.
 
-File names: CHAMP ``CH_OPER_DNS_ACC_2__<YYYYMMDD>T000000_<YYYYMMDD>T235959_<vvvv>.cdf``
-(verified on disk, 2026-10-06); GRACE-A ``GR_OPER_DNS1ACC_2__…`` and GRACE-B
-``GR_OPER_DNS2ACC_2__…`` are the names plan 01 lists and were **not** verified
-against a downloaded file yet.
+File names: CHAMP ``CH_OPER_DNS_ACC_2__<YYYYMMDD>T000000_<YYYYMMDD>T235959_<vvvv>.cdf`` and
+GRACE-A ``GR_OPER_DNS1ACC_2__…`` (both seen on disk). GRACE-FO ``GF_OPER_DNS1ACC_2__…_0003.cdf``
+stands in the listing of the server (30 December 2026) and GRACE-B ``GR_OPER_DNS2ACC_2__…`` in
+plan 01; no file of either has been opened yet.
 """
 
 from __future__ import annotations
@@ -68,6 +68,7 @@ FILE_PREFIX: dict[str, str] = {
     "CHAMP": "CH_OPER_DNS_ACC_2__",
     "GRACE-A": "GR_OPER_DNS1ACC_2__",
     "GRACE-B": "GR_OPER_DNS2ACC_2__",
+    "GRACE-FO": "GF_OPER_DNS1ACC_2__",  # the first of the two satellites, GRACE-C
 }
 
 

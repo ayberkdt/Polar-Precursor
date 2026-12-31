@@ -1,0 +1,63 @@
+Dış sınamanın baştan sona provası, sentetik ham dosyalarla. 31 Aralık 2026.
+
+Öğrenen koşu: beş sentetik yıl, iki uydu, 51 küme (scripts/ana_analiz.py ikiz --yil 5 ile aynı üreteç).
+Yeni dönem: 2021-2026, GRACE-FO yerine bir sentetik uydu, 49 küme. Komut: scripts/ana_analiz.py disprova. 145 saniye, 1,7 GB.
+Kod: bfbf151. Sayılar bulgu değildir; uydurma yoğunluktur.
+
+| question | answer | main run | models from GRACE-A | models from GRACE-A, as in the main run | models from CHAMP | new storms alone |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 Value: how much better are forecasts with polar passes? | better | +7.8 [+6.3, +9.2] | +7.2 [+5.4, +9.0] | +16.3 [+14.2, +18.5] | +7.3 [+5.4, +9.0] | +6.2 [+4.6, +7.9] |
+| 2 Specificity: how much of it is specific to the polar cap? | specific | +5.3 [+3.9, +6.7] | +4.5 [+2.9, +6.0] | +8.3 [+6.5, +10.1] | +4.3 [+3.0, +5.7] | +4.4 [+3.0, +5.7] |
+| 3 Lead: does the polar cap run ahead, or do all latitudes share a state? | the polar cap leads | +0.7 [-0.9, +2.0] | +2.1 [+1.0, +3.3] | +1.6 [+0.9, +2.4] | +0.9 [-0.0, +1.9] | +1.5 [+0.5, +2.5] |
+| Latitude: does the best latitude move towards the pole with lead time? | not decided | +1.6 [+0.5, +2.6] | +1.0 [-0.1, +2.2] | +1.5 [+0.7, +2.3] | +1.2 [+0.1, +2.2] | +1.4 [+0.3, +2.4] |
+
+## Models from GRACE-A
+
+| baseline | candidate | n_storms | relative_rmse_reduction | ci_low | ci_high | p_one_sided | storms_improved |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| B1 | B3 | 49 | 0.215 | 0.186 | 0.241 | < 0.001 | 0.939 |
+| B3 | M | 49 | 0.072 | 0.054 | 0.090 | < 0.001 | 0.898 |
+| B3c | Mc | 49 | 0.045 | 0.029 | 0.060 | < 0.001 | 0.837 |
+
+| model | penalty | rmse | mean_error |
+| --- | --- | --- | --- |
+| B1 |  | 0.146 | -0.000 |
+| B3 | 100 | 0.114 | -0.001 |
+| M | 100 | 0.106 | 0.001 |
+| B3c | 10 | 0.107 | -0.005 |
+| Mc | 10 | 0.102 | -0.001 |
+
+## Models from GRACE-A, as in the main run
+
+| baseline | candidate | n_storms | relative_rmse_reduction | ci_low | ci_high | p_one_sided | storms_improved |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| B1 | B3 | 49 | 0.041 | -0.021 | 0.094 | 0.091 | 0.551 |
+| B3 | M | 49 | 0.163 | 0.142 | 0.185 | < 0.001 | 0.980 |
+| B3c | Mc | 49 | 0.083 | 0.065 | 0.101 | < 0.001 | 0.939 |
+
+| model | penalty | rmse | mean_error |
+| --- | --- | --- | --- |
+| B1 |  | 0.146 | -0.000 |
+| B3 | 100 | 0.140 | -0.082 |
+| M | 100 | 0.117 | -0.052 |
+| B3c | 10 | 0.116 | -0.046 |
+| Mc | 10 | 0.106 | -0.032 |
+
+## Models from CHAMP
+
+| baseline | candidate | n_storms | relative_rmse_reduction | ci_low | ci_high | p_one_sided | storms_improved |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| B1 | B3 | 49 | 0.214 | 0.185 | 0.240 | < 0.001 | 0.939 |
+| B3 | M | 49 | 0.073 | 0.054 | 0.090 | < 0.001 | 0.898 |
+| B3c | Mc | 49 | 0.043 | 0.030 | 0.057 | < 0.001 | 0.816 |
+
+| model | penalty | rmse | mean_error |
+| --- | --- | --- | --- |
+| B1 |  | 0.146 | -0.000 |
+| B3 | 100 | 0.114 | -0.000 |
+| M | 100 | 0.106 | 0.001 |
+| B3c | 10 | 0.106 | -0.003 |
+| Mc | 10 | 0.101 | -0.000 |
+
+plans/kanit/dis_sinama_elden_2026-12-31.py aynı klasörde: projenin uydurma ve puanlama kodu
+olmadan hesaplanan kazançların en büyük farkı 2.2e-15.

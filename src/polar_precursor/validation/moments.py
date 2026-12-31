@@ -23,7 +23,7 @@ signals) uses this one.
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 import pandas as pd
@@ -36,7 +36,7 @@ from polar_precursor.design.ladder import (
     TARGET,
     ModelSpec,
 )
-from polar_precursor.validation.crossval import CvResult, alpha_key
+from polar_precursor.validation.crossval import CvResult, alpha_key, same_columns
 from polar_precursor.validation.folds import grouped_folds
 
 
@@ -263,7 +263,7 @@ def moment_cross_validate(
     Same folds, scaling, imputation, penalties and tie-breaking as ``cross_validate`` or, with
     ``cv.satellite_models = "separate"``, ``cross_validate_by_satellite``. Steps that are not
     fitted (B0, B1) have no moments and are left out. ``predict`` also returns the out-of-fold
-    prediction of every row.
+    prediction of every row. A cluster with fold -1 is learned from and never held out.
     """
     fitted = [spec for spec in specs if spec.fitted]
     columns = {s.name: s.columns(design, exclude=config.drivers.exclude) for s in fitted}
@@ -333,6 +333,7 @@ def fast_cross_validate(
     specs: Sequence[ModelSpec],
     config: ExperimentConfig,
     *,
+    fold_of_cluster: np.ndarray | None = None,
     fixed_alphas: dict[str, tuple[float, ...]] | None = None,
 ) -> CvResult:
     """``cross_validate`` / ``cross_validate_by_satellite`` through the moment engine.
@@ -340,7 +341,14 @@ def fast_cross_validate(
     Returns the same type, with B0 and B1 filled in, so scores and tests do not know which
     engine made the predictions.
     """
-    result = moment_cross_validate(design, specs, config, fixed_alphas=fixed_alphas, predict=True)
+    result = moment_cross_validate(
+        design,
+        specs,
+        config,
+        fold_of_cluster=fold_of_cluster,
+        fixed_alphas=fixed_alphas,
+        predict=True,
+    )
     assert result.predictions is not None
     columns: dict[str, np.ndarray] = {}
     for spec in specs:
@@ -352,6 +360,24 @@ def fast_cross_validate(
             columns[spec.name] = result.predictions[spec.name].to_numpy()
     fold = result.fold_of_cluster[result.table.cell_cluster[result.table.row_cell]]
     return CvResult(pd.DataFrame(columns), fold, result.alphas)
+
+
+def fast_forecast_elsewhere(
+    learn: pd.DataFrame, new: pd.DataFrame, specs: Sequence[ModelSpec], config: ExperimentConfig
+) -> CvResult:
+    """``crossval.forecast_elsewhere`` through the moment engine."""
+    same_columns(learn, new, specs, config)
+    # Two catalogues number their clusters from one each; the satellites count as one.
+    shift = int(learn[GROUP].max()) + 1
+    both = pd.concat([learn, new.assign(**{GROUP: new[GROUP] + shift})], ignore_index=True)
+    one_model = replace(config, cv=replace(config.cv, satellite_models="pooled"))
+    held_out = np.where(np.unique(both[GROUP].to_numpy()) >= shift, 0, -1)
+    found = fast_cross_validate(both, specs, one_model, fold_of_cluster=held_out)
+    return CvResult(
+        found.predictions.iloc[len(learn) :].reset_index(drop=True),
+        np.zeros(len(new), dtype=np.int64),
+        found.alphas,
+    )
 
 
 def _tuned(
@@ -418,5 +444,6 @@ __all__ = [
     "assert_engines_agree",
     "cluster_folds",
     "fast_cross_validate",
+    "fast_forecast_elsewhere",
     "moment_cross_validate",
 ]

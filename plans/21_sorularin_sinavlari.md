@@ -1,6 +1,6 @@
 # 21 — Kuralların ve sayıların sınavları
 
-30 Aralık 2026, akşam. `19`'daki beş sorunun kuralları ne sıklıkta yanılıyor, keşifteki sayılar ne kadar oynak, ölçüler neden böyle. Bütün denemeler tam kontrolün bugünkü haliyle yinelendi; yinelenmeyen yerde öyle yazıyor.
+31 Aralık 2026; "Ana koşunun kendi fırtınalarında" ve "Kazanç iki yarıda aynı değil" yeni, gerisi 30 Aralık akşamından. `19`'daki beş sorunun kuralları ne sıklıkta yanılıyor, keşifteki sayılar ne kadar oynak, ölçüler neden böyle. Bütün denemeler tam kontrolün bugünkü haliyle yinelendi; yinelenmeyen yerde öyle yazıyor.
 
 ## Kural ne zaman "evet" diyor
 
@@ -16,6 +16,18 @@ Kural, "2., 3. ve 5. soru birlikte evet" demek. Gerçek yoğunluğa bakmadan iki
 | Aynısı, 0,4'ü | 100 → 100 | 91 → 100 | 90 → 100 | 66 → 97 | **57 → 97** |
 
 1. ve 2. soru tek başına taşınmayı göstermez: hiçbir şey taşınmazken de evet diyebiliyorlar, 2. soru en güçlü rakipte fırtına arttıkça daha sık. Üçü birlikte, hiçbir şey taşınmayan 1100 denemenin hiçbirinde evet demedi.
+
+**Ana koşunun kendi fırtınalarında.** 31 Aralık'ta aynı sınav ana havuzun bütün gerçek dosyalarıyla yapıldı: 102 küme, iki uydunun gerçek yörüngeleri ve boşlukları, dünya başına 20 çekiliş (`scripts/kor_dunyalar.py`; `kanit/kor_dunyalar_ana_havuz_2026-12-31.csv`). Yirmi çekilişten kaçı "evet" diyor:
+
+| Uydurma dünya | 1 | 2 | 3 | 4 | 5 | **2, 3 ve 5 birlikte** |
+| --- | --- | --- | --- | --- | --- | --- |
+| Hiçbir şey taşınmıyor; L1 ölçüldüğü kadar yanılıyor | 0 | 0 | 0 | 3 | 0 | **0** |
+| Aynısının en güçlüsü: kutup enerjiyi erken gösterip çabuk unutuyor | 20 | 20 | 2 | 17 | 0 | **0** |
+| Hiçbir şey taşınmıyor; enerjinin bir kısmını hiçbir alet görmüyor | 5 | 0 | 0 | 4 | — | **0** |
+| Kutuptaki bozulmanın 0,28'i 130-170 dk sonra alçak enlemde | 20 | 19 | 19 | 15 | 20 | **18** |
+| Aynısı, 0,4'ü | 20 | 20 | 20 | 16 | 20 | **20** |
+
+Yeniden çekilmiş kümelerin söylediği tutuyor: hiçbir şey taşınmayan 60 çekilişte kural hiç "evet" demedi, keşifteki kadar küçük bir payı 20 çekilişin 18'inde buldu. 4. soru (burada 43 küme, ana koşuda 40) yalnız aleti eler: taşınma yokken de sık sık "evet" diyor.
 
 **Keşifte "karar verilemedi" çıkması beklenen bir şey.** Keşfin payı üçüncü satırdaki dünyanınki kadar (%2 dolayında). Orada kural, var olan önceliği 24 kümeyle beş denemenin ancak birinde görüyor, 103 kümeyle onda dokuzunda.
 
@@ -71,6 +83,24 @@ Aynı elektrik alanını üç ayrı ölçü görüyor: L1'deki rüzgar, kutuptak
 - **2. sorunun sayısı seçeneklerin çoğunda da %3'ün altında.** 144 seçenek bileşiminde ortanca +%1,9; %94'ünde kazanç var, %65'inde aralık sıfırın üstünde, %18'inde kazanç ≥ %3.
 - **3. sorunun işareti sağlam, büyüklüğü değil.** Beş ayrı süre bölmesinin beşinde sıfırın üstünde, +2,3 ile +4,8 arasında; tam kontrol olmadan, M / B3 ile de evet, +4,5 [+2,1, +6,6] (`kanit/buyume_saglamlik_cikti_2026-12-30.txt`). Ham dosyalardan ikinci bir elden yapılan hesap +4,2 [+2,5, +5,6] veriyor.
 - **Aralıklar biraz dar.** Fırtınalar yeniden çekilince %95'lik aralık gerçeği 24 kümeyle %82-89, 103 kümeyle %92-97 içeriyor. Kararı veren alt uç, gerçeğin üstünde 1. ve 2. soruda en çok %5, 3. soruda 24 kümeyle %7, 103 kümeyle %4 kalıyor (olması gereken %2,5).
+
+## Kazanç iki yarıda aynı değil
+
+Kümeler zamana göre ikiye bölününce kazancın çoğu ikinci yarıdan geliyor. Bitmiş keşif koşusunun fırtına başına kayıplarından, hiçbir model yeniden uydurulmadan (`kanit/iki_yari_2026-12-31.py`):
+
+| Soru | İlk 12 küme: Ağu 2001 - Şub 2003, 401-450 km, güneş maksimumu | Son 12: Mar 2003 - Tem 2005, 358-406 km | Fark |
+| --- | --- | --- | --- |
+| 1. M / B3, % | +5,8 [+3,5, +8,1] | +12,7 [+9,0, +17,6] | +6,9 [+2,2, +12,3], p = 0,007 |
+| 2. Mc / B3c, % | +0,6 [−0,4, +1,6] | +2,5 [+1,2, +3,6] | +1,9 [+0,2, +3,5], p = 0,06 |
+| 3. Öncülük, puan | +1,6 [−0,4, +3,8] | +5,0 [+3,1, +6,7] | +3,5 [+0,5, +6,1], p = 0,03 |
+
+- **Enlem örüntüsü iki yarıda da aynı, ilkinde yarı boyda.** Bir buçuk saat sonrası için en iyisi ikisinde de 40-55° (+%4,6 ve +%12,4), üç buçuk saat sonrası için kutup (+%6,9 ve +%14,9). Kutbun 40-55°'den fazlası süreyle +2,0 [−0,0, +4,1] ve +4,4 [+2,5, +6,1] puan büyüyor (`kanit/enlem_iki_yari_2026-12-31.py`).
+- **Tek fırtınadan değil:** Ekim 2003 çıkınca ikinci yarı +10,2 [+8,6, +11,4], +2,6 ve +5,0.
+- **Fırtınaların ve yörüngenin eseri de değil.** Aynı fırtınalar, yörüngeler, boşluklar ve sürücülerle, yasası bütün fırtınalarda aynı olan 160 uydurma dünyada ikinci yarı 1 puan dolayında önde; hiçbiri gerçekteki 6,9 puana varmıyor (`kanit/iki_yari_dunyalar_2026-12-31.py`). 2. sorunun farkı (+1,9) ise dünyaların %0-8'inde şansla da çıkıyor.
+- **Neden olduğu bu veriden ayrılamaz.** Yükseklik, güneş akısı ve zaman birlikte değişiyor. Fırtına başına kazanç yükseklikle ters gidiyor (Spearman −0,40), F10.7 ile daha zayıf (−0,15). 400 km'nin altında +%12,1 ve +%2,8, üstünde +%6,5 ve +%0,6. Bir ipucu var: ilk yarıda fırtınaların göreli izi de küçük (fırtına içi yayılım 0,14 ln, ikincide 0,22; B3'ün hatası 0,071 ve 0,112). Güneş maksimumunda kutbun önceden gösterecek daha az şeyi olabilir.
+- **Ana koşu ayırabilir:** GRACE-A bir güneş çevrimi boyunca 393-517 km'den geçti. `conditions` parçası bu yüzden artık yüksekliği de yazıyor. Belirleyen yükseklikse ana koşunun GRACE-A'lı yarısında kazanç keşiftekinden küçük çıkar.
+- **Düzeyi görmeyen modeller aynı farkı 1. soruda buluyor, 2. soruda bulmuyor.** Her yoğunluk son geçişe göre verilince (`22`) M / B3 +5,2 [+3,3, +7,1] ve +11,8 [+9,0, +14,5]; Mc / B3c ise +2,3 [+0,5, +4,2] ve +2,8 [+1,0, +4,4], bütün kümelerde +2,7 [+1,3, +3,9] (`kanit/duzeysiz_iki_yari_2026-12-31.py`). Kutba özgü küçük pay böyle bakınca iki yarıda da var.
+- Bölme ve bu ikinci bakış sonuç görüldükten sonra seçildi; hiçbir karara girmez.
 
 ## Ölçüler nasıl seçildi
 

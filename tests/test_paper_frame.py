@@ -12,9 +12,10 @@ from polar_precursor.experiment.assets import (
     command_name,
     ladder_table,
     latex_table,
+    paper_tables,
     quoted_numbers,
 )
-from polar_precursor.experiment.figures import FIGURES, Folder, draw_all
+from polar_precursor.experiment.figures import FIGURES, OUTSIDE_FIGURES, Folder, draw_all
 from polar_precursor.experiment.report import markdown_table
 
 PAPER = Path(__file__).resolve().parents[1] / "paper"
@@ -24,13 +25,14 @@ def test_every_figure_has_its_place_and_every_citation_its_record():
     text = (PAPER / "main.tex").read_text(encoding="utf-8")
     placed = re.findall(r"^\\fig\{(\w+)\}", text, flags=re.MULTILINE)
     assert sorted(placed) == sorted(FIGURES)
+    assert re.findall(r"^\\figdis\{(\w+)\}", text, flags=re.M) == list(OUTSIDE_FIGURES)
     cited = {
         key for group in re.findall(r"\\cite[pt]?\{([^}]+)\}", text) for key in group.split(",")
     }
     records = re.findall(r"^@\w+\{([^,]+),", (PAPER / "references.bib").read_text("utf-8"), re.M)
     assert cited <= set(records) and len(records) == len(set(records))
     planned = set(re.findall(r"`(fig\d\d_\w+)`", (PAPER / "sunum_plani.md").read_text("utf-8")))
-    assert planned <= set(FIGURES)
+    assert planned <= {*FIGURES, *OUTSIDE_FIGURES}
 
 
 def test_tables_escape_align_and_mark_gaps():
@@ -78,6 +80,24 @@ def test_quoted_numbers_follow_the_decision(tmp_path):
     assert numbers["M over B3 percent"] == "6.1" and numbers["M over B3 p"] == "< 0.001"
     assert numbers["Mc over B3c low percent"] == "-0.2" and numbers["Mc over B3c p"] == "= 0.001"
     assert command_name("Mc over B3c low percent") == "ppMcOverBThreecLowPercent"
+
+
+def test_the_outside_test_answers_beside_the_models_that_decide(tmp_path):
+    (tmp_path / "dis").mkdir()
+    rows = []
+    for question, answer in (("1 Value: how much?", "better"), ("2 Specificity: x", "specific")):
+        row: dict[str, object] = {"question": question, "answer": answer, "decided_by": "GRACE-A"}
+        for side, value in (("main run", 0.034), ("GRACE-A", 0.041)):
+            row |= {f"{side}: value": value, f"{side}: low": 0.012, f"{side}: high": 0.06}
+            row[f"{side}: storms"] = 40
+        rows.append(row)
+    pd.DataFrame(rows).to_csv(tmp_path / "dis/sorular.csv", index=False)
+    table, caption = paper_tables(Folder(tmp_path))["dis_sinama"]
+    assert table["question"].tolist() == ["1 Value"] * 2 + ["2 Specificity"] * 2
+    assert table["forecasts by"].tolist() == ["main run", "GRACE-A"] * 2
+    assert table["answer"].tolist() == ["", "better", "", "specific"]
+    assert table["value, %"].tolist()[:2] == ["+3.4 [+1.2, +6.0]", "+4.1 [+1.2, +6.0]"]
+    assert "unchanged" in caption
 
 
 def test_a_run_that_knows_fewer_questions_leaves_a_gap(tmp_path):

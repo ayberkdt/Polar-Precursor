@@ -1,0 +1,21 @@
+yön,öğreten,sınanan,okuma,taban_tutuyor,B3_B1,değer,değer_alt,değer_ust,değer_yanit,özgülük,özgülük_alt,özgülük_ust,özgülük_yanit,öncülük,öncülük_alt,öncülük_ust,öncülük_yanit,enlem,enlem_alt,enlem_ust,enlem_yanit
+ileri,10,14,düzeysiz,True,22.297,9.374,7.92,10.97,better,1.567,-1.245,3.765,not decided,1.524,-0.364,3.334,not decided,4.439,1.812,6.79,it moves towards the pole
+ileri,10,14,olduğu gibi,True,20.21,9.639,7.488,11.92,better,2.319,-0.304,4.494,not decided,2.117,0.057,4.263,the polar cap leads,3.805,-0.483,6.935,not decided
+geri,10,14,düzeysiz,True,22.176,5.464,2.886,7.865,better,0.341,-1.753,2.106,less than 3%,4.59,-0.774,9.208,not decided,10.538,-0.833,20.118,not decided
+geri,10,14,olduğu gibi,False,5.913,17.847,12.107,24.719,cannot be read: the fixed baseline fails on the new storms,9.534,5.294,14.381,cannot be read: the fixed baseline fails on the new storms,11.723,9.345,13.587,cannot be read: the fixed baseline fails on the new storms,14.817,10.696,18.855,cannot be read: the fixed baseline fails on the new storms
+ileri,12,12,düzeysiz,True,22.961,9.555,7.555,11.516,better,2.251,0.362,3.915,not decided,1.249,-0.681,3.065,not decided,5.214,2.135,7.938,it moves towards the pole
+ileri,12,12,olduğu gibi,True,23.511,9.146,5.939,12.672,better,1.961,-0.097,4.006,not decided,1.118,-0.91,3.161,not decided,3.812,1.844,5.463,it moves towards the pole
+geri,12,12,düzeysiz,True,24.137,4.749,2.631,6.913,better,-0.57,-3.512,2.758,less than 3%,0.528,-4.022,4.236,not decided,-1.308,-4.268,1.952,not decided
+geri,12,12,olduğu gibi,False,-13.909,26.513,19.914,32.869,cannot be read: the fixed baseline fails on the new storms,12.741,9.241,16.147,cannot be read: the fixed baseline fails on the new storms,9.667,7.745,11.727,cannot be read: the fixed baseline fails on the new storms,10.305,8.467,12.2,cannot be read: the fixed baseline fails on the new storms
+ileri,14,10,düzeysiz,True,23.567,9.789,7.571,12.273,better,2.592,1.112,4.065,a small share is specific,3.677,2.201,5.047,the polar cap leads,4.393,2.118,6.281,it moves towards the pole
+ileri,14,10,olduğu gibi,True,22.946,9.976,5.934,15.163,better,1.685,0.011,3.371,not decided,1.424,-0.818,3.769,not decided,2.224,-1.286,4.767,not decided
+geri,14,10,düzeysiz,True,25.165,2.64,-0.619,5.773,not decided,1.216,-2.198,4.698,not decided,0.305,-1.982,3.781,not decided,2.175,-0.912,6.847,not decided
+geri,14,10,olduğu gibi,True,17.906,6.989,2.96,11.177,better,3.341,1.45,5.112,specific,2.853,1.354,4.475,the polar cap leads,3.562,1.11,6.164,it moves towards the pole
+ileri,16,8,düzeysiz,True,26.173,10.798,8.764,13.107,better,3.048,2.012,4.157,specific,3.241,1.719,4.957,the polar cap leads,5.514,2.665,7.772,it moves towards the pole
+ileri,16,8,olduğu gibi,True,26.684,11.214,9.456,13.226,better,2.867,1.947,3.732,a small share is specific,3.973,2.709,5.646,the polar cap leads,4.257,0.881,6.837,it moves towards the pole
+geri,16,8,düzeysiz,True,23.684,1.986,-1.533,5.717,not decided,0.503,-2.222,3.702,not decided,1.749,-0.808,5.844,not decided,0.561,-1.796,4.597,not decided
+geri,16,8,olduğu gibi,True,21.375,1.436,-0.638,4.675,not decided,2.69,0.862,4.182,not decided,2.398,-0.059,5.539,not decided,-0.295,-1.769,1.563,not decided
+ileri,18,6,düzeysiz,True,27.568,10.964,8.592,13.884,better,2.89,1.732,4.036,a small share is specific,5.732,3.572,7.429,the polar cap leads,5.509,1.976,8.079,it moves towards the pole
+ileri,18,6,olduğu gibi,True,28.531,10.914,9.057,13.214,better,2.686,1.634,3.514,a small share is specific,3.332,1.955,5.282,the polar cap leads,5.013,1.27,7.77,it moves towards the pole
+geri,18,6,düzeysiz,True,23.703,3.695,0.341,7.542,better,1.314,-1.386,4.716,not decided,2.248,-0.427,7.355,not decided,2.05,-1.136,7.359,not decided
+geri,18,6,olduğu gibi,True,22.524,0.789,-3.243,4.149,not decided,1.719,0.55,2.663,less than 3%,1.375,-0.918,4.053,not decided,-0.06,-1.332,2.175,not decided

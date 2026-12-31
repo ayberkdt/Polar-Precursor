@@ -26,7 +26,7 @@ isi = "ikinci uydu: tekrar, çapraz uydu denetimi"
 
 [[veri]]
 ad = "OMNI 1 dakika, yıllık"
-yol = "omni/yearly_min/omni_min*.asc"
+yol = "omni/yearly_min/omni_min20[01]*.asc"
 zorunlu = true
 en_az = 15
 kaynak = "https://spdf.gsfc.nasa.gov/pub/data/omni/high_res_omni/"
@@ -100,3 +100,38 @@ komut = "scripts/indir_istege_bagli.py heating"
 kosul = "CC BY 4.0"
 atif = "Weimer ve ark. 2023, doi 10.1029/2022SW003410; veri 10.5281/zenodo.7667515"
 isi = "B katmanı: modellenmiş kutup ısınması"
+
+# Dış sınama (plans/22) ana koşudan sonra; ana analiz bunlarsız koşar.
+
+[[veri]]
+ad = "Yoğunluk, GRACE-FO (dış sınama)"
+yol = "density/GRACE-FO/**/GF_OPER_DNS1ACC_2__*.cdf"
+zorunlu = false
+en_az = 200
+kaynak = "https://swarm-diss.eo.esa.int (Multimission/GRACE-FO/DNS/Sat_1)"
+komut = "scripts/indir_champ_pencereleri.py 2021 2026 --satellite GRACE-FO"
+kosul = "CHAMP ile aynı"
+atif = "CHAMP ile aynı"
+isi = "yeni güneş çevriminin fırtınaları; modeller ana koşudan"
+
+[[veri]]
+ad = "OMNI 1 dakika, 2021-2026 (dış sınama)"
+yol = "omni/yearly_min/omni_min202[1-6].asc"
+zorunlu = false
+en_az = 6
+kaynak = "https://spdf.gsfc.nasa.gov/pub/data/omni/high_res_omni/"
+komut = "scripts/indir_omni_yillik.py 2021 2026"
+kosul = "NASA SPDF, serbest; teşekkür istenir"
+atif = "OMNI HRO, NASA/GSFC SPDF"
+isi = "dış sınamanın güneş rüzgarı ve SYM-H'si"
+
+[[veri]]
+ad = "Kyoto Dst, geçici ve anlık (dış sınama)"
+yol = "kyoto/hour_dst_[0-9]*.csv"
+zorunlu = false
+en_az = 2
+kaynak = "https://wdc.kugi.kyoto-u.ac.jp/hapi/"
+komut = "scripts/indir_dst.py 2021 2026"
+kosul = "kesin seri ile aynı"
+atif = "doi 10.17593/14515-74000"
+isi = "kesin serinin bittiği 2020'den sonra Dst"

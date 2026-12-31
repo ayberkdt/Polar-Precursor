@@ -35,6 +35,7 @@ from polar_precursor.experiment.conditions import (
     travel_time,
 )
 from polar_precursor.experiment.epochs import EPOCHS, arrival_hours, epoch_curves, example_storm
+from polar_precursor.experiment.external import level_check
 from polar_precursor.experiment.inputs import link_passes
 from polar_precursor.experiment.latitudes import has_belts, scan
 from polar_precursor.experiment.mechanism import mechanism, reversed_design
@@ -165,6 +166,15 @@ def _latitudes(m: Material) -> tuple[Tables, list[str]]:
     ]
 
 
+def _level(m: Material) -> tuple[Tables, list[str]]:
+    turned = reversed_design(m.design, m.passes, m.storms, m.config)
+    return level_check(m.design, turned, m.config), [
+        "Same storms, folds and rules as above; the models see every density relative to the last "
+        "pass, and neither altitude nor solar flux. A gain that is gone here was a level that the "
+        "added passes repaired. The outside test (plans/22) decides with these models."
+    ]
+
+
 def _epochs(m: Material) -> tuple[Tables, list[str]]:
     curves, arrivals = [], []
     for epoch, label in EPOCHS.items():
@@ -196,6 +206,8 @@ def _intervals(m: Material) -> tuple[Tables, list[str]]:
 
 def _choices(m: Material) -> tuple[Tables, list[str]]:
     single = specification_curve(m.design, m.config)
+    if single.empty:
+        return {}, ["Too few storms for any of these analyses; not run."]
     tables = {"choices": single, "choices_summary": curve_summary(single).assign(set="one change")}
     if m.crossed:
         pairs = (("B3", "M"), ("B3c", "Mc"))
@@ -247,9 +259,10 @@ PARTS: dict[str, Part] = {
     ),
     "conditions": Part(
         "When and where",
-        "Storm phase, local time, hemisphere, season.",
+        "Storm phase, local time, hemisphere, season, altitude.",
         _conditions,
         ("conditions_h1",),
+        version=2,
     ),
     "latency": Part(
         "How late may the data be",
@@ -280,6 +293,13 @@ PARTS: dict[str, Part] = {
         "Eight more measurements from one latitude: from which one, for which lead time?",
         _latitudes,
         ("latitudes", "latitudes_shift"),
+        version=2,
+    ),
+    "level": Part(
+        "Without the level",
+        "Is the gain more than a level that additional passes repair?",
+        _level,
+        ("level", "level_timing"),
     ),
     "epochs": Part(
         "Mean storm", "Response of the three bands after the epoch.", _epochs, ("epoch_arrival",)

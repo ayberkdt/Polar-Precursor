@@ -370,9 +370,8 @@ def test_cross_check_accepts_our_numbers_and_notices_a_wrong_one(script):
 
 def test_dst_download_is_checked_against_the_calendar(script):
     downloads = importlib.import_module("indir_dst")
-    assert downloads.spans(2006, 2015) == [(2006, 2010), (2011, 2015)]
     path = script.paths.raw / "kyoto/hour_dst_final_20031001_20031201.csv"
-    gaps = downloads.missing_hours(path, script.paths.dst_info, 2003, 2003)
+    gaps = downloads.missing_hours(path, script.paths.dst_info, "2003-01-01", "2004-01-01")
     assert len(gaps) == 8760 - 61 * 24 and gaps[0] == pd.Timestamp("2003-01-01", tz="UTC")
 
 

@@ -48,14 +48,17 @@ _AP = np.array(
      207, 236, 300, 400]
 )  # fmt: skip
 _FILL = -1.0e31
-#: inclination (deg), altitude (km), period (min), drift of the local time (h/day), first LTAN (h)
+#: inclination (deg), altitude at the start of 2001 (km) and its loss per year, period (min), drift
+#: of the local time (h/day), first LTAN (h)
 _ORBITS = {
-    "CHAMP": (87.25, 400.0, 92.6, -0.0915, 14.0),
-    "GRACE-A": (89.0, 480.0, 94.3, -0.0745, 5.0),
+    "CHAMP": (87.25, 430.0, 12.0, 92.6, -0.0915, 14.0),
+    "GRACE-A": (89.0, 506.0, 6.5, 94.3, -0.0745, 5.0),
+    "GRACE-FO": (89.0, 532.0, 1.5, 94.6, -0.0745, 9.0),
 }
 _PRODUCT = {
     "CHAMP": ("CH_OPER_DNS_ACC_2__", "CHAMP"),
     "GRACE-A": ("GR_OPER_DNS1ACC_2__", "GRACE-A/{year}"),
+    "GRACE-FO": ("GF_OPER_DNS1ACC_2__", "GRACE-FO/{year}"),
 }
 
 
@@ -336,6 +339,7 @@ def _write_omni(world: World, folder: Path, rng: np.random.Generator) -> None:
     wind = world.solar_wind
     felt = world.states.merging
     ae = 70.0 + 170.0 * _memory(felt, 15.0, 25) * np.exp(0.12 * red_noise(rng, n, 30.0))
+    ae = np.minimum(ae, 6000.0)  # higher than any real storm has gone
     values: dict[str, np.ndarray] = {
         "year": np.asarray(world.minutes.year),
         "day_of_year": np.asarray(world.minutes.dayofyear),
@@ -436,10 +440,11 @@ def _write_kyoto(world: World, folder: Path) -> None:
             {"name": "versionCode", "type": "integer", "units": None, "fill": None},
         ],
     }
-    (folder / "hour_dst_final_info.json").write_text(json.dumps(info), encoding="utf-8")
+    series = "hour_dst_final" if last <= 2020 else "hour_dst"  # as the server has them
+    (folder / f"{series}_info.json").write_text(json.dumps(info), encoding="utf-8")
     hourly = pd.Series(world.symh, index=world.minutes).resample("h").mean()
     lines = [f"{t:%Y-%m-%dT%H}:29:30Z,{round(v)},20" for t, v in hourly.items()]
-    name = f"hour_dst_final_{first}0101_{last + 1}0101.csv"
+    name = f"{series}_{first}0101_{last + 1}0101.csv"
     (folder / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -548,7 +553,7 @@ def instrument_wobble(states: States, satellite: str, times: pd.Index) -> np.nda
 
 def orbit(satellite: str, times: pd.DatetimeIndex) -> pd.DataFrame:
     """Circular orbit whose local time drifts like that of the named satellite."""
-    inclination, altitude, period, drift, first = _ORBITS[satellite]
+    inclination, altitude, loss, period, drift, first = _ORBITS[satellite]
     mjd = modified_julian_date(times)
     start = float(modified_julian_date(pd.DatetimeIndex([pd.Timestamp("2001-01-01", tz="UTC")]))[0])
     day = mjd - start
@@ -559,12 +564,12 @@ def orbit(satellite: str, times: pd.DatetimeIndex) -> pd.DataFrame:
     local = (first + drift * day + along / 15.0) % 24.0
     hours = (mjd % 1.0) * 24.0
     longitude = ((local - hours) * 15.0 + 180.0) % 360.0 - 180.0
-    decay = altitude - 12.0 * (day - day[0]) / 365.0
+    height = altitude - loss * day / 365.25
     return pd.DataFrame(
         {
             "latitude_deg": latitude,
             "longitude_deg": longitude,
-            "altitude_m": 1000.0 * (decay + 8.0 * np.sin(u) ** 2),
+            "altitude_m": 1000.0 * (height + 8.0 * np.sin(u) ** 2),
             "local_solar_time_h": local,
         },
         index=times,

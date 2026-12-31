@@ -1,0 +1,22 @@
+                  küme  M_ilk  M_son  Mc_ilk  Mc_son
+dünya                                               
+l1_olculen        24.0    1.6    2.4     0.2     0.4
+l1_hizli          24.0    3.9    5.1     1.9     2.0
+kutup_onde_zayif  24.0    7.1    8.2     1.8     2.2
+kutup_onde        24.0    9.9   10.9     2.8     3.1
+
+M: son yarı eksi ilk yarı, puan (gerçek veride +6.9)
+                  0.025  0.5  0.975  gerçekten büyük %
+dünya                                                 
+l1_olculen         -1.6  0.8    2.6                0.0
+l1_hizli           -1.6  1.1    4.1                0.0
+kutup_onde_zayif   -2.1  0.9    4.0                0.0
+kutup_onde         -2.7  1.0    4.4                0.0
+
+Mc: son yarı eksi ilk yarı, puan (gerçek veride +1.9)
+                  0.025  0.5  0.975  gerçekten büyük %
+dünya                                                 
+l1_olculen         -1.0  0.3    1.2                0.0
+l1_hizli           -1.6  0.4    2.3                8.0
+kutup_onde_zayif   -2.0  0.4    2.1                5.0
+kutup_onde         -1.7  0.3    2.3                8.0

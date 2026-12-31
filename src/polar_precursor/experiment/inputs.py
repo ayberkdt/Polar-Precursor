@@ -73,7 +73,11 @@ from space_environment.physics.space_weather import GfzIndexProvider
 from space_environment.physics.storm_phase import threshold_window
 
 #: First and last year with density data per satellite.
-SATELLITE_YEARS: dict[str, tuple[int, int]] = {"CHAMP": (2001, 2010), "GRACE-A": (2002, 2015)}
+SATELLITE_YEARS: dict[str, tuple[int, int]] = {
+    "CHAMP": (2001, 2010),
+    "GRACE-A": (2002, 2015),
+    "GRACE-FO": (2018, 2026),
+}
 #: The 46-column frame of one year takes 185 MB; only these are used.
 OMNI_COLUMNS = [
     "bz_gsm_nt",
@@ -92,6 +96,8 @@ OVERLAP = pd.Timedelta(45, unit="D")
 #: A storm belongs to the year it begins in; one that runs into January needs the days after.
 SPILL = pd.Timedelta(20, unit="D")
 YEARS_PER_BLOCK = 2  # the solar wind of a block and its features take about a gigabyte
+#: Last year of the final Dst, and the share of hours that may be absent from the values after it.
+DST_FINAL_UNTIL, DST_HOLES = 2020, 0.01
 #: No feature of a block looks further than this beyond its solar wind (81-day mean of F10.7).
 REACH = pd.Timedelta(120, unit="D")
 PACKAGES = {
@@ -128,6 +134,11 @@ class Paths:
     @property
     def dst_info(self) -> Path:
         return self.raw / "kyoto/hour_dst_final_info.json"
+
+    @property
+    def dst_best_info(self) -> Path:
+        """Of the series that goes on where the final one ends: provisional, then real-time."""
+        return self.raw / "kyoto/hour_dst_info.json"
 
     @property
     def storm_list(self) -> Path:
@@ -188,15 +199,14 @@ def missing_inputs(
         if importlib.util.find_spec(name) is None
         and not (name == "apexpy" and magnetic == "dipole")
     ]
-    wanted = [paths.gfz, paths.hpo, paths.dst_info, paths.storm_list]
+    wanted = [paths.gfz, paths.hpo, paths.storm_list]
     wanted += [paths.density(name) for name in config.storms.satellites]
     wanted += [paths.omni(y) for y in years_of(config) if not paths.omni_cache(y).exists()]
     absent += [f"file {path}" for path in wanted if not path.exists()]
-    if paths.dst_info.exists():
-        try:
-            dst_series(paths, config)
-        except (FileNotFoundError, ValueError) as problem:
-            absent.append(f"data {problem}")
+    try:
+        dst_series(paths, config)
+    except (FileNotFoundError, ValueError) as problem:
+        absent.append(f"data {problem}")
     return absent
 
 
@@ -295,18 +305,26 @@ def omni_block(paths: Paths, config: ExperimentConfig, first: int, last: int) ->
 
 
 def dst_series(paths: Paths, config: ExperimentConfig) -> pd.DataFrame:
-    """Kyoto Dst from every period file in the folder; refuses a series with holes."""
-    files = sorted((paths.raw / "kyoto").glob("hour_dst_final_*_*.csv"))
+    """Kyoto Dst from every period file in the folder; refuses a series with holes.
+
+    The final series ends in 2020. After it stands the best that there is, provisional and then
+    real-time values; where both have an hour the final one counts. Those values may lack an hour
+    here and there: a forecast that wanted it finds nothing (``latest_complete_hour``), and never
+    an older value.
+    """
+    folder = paths.raw / "kyoto"
+    files = [(path, paths.dst_info) for path in sorted(folder.glob("hour_dst_final_*_*.csv"))]
+    files += [(path, paths.dst_best_info) for path in sorted(folder.glob("hour_dst_[0-9]*.csv"))]
     if not files:
-        raise FileNotFoundError(f"no hour_dst_final_*.csv in {paths.raw / 'kyoto'}.")
-    table = pd.concat([read_kyoto_dst_hapi(path, paths.dst_info) for path in files]).sort_index()
-    table = table[~table.index.duplicated()]
-    years = years_of(config)
-    wanted = pd.date_range(
-        f"{years[0]}-01-01", f"{years[-1] + 1}-01-01", freq="h", tz="UTC", inclusive="left"
-    )
+        raise FileNotFoundError(f"no hour_dst_final_*.csv in {folder}.")
+    table = pd.concat([read_kyoto_dst_hapi(path, info) for path, info in files])
+    table = table[~table.index.duplicated()].sort_index()
+    begin = f"{years_of(config)[0]}-01-01"
+    stop = pd.Timestamp(config.storms.period_end) + pd.Timedelta(1, unit="D")
+    wanted = pd.date_range(begin, f"{stop:%Y-%m-%d}", freq="h", tz="UTC", inclusive="left")
     missing = wanted.difference(pd.DatetimeIndex(table.index))
-    if len(missing):
+    settled = missing.year <= DST_FINAL_UNTIL
+    if settled.any() or len(missing) > DST_HOLES * (wanted.year > DST_FINAL_UNTIL).sum():
         raise ValueError(
             f"Dst lacks {len(missing)} hours ({missing[0]:%Y-%m-%d} to {missing[-1]:%Y-%m-%d}). "
             f"Download them with scripts/indir_dst.py {missing[0].year} {missing[-1].year}."
@@ -407,8 +425,10 @@ def make_extras(
             start=omni.index[0].to_pydatetime(),
             stop=omni.index[-1].to_pydatetime(),
         )
-        layers["heat"] = HeatingFeatureBuilder(table)
-        seen.append(table)
+        day = pd.Timedelta(1, unit="D")
+        if len(table) and table.index[-1] >= omni.index[-1] - day:  # the archive ends in 2019
+            layers["heat"] = HeatingFeatureBuilder(table)
+            seen.append(table)
     models: list[EmpiricalModel] = [StormNrlmsis(provider)]
     if available["JB2008 (raw/set)"]:
         solar, storm_heat = read_solfsmy(paths.solfsmy), read_dtcfile(paths.dtcfile)

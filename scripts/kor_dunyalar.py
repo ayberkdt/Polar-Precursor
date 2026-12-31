@@ -75,6 +75,7 @@ from polar_precursor.experiment.figures import BLUE, GREY, INK, WIDE, plotting
 from polar_precursor.experiment.inputs import (
     Paths,
     build_catalog,
+    link_passes,
     missing_inputs,
     omni_year,
     years_of,
@@ -211,8 +212,9 @@ def run_worlds(
         if kind in FELT:
             truth, field = replace(truth, driver_error_sd=unsure), felt
         means = storms.pass_means(storms.density(truth, field))
-        passes = storms.passes.assign(target_mean=means)
-        found, parts = quick_answers(*storms.designs(means), config, passes=passes)
+        design, turned = storms.designs(means)
+        passes = link_passes(storms.passes.assign(target_mean=means), design)
+        found, parts = quick_answers(design, turned, config, passes=passes)
         for name in PARTS:
             if name in parts:
                 part = parts[name].assign(world=kind, seed=truth.seed)

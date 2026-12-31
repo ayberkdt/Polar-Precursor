@@ -45,7 +45,7 @@ from polar_precursor.design.ladder import GROUP, LEAD_BIN, step
 from polar_precursor.design.matrix import DriverFunction, build_design
 from polar_precursor.experiment.pipeline import with_needed_terms
 from polar_precursor.metrics.scores import per_storm_losses
-from polar_precursor.validation.moments import fast_cross_validate
+from polar_precursor.validation.moments import fast_cross_validate, fast_forecast_elsewhere
 from space_environment.analysis.passes import SampleConfig, build_samples
 
 PAIRS: tuple[tuple[str, str], ...] = (("B3", "M"), ("B3c", "Mc"))
@@ -204,21 +204,43 @@ def _two(losses: pd.DataFrame, reference: str, candidate: str) -> tuple[np.ndarr
 
 
 @dataclass(frozen=True, slots=True)
+class Storms:
+    """The same storms as forecast rows in both directions, and the passes behind them."""
+
+    design: pd.DataFrame
+    turned: pd.DataFrame
+    passes: pd.DataFrame
+
+
+@dataclass(frozen=True, slots=True)
 class OneWay:
-    """The forecasts of one direction."""
+    """The forecasts of one direction.
+
+    Every storm is forecast by models that saw the others. With ``learn`` the models see those
+    rows and none of ``design``: other storms, another satellite (``experiment.external``).
+    """
 
     design: pd.DataFrame
     config: ExperimentConfig
     models: tuple[str, ...]
+    learn: pd.DataFrame | None = None
 
     def losses(self, bins: Sequence[str] | None = None) -> pd.DataFrame:
         """Per-storm losses of models fitted on all lead times, or on some bins only."""
-        rows = self.design
-        if bins is not None:
-            rows = rows[rows[LEAD_BIN].astype(str).isin(bins)].reset_index(drop=True)
-        result = fast_cross_validate(rows, [step(m) for m in self.models], self.config)
+        rows, steps = _in_bins(self.design, bins), [step(m) for m in self.models]
+        if self.learn is None:
+            result = fast_cross_validate(rows, steps, self.config)
+        else:
+            known = _in_bins(self.learn, bins)
+            result = fast_forecast_elsewhere(known, rows, steps, self.config)
         by_satellite = self.config.cv.satellite_models == "separate"
         return per_storm_losses(rows, result.predictions, by_satellite=by_satellite)
+
+
+def _in_bins(rows: pd.DataFrame, bins: Sequence[str] | None) -> pd.DataFrame:
+    if bins is None:
+        return rows
+    return rows[rows[LEAD_BIN].astype(str).isin(bins)].reset_index(drop=True)
 
 
 def mechanism(
@@ -242,6 +264,7 @@ def two_ways(
     *,
     pairs: Sequence[tuple[str, str]] = PAIRS,
     n_resamples: int = 10_000,
+    learn: Storms | None = None,
 ) -> dict[str, pd.DataFrame]:
     """Both predictions on the same storms; empty when the storms are too few to turn round.
 
@@ -250,13 +273,23 @@ def two_ways(
                         equator minus equator to pole`` is the measure of research question 3.
     ``direction_lead``  the gain each way per lead-time bin, one model per bin.
     ``direction_storms``  the per-storm losses behind ``timing``, to compute it again elsewhere.
+
+    With ``learn`` all models are fitted on those storms and only tried on these.
     """
-    if turned.empty or turned[GROUP].nunique() < config.cv.outer_folds:
+    few = config.cv.outer_folds if learn is None else 2
+    if turned.empty or turned[GROUP].nunique() < few:
         return {}
     models = tuple(dict.fromkeys(m for pair in pairs for m in pair))
+
+    def ready(rows: pd.DataFrame) -> pd.DataFrame:
+        return with_needed_terms(rows, models).reset_index(drop=True)
+
+    known = (None, None) if learn is None else (ready(learn.design), ready(learn.turned))
     ways = {
-        way: OneWay(with_needed_terms(rows, models).reset_index(drop=True), config, models)
-        for way, rows in (("pole to equator", design), ("equator to pole", turned))
+        way: OneWay(ready(rows), config, models, seen)
+        for way, rows, seen in zip(
+            ("pole to equator", "equator to pole"), (design, turned), known, strict=True
+        )
     }
     whole = {way: side.losses() for way, side in ways.items()}
     bins = sorted(design[LEAD_BIN].astype(str).unique(), key=lambda b: float(b.split("-")[0]))
@@ -372,6 +405,7 @@ __all__ = [
     "LATE",
     "PAIRS",
     "OneWay",
+    "Storms",
     "contrast",
     "exchanged_roles",
     "mechanism",

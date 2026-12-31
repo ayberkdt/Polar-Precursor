@@ -26,6 +26,9 @@ Liste, adresler, lisanslar ve atıflar `configs/veri_kaydi.toml` içinde; ana an
 | `raw/kyoto/hour_dst_final_*` | evet | `indir_dst.py 2001 2015` |
 | `raw/gfz/`, `raw/catalog/` | evet | `indir_indeksler.py` (fırtına listesi depodaki kopyadan, sürüm 5.1) |
 | `raw/set/`, `raw/heating/` | hayır; yoksa JB2008 ve W05 karşılaştırmaları atlanır | `indir_istege_bagli.py set heating` |
+| `raw/density/GRACE-FO/**` | yalnız dış sınama (`plans/22`) | `indir_champ_pencereleri.py 2021 2026 --satellite GRACE-FO` |
+| `raw/omni/yearly_min/omni_min202[1-6].asc` | yalnız dış sınama | `indir_omni_yillik.py 2021 2026` |
+| `raw/kyoto/hour_dst_2021…` | yalnız dış sınama; kesin seri 2020'de bitiyor | `indir_dst.py 2021 2026` |
 
 ## Yerleşim (6 Ekim 2026'da diskte olanlar; `find data/raw` ile okundu)
 

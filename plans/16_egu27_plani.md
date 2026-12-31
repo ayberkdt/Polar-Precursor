@@ -1,6 +1,6 @@
 # 16 — EGU 2027 planı
 
-28 Aralık 2026; takvim ve keşif sayıları 30 Aralık akşamı yenilendi. Kaynaklar aynı gün okundu; tarih ve ücretler değişebilir, göndermeden önce yeniden bak.
+28 Aralık 2026; keşif sayıları 30, takvim 31 Aralık'ta yenilendi. Kaynaklar aynı gün okundu; tarih ve ücretler değişebilir, göndermeden önce yeniden bak.
 
 ## EGU ne istiyor
 
@@ -17,7 +17,7 @@ EGU tam bildiri almıyor; **100-500 kelimelik özet** ve kabul edilirse sözlü,
 | Yapay zeka | Özet metninin içeriği yapay zekayla yazılamaz; dil düzeltmesi serbest |
 | Özgünlük | Daha önce EGU'da sunulmamış olmalı |
 
-**Copernicus kesintisi.** Gönderim sistemini işleten Copernicus 24 Aralık'ta yetkisiz erişim saptadı ve sistemlerini kapattı; dönüş 30 Aralık'tan sonra kademeli olacak, 12 Ocak tarihinin değişip değişmeyeceği ayrıca duyurulacak (30 Aralık öğleden sonra hâlâ kapalıydı). Düzenli tarihte gönderemeyenler için ek bir acil gönderim dönemi açılacağı yazılı (`egu27.eu/authors/how-to-submit.html`); ne kadar süreceği belli değil. Girişler yeni parola ve iki adımlı doğrulamayla açılacak. Orada kullanılan parola başka yerde de geçiyorsa değiştirilmeli. Plan 12 Ocak değişmeyecek varsayımıyla yazıldı.
+**Copernicus kesintisi.** Gönderim sistemini işleten Copernicus 24 Aralık'ta yetkisiz erişim saptadı ve sistemlerini kapattı. 31 Aralık'ta okunan duyurular: sistemin **6 Ocak Çarşamba** yeniden açılması bekleniyor, **12 Ocak tarihi değişmedi** ve uzatma planı yok; değişirse duyurulacak. O güne kadar özet gönderilemiyor, EGU üyeliği de alınamıyor. Tarih kaçarsa yürütücü 15 Ocak 13:00 CET'e kadar "acil özet" yükleyebiliyor (95 €). Girişler yeni parola ve iki adımlı doğrulamayla açılacak; orada kullanılan parola başka yerde de geçiyorsa değiştirilmeli.
 
 **Oturum.** Konuya en yakın ikisi, sırayla:
 
@@ -30,16 +30,18 @@ Yedek ST4.1, uzay havasının açık oturumu. Astrid Maute, Sean Bruinsma, Jack 
 
 Veri D: diskindeki bilgisayarda; koşular orada yapılacak. Süreler makine süresi.
 
-**PC'ye geç ulaşılırsa özet yine yetişir:** 12 Ocak ana analize bağlı değil, keşif sayılarıyla yazılır (aşağıda, "Onay yetişmezse"). PC satırları o zaman nisandaki sunumdan önceye kayar. PC olmadan yürüyen iki iş var: danışmanın `17`'ye bakması ve gerçek dosyaların kör denemesini GitHub'a yaptırmak (`20`, "Bilgisayar olmadan").
+**PC'ye geç ulaşılırsa özet yine yetişir:** 12 Ocak ana analize bağlı değil, keşif sayılarıyla yazılır (aşağıda, "Onay yetişmezse"). PC satırları o zaman nisandaki sunumdan önceye kayar. PC olmadan yürüyen iki iş var: danışmanın `17` ve `22`'ye bakması, bir de gerçek dosyaların kör denemesini GitHub'a yaptırmak; bu artık telefondan tek düğme (`20`, "Bilgisayar olmadan").
 
 | Gün | İş | Kim |
 | --- | --- | --- |
-| 30 Ara - 2 Oca | `17`'nin 30 Aralık **akşam** sürümünü oku, danışmana gönder. `19`: beş soru ve enlem taraması | Ayberk |
-| 3-8 Oca | Özet metni, ortak yazar onayı, oturum seçimi. Gönderim sistemi açıldı mı, tarih değişti mi: `copernicus.org` | Ayberk |
+| 30 Ara - 2 Oca | `17`'nin 30 Aralık **akşam** sürümünü oku, danışmana gönder; yanında `22` (dış sınama önerisi). `19`: beş soru ve enlem taraması | Ayberk |
+| 3-8 Oca | Özet metni, ortak yazar onayı, oturum seçimi | Ayberk |
+| 6 Oca'dan sonra | Copernicus açılınca yeni parola, 2027 üyeliği, oturum sayfaları | Ayberk |
 | **9-10 Oca** | Gönderim; 11 Ocak yedek gün | Ayberk |
 | Bilgisayara ulaşınca, 1. gün | Dalı al; `indir_dst.py 2006 2015`; `veri_denetimi.py --icerik --kayit` (her dosyayı açar, kör) | PC |
 | 2. gün | `ana_analiz.py hepsi --pilot …`: hazırlık, kör havuz, keşif, ikincil analizler, şekiller, zip, kör prova; sonunda ana koşudan önce ne eksik, onu yazar (`20`). Keşif satırı `18`'dekini tekrarlamalı (+10,7 ve +1,9). Danışman onayı gerekmez. Ardından `epok_dogrulama.py CHAMP` | PC |
 | Onay gelince, en geç mart ortası | İndirme kaydını commit et, `on-kayit-v2` ile etiketle, `onkontrol`, sonra tek koşu: `kos`; ardından `genislet`, `sekiller`, `capraz_denetim.py`. Commit edilmemiş dosya varsa `kos` başlamaz | PC |
+| Ana koşudan sonra, sunumdan önce | Dış sınama (`22`): üç indirme (1,1 GB), `disprova`, tek koşu `dis` | PC |
 
 ## Özetin konusu
 
@@ -60,7 +62,8 @@ Keşifte H1b +%1,9 [+0,8, +2,8]: %3 eşiğinin altında, ama sıfır değil. Öz
 | Cümle | Durum |
 | --- | --- |
 | Kutup geçişleri 60-270 dk öngörü hatasını azaltıyor (sayı + aralık) | Keşif: +%10,7 [+7,5, +14,4], CHAMP, 24 küme. Üçte birine yakını tek fırtınadan, Ekim 2003'ten; onsuz +%7,2. Yanına Mc / B3c'yi de yaz: kutuptan hiçbir şey gelmeyen sentetik yıllarda da M, B3'ü %3'e yakın geçebiliyor (`18`) |
-| Ne kadar uzağa bakılırsa, haber o kadar kutba yakın enlemde | Söylenebilir, keşif; en açık sonuç bu. Aynı tabana sekiz geçiş eklenince bir buçuk saat sonrası için en iyisi 40-55°, üç buçuk saatten sonra kutup (3 puan önde [1, 5]). Tersi yönde kazanç küçük ve süreyle sönüyor (`19`, `fig17`). "Önce şu enlem, sonra bu" de; "taşınma" ya da "hız" deme |
+| Ne kadar uzağa bakılırsa, haber o kadar kutba yakın enlemde | Söylenebilir, keşif; en açık sonuç bu. Aynı tabana sekiz geçiş eklenince bir buçuk saat sonrası için en iyisi 40-55°, üç buçuk saatten sonra kutup (3 puan önde [1, 5]). Örüntü fırtınaların iki yarısında da aynı, ilkinde yarı boyda (`21`). Tersi yönde kazanç küçük ve süreyle sönüyor (`19`, `fig17`). "Önce şu enlem, sonra bu" de; "taşınma" ya da "hız" deme |
+| Kazanç her fırtınada bu kadar | Söyleme. +%10,7 bir ortalama: ilk 12 kümede (2001 - Şubat 2003, 400 km'nin üstü) +%5,8 [+3,5, +8,1], son 12'de (Mart 2003 - 2005, çoğu 400 km'nin altı) +%12,7 [+9,0, +17,6] (`21`, "Kazanç iki yarıda aynı değil"). "Yüksekliğe bağlı" da deme: güneş çevrimiyle birlikte değişiyor |
 | Pilotun +%6,0'ı | Artık yazma. 501 satır yinelenmişti, F10.7 taraması yoktu ve t0'dan sonrasını gören sütunlar vardı (`14`, son bölüm) |
 | Kazancın çoğunu fazladan yoğunluk ölçümü açıklıyor | Söylenebilir, keşif: aynı altı saatin alçak ve orta enlem geçişleri tabana girince +%10,7, +%1,9'a [+0,8, +2,8] iniyor |
 | Kutup önden gidiyor | Keşif: kazanç öngörü süresiyle büyüyor, ters yönde büyümüyor; fark +4,0 puan [+2,3, +5,5] (`19`, 3. soru). "Öncü" sözcüğünü başlığa ancak görülmemiş fırtınalarda da çıkarsa koy |
@@ -73,6 +76,8 @@ Keşifte H1b +%1,9 [+0,8, +2,8]: %3 eşiğinin altında, ama sıfır değil. Öz
 | p değeri | `kesif`in fırtına düzeyindeki p'si: iki çiftte de 0,001. Pilotunkini yazma, yaklaşık on kat dar bir sıfır dağılımından geliyor (`17`, madde 8) |
 | Uydunun kendi geçmişi sürücülerden iyi | Keşif: fırtına öncesi düzeyi bilen doğrusal sürücü modeline (Db) karşı +%51 [+44, +57]. Pilotun %56'sı bu bilgisi olmayan D'ye karşıydı |
 | Gerçek zamanlı öngörü | Söyleme. Kesin indeksler ve ortalanmış F10.7 ile geriye dönük kestirim (hindcast) |
+| Geçmişten öğrenen model sonraki fırtınalarda da kazanıyor | Söylenebilir, keşif: ilk 10-18 kümeden öğrenip 2002-2005'in kalanını öngören modellerde kutup geçişleri hatayı %9-11 azaltıyor (beş bölme; `22`, "Ön deneme"). Tersine, sonradan önceye, kesin değil |
+| Yeni güneş çevriminde de tutuyor | Henüz söyleme. Sınamanın kuralları yazıldı (`22`), hiçbir GRACE-FO yoğunluğuna bakılmadı. Özette "2021-2026 fırtınalarıyla sınanacak" denebilir, danışman `22`'yi onaylarsa |
 | Bunu ilk biz yaptık | Söyleme. Birkaç aramada kutup yoğunluğunu gecikmeli öngörücü olarak kendi geçmişe karşı sınayan bir çalışma çıkmadı; sistemli tarama değil |
 
 ## Kod
@@ -82,11 +87,11 @@ Hepsi yazıldı (dal `egu27-ana-analiz`); sentetik ham dosyalarla baştan sona, 
 | Dosya | İş |
 | --- | --- |
 | `configs/main.toml` | Ana analizin bütün düğmeleri; sürüm 1'den ayrılan satırlar `s2` |
-| `scripts/ana_analiz.py` | Tek komut: `durum`, `hazirla`, `havuz` (kör), `kesif`, `korprova` (ana analizin tamamı, uydurma yoğunlukla), `onkontrol` (ana koşudan önce ne eksik), `kos` (etiket olmadan ve ikinci kez çalışmaz), `genislet`, `sekiller`, `paket`, `hepsi`, `ikiz` (sentetik yıl) |
+| `scripts/ana_analiz.py` | Tek komut: `durum`, `hazirla`, `havuz` (kör), `kesif`, `korprova` (ana analizin tamamı, uydurma yoğunlukla), `onkontrol` (ana koşudan önce ne eksik), `kos` (etiket olmadan ve ikinci kez çalışmaz), `genislet`, `sekiller`, `paket`, `hepsi`, `ikiz` (sentetik yıl); `disprova` ve `dis` (dış sınama, `22`) |
 | `scripts/veri_denetimi.py`, `indir_*.py` | Ne eksik, nereden gelir, dosyaların içi doğru mu. Adresler canlı denendi; kopan ve yanlış dosya veren sunuculara karşı testleri var (`20`) |
 | `scripts/epok_dogrulama.py` | Hat doğrulaması: kutup ve ekvator beklenen saatlerde mi yükseliyor (`07`). Pilotun CHAMP günleriyle ilk kez koşuldu, dört zamanlamadan üçü tutuyor |
 | `scripts/capraz_denetim.py` | Başlıktaki sayılar Uncertis'in koduyla ikinci kez |
-| `polar_precursor.experiment` | Hazırlık, ana koşu, karar kuralı, beş sorunun yanıtı ve enlem taraması (`19`), ikincil analizler, 17 şekil, makale tabloları (`18`) |
+| `polar_precursor.experiment` | Hazırlık, ana koşu, karar kuralı, beş sorunun yanıtı ve enlem taraması (`19`), ikincil analizler, 17 şekil, makale tabloları (`18`); dış sınama ve şekli (`22`) |
 | `paper/` | Makale iskeleti ve sunum planı; cümleler sende |
 | `claims/`, `tests/test_ykn_claims.py` | On bir işlev için YKN iddiaları (`ykn test`) |
 

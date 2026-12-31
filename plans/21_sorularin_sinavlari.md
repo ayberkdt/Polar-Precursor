@@ -1,6 +1,6 @@
 # 21 — Kuralların ve sayıların sınavları
 
-30 Aralık 2026, akşam. `19`'daki beş sorunun kuralları ne sıklıkta yanılıyor, keşifteki sayılar ne kadar oynak, ölçüler neden böyle. Bütün denemeler tam kontrolün bugünkü haliyle yinelendi; yinelenmeyen yerde öyle yazıyor.
+31 Aralık 2026; "Kazanç iki yarıda aynı değil" yeni, gerisi 30 Aralık akşamından. `19`'daki beş sorunun kuralları ne sıklıkta yanılıyor, keşifteki sayılar ne kadar oynak, ölçüler neden böyle. Bütün denemeler tam kontrolün bugünkü haliyle yinelendi; yinelenmeyen yerde öyle yazıyor.
 
 ## Kural ne zaman "evet" diyor
 
@@ -71,6 +71,21 @@ Aynı elektrik alanını üç ayrı ölçü görüyor: L1'deki rüzgar, kutuptak
 - **2. sorunun sayısı seçeneklerin çoğunda da %3'ün altında.** 144 seçenek bileşiminde ortanca +%1,9; %94'ünde kazanç var, %65'inde aralık sıfırın üstünde, %18'inde kazanç ≥ %3.
 - **3. sorunun işareti sağlam, büyüklüğü değil.** Beş ayrı süre bölmesinin beşinde sıfırın üstünde, +2,3 ile +4,8 arasında; tam kontrol olmadan, M / B3 ile de evet, +4,5 [+2,1, +6,6] (`kanit/buyume_saglamlik_cikti_2026-12-30.txt`). Ham dosyalardan ikinci bir elden yapılan hesap +4,2 [+2,5, +5,6] veriyor.
 - **Aralıklar biraz dar.** Fırtınalar yeniden çekilince %95'lik aralık gerçeği 24 kümeyle %82-89, 103 kümeyle %92-97 içeriyor. Kararı veren alt uç, gerçeğin üstünde 1. ve 2. soruda en çok %5, 3. soruda 24 kümeyle %7, 103 kümeyle %4 kalıyor (olması gereken %2,5).
+
+## Kazanç iki yarıda aynı değil
+
+Kümeler zamana göre ikiye bölününce kazancın çoğu ikinci yarıdan geliyor. Bitmiş keşif koşusunun fırtına başına kayıplarından, hiçbir model yeniden uydurulmadan (`kanit/iki_yari_2026-12-31.py`):
+
+| Soru | İlk 12 küme: Ağu 2001 - Şub 2003, 401-450 km, güneş maksimumu | Son 12: Mar 2003 - Tem 2005, 358-406 km | Fark |
+| --- | --- | --- | --- |
+| 1. M / B3, % | +5,8 [+3,5, +8,1] | +12,7 [+9,0, +17,6] | +6,9 [+2,2, +12,3], p = 0,007 |
+| 2. Mc / B3c, % | +0,6 [−0,4, +1,6] | +2,5 [+1,2, +3,6] | +1,9 [+0,2, +3,5], p = 0,06 |
+| 3. Öncülük, puan | +1,6 [−0,4, +3,8] | +5,0 [+3,1, +6,7] | +3,5 [+0,5, +6,1], p = 0,03 |
+
+- **Tek fırtınadan değil:** Ekim 2003 çıkınca ikinci yarı +10,2 [+8,6, +11,4], +2,6 ve +5,0.
+- **Neden olduğu bu veriden ayrılamaz.** Yükseklik, güneş akısı ve zaman birlikte değişiyor. Fırtına başına kazanç yükseklikle ters gidiyor (Spearman −0,40), F10.7 ile daha zayıf (−0,15). 400 km'nin altında +%12,1 ve +%2,8, üstünde +%6,5 ve +%0,6.
+- **Ana koşu ayırabilir:** GRACE-A bir güneş çevrimi boyunca 393-517 km'den geçti. `conditions` parçası bu yüzden artık yüksekliği de yazıyor. Belirleyen yükseklikse ana koşunun GRACE-A'lı yarısında kazanç keşiftekinden küçük çıkar.
+- Bölme sonuç görüldükten sonra seçildi; hiçbir karara girmez.
 
 ## Ölçüler nasıl seçildi
 

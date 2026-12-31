@@ -93,7 +93,7 @@ Her biri `<koşu>/genis/` altına tablo yazar; hepsi `rapor.md` içinde toplanı
 | Parça | Soru | Bakılacak tablo |
 | --- | --- | --- |
 | `models` | Kutup bloğu daha güçlü ya da başka türden bir tabanı da geçiyor mu; yayımlanmış modeller nerede duruyor | `added.csv`, `models.csv`, `model_set.csv`, `phases_sigma.csv` |
-| `conditions` | Fırtına evresi, yerel zaman, yarımküre, mevsim, şiddet | `conditions.csv` |
+| `conditions` | Fırtına evresi, yerel zaman, yarımküre, mevsim, şiddet, yükseklik (31 Aralık'ta eklendi: `21`, "Kazanç iki yarıda aynı değil") | `conditions.csv` |
 | `latency` | Veri 45 dk ile 1 gün geç gelirse kazançtan ne kalıyor | `latency.csv` |
 | `satellites` | Kazanç termosferden mi, aletten mi: öteki uydunun kutup geçişleri | `cross_satellite.csv` (iki uydulu koşuda) |
 | `travel` | Kutuptaki sapma ekvatordakiyle kaç saat arayla uyuşuyor (hız ölçümü değil) | `travel_time.csv` |

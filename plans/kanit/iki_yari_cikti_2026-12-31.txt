@@ -1,0 +1,12 @@
+ilk yarı: 12 küme, 2001-08 - 2003-02, 401-450 km, F10.7 ortanca 194
+son yarı: 12 küme, 2003-03 - 2005-07, 358-406 km, F10.7 ortanca 108
+1 M / B3, %: ilk +5.8 [+3.5, +8.1], son +12.7 [+9.0, +17.6]; fark +6.9 [+2.2, +12.3], p = 0.007
+2 Mc / B3c, %: ilk +0.6 [-0.4, +1.6], son +2.5 [+1.2, +3.6]; fark +1.9 [+0.2, +3.5], p = 0.061
+3 öncülük, puan: ilk +1.6 [-0.4, +3.8], son +5.0 [+3.1, +6.7]; fark +3.5 [+0.5, +6.1], p = 0.034
+
+son yarıdan en şiddetli küme çıkınca (2003-10):
+1 M / B3, %: +10.2 [+8.6, +11.4]
+2 Mc / B3c, %: +2.6 [+1.2, +3.7]
+3 öncülük, puan: +5.0 [+2.9, +6.7]
+fırtına başına M / B3 kazancı ile yükseklik: Spearman -0.40
+fırtına başına M / B3 kazancı ile F10.7: Spearman -0.15

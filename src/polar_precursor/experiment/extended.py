@@ -249,9 +249,10 @@ PARTS: dict[str, Part] = {
     ),
     "conditions": Part(
         "When and where",
-        "Storm phase, local time, hemisphere, season.",
+        "Storm phase, local time, hemisphere, season, altitude.",
         _conditions,
         ("conditions_h1",),
+        version=2,
     ),
     "latency": Part(
         "How late may the data be",

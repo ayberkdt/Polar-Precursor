@@ -87,7 +87,8 @@ Kümeler zamana göre ikiye bölününce kazancın çoğu ikinci yarıdan geliyo
 - **Fırtınaların ve yörüngenin eseri de değil.** Aynı fırtınalar, yörüngeler, boşluklar ve sürücülerle, yasası bütün fırtınalarda aynı olan 160 uydurma dünyada ikinci yarı 1 puan dolayında önde; hiçbiri gerçekteki 6,9 puana varmıyor (`kanit/iki_yari_dunyalar_2026-12-31.py`). 2. sorunun farkı (+1,9) ise dünyaların %0-8'inde şansla da çıkıyor.
 - **Neden olduğu bu veriden ayrılamaz.** Yükseklik, güneş akısı ve zaman birlikte değişiyor. Fırtına başına kazanç yükseklikle ters gidiyor (Spearman −0,40), F10.7 ile daha zayıf (−0,15). 400 km'nin altında +%12,1 ve +%2,8, üstünde +%6,5 ve +%0,6. Bir ipucu var: ilk yarıda fırtınaların göreli izi de küçük (fırtına içi yayılım 0,14 ln, ikincide 0,22; B3'ün hatası 0,071 ve 0,112). Güneş maksimumunda kutbun önceden gösterecek daha az şeyi olabilir.
 - **Ana koşu ayırabilir:** GRACE-A bir güneş çevrimi boyunca 393-517 km'den geçti. `conditions` parçası bu yüzden artık yüksekliği de yazıyor. Belirleyen yükseklikse ana koşunun GRACE-A'lı yarısında kazanç keşiftekinden küçük çıkar.
-- Bölme sonuç görüldükten sonra seçildi; hiçbir karara girmez.
+- **Düzeyi görmeyen modeller aynı farkı 1. soruda buluyor, 2. soruda bulmuyor.** Her yoğunluk son geçişe göre verilince (`22`) M / B3 +5,2 [+3,3, +7,1] ve +11,8 [+9,0, +14,5]; Mc / B3c ise +2,3 [+0,5, +4,2] ve +2,8 [+1,0, +4,4], bütün kümelerde +2,7 [+1,3, +3,9] (`kanit/duzeysiz_iki_yari_2026-12-31.py`). Kutba özgü küçük pay böyle bakınca iki yarıda da var.
+- Bölme ve bu ikinci bakış sonuç görüldükten sonra seçildi; hiçbir karara girmez.
 
 ## Ölçüler nasıl seçildi
 

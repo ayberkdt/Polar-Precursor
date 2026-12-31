@@ -26,10 +26,15 @@ from space_environment.io.toleos import read_dns_acc_cdf
 from space_environment.io.weimer_heating import read_heating_deltat
 from space_environment.physics.space_weather import GfzIndexProvider
 
-#: Altitudes (km) that each satellite passed through between 2001 and 2015, with a margin.
-ALTITUDES_KM = {"CHAMP": (220.0, 500.0), "GRACE-A": (320.0, 540.0), "GRACE-B": (320.0, 540.0)}
+#: Altitudes (km) that each satellite passed through in the years of the study, with a margin.
+ALTITUDES_KM = {
+    "CHAMP": (220.0, 500.0),
+    "GRACE-A": (320.0, 540.0),
+    "GRACE-B": (320.0, 540.0),
+    "GRACE-FO": (380.0, 540.0),
+}
 #: Highest latitude of each orbit: the inclination, taken from the nearer pole.
-TOP_LATITUDE = {"CHAMP": 87.3, "GRACE-A": 89.0, "GRACE-B": 89.0}
+TOP_LATITUDE = {"CHAMP": 87.3, "GRACE-A": 89.0, "GRACE-B": 89.0, "GRACE-FO": 89.0}
 #: kg/m3; outside of this no thermosphere between 220 and 540 km has been seen.
 DENSITIES = (1.0e-15, 1.0e-10)
 #: OMNI columns with the range that a real minute can have.
@@ -135,8 +140,16 @@ def by_year(days: pd.DataFrame) -> pd.DataFrame:
     )
 
 
+def _stop(config: ExperimentConfig) -> pd.Timestamp:
+    """First midnight after the period; it need not lie at the end of a year."""
+    return pd.Timestamp(config.storms.period_end, tz="UTC") + pd.Timedelta(1, unit="D")
+
+
 def solar_wind_years(paths: Paths, config: ExperimentConfig) -> pd.DataFrame:
-    """Minutes, holes and impossible values of each OMNI year."""
+    """Minutes, holes and impossible values of each OMNI year, up to the end of the period.
+
+    The file of a running year has all its minutes; those that lie ahead are empty.
+    """
     rows = []
     for year in years_of(config):
         row: dict[str, object] = {"year": year, "problem": ""}
@@ -151,6 +164,7 @@ def solar_wind_years(paths: Paths, config: ExperimentConfig) -> pd.DataFrame:
         )
         if not table.index.equals(minutes.rename(table.index.name)):
             problems.append(f"{len(table)} minutes instead of {len(minutes)}")
+        table, minutes = table[table.index < _stop(config)], minutes[minutes < _stop(config)]
         for name, (low, high) in SOLAR_WIND.items():
             values = table[name].dropna()
             row[f"{name}_missing"] = 1.0 - len(values) / len(minutes)
@@ -173,8 +187,9 @@ def _longest_run(mask: np.ndarray) -> int:
 def storm_day_list(paths: Paths, config: ExperimentConfig) -> pd.DatetimeIndex:
     """Days that some storm window touches, from the storm list alone (no solar wind needed)."""
     years = years_of(config)
+    listed = read_richardson_cane(paths.storm_list).between(years[0], years[-1])
     events = sorted(
-        read_richardson_cane(paths.storm_list).between(years[0], years[-1]),
+        (event for event in listed if pd.Timestamp(event.disturbance_utc) < _stop(config)),
         key=lambda event: event.disturbance_utc,
     )
     begins = [pd.Timestamp(event.disturbance_utc) for event in events]
@@ -193,7 +208,7 @@ def storm_day_list(paths: Paths, config: ExperimentConfig) -> pd.DatetimeIndex:
 def index_series(paths: Paths, config: ExperimentConfig) -> pd.DataFrame:
     """Do the indices, the storm list and the optional files cover the whole period?"""
     years = years_of(config)
-    begin, stop = f"{years[0]}-01-01", f"{years[-1] + 1}-01-01"
+    begin, stop = f"{years[0]}-01-01", f"{_stop(config):%Y-%m-%d}"
     rows: list[dict[str, object]] = []
 
     def add(name: str, count: int, *, problem: str = "", note: str = "") -> None:
@@ -231,7 +246,10 @@ def index_series(paths: Paths, config: ExperimentConfig) -> pd.DataFrame:
             except ValueError:
                 without.append(day)
         table = provider.table.records
-        lost = sum(years[0] <= r.day.year <= years[-1] and r.f107_obs_sfu is None for r in table)
+        until = _stop(config)
+        lost = sum(
+            years[0] <= r.day.year and r.day < until and r.f107_obs_sfu is None for r in table
+        )
         bursts = [d for d in provider.f107_replaced_days if years[0] <= d.year <= years[-1]]
         add(
             "F10.7 on storm days",
@@ -246,7 +264,14 @@ def index_series(paths: Paths, config: ExperimentConfig) -> pd.DataFrame:
         covers("Hp30", pd.DatetimeIndex([r.start for r in read_gfz_hpo(paths.hpo)]), "30min")
 
     def dst() -> None:
-        covers("Dst", pd.DatetimeIndex(dst_series(paths, config).index), "h")
+        table = dst_series(paths, config)["dst_nt"].dropna()  # refuses a series with holes
+        wanted = pd.date_range(begin, stop, freq="h", tz="UTC", inclusive="left")
+        lost = len(wanted.difference(pd.DatetimeIndex(table.index)))
+        add(
+            "Dst",
+            len(wanted) - lost,
+            note=f"{lost} hours of provisional values absent" * (lost > 0),
+        )
 
     def solar() -> None:
         covers("JB2008 solar indices", pd.DatetimeIndex(read_solfsmy(paths.solfsmy).index), "D")
@@ -260,10 +285,14 @@ def index_series(paths: Paths, config: ExperimentConfig) -> pd.DataFrame:
             start=pd.Timestamp(begin, tz="UTC").to_pydatetime(),
             stop=pd.Timestamp(stop, tz="UTC").to_pydatetime(),
         )
-        covers("W05 heating", pd.DatetimeIndex(table.index), "h")
+        if table.empty:
+            add("W05 heating", 0, note="the archive ends before these years; no question 5")
+        else:
+            covers("W05 heating", pd.DatetimeIndex(table.index), "h")
 
     def storms() -> None:
-        found = read_richardson_cane(paths.storm_list).between(years[0], years[-1])
+        listed = read_richardson_cane(paths.storm_list).between(years[0], years[-1])
+        found = [e for e in listed if pd.Timestamp(e.disturbance_utc) < _stop(config)]
         counts = pd.Series([event.disturbance_utc.year for event in found]).value_counts()
         empty = [year for year in years if year not in counts.index]
         add("storm list", len(found), problem=f"no ejecta in {empty}" if empty else "")
@@ -271,7 +300,7 @@ def index_series(paths: Paths, config: ExperimentConfig) -> pd.DataFrame:
     attempt("Kp, ap", paths.gfz.exists(), geomagnetic)
     attempt("F10.7 on storm days", paths.gfz.exists() and paths.storm_list.exists(), flux)
     attempt("Hp30", paths.hpo.exists(), half_hourly)
-    attempt("Dst", paths.dst_info.exists(), dst)
+    attempt("Dst", paths.dst_info.exists() or paths.dst_best_info.exists(), dst)
     attempt("storm list", paths.storm_list.exists(), storms)
     attempt("JB2008 solar indices", paths.solfsmy.exists(), solar)
     attempt("JB2008 DTC", paths.dtcfile.exists(), storm_heat)

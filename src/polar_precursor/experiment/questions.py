@@ -61,7 +61,8 @@ class Found:
     p: float = float("nan")
 
 
-def _size(found: Found | None, effect: float, yes: str, small: str | None) -> str:
+def size_answer(found: Found | None, effect: float, yes: str, small: str | None) -> str:
+    """The rule of questions 1 and 2: large enough, above zero, and p below 0.05."""
     if found is None:
         return "not run"
     sure = found.low > 0.0 and found.p < ALPHA
@@ -74,20 +75,21 @@ def _size(found: Found | None, effect: float, yes: str, small: str | None) -> st
     return "not decided"
 
 
-def _sign(found: Found | None, yes: str, no: str, limit: float = 0.0) -> str:
+def sign_answer(found: Found | None, yes: str, no: str, limit: float = 0.0) -> str:
+    """The rule of the others: the whole interval on one side of ``limit``."""
     if found is None:
         return "not run"
     return yes if found.low > limit else no if found.high < limit else "not decided"
 
 
-def _table(path: Path) -> pd.DataFrame:
+def read_table(path: Path) -> pd.DataFrame:
     try:
         return pd.read_csv(path)
     except (FileNotFoundError, pd.errors.EmptyDataError):
         return pd.DataFrame()
 
 
-def _one(table: pd.DataFrame, value: str, p: str | None = None, **where: str) -> Found | None:
+def one_row(table: pd.DataFrame, value: str, p: str | None = None, **where: str) -> Found | None:
     if table.empty or not {value, *where} <= set(table.columns):
         return None
     keep = np.ones(len(table), dtype=bool)
@@ -107,14 +109,14 @@ def _one(table: pd.DataFrame, value: str, p: str | None = None, **where: str) ->
 
 def answers(run_dir: Path, config: ExperimentConfig) -> pd.DataFrame:
     """One row per question, from the tables of a finished run and its secondary analyses."""
-    decision = _table(run_dir / "decision.csv")
+    decision = read_table(run_dir / "decision.csv")
     gain, p = "relative_rmse_reduction", "p_permutation"
     return _answered(
-        _one(decision, gain, p, hypothesis="H1"),
-        _one(decision, gain, p, hypothesis="H1b"),
-        _table(run_dir / "genis" / "timing.csv"),
-        _table(run_dir / "genis" / "cross_satellite.csv"),
-        _table(run_dir / "genis" / "remaining.csv"),
+        one_row(decision, gain, p, hypothesis="H1"),
+        one_row(decision, gain, p, hypothesis="H1b"),
+        read_table(run_dir / "genis" / "timing.csv"),
+        read_table(run_dir / "genis" / "cross_satellite.csv"),
+        read_table(run_dir / "genis" / "remaining.csv"),
         config,
     )
 
@@ -172,9 +174,9 @@ def _answered(
     config: ExperimentConfig,
 ) -> pd.DataFrame:
     gain, effect = "relative_rmse_reduction", config.test.minimum_effect
-    leads = _one(timing, "difference", baseline="B3c", with_polar="Mc", direction=APART)
-    other = _one(foreign, gain, baseline="B3c", candidate="Mo", target_satellite="both")
-    left = _one(remaining, "share_left")
+    leads = one_row(timing, "difference", baseline="B3c", with_polar="Mc", direction=APART)
+    other = one_row(foreign, gain, baseline="B3c", candidate="Mo", target_satellite="both")
+    left = one_row(remaining, "share_left")
     size = f"at least {effect:.0%}, interval above zero, p < {ALPHA:g}"
     rows = [
         (
@@ -182,35 +184,37 @@ def _answered(
             "M over B3",
             value,
             size,
-            _size(value, effect, "better", None),
+            size_answer(value, effect, "better", None),
         ),
         (
             "2 Specificity: how much of it is specific to the polar cap?",
             "Mc over B3c",
             specific,
             f"{size}; a small share if the interval starts above {SMALL_SHARE:.0%}",
-            _size(specific, effect, "specific", "a small share is specific"),
+            size_answer(specific, effect, "specific", "a small share is specific"),
         ),
         (
             "3 Lead: does the polar cap run ahead, or do all latitudes share a state?",
             f"Mc over B3c, ({span(LATE)} min minus {span(EARLY)} min), {APART}",
             leads,
             "interval above zero",
-            _sign(leads, "the polar cap leads", "it does not lead"),
+            sign_answer(leads, "the polar cap leads", "it does not lead"),
         ),
         (
             "4 Instrument: does it survive polar passes of another satellite?",
             "Mo over B3c",
             other,
             "interval above zero",
-            _sign(other, "it survives", "it does not"),
+            sign_answer(other, "it survives", "it does not"),
         ),
         (
             "5 Missed energy: how much is left once ground measures of the energy are known?",
             "(Mg over B3g) as a share of (Mc over B3c)",
             left,
             "interval above two thirds",
-            _sign(left, "most of it is left", "the energy explains a third or more", SHARE_LEFT),
+            sign_answer(
+                left, "most of it is left", "the energy explains a third or more", SHARE_LEFT
+            ),
         ),
     ]
     return pd.DataFrame(
@@ -230,4 +234,15 @@ def _answered(
     )
 
 
-__all__ = ["APART", "SHARE_LEFT", "SMALL_SHARE", "Found", "answers", "quick_answers"]
+__all__ = [
+    "APART",
+    "SHARE_LEFT",
+    "SMALL_SHARE",
+    "Found",
+    "answers",
+    "one_row",
+    "quick_answers",
+    "read_table",
+    "sign_answer",
+    "size_answer",
+]

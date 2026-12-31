@@ -6,6 +6,7 @@
 --icerik   Her dosyayı açar: gün, adım, boşluk, bayrak, yükseklik, yılların kapsanması. Kördür:
            hiçbir enlemi ötekiyle, yoğunluğu hiçbir şeyle ilişkilendirmez; ön kaydın kapalı
            tuttuğu fırtınalarda da koşulabilir. 1300 yoğunluk dosyası beş dakika kadar sürer.
+--dis      --icerik ile: ana analizin değil, dış sınamanın dosyaları (configs/dis_sinama.toml).
 --kayit    Dosyaların SHA-256'sını indirme kayıtlarıyla (plans/kanit/indirme_kaydi_*.txt)
            karşılaştırır: indiğinden beri değişen ya da kaybolan var mı?
 --ozet     Bütün dosyaların SHA-256 özetini results/ana/veri_ozeti.csv dosyasına yazar;
@@ -24,7 +25,8 @@ from pathlib import Path
 import pandas as pd
 from indirme import recorded
 
-from polar_precursor.config import load_config
+from polar_precursor.config import ExperimentConfig, load_config
+from polar_precursor.experiment.external import load_outside
 from polar_precursor.experiment.inputs import Paths
 from polar_precursor.experiment.rawcheck import (
     by_year,
@@ -85,17 +87,27 @@ def compare_with_record(raw: Path, record: dict[str, tuple[int, str]]) -> dict[s
     return out
 
 
-def content_report(paths: Paths, *, first: int | None = None, last: int | None = None) -> int:
-    """İçerik denetimi; tablo ve rapor results/ana/ altına. Sorunlu dosya varsa 1."""
+def settings(first: int | None, last: int | None, *, outside: bool) -> ExperimentConfig:
+    """Hangi uyduların, hangi yılların dosyaları."""
     config = load_config(REPO / "configs/main.toml")
+    if outside:
+        config = load_outside(REPO / "configs/dis_sinama.toml", config).config
     if first is not None and last is not None:
         period = replace(config.storms, period_start=f"{first}-01-01", period_end=f"{last}-12-31")
         config = replace(config, storms=period)
+    return config
+
+
+def content_report(
+    paths: Paths, *, first: int | None = None, last: int | None = None, outside: bool = False
+) -> int:
+    """İçerik denetimi; tablo ve rapor results/ana/ altına. Sorunlu dosya varsa 1."""
+    config, name = settings(first, last, outside=outside), "icerik_dis" if outside else "icerik"
     days = density_days(paths, config)
     wind, series = solar_wind_years(paths, config), index_series(paths, config)
     paths.work.mkdir(parents=True, exist_ok=True)
-    days.to_csv(paths.prepared("icerik_yogunluk.csv"), index=False)
-    wind.to_csv(paths.prepared("icerik_omni.csv"), index=False)
+    days.to_csv(paths.prepared(f"{name}_yogunluk.csv"), index=False)
+    wind.to_csv(paths.prepared(f"{name}_omni.csv"), index=False)
     bad = days[days["problem"].ne("")] if len(days) else days
     lines = [
         "# Ham dosyaların içeriği (kör denetim: hiçbir puan, hiçbir ilişki)",
@@ -117,7 +129,7 @@ def content_report(paths: Paths, *, first: int | None = None, last: int | None =
         "",
     ]
     text = "\n".join(lines)
-    paths.prepared("icerik.md").write_text(text, encoding="utf-8")
+    paths.prepared(f"{name}.md").write_text(text, encoding="utf-8")
     print(text)
     return 1 if len(bad) or wind["problem"].ne("").any() or series["problem"].ne("").any() else 0
 
@@ -128,6 +140,7 @@ def main(argv: list[str]) -> int:
         description=__doc__, formatter_class=argparse.RawTextHelpFormatter
     )
     parser.add_argument("--icerik", action="store_true", help="dosyaları aç ve denetle (kör)")
+    parser.add_argument("--dis", action="store_true", help="--icerik: dış sınamanın dosyaları")
     parser.add_argument("--yillar", type=int, nargs=2, metavar=("İLK", "SON"))
     parser.add_argument("--kayit", action="store_true", help="indirme kayıtlarıyla karşılaştır")
     parser.add_argument("--ozet", action="store_true", help="SHA-256 özetlerini yaz")
@@ -148,12 +161,8 @@ def main(argv: list[str]) -> int:
         code = 1 if found["degismis"] else code
     if args.icerik:
         print()
-        code = (
-            content_report(
-                paths, first=(args.yillar or (None, None))[0], last=(args.yillar or (None, None))[1]
-            )
-            or code
-        )
+        first, last = args.yillar or (None, None)
+        code = content_report(paths, first=first, last=last, outside=args.dis) or code
     if args.ozet:
         rows = [
             {

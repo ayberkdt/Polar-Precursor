@@ -18,7 +18,7 @@ def check(monkeypatch: pytest.MonkeyPatch):
 
 def test_every_entry_says_where_from_on_what_terms_and_how(check):
     entries = check.registry()
-    assert len(entries) == 9
+    assert len(entries) == 12
     for entry in entries:
         assert all(entry[k] for k in ("ad", "yol", "kaynak", "komut", "kosul", "atif", "isi"))
         script = entry["komut"].split()[0]

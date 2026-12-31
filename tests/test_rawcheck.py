@@ -102,6 +102,20 @@ def test_a_year_of_solar_wind_with_a_lost_day_and_an_impossible_field(tmp_path, 
     assert "by_gsm_nt: 1 minutes outside" in row["problem"]
 
 
+def test_a_period_that_ends_in_april_asks_for_no_later_minute(tmp_path, monkeypatch):
+    """The file of a running year has all its minutes; those that lie ahead are empty."""
+    minutes = pd.date_range("2003-01-01", "2004-01-01", freq="min", tz="UTC", inclusive="left")
+    values = {c: 0.0 for c in OMNI_COLUMNS} | {"flow_speed_km_s": 420.0}
+    wind = pd.DataFrame(values, index=minutes)
+    wind.loc["2003-05-01":] = np.nan  # type: ignore[misc]
+    monkeypatch.setattr(rawcheck, "omni_year", lambda paths, year: wind)
+    whole = rawcheck.solar_wind_years(Paths(tmp_path), CONFIG).iloc[0]
+    assert "more than half" in whole["problem"]
+    april = replace(CONFIG, storms=replace(CONFIG.storms, period_end="2003-04-30"))
+    row = rawcheck.solar_wind_years(Paths(tmp_path), april).iloc[0]
+    assert row["problem"] == "" and row["bz_gsm_nt_missing"] == 0.0 == row["longest_hole_h"]
+
+
 def test_absent_series_are_listed_together(tmp_path):
     table = rawcheck.index_series(Paths(tmp_path), CONFIG)
     assert set(table["problem"]) == {"not on disk"} and len(table) == 8

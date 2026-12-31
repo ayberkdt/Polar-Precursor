@@ -479,6 +479,58 @@ def _latitudes(folder: Folder, plt: Any) -> Any | None:
     return figure
 
 
+def _new_cycle(folder: Folder, plt: Any) -> Any | None:
+    """The four numbers on the storms of the next cycle, and the gain of every storm."""
+    answers = folder.table("dis/sorular")
+    if answers is None:
+        return None
+    sides = [c.removesuffix(": value") for c in answers.columns if c.endswith(": value")]
+    looks = dict(zip(sides, (GREY, BLUE, AQUA, ORANGE), strict=False))
+    figure, (left, right) = plt.subplots(
+        1, 2, figsize=(WIDE, 3.3), width_ratios=(1.25, 1.0), constrained_layout=True
+    )
+    names = ("Gain from\npolar passes", "Specific to\nthe polar cap", "Lead", "Latitude")
+    left.axvline(0.0, color=SOFT, linewidth=0.8, zorder=1)
+    for k, side in enumerate(sides):
+        height = -np.arange(len(answers)) + 0.27 - 0.18 * k
+        value, low, high = (
+            100 * answers[f"{side}: {part}"].to_numpy(dtype=np.float64)
+            for part in ("value", "low", "high")
+        )
+        left.hlines(height, low, high, color=looks[side], linewidth=1.8, zorder=2)
+        left.plot(
+            value, height, "o", color=looks[side], markersize=5.5, markeredgecolor="white",
+            markeredgewidth=0.8, zorder=3, label=side,
+        )  # fmt: skip
+    left.set_yticks(-np.arange(len(answers)), names[: len(answers)])
+    left.tick_params(axis="y", length=0)
+    left.grid(axis="y", visible=False)
+    left.spines["left"].set_visible(False)
+    left.set_xlabel("percent; for the last two percentage points")
+    left.set_title("The four numbers")
+    figure.legend(*left.get_legend_handles_labels(), loc="outside upper left", ncols=len(sides))
+    first = str(json.loads((folder.run_dir / "manifest.json").read_text("utf-8"))["learn_from"][0])
+    storms = folder.table(f"dis/{first}/storms")
+    if storms is None or "min_symh_nt" not in storms:
+        return figure
+    gain = 100 * storms["gain_M_over_B3"]
+    right.axhline(0.0, color=SOFT, linewidth=0.8, zorder=1)
+    right.plot(
+        -storms["min_symh_nt"], gain, "o", color=BLUE, markersize=5.0, markeredgecolor="white",
+        markeredgewidth=0.8, zorder=3,
+    )  # fmt: skip
+    for row in storms["min_symh_nt"].nsmallest(3).index:
+        right.annotate(
+            f"{pd.Timestamp(storms['first_t0_utc'][row]):%d %b %Y}",
+            (-storms["min_symh_nt"][row], gain[row]),
+            xytext=(-4, 6), textcoords="offset points", ha="right", fontsize=6.5, color=SOFT,
+        )  # fmt: skip
+    right.set_xlabel("strength of the storm, -SYM-H (nT)")
+    right.set_ylabel("RMSE reduction by polar passes, %")
+    right.set_title("Every new storm, fixed models")
+    return figure
+
+
 def _hours(bins: pd.Series) -> np.ndarray:
     """The middle of lead-time bins like ``60-105``, in hours."""
     edges = bins.str.split("-", expand=True).astype(np.float64)
@@ -886,6 +938,8 @@ FIGURES: dict[str, Callable[[Folder, Any], Any | None]] = {
     "fig16_direction": _direction,
     "fig17_latitudes": _latitudes,
 }
+#: Drawn as well for a run of ``ana_analiz.py dis``.
+OUTSIDE_FIGURES: dict[str, Callable[[Folder, Any], Any | None]] = {"fig18_new_cycle": _new_cycle}
 
 
 def draw_all(run_dir: Path) -> tuple[list[Path], list[str]]:
@@ -897,7 +951,8 @@ def draw_all(run_dir: Path) -> tuple[list[Path], list[str]]:
     folder = Folder(run_dir)
     drawn: list[Path] = []
     failed: list[str] = []
-    for name, function in FIGURES.items():
+    outside = OUTSIDE_FIGURES if (run_dir / "dis").exists() else {}
+    for name, function in (FIGURES | outside).items():
         complaint = folder.out / f"hata_{name}.txt"
         complaint.unlink(missing_ok=True)
         try:
@@ -912,4 +967,4 @@ def draw_all(run_dir: Path) -> tuple[list[Path], list[str]]:
     return drawn, failed
 
 
-__all__ = ["FIGURES", "Folder", "draw_all"]
+__all__ = ["FIGURES", "OUTSIDE_FIGURES", "Folder", "draw_all"]

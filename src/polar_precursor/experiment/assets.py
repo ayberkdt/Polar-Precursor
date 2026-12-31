@@ -216,7 +216,33 @@ def paper_tables(folder: Folder) -> dict[str, tuple[pd.DataFrame, str]]:
             shown,
             "Along-track error after 4.5 h from the low-latitude forecast error.",
         )
+    outside = folder.run_dir / "dis/sorular.csv"
+    if outside.exists():
+        out["dis_sinama"] = (
+            _outside(pd.read_csv(outside)),
+            "The models of the main run, unchanged, on the storms of the next solar cycle. The "
+            "last two questions in percentage points.",
+        )
     return out
+
+
+def _outside(answers: pd.DataFrame) -> pd.DataFrame:
+    """The table of the outside test (``experiment.external``): a row per question and set of
+    models, the answer beside the models that give it."""
+    sides = [c.removesuffix(": value") for c in answers.columns if c.endswith(": value")]
+    parts = [
+        pd.DataFrame(
+            {
+                "question": answers["question"].str.split(":").str[0],
+                "forecasts by": side,
+                "value, %": _percent(answers, f"{side}: value", f"{side}: low", f"{side}: high"),
+                "clusters": answers[f"{side}: storms"],
+                "answer": answers["answer"].where(answers["decided_by"] == side, ""),
+            }
+        )
+        for side in sides
+    ]
+    return pd.concat(parts).sort_index(kind="stable").reset_index(drop=True)
 
 
 def quoted_numbers(folder: Folder, numbers: dict[str, object]) -> dict[str, str]:

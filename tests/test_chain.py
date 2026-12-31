@@ -11,6 +11,7 @@ import importlib
 import json
 import os
 import re
+import runpy
 import sys
 import zipfile
 from dataclasses import replace
@@ -246,6 +247,60 @@ def test_uncertis_repeats_the_third_question(run_dir):
     assert check.main([str(run_dir)]) == 0
     text = (run_dir / "capraz_denetim.md").read_text(encoding="utf-8")
     assert "3. soru: büyüme farkı" in text
+
+
+def test_the_fixed_models_meet_the_storms_of_a_later_satellite(
+    script, config, run_dir, tmp_path, monkeypatch, capsys
+):
+    """The outside test (plans/22), from the raw files of 2022 to its figure."""
+    write_twin(tmp_path, replace(WORLD, year=2022, satellites=("GRACE-FO",), seed=21))
+    where = Paths(tmp_path)
+    outside = script.outside_of(where, config)
+    assert outside.config.storms.satellites == ("GRACE-FO",)
+    assert [p.name for p in (where.raw / "kyoto").glob("*.csv")] == [
+        "hour_dst_20220101_20230101.csv"
+    ]
+    check = importlib.import_module("veri_denetimi")
+    assert check.content_report(where, first=2022, last=2022, outside=True) == 0
+    assert "| GRACE-FO | 2022 |" in capsys.readouterr().out
+    log, how = script.Log(where), {"magnetic": "dipole"}
+    # first with an invented density on the same orbits, then with the density of the files
+    assert script.outside_test(where, outside, run_dir, log, **how, gain=0.6) == 0
+    assert script.outside_test(where, outside, run_dir, log, **how) == 0
+    trial, run = script.last_run(where, "disprova"), script.last_run(where, "dis")
+    assert trial is not None and run is not None and run.name != trial.name
+    truths = [pd.read_parquet(r / "design.parquet")["target_value"] for r in (trial, run)]
+    assert len(truths[0]) == len(truths[1]) and not np.allclose(*truths)
+
+    answers = pd.read_csv(run / "dis/sorular.csv")
+    decision = pd.read_csv(run_dir / "decision.csv")["relative_rmse_reduction"]
+    np.testing.assert_allclose(answers["main run: value"][:2], decision, rtol=1e-12)
+    alone = pd.read_csv(run / "decision.csv")
+    np.testing.assert_allclose(
+        answers["new storms alone: value"][:2], alone["relative_rmse_reduction"], rtol=1e-12
+    )
+    assert (answers["models from GRACE-A: storms"] == alone["n_storms"].iloc[0]).all()
+    # the pole leads by 130-170 minutes in this world, and models from the other year see it too
+    assert (answers["models from GRACE-A: low"][:2] > 0.0).all()
+    for satellite in outside.learn_from:
+        tables = {f.stem: pd.read_csv(f) for f in (run / "dis" / satellite).glob("*.csv")}
+        assert {"gains", "errors", "storms", "range", "timing", "latitudes_shift"} <= set(tables)
+        assert len(tables["storms"]) == alone["n_storms"].iloc[0]
+        assert tables["storms"]["min_symh_nt"].notna().all()
+    report = (run / "dis/rapor.md").read_text(encoding="utf-8")
+    assert report.startswith("# INVENTED") and "## Models learned from CHAMP" in report
+    assert (run / "sekiller/fig18_new_cycle.png").exists()
+    manifest = json.loads((run / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["learned_from_run"] == run_dir.name
+    # the same gains from the two design tables, without the project's code for fits and scores
+    by_hand = runpy.run_path(str(ROOT / "plans/kanit/dis_sinama_elden_2026-12-31.py"))
+    monkeypatch.setattr(sys, "argv", ["elden", str(run_dir), str(run)])
+    assert by_hand["main"]() == 0
+    with zipfile.ZipFile(run.with_name(f"{run.name}_paket.zip")) as pack:
+        assert {"dis/sorular.csv", "dis/GRACE-A/gains.csv"} <= {
+            name.split("/", 1)[1] for name in pack.namelist() if "/" in name
+        } | set(pack.namelist())
+    capsys.readouterr()
 
 
 def test_the_one_command_repeats_only_what_changed(script, config, paths, monkeypatch):

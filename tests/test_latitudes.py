@@ -79,7 +79,7 @@ def test_the_added_segments_are_those_of_the_polar_block():
             assert newest["start_utc"] - way_in["end_utc"] < pd.Timedelta(5, unit="min")
 
 
-def travelling(seed: int, days: float = 2.5) -> pd.DataFrame:
+def travelling(seed: int, days: float = 2.5, crossing_min: float = 180.0) -> pd.DataFrame:
     """A polar orbit; every change of the density starts at the pole and is at 0 degrees 3 h on."""
     rng = np.random.default_rng(seed)
     begin = pd.Timestamp("2003-01-01", tz="UTC") + pd.Timedelta(10 * seed, unit="D")
@@ -92,7 +92,7 @@ def travelling(seed: int, days: float = 2.5) -> pd.DataFrame:
     for k in range(1, len(steps)):  # remembers two hours
         state[k] = state[k - 1] * np.exp(-1 / 120.0) + steps[k]
     state /= state.std()
-    delay = 180.0 * (1.0 - np.abs(latitude) / 90.0)
+    delay = crossing_min * (1.0 - np.abs(latitude) / 90.0)
     ln = 0.2 * np.interp(minute + 400.0 - delay, np.arange(len(steps)), state)
     return pd.DataFrame(
         {
@@ -140,3 +140,4 @@ def test_what_travels_from_the_pole_is_seen_ever_closer_to_it(storms_with_a_wave
     grows = shift.loc[("pole to equator", "150-195 minus 60-105")]
     assert grows["difference"] > 0.05 and grows["ci_low"] > 0.0
     assert set(shift["measure"]) == {f"{CAP} minus 40-55", f"{LOW} minus 40-55"}
+    assert (shift["n_storms"] == 18).all()

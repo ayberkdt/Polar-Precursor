@@ -26,7 +26,7 @@ decision.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
 import numpy as np
 import pandas as pd
@@ -34,7 +34,7 @@ import pandas as pd
 from polar_precursor.config import ExperimentConfig
 from polar_precursor.design.history import lagged_blocks
 from polar_precursor.design.ladder import LEAD_BIN
-from polar_precursor.experiment.mechanism import EARLY, LATE, OneWay, exchanged_roles
+from polar_precursor.experiment.mechanism import EARLY, LATE, OneWay, Storms, exchanged_roles
 from polar_precursor.experiment.pipeline import with_needed_terms
 
 #: Belt -> name of its segments in the table of passes.
@@ -76,20 +76,26 @@ def scan(
     config: ExperimentConfig,
     *,
     n_resamples: int = 10_000,
+    learn: Storms | None = None,
 ) -> dict[str, pd.DataFrame]:
     """``latitudes``: gain over the base per direction, candidate and lead-time bin.
 
     ``latitudes_shift``: gain of the farthest candidate minus that of the middle latitudes per
     bin, and the late bin minus the early one. Intervals resample storm clusters, the same draws
-    for every candidate.
+    for every candidate. With ``learn`` the models are fitted on those storms and only tried on
+    these.
     """
     bins = sorted(design[LEAD_BIN].astype(str).unique(), key=lambda b: float(b.split("-")[0]))
     gains: list[dict[str, object]] = []
     shifts: list[dict[str, object]] = []
     for way, candidates in CANDIDATES.items():
         back = way == "equator to pole"
-        rows = with_needed_terms(turned if back else design, ("B3c", "Mc")).reset_index(drop=True)
-        losses = _losses(rows, passes, candidates, bins, config, back=back)
+        here = _designs(turned if back else design, passes, candidates, back=back)
+        known = None
+        if learn is not None:
+            seen = learn.turned if back else learn.design
+            known = _designs(seen, learn.passes, candidates, back=back)
+        losses = _losses(here, known, bins, config)
         storms = losses[bins[0]].index
         for table in losses.values():
             storms = storms.intersection(table.index)
@@ -108,29 +114,43 @@ def scan(
         late, early = (np.mean([apart[span] for span in names], axis=0) for names in (LATE, EARLY))
         for span, values in [*apart.items(), (f"{LATE[0]} minus {EARLY[0]}", late - early)]:
             row = {"direction": way, "measure": f"{candidates[-1]} minus {MIDDLE}", LEAD_BIN: span}
+            row |= {"n_storms": len(storms)}
             shifts.append(row | _summary(values, "difference"))
     return {"latitudes": pd.DataFrame(gains), "latitudes_shift": pd.DataFrame(shifts)}
 
 
-def _losses(
-    rows: pd.DataFrame,
-    passes: pd.DataFrame,
-    candidates: Sequence[str],
-    bins: Sequence[str],
-    config: ExperimentConfig,
-    *,
-    back: bool,
+def _designs(
+    rows: pd.DataFrame, passes: pd.DataFrame, candidates: Sequence[str], *, back: bool
 ) -> dict[str, pd.DataFrame]:
-    """Per lead-time bin the losses per storm: the base, and the base with each candidate."""
+    """The rows with the base alone, and with each candidate in the place of the polar block."""
+    rows = with_needed_terms(rows, ("B3c", "Mc")).reset_index(drop=True)
     polar = [c for c in rows.columns if c.startswith("polar_")]
     # A constant column adds nothing to a standardised fit: B3c without its middle latitudes.
     base = rows.assign(**{c: 0.0 for c in rows.columns if c.startswith(_BLANK)})
-    forecasts = {"base": OneWay(base, config, ("B3c",))}
+    tables = {"base": base}
     for name in candidates:
         farthest = name in (CAP, LOW)
         block = rows[polar] if farthest else added_block(rows, passes, name, back=back)
-        table = pd.concat([base.drop(columns=polar), block], axis=1)
-        forecasts[name] = OneWay(table, config, ("Mc",))
+        tables[name] = pd.concat([base.drop(columns=polar), block], axis=1)
+    return tables
+
+
+def _losses(
+    here: Mapping[str, pd.DataFrame],
+    known: Mapping[str, pd.DataFrame] | None,
+    bins: Sequence[str],
+    config: ExperimentConfig,
+) -> dict[str, pd.DataFrame]:
+    """Per lead-time bin the losses per storm: the base, and the base with each candidate."""
+    forecasts = {
+        name: OneWay(
+            table,
+            config,
+            ("B3c",) if name == "base" else ("Mc",),
+            None if known is None else known[name],
+        )
+        for name, table in here.items()
+    }
     return {
         span: pd.DataFrame(
             {name: way.losses([span])[way.models[0]] for name, way in forecasts.items()}

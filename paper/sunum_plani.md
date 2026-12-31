@@ -26,6 +26,8 @@ Panonun üstünde tek bir cevap cümlesi olur. Hangisi olacağını ana koşu be
 | 6 | Veri geç gelirse ne kalıyor, kaç metre eder? | `fig06_latency`, `fig11_along_track` |
 | 7 | Başka türlü yapsaydık sonuç değişir miydi? | `fig09_choices` (küçük) |
 
+Dış sınama koşulduysa (`plans/22`) 7'nin yerine `fig18_new_cycle`: aynı modeller 2021-2026 fırtınalarında, Mayıs 2024 dahil.
+
 Yedekte: `fig08_conditions`, `fig15_satellites`, `fig07_travel_time`, `fig10_null`, `fig12`–`fig14`.
 
 PICO ise 1-4 ve 6 kalır; her ekranda bir şekil. 1-4 arasındaki sorular `plans/19`'dakilerle aynı sırada.
@@ -43,5 +45,6 @@ PICO ise 1-4 ve 6 kalır; her ekranda bir şekil. 1-4 arasındaki sorular `plans
 | Neden NRLMSIS referans? Wang ve ark. 2026 DTM2020 ve JB2008'i öneriyor | Referans yalnız irtifa ve yerel zamanı kaldırıyor (`plans/03`); JB2008 ayrıca karşılaştırıldı, `models.csv` |
 | Gerçek zamanda yapılabilir mi? | Hayır, geriye dönük; gecikme eğrisi `latency.csv` |
 | Fırtına sayısı yeterli mi? | `power.csv` |
+| Mayıs 2024'te ne yapıyor? | Dış sınama koşulduysa `storms.csv`: o fırtınayı hiç görmemiş modellerin kazancı. Koşulmadıysa: bakılmadı, kuralları yazıldı (`plans/22`) |
 | Analizi sonucu görünce mi seçtiniz? | Ön kayıt etiketi, `choices_summary.csv`, `plans/17` |
 | Kodda hata olmadığını nereden biliyorsunuz? | Bütün hesap ham dosyalardan ikinci kez, projenin kodu olmadan yapıldı; satırlar ve yanıtlar tutuyor (`plans/18`, "30 Aralık düzeltmesi") |

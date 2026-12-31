@@ -330,6 +330,33 @@ def test_dst_arrives_in_two_whole_pieces(scripts, archive, tmp_path, capsys):
     assert len(archive.asked) == before + 1  # only what was missing
 
 
+def test_after_2020_the_best_dst_there_is_may_lack_a_few_hours(scripts, archive, tmp_path, capsys):
+    dst = scripts["indir_dst"]
+    today = pd.Timestamp("2027-02-14T10:00Z")
+    found = [
+        (p.series, f"{p.begin:%Y-%m}", f"{p.stop:%Y-%m}") for p in dst.pieces(2019, 2027, today)
+    ]
+    assert found == [
+        ("hour_dst_final", "2019-01", "2021-01"),
+        ("hour_dst", "2021-01", "2026-01"),
+        ("hour_dst", "2026-01", "2027-02"),  # up to the first of this month
+    ]
+    assert not dst.pieces(2028, 2030, today)
+    archive.files["/hapi/info?id=hour_dst"] = (
+        ROOT / "tests/fixtures/hour_dst_final_info.json"
+    ).read_bytes()
+    data = "/hapi/data?id=hour_dst&start=2021-01-01T00:00:00Z&stop=2022-01-01T00:00:00Z"
+    rows = _kyoto("2021-01-01", "2022-01-01").splitlines(keepends=True)
+    archive.files[data] = b"".join(rows[:100] + rows[200:])  # more than one hour in a hundred
+    assert dst.main(["2021", "2021"]) == 1 and "100 saat eksik" in capsys.readouterr().out
+    archive.files[data] = b"".join(rows[:100] + rows[103:])
+    assert dst.main(["2021", "2021"]) == 0 and "3 saat eksik" in capsys.readouterr().out
+    before = len(archive.asked)
+    assert dst.main(["2021", "2021"]) == 0 and len(archive.asked) == before  # it stays
+    names = sorted(p.name for p in (tmp_path / "kyoto").iterdir())
+    assert names == ["hour_dst_20210101_20220101.csv", "hour_dst_info.json"]
+
+
 def test_a_service_that_answers_with_an_error_page(scripts, archive, tmp_path):
     archive.files["/hapi/info?id=hour_dst_final"] = b"<html>maintenance</html>"
     assert scripts["indir_dst"].main(["2006", "2015"]) == 1

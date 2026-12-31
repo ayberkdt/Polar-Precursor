@@ -113,7 +113,8 @@ class SameStorms:
     ) -> None:
         self.paths, self.config, self.times = paths, config, grid(config)
         self.measured = merging_field(paths, config, self.times)
-        first = _Watched(invent(paths, config, TwinConfig(seed=1), merging=self.measured))
+        any_world = TwinConfig(seed=1, satellites=config.storms.satellites)
+        first = _Watched(invent(paths, config, any_world, merging=self.measured))
         data = prepare(
             paths.with_tables_in(folder),
             config,

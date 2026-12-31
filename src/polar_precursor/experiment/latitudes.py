@@ -39,7 +39,7 @@ from polar_precursor.design.history import lagged_blocks
 from polar_precursor.design.ladder import LEAD_BIN
 from polar_precursor.experiment.mechanism import EARLY, LATE, OneWay, Storms, exchanged_roles
 from polar_precursor.experiment.pipeline import with_needed_terms
-from polar_precursor.statistics.bootstrap import cluster_bootstrap
+from polar_precursor.statistics.bootstrap import cluster_bootstrap, forecasts
 
 #: Belt -> name of its segments in the table of passes.
 BELTS: dict[str, str] = {"30-40": "30-40", "40-55": "mid", "55-63": "55-63"}
@@ -114,7 +114,8 @@ def scan(
             apart[span] = found[candidates[-1]] - found[MIDDLE]
             for name, values in found.items():
                 row: dict[str, object] = {"direction": way, "source_deg": name, LEAD_BIN: span}
-                row |= {"n_storms": len(storms), "rmse_base": float(np.sqrt(mine["base"].mean()))}
+                row |= {"rows": forecasts(mine), "n_storms": len(storms)}
+                row |= {"rmse_base": float(np.sqrt(mine["base"].mean()))}
                 gains.append(row | _summary(values, "relative_rmse_reduction"))
         late, early = (np.mean([apart[span] for span in names], axis=0) for names in (LATE, EARLY))
         for span, values in [*apart.items(), (f"{LATE[0]} minus {EARLY[0]}", late - early)]:
@@ -164,6 +165,7 @@ def wider_control(
         found.append(
             {
                 "full control": name,
+                "rows": gain.rows,
                 "n_storms": gain.n_storms,
                 "rmse_control": float(np.sqrt(losses["B3c"].mean())),
                 "relative_rmse_reduction": gain.relative_rmse_reduction,
@@ -221,7 +223,9 @@ def _losses(
         model = "B3c" if name == "base" else "Mc"
         way = OneWay(table, config, (model,), learned)
         for span in bins:
-            losses[span][name] = way.losses([span])[model]
+            found = way.losses([span])
+            losses[span][name] = found[model]
+            losses[span].setdefault("n_samples", found["n_samples"])
     return {span: pd.DataFrame(columns) for span, columns in losses.items()}
 
 

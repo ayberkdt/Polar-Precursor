@@ -30,6 +30,8 @@
 - **L1'in öncülüğü** (`l1_lead.csv`). OMNI rüzgarı Dünya'ya vardığı anla damgalar; L1 onu ortanca 48 dakika önce ölçmüştür. Taban yalnız varmış rüzgarı biliyordu. Bir hakem haklı olarak sorar: kutup geçişinin söylediğini L1 zaten biliyor muydu? Tablo, her modele L1'in o ana kadar ölçtüğü bütün rüzgarı verip beş soruyu yeniden soruyor. Keşifte kazanç yerinde duruyor: 1. soru +%10,0, 2. soru +%2,1, 3. soru +3,1 puan, 5. soru %64.
 - **Yayımlanmış modellerin yanında** (`engineering.csv`, `fig19`). Aynı geçişlerde yoğunluk, sürüklenme ve fırtına tepesi hatası, beş öngörü süresinde; iz boyu hata `orbit.csv`'de. Keşifte M bütün geçişlerde yayımlanmışlardan iyi: hata %8,4; son geçişe göre ayarlanmış Liu %10,2, NRLMSIS 2.1 %11,8, JB2008 %12,3. **Fırtınanın tepesinde değil:** Liu'nun basit formülü %18,7, M %21,3. Hepsi tepeyi %12-20 düşük veriyor.
 
+Koşu ayrıca **bütün hipotezlerin listesini** kendisi yazar, tutmayanlar dahil (`hipotezler.csv`), ve yanıtların `19`'a göre hangi cümleyi yazdırdığını. Liste ve kurallar koddadır; sonuçtan sonra bir satır eksiltilemez.
+
 ## Beş açıklama, beş ayrı sayı
 
 "Yüksek enlem ölçümü, sürücüler, geçmiş yoğunluk ve güçlü kontroller biliniyorken ne kadar ek bilgi veriyor?" sorusunun tek sayılık yanıtı **2. sorunun kazancı**dır (Mc / B3c): 102 kümeyle, ayrıca pilotun görmediği 78 kümeyle, aralığıyla.

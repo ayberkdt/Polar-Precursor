@@ -22,7 +22,7 @@ from polar_precursor.experiment.mechanism import (
     reversed_design,
     span,
 )
-from polar_precursor.experiment.questions import APART, answers
+from polar_precursor.experiment.questions import APART, answers, hypotheses, what_may_be_said
 from polar_precursor.synthetic import DenseConfig, dense_design
 from space_environment.analysis.passes import build_samples, segment_track
 
@@ -258,3 +258,84 @@ def test_the_share_of_the_gain_that_the_energy_leaves(
 def test_neighbouring_bins_are_named_by_the_minutes_they_cover():
     assert span(("150-195",)) == "150-195"
     assert span(("60-105", "105-150")) == "60-150"
+
+
+YES = ["better", "specific", "the polar cap leads", "it survives", "most of it is left"]
+
+
+@pytest.mark.parametrize(
+    ("changed", "said"),
+    [
+        ({}, "shows in advance a disturbance"),
+        ({1: "a small share is specific"}, "shows in advance a disturbance"),
+        ({0: "less than 3%"}, "own history is enough"),
+        ({0: "not decided"}, "Whether polar passes improve the forecast has not been decided."),
+        ({1: "less than 3%"}, "more measurements and from a flawed baseline"),
+        ({1: "not decided"}, "specific to the polar cap has not been decided."),
+        ({2: "it does not lead"}, "where it comes from has not been shown"),
+        ({4: "not decided"}, "where it comes from has not been shown"),
+        ({3: "not decided"}, "A drift of the one accelerometer is not ruled out."),
+    ],
+)
+def test_the_answers_write_the_sentence_of_the_plan(changed, said):
+    """The table "Hangi yanıt hangi cümleyi yazdırır" of plans/19, row by row."""
+    answers_ = [changed.get(k, word) for k, word in enumerate(YES)]
+    text = what_may_be_said(pd.DataFrame({"answer": answers_}))
+    assert said in text
+    assert ("accelerometer" in text) == (3 in changed)
+    assert what_may_be_said(pd.DataFrame({"answer": ["not run", *YES[1:]]})) == ""
+
+
+def test_the_list_of_hypotheses_keeps_the_failed_ones(tmp_path):
+    (tmp_path / "genis").mkdir()
+    asked = pd.DataFrame(
+        {
+            "question": [f"{k} x" for k in range(1, 6)],
+            "measure": "m",
+            "value": [0.1, 0.02, 0.04, np.nan, 0.6],
+            "ci_low": [0.07, 0.008, 0.02, np.nan, 0.3],
+            "ci_high": [0.12, 0.028, 0.06, np.nan, 0.9],
+            "rows": [900, 900, 700, 0, 900],
+            "n_storms": [24, 24, 24, 0, 24],
+            "rule": "r",
+            "answer": ["better", "less than 3%", "the polar cap leads", "not run", "not decided"],
+        }
+    )
+    pd.DataFrame(
+        {
+            "lead_bin": ["60-105", "105-150", "195-240"],
+            "n_storms": 24,
+            "relative_rmse_reduction": [0.02, 0.05, 0.09],
+        }
+    ).to_csv(tmp_path / "lead.csv", index=False)
+    pd.DataFrame(
+        {
+            "quantity": ["relative gain of the storm", "difference of squared errors"],
+            "n_storms": 24,
+            "spearman_with_strength": [0.1, 0.6],
+            "p_two_sided": [0.6, 0.001],
+        }
+    ).to_csv(tmp_path / "severity.csv", index=False)
+    pd.DataFrame(
+        {
+            "reference": ["D", "Db"],
+            "candidate": "B3",
+            "subset": "all",
+            "n_storms": 24,
+            "relative_rmse_reduction": [0.6, -0.1],
+            "ci_low": [0.5, -0.2],
+            "ci_high": [0.7, -0.05],
+        }
+    ).to_csv(tmp_path / "pairs.csv", index=False)
+    found = hypotheses(tmp_path, CONFIG, asked).set_index("hypothesis")["outcome"]
+    assert found.to_dict() == {
+        "H1, question 1": "supported",
+        "H1b, question 2": "not supported",
+        "question 3": "supported",
+        "question 4": "not run",
+        "question 5": "not decided",
+        "questions 2, 3 and 5 together": "not supported",
+        "H2": "not supported",
+        "H3": "not supported",  # the scale-free number decides, not the difference of errors
+        "H4": "not supported",
+    }

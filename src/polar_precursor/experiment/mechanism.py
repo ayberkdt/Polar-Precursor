@@ -45,6 +45,7 @@ from polar_precursor.design.ladder import GROUP, LEAD_BIN, step
 from polar_precursor.design.matrix import DriverFunction, build_design
 from polar_precursor.experiment.pipeline import with_needed_terms
 from polar_precursor.metrics.scores import of_storms, per_storm_losses
+from polar_precursor.statistics.bootstrap import forecasts
 from polar_precursor.validation.moments import fast_cross_validate, fast_forecast_elsewhere
 from space_environment.analysis.passes import SampleConfig, build_samples
 
@@ -297,6 +298,10 @@ def two_ways(
     bins = sorted(design[LEAD_BIN].astype(str).unique(), key=lambda b: float(b.split("-")[0]))
     per_bin = {way: {name: side.losses([name]) for name in bins} for way, side in ways.items()}
 
+    def behind_it(way: str) -> int:
+        """Forecasts of the late and of the early bin."""
+        return sum(forecasts(table[way].loc[common]) for table in (late, early))
+
     def over(chosen: Sequence[str]) -> dict[str, pd.DataFrame]:
         if len(chosen) == 1 and chosen[0] in bins:  # fitted already
             return {way: tables[chosen[0]] for way, tables in per_bin.items()}
@@ -329,7 +334,7 @@ def two_ways(
                 _two(table[way].loc[common], reference, candidate) for table in (late, early)
             )
             found = contrast(arriving, before, n_resamples=n_resamples, seed=seed)
-            timing.append(pair | {"direction": way} | _named(found, _LEAD))
+            timing.append(pair | {"direction": way, "rows": behind_it(way)} | _named(found, _LEAD))
             moved[way] = _resampled_difference(arriving, before, n_resamples=n_resamples, seed=seed)
         there, back = moved["pole to equator"], moved["equator to pole"]
         apart = there[1] - back[1]
@@ -338,6 +343,7 @@ def two_ways(
             pair
             | {
                 "direction": "pole to equator minus equator to pole",
+                "rows": sum(behind_it(way) for way in ways),
                 "n_storms": len(common),
                 "difference": there[0] - back[0],
                 "ci_low": float(low),

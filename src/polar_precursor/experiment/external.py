@@ -277,6 +277,7 @@ def _gain(
     return {
         "baseline": reference,
         "candidate": candidate,
+        "rows": found.rows,
         "n_storms": found.n_storms,
         "relative_rmse_reduction": found.relative_rmse_reduction,
         "ci_low": found.ci_low,

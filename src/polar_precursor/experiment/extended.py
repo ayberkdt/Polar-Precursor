@@ -51,7 +51,12 @@ from polar_precursor.experiment.inputs import link_passes
 from polar_precursor.experiment.latitudes import has_belts, scan, wider_control
 from polar_precursor.experiment.mechanism import mechanism, reversed_design
 from polar_precursor.experiment.pipeline import with_needed_terms
-from polar_precursor.experiment.questions import answers, quick_answers
+from polar_precursor.experiment.questions import (
+    answers,
+    hypotheses,
+    quick_answers,
+    what_may_be_said,
+)
 from polar_precursor.experiment.report import markdown_table
 from polar_precursor.experiment.robustness import (
     curve_summary,
@@ -521,7 +526,9 @@ def run_extended(
         material.log(f"{name}: {verdict} ({record['seconds']} s)")
     found = answers(run_dir, material.config)
     found.to_csv(out / "sorular.csv", index=False)
-    text = extended_report(out, state, title=title, questions=found)
+    verdicts = hypotheses(run_dir, material.config, found)
+    verdicts.to_csv(out / "hipotezler.csv", index=False)
+    text = extended_report(out, state, title=title, questions=found, verdicts=verdicts)
     (out / "rapor.md").write_text(text, encoding="utf-8")
     return state
 
@@ -532,8 +539,9 @@ def extended_report(
     *,
     title: str,
     questions: pd.DataFrame | None = None,
+    verdicts: pd.DataFrame | None = None,
 ) -> str:
-    """The research questions, then all parts, in one Markdown file."""
+    """The research questions, every hypothesis with its outcome, then all parts, in Markdown."""
     lines = [f"# {title or 'Secondary analyses'}", ""]
     lines += [
         "Everything here is secondary. Gains are relative reductions of the RMSE of ln density; "
@@ -548,6 +556,18 @@ def extended_report(
             "(plans/19). An answer from an exploratory run is a reason to test, not a finding.",
             "",
             markdown_table(questions, floats="{:.3f}"),
+            "",
+        ]
+        said = what_may_be_said(questions)
+        lines += [f"**What these answers allow one to write:** {said}", ""] if said else []
+    if verdicts is not None:
+        lines += [
+            "## Every hypothesis, supported or not",
+            "",
+            "`hipotezler.csv`. The list and its rules stood in the code before the confirmatory "
+            "run (plans/15, 17 and 23).",
+            "",
+            markdown_table(verdicts, floats="{:.3f}"),
             "",
         ]
     for name, part in PARTS.items():

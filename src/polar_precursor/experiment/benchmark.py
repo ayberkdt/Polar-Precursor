@@ -31,7 +31,7 @@ from polar_precursor.experiment.pipeline import with_needed_terms
 from polar_precursor.metrics.community import assessment_table, ratio_scores
 from polar_precursor.metrics.scores import of_storms, per_storm_losses, score_summary
 from polar_precursor.models.boosting import BoostingSettings
-from polar_precursor.statistics.bootstrap import cluster_bootstrap
+from polar_precursor.statistics.bootstrap import cluster_bootstrap, forecasts
 from polar_precursor.statistics.model_set import model_confidence_set
 from polar_precursor.statistics.nested import clark_west, diebold_mariano
 from polar_precursor.statistics.secondary import holm_adjust
@@ -140,6 +140,7 @@ def added_value(
             {
                 "baseline": reference,
                 "with_polar": candidate,
+                "rows": boot.rows,
                 "n_storms": boot.n_storms,
                 "rmse_baseline": float(np.sqrt(losses[reference].mean())),
                 "relative_rmse_reduction": boot.relative_rmse_reduction,
@@ -151,7 +152,7 @@ def added_value(
         )
     out = pd.DataFrame(rows)
     if not out.empty:
-        out.insert(8, "p_holm", holm_adjust(out["p_raw"].to_numpy()))
+        out.insert(9, "p_holm", holm_adjust(out["p_raw"].to_numpy()))
     return out
 
 
@@ -195,6 +196,7 @@ def what_remains(
     return pd.DataFrame(
         [
             {
+                "rows": forecasts(losses),
                 "n_storms": n,
                 f"gain_over_{first[0]}": one,
                 f"gain_over_{then[0]}": two,

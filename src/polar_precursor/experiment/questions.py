@@ -37,6 +37,7 @@ from polar_precursor.experiment.mechanism import EARLY, LATE, span, two_ways
 from polar_precursor.experiment.pipeline import with_needed_terms
 from polar_precursor.metrics.scores import of_storms, per_storm_losses
 from polar_precursor.statistics.bootstrap import cluster_bootstrap
+from polar_precursor.statistics.secondary import h2_gain_peaks_mid_lead
 from polar_precursor.validation.moments import fast_cross_validate
 
 #: Question 2, below the smallest effect that counts: from this lower bound on a small share is
@@ -60,6 +61,7 @@ class Found:
     high: float
     n_storms: int
     p: float = float("nan")
+    rows: int = 0  # forecasts behind these storms
 
 
 def size_answer(found: Found | None, effect: float, yes: str, small: str | None) -> str:
@@ -105,6 +107,7 @@ def one_row(table: pd.DataFrame, value: str, p: str | None = None, **where: str)
         float(row["ci_high"]),
         int(row["n_storms"]),
         float("nan") if p is None else float(row[p]),
+        int(row["rows"]) if "rows" in table.columns else 0,
     )
 
 
@@ -153,7 +156,7 @@ def quick_answers(
             weight=config.test.storm_weight,
         )
         value, low, high = found.relative_rmse_reduction, found.ci_low, found.ci_high
-        return Found(value, low, high, found.n_storms, found.p_one_sided)
+        return Found(value, low, high, found.n_storms, found.p_one_sided, found.rows)
 
     parts = two_ways(rows, turned, config, pairs=(("B3c", "Mc"),), only=only)
     foreign = pd.DataFrame()
@@ -203,7 +206,7 @@ def _answered(
             f"Mc over B3c, ({span(LATE)} min minus {span(EARLY)} min), {APART}",
             leads,
             "interval above zero",
-            sign_answer(leads, "the polar cap leads", "it does not lead"),
+            sign_answer(leads, LEADS, "it does not lead"),
         ),
         (
             "4 Instrument: does it survive polar passes of another satellite?",
@@ -217,9 +220,7 @@ def _answered(
             "(Mg over B3g) as a share of (Mc over B3c)",
             left,
             "interval above two thirds",
-            sign_answer(
-                left, "most of it is left", "the energy explains a third or more", SHARE_LEFT
-            ),
+            sign_answer(left, LEFT, "the energy explains a third or more", SHARE_LEFT),
         ),
     ]
     return pd.DataFrame(
@@ -230,6 +231,7 @@ def _answered(
                 "value": np.nan if found is None else found.value,
                 "ci_low": np.nan if found is None else found.low,
                 "ci_high": np.nan if found is None else found.high,
+                "rows": 0 if found is None else found.rows,
                 "n_storms": 0 if found is None else found.n_storms,
                 "rule": rule,
                 "answer": answer,
@@ -239,15 +241,201 @@ def _answered(
     )
 
 
+#: The answers that count as a yes to questions 2, 3 and 5 when they are read together.
+SPECIFIC = ("specific", "a small share is specific")
+LEADS = "the polar cap leads"
+LEFT = "most of it is left"
+
+
+def what_may_be_said(table: pd.DataFrame) -> str:
+    """The sentence that ``plans/19`` allows for these five answers; empty while 1 or 2 is not run.
+
+    An open answer is not a "no": without a decision on question 1 or 2, the sentence says that.
+    """
+    value, specific, lead, instrument, energy = table["answer"].astype(str)
+    if "not run" in (value, specific):
+        return ""
+    if value == "not decided":
+        said = "Whether polar passes improve the forecast has not been decided."
+    elif value != "better":
+        said = "The satellite's own history is enough: polar passes add no gain that counts."
+    elif specific == "not decided":
+        said = (
+            "Polar passes improve the forecast. Whether part of the gain is specific to the polar "
+            "cap has not been decided."
+        )
+    elif specific not in SPECIFIC:
+        said = (
+            "Most or all of the gain comes from having more measurements and from a flawed "
+            "baseline, not from the polar cap."
+        )
+    elif lead == LEADS and energy == LEFT:
+        said = "A polar pass shows in advance a disturbance that will reach the low latitudes."
+    else:
+        said = (
+            "A polar pass holds information that the drivers and the latitudes below 55 degrees "
+            "lack; where it comes from has not been shown."
+        )
+    if instrument != "it survives":
+        said += " A drift of the one accelerometer is not ruled out."
+    return said
+
+
+def _outcome(answer: str, yes: Collection[str]) -> str:
+    if answer in ("not run", "not decided"):
+        return answer
+    return "supported" if answer in yes else "not supported"
+
+
+def hypotheses(run_dir: Path, config: ExperimentConfig, asked: pd.DataFrame) -> pd.DataFrame:
+    """Every hypothesis of plans 15, 17 and 23 with its outcome, the failed ones among them.
+
+    The list is fixed here, before the confirmatory run, so that none can be left out later.
+    """
+    unseen = read_table(run_dir / "genis/unseen.csv")
+    effect = config.test.minimum_effect
+    names = (
+        (
+            "H1, question 1",
+            f"Polar passes take {effect:.0%} or more off the error of the forecast",
+            ("better",),
+        ),
+        (
+            "H1b, question 2",
+            f"{effect:.0%} or more is specific to the polar cap",
+            ("specific",),
+        ),
+        ("question 3", "The polar cap runs ahead", (LEADS,)),
+        ("question 4", "The gain survives another satellite", ("it survives",)),
+        ("question 5", "Energy missed by the monitor is not the reason", (LEFT,)),
+    )
+    rows: list[dict[str, object]] = []
+    for position, (name, text, yes) in enumerate(names):
+        row = asked.iloc[position]
+        answer = str(row["answer"])
+        rows.append(
+            {
+                "hypothesis": name,
+                "statement": text,
+                "measure": row["measure"],
+                "value": row["value"],
+                "ci_low": row["ci_low"],
+                "ci_high": row["ci_high"],
+                "rows": row["rows"],
+                "n_storms": row["n_storms"],
+                "rule": row["rule"],
+                "outcome": _outcome(answer, yes),
+                "answer": answer,
+                "answer on unseen storms": ""
+                if len(unseen) != len(asked)
+                else str(unseen["answer"].iloc[position]),
+            }
+        )
+    together = {_outcome(str(asked["answer"].iloc[k]), yes) for k, yes in _TOGETHER}
+    whole = "supported" if together == {"supported"} else "not decided"
+    rows.append(
+        {
+            "hypothesis": "questions 2, 3 and 5 together",
+            "statement": "A polar pass shows a disturbance on its way",
+            "rule": "all three say yes; a small share counts for question 2",
+            "outcome": "not supported" if "not supported" in together else whole,
+        }
+    )
+    lead = read_table(run_dir / "lead.csv")
+    if not lead.empty:
+        rows.append(
+            {
+                "hypothesis": "H2",
+                "statement": "The gain is highest 105 to 195 min ahead",
+                "measure": "M over B3 per lead time",
+                "rows": int(lead["rows"].sum()) if "rows" in lead.columns else 0,
+                "n_storms": int(lead["n_storms"].min()),
+                "rule": "largest gain in one of these two bins; descriptive",
+                "outcome": "supported" if h2_gain_peaks_mid_lead(lead) else "not supported",
+            }
+        )
+    trend = one_row(
+        read_table(run_dir / "severity.csv").assign(ci_low=np.nan, ci_high=np.nan),
+        "spearman_with_strength",
+        "p_two_sided",
+        quantity="relative gain of the storm",
+    )
+    if trend is not None:
+        sure = trend.p < ALPHA
+        way = "grows" if trend.value > 0.0 else "falls"
+        rows.append(
+            {
+                "hypothesis": "H3",
+                "statement": "The gain changes with the strength of the storm",
+                "measure": "rank correlation of a storm's relative gain with its minimum SYM-H",
+                "value": trend.value,
+                "n_storms": trend.n_storms,
+                "rule": f"two-sided p < {ALPHA:g}",
+                "outcome": "supported" if sure else "not supported",
+                "answer": f"{way} with strength, p = {trend.p:.3f}"
+                if sure
+                else f"p = {trend.p:.3f}",
+            }
+        )
+    own = one_row(
+        read_table(run_dir / "pairs.csv"),
+        "relative_rmse_reduction",
+        reference="Db",
+        candidate="B3",
+        subset="all",
+    )
+    if own is not None:
+        rows.append(
+            {
+                "hypothesis": "H4",
+                "statement": "Own history beats drivers that know the pre-storm level",
+                "measure": "B3 over Db",
+                "value": own.value,
+                "ci_low": own.low,
+                "ci_high": own.high,
+                "rows": own.rows,
+                "n_storms": own.n_storms,
+                "rule": "interval above zero",
+                "outcome": _outcome(sign_answer(own, "yes", "no"), ("yes",)),
+            }
+        )
+    found = one_row(
+        read_table(run_dir / "genis/latitudes_shift.csv"),
+        "difference",
+        direction="pole to equator",
+        lead_bin=f"{LATE[0]} minus {EARLY[0]}",
+    )
+    if found is not None:
+        rows.append(
+            {
+                "hypothesis": "expected in plans/17",
+                "statement": "The further ahead, the closer to the pole the news",
+                "measure": "gain of > 63 minus 40-55 degrees, 150-195 minus 60-105 min",
+                "value": found.value,
+                "ci_low": found.low,
+                "ci_high": found.high,
+                "n_storms": found.n_storms,
+                "rule": "interval above zero; descriptive",
+                "outcome": _outcome(sign_answer(found, "yes", "no"), ("yes",)),
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+_TOGETHER: tuple[tuple[int, tuple[str, ...]], ...] = ((1, SPECIFIC), (2, (LEADS,)), (4, (LEFT,)))
+
+
 __all__ = [
     "APART",
     "SHARE_LEFT",
     "SMALL_SHARE",
     "Found",
     "answers",
+    "hypotheses",
     "one_row",
     "quick_answers",
     "read_table",
     "sign_answer",
     "size_answer",
+    "what_may_be_said",
 ]

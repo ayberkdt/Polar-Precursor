@@ -45,6 +45,7 @@ class Comparison:
     p_value: float | None
     criteria: tuple[Criterion, ...]
     minimum_effect: float
+    rows: int = 0  # forecasts behind these storms
 
     @property
     def outcome(self) -> str:
@@ -57,6 +58,7 @@ class Comparison:
     def row(self) -> dict[str, object]:
         return {
             "comparison": f"{self.candidate} vs {self.reference}",
+            "rows": self.rows,
             "n_storms": self.n_storms,
             "relative_rmse_reduction": self.reduction,
             "ci_low": self.ci_low,
@@ -142,6 +144,7 @@ def compare(
         None if permutation is None else permutation.p_value,
         tuple(criteria),
         test.minimum_effect,
+        boot.rows,
     )
 
 

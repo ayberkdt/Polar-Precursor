@@ -54,6 +54,7 @@ class PairResult:
             "candidate": self.candidate,
             "label": self.label,
             "subset": self.subset,
+            "rows": b.rows,
             "n_storms": b.n_storms,
             "relative_rmse_reduction": b.relative_rmse_reduction,
             "ci_low": b.ci_low,

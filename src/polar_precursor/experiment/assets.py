@@ -165,6 +165,8 @@ def paper_tables(folder: Folder) -> dict[str, tuple[pd.DataFrame, str]]:
                 "outcome": decision["outcome"],
             }
         )
+        if "rows" in decision.columns:  # runs made before 31 December 2026 did not count them
+            shown.insert(3, "forecasts", decision["rows"])
         out["karar"] = (shown, "The registered comparisons and what the decision rule says.")
     asked = folder.table("sorular")
     if asked is not None:
@@ -178,6 +180,20 @@ def paper_tables(folder: Folder) -> dict[str, tuple[pd.DataFrame, str]]:
             }
         )
         out["sorular"] = (shown, "The research questions, one measure each.")
+    verdicts = folder.table("hipotezler")
+    if verdicts is not None:
+        shown = pd.DataFrame(
+            {
+                "hypothesis": verdicts["hypothesis"],
+                "it says": verdicts["statement"],
+                "rule": verdicts["rule"],
+                "outcome": verdicts["outcome"],
+            }
+        )
+        out["hipotezler"] = (
+            shown,
+            "Every hypothesis and its outcome. List and rules were fixed before the main run.",
+        )
     fresh = folder.table("unseen")
     if fresh is not None:
         shown = pd.DataFrame({"question": fresh["question"].str.split(":").str[0]})

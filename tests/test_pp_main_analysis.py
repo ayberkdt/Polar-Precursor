@@ -312,6 +312,7 @@ def test_analysis_runs_from_rows_to_report():
     assert "Leaving out any one storm" in text
     numbers = headline_numbers(result)
     assert numbers["clusters"] == len(result.run.per_storm)
+    assert set(result.decision.table()["rows"]) == {len(result.pool.design)}
     assert numbers["h1_rmse_reduction_percent"] == round(100 * result.decision.h1.reduction, 2)
     (control,) = result.decision.h1b
     assert numbers["h1b_ci_low_percent"] == round(100 * control.ci_low, 2)

@@ -32,6 +32,7 @@ class BootstrapResult:
     loss_difference_ci_high: float
     fraction_storms_improved: float
     p_one_sided: float  # fraction of resamples where the candidate does not beat the reference
+    rows: int = 0  # forecasts behind these storms; 0 when the table does not count them
 
     @property
     def excludes_zero(self) -> bool:
@@ -125,7 +126,19 @@ def cluster_bootstrap(
         loss_difference_ci_high=float(d_hi),
         fraction_storms_improved=float(np.mean(d > 0.0)),
         p_one_sided=float((1 + int(np.sum(~(reduction_b > 0.0)))) / (n_resamples + 1)),
+        rows=forecasts(table),
     )
 
 
-__all__ = ["BootstrapResult", "cluster_bootstrap", "paired_losses", "relative_rmse_reduction"]
+def forecasts(per_storm: pd.DataFrame) -> int:
+    """How many forecasts a table of losses per storm stands for."""
+    return int(per_storm["n_samples"].sum()) if "n_samples" in per_storm.columns else 0
+
+
+__all__ = [
+    "BootstrapResult",
+    "cluster_bootstrap",
+    "forecasts",
+    "paired_losses",
+    "relative_rmse_reduction",
+]

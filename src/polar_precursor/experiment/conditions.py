@@ -204,7 +204,7 @@ def _gain_rows(
                 **facts,
                 "baseline": reference,
                 "candidate": candidate,
-                "rows": len(design),
+                "rows": boot.rows,
                 "n_storms": boot.n_storms,
                 "rmse_baseline": float(np.sqrt(losses[reference].mean())),
                 "rmse_candidate": float(np.sqrt(losses[candidate].mean())),

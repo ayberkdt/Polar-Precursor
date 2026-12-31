@@ -212,12 +212,28 @@ def test_every_secondary_analysis_figure_and_table(script, config, paths, run_di
     questions = pd.read_csv(run_dir / "genis/sorular.csv")
     built_in = ["better", "specific", "the polar cap leads", "it survives", "most of it is left"]
     assert questions["answer"].tolist() == built_in and questions["n_storms"].min() > 5
+    # every comparison says how many forecasts stand behind it
+    whole = len(pd.read_parquet(run_dir / "predictions.parquet"))
+    pairs = pd.read_csv(run_dir / "pairs.csv")
+    lead = pd.read_csv(run_dir / "lead.csv")
+    assert set(pairs["rows"]) == {whole} and lead["rows"].sum() == whole
+    assert questions["rows"][[0, 1, 4]].tolist() == [whole] * 3
+    assert (questions["rows"] > 100).all() and questions["rows"][3] < whole
+    # every hypothesis stands in the list, whatever came out
+    verdicts = pd.read_csv(run_dir / "genis/hipotezler.csv").set_index("hypothesis")
+    assert list(verdicts.index) == [
+        "H1, question 1", "H1b, question 2", "question 3", "question 4", "question 5",
+        "questions 2, 3 and 5 together", "H2", "H3", "H4", "expected in plans/17",
+    ]  # fmt: skip
+    assert (verdicts["outcome"][:6] == "supported").all()
+    report = (run_dir / "genis/rapor.md").read_text(encoding="utf-8")
+    assert "shows in advance a disturbance that will reach the low latitudes." in report
     # the storms that the pilot did not see: the same models, fewer errors counted
     unseen = pd.read_csv(run_dir / "genis/unseen.csv")
     assert (unseen["question"] == questions["question"]).all()
-    assert (unseen["n_storms"] < questions["n_storms"]).all() and "not run" not in set(
-        unseen["answer"]
-    )
+    assert (unseen["n_storms"] < questions["n_storms"]).all()
+    assert (unseen["rows"] < questions["rows"]).all() and (unseen["rows"] > 0).all()
+    assert "not run" not in set(unseen["answer"])
     subsets = pd.read_csv(run_dir / "subsets.csv")
     subsets = subsets[subsets["subset"] == "clusters the pilot never saw"]
     np.testing.assert_allclose(unseen["value"][:2], subsets["relative_rmse_reduction"], rtol=1e-9)

@@ -16,7 +16,7 @@ CME fırtınalarında bir uydunun kutup geçişleri, alçak enlem termosfer yoğ
 | **4. Atmosfer mi, alet mi?** Kutbu başka bir uydu ölçünce kazanç kalıyor mu? | Öteki uydunun kutup geçişleri, Mo / B3c | Aralık sıfırın üstünde | **Bakılmadı.** GRACE-A'nın puanları ana koşuya saklanıyor |
 | **5. Kaçan enerji mi?** L1'in kaçırdığı enerji kutupta erken göründüğü için mi kazanıyoruz? | AE, AL, PC ve modellenmiş kutup ısıtması da tabandayken 2. sorunun kazancından kalan pay, (Mg / B3g) ÷ (Mc / B3c) | Aralık üçte ikinin üstünde | **%68** [35, 99]: karar verilemedi |
 
-Koşular bu tabloyu kendileri doldurur (`genis/sorular.csv`). 1 ve 2 ön kayıtlı kararlar (`17`); 3, 4 ve 5 onların anlamını belirler, kararı değiştirmez.
+Koşular bu tabloyu kendileri doldurur (`genis/sorular.csv`); bütün hipotezlerin listesini, tutmayanlar dahil, ve yanıtların yazdırdığı cümleyi de (`genis/hipotezler.csv`, `rapor.md`). 1 ve 2 ön kayıtlı kararlar (`17`); 3, 4 ve 5 onların anlamını belirler, kararı değiştirmez.
 
 **Kazanç:** ln(ρ / ρ_sakin) öngörüsünün RMSE'sindeki göreli azalma, modelin görmediği fırtınalarda, fırtınalar eşit ağırlıklı. %2 RMSE, ortalama karesel hatada %4 demek; yoğunluğun %2 değiştiği anlamına gelmez. Kutup \|QD\| > 63°, orta 40-55°, alçak < 30°.
 
@@ -24,6 +24,7 @@ Koşular bu tabloyu kendileri doldurur (`genis/sorular.csv`). 1 ve 2 ön kayıtl
 
 | Yanıt | Yazılabilen cümle |
 | --- | --- |
+| 1 ya da 2 kararsız | O soru için "karar verilemedi"; kararsızlık "hayır" sayılmaz |
 | 1 hayır | Uydunun kendi geçmişi yetiyor (H4) |
 | 1 evet, 2 hayır | Kazancın çoğu ya da hepsi fazladan ölçümden ve kusurlu tabandan geliyor |
 | 2 evet, 3 ya da 5 hayır | Kutup geçişinde, sürücülerde ve 55°'nin altında olmayan bilgi var; nereden geldiği gösterilemedi |

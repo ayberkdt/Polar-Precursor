@@ -82,9 +82,10 @@ Kümeler zamana göre ikiye bölününce kazancın çoğu ikinci yarıdan geliyo
 | 2. Mc / B3c, % | +0,6 [−0,4, +1,6] | +2,5 [+1,2, +3,6] | +1,9 [+0,2, +3,5], p = 0,06 |
 | 3. Öncülük, puan | +1,6 [−0,4, +3,8] | +5,0 [+3,1, +6,7] | +3,5 [+0,5, +6,1], p = 0,03 |
 
+- **Enlem örüntüsü iki yarıda da aynı, ilkinde yarı boyda.** Bir buçuk saat sonrası için en iyisi ikisinde de 40-55° (+%4,6 ve +%12,4), üç buçuk saat sonrası için kutup (+%6,9 ve +%14,9). Kutbun 40-55°'den fazlası süreyle +2,0 [−0,0, +4,1] ve +4,4 [+2,5, +6,1] puan büyüyor (`kanit/enlem_iki_yari_2026-12-31.py`).
 - **Tek fırtınadan değil:** Ekim 2003 çıkınca ikinci yarı +10,2 [+8,6, +11,4], +2,6 ve +5,0.
 - **Fırtınaların ve yörüngenin eseri de değil.** Aynı fırtınalar, yörüngeler, boşluklar ve sürücülerle, yasası bütün fırtınalarda aynı olan 160 uydurma dünyada ikinci yarı 1 puan dolayında önde; hiçbiri gerçekteki 6,9 puana varmıyor (`kanit/iki_yari_dunyalar_2026-12-31.py`). 2. sorunun farkı (+1,9) ise dünyaların %0-8'inde şansla da çıkıyor.
-- **Neden olduğu bu veriden ayrılamaz.** Yükseklik, güneş akısı ve zaman birlikte değişiyor. Fırtına başına kazanç yükseklikle ters gidiyor (Spearman −0,40), F10.7 ile daha zayıf (−0,15). 400 km'nin altında +%12,1 ve +%2,8, üstünde +%6,5 ve +%0,6.
+- **Neden olduğu bu veriden ayrılamaz.** Yükseklik, güneş akısı ve zaman birlikte değişiyor. Fırtına başına kazanç yükseklikle ters gidiyor (Spearman −0,40), F10.7 ile daha zayıf (−0,15). 400 km'nin altında +%12,1 ve +%2,8, üstünde +%6,5 ve +%0,6. Bir ipucu var: ilk yarıda fırtınaların göreli izi de küçük (fırtına içi yayılım 0,14 ln, ikincide 0,22; B3'ün hatası 0,071 ve 0,112). Güneş maksimumunda kutbun önceden gösterecek daha az şeyi olabilir.
 - **Ana koşu ayırabilir:** GRACE-A bir güneş çevrimi boyunca 393-517 km'den geçti. `conditions` parçası bu yüzden artık yüksekliği de yazıyor. Belirleyen yükseklikse ana koşunun GRACE-A'lı yarısında kazanç keşiftekinden küçük çıkar.
 - Bölme sonuç görüldükten sonra seçildi; hiçbir karara girmez.
 

@@ -30,7 +30,9 @@ from polar_precursor.statistics.secondary import (
     per_storm_losses_by,
     satellite_tests,
     severity_trend,
+    single_instants,
 )
+from polar_precursor.statistics.slopes import gain_slopes
 
 __all__ = [
     "PAIRS_SECONDARY",
@@ -38,6 +40,7 @@ __all__ = [
     "PairResult",
     "compare_pair",
     "comparison_table",
+    "gain_slopes",
     "h2_gain_peaks_mid_lead",
     "holm_adjust",
     "lead_bin_tests",
@@ -46,6 +49,7 @@ __all__ = [
     "per_storm_losses_by",
     "satellite_tests",
     "severity_trend",
+    "single_instants",
     "BootstrapResult",
     "PermutationResult",
     "cluster_bootstrap",

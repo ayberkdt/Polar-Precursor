@@ -21,6 +21,7 @@ written down before the confirmatory run.
 
 from __future__ import annotations
 
+from collections.abc import Collection
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -34,7 +35,7 @@ from polar_precursor.experiment.conditions import cross_satellite
 from polar_precursor.experiment.decision import ALPHA
 from polar_precursor.experiment.mechanism import EARLY, LATE, span, two_ways
 from polar_precursor.experiment.pipeline import with_needed_terms
-from polar_precursor.metrics.scores import per_storm_losses
+from polar_precursor.metrics.scores import of_storms, per_storm_losses
 from polar_precursor.statistics.bootstrap import cluster_bootstrap
 from polar_precursor.validation.moments import fast_cross_validate
 
@@ -127,18 +128,20 @@ def quick_answers(
     config: ExperimentConfig,
     *,
     passes: pd.DataFrame | None = None,
+    only: Collection[int] | None = None,
 ) -> tuple[pd.DataFrame, dict[str, pd.DataFrame]]:
     """The same table straight from the two designs of ``same_storms``, and the parts of question 3.
 
     Seconds instead of a whole run: nothing is written and nothing is permuted. The share of
     resamples without a gain stands in for the permutation test, which never decided a world on
-    its own. Question 4 needs ``passes`` and two satellites.
+    its own. Question 4 needs ``passes`` and two satellites. With ``only`` the models still learn
+    from every storm but the one that they forecast; the losses of these clusters alone are counted.
     """
     models = ("B3", "M", "B3c", "Mc", "B3g", "Mg")
     rows = with_needed_terms(design, models).reset_index(drop=True)
     result = fast_cross_validate(rows, [step(name) for name in models], config)
     by_satellite = config.cv.satellite_models == "separate"
-    losses = per_storm_losses(rows, result.predictions, by_satellite=by_satellite)
+    losses = of_storms(per_storm_losses(rows, result.predictions, by_satellite=by_satellite), only)
 
     def size(reference: str, candidate: str) -> Found:
         found = cluster_bootstrap(
@@ -152,14 +155,16 @@ def quick_answers(
         value, low, high = found.relative_rmse_reduction, found.ci_low, found.ci_high
         return Found(value, low, high, found.n_storms, found.p_one_sided)
 
-    parts = two_ways(rows, turned, config, pairs=(("B3c", "Mc"),))
-    foreign = pd.DataFrame() if passes is None else cross_satellite(design, passes, config)
+    parts = two_ways(rows, turned, config, pairs=(("B3c", "Mc"),), only=only)
+    foreign = pd.DataFrame()
+    if passes is not None:
+        foreign = cross_satellite(design, passes, config, only=only)
     table = _answered(
         size("B3", "M"),
         size("B3c", "Mc"),
         parts.get("timing", pd.DataFrame()),
         foreign,
-        what_remains(rows, result.predictions, config),
+        what_remains(rows, result.predictions, config, only=only),
         config,
     )
     return table, parts

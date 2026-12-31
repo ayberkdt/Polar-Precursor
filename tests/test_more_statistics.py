@@ -8,10 +8,14 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from polar_precursor.config import CrossValidation, ExperimentConfig, RidgeSettings
+from polar_precursor.config import CrossValidation, ExperimentConfig, PrimaryTest, RidgeSettings
+from polar_precursor.design.ladder import GROUP, INTENSITY, TARGET
+from polar_precursor.experiment.conditions import FLUX, HEIGHT, altitude_or_sun, height_and_flux
 from polar_precursor.experiment.extended import PARTS, Material
 from polar_precursor.experiment.robustness import power_curve, specification_curve
 from polar_precursor.metrics.community import assessment_table, ratio_scores
+from polar_precursor.metrics.scores import per_storm_losses
+from polar_precursor.statistics import cluster_bootstrap, gain_slopes, single_instants
 from polar_precursor.statistics.conformal import (
     interval_table,
     leave_one_storm_out_width,
@@ -168,6 +172,122 @@ def test_power_grows_with_the_gain_and_with_the_storms():
     assert (wide.loc[0.0] < 0.12).all() and (wide.loc[0.10] > 0.95).all()
     assert wide.loc[0.04, 100] > wide.loc[0.04, 30]
     assert (table["share_supported"] <= table["share_interval_above_zero"]).all()
+
+
+def test_an_instant_is_left_out_as_if_its_rows_were_gone():
+    rng = np.random.default_rng(8)
+    n = 600
+    design = pd.DataFrame(
+        {
+            GROUP: rng.integers(0, 6, n),
+            INTENSITY: "strong",
+            "satellite": rng.choice(["CHAMP", "GRACE-A"], n),
+            "t0_utc": pd.Timestamp("2003-10-29", tz="UTC")
+            + pd.to_timedelta(rng.integers(0, 40, n), unit="h"),
+            TARGET: rng.normal(size=n),
+        }
+    )
+    lonely = design.iloc[[0]].assign(**{GROUP: 99})  # a storm of one instant: it cannot go
+    design = pd.concat([design, lonely], ignore_index=True)
+    predictions = pd.DataFrame({m: rng.normal(size=n + 1) for m in ("B3", "M")})
+    predictions.loc[5, "M"] = np.nan
+
+    def gain(rows: np.ndarray, by_satellite: bool) -> float:
+        kept = [table[rows].reset_index(drop=True) for table in (design, predictions)]
+        loss = per_storm_losses(*kept, by_satellite=by_satellite)
+        return float(1.0 - np.sqrt(loss["M"].mean() / loss["B3"].mean()))
+
+    seen = np.isfinite(predictions["M"].to_numpy())
+    for by_satellite in (False, True):
+        table = single_instants(
+            design, predictions, reference="B3", candidate="M", by_satellite=by_satellite
+        )
+        assert table["change"].abs().is_monotonic_decreasing and table["rows"].sum() == n
+        for row in table.iloc[[0, 1, 50, len(table) // 2]].to_dict("records"):
+            mine = (
+                design[[GROUP, "satellite", "t0_utc"]] == pd.Series(row)[design.columns[[0, 2, 3]]]
+            )
+            without = gain(seen & ~mine.all(axis=1).to_numpy(), by_satellite)
+            assert row["relative_rmse_reduction"] == pytest.approx(without, rel=1e-12)
+        only = table[table[GROUP] == 99].iloc[0]
+        assert only["change"] == pytest.approx(0.0, abs=1e-15)
+
+
+def test_slopes_tell_two_conditions_apart_that_go_together():
+    rng = np.random.default_rng(3)
+    storms = 400
+    flux = rng.normal(size=storms)
+    table = pd.DataFrame(
+        {
+            "storm": np.repeat(np.arange(storms), 2),
+            "height": np.repeat(0.8 * flux, 2) + rng.normal(0.0, 0.6, 2 * storms),
+            "flux": np.repeat(flux, 2),
+            "B3": np.exp(rng.normal(size=2 * storms)),
+        }
+    )
+    # the gain falls with height and does not care about the sun
+    expected = table["B3"] * np.exp(2.0 * np.log(0.9) + 0.06 * table["height"])
+    table["M"] = expected * np.exp(rng.normal(-0.02, 0.2, 2 * storms))
+
+    def slopes(*conditions: str) -> pd.DataFrame:
+        return gain_slopes(
+            table, reference="B3", candidate="M", conditions=conditions, cluster="storm",
+            n_resamples=500, seed=1,
+        ).set_index("condition")  # fmt: skip
+
+    alone, both = slopes("flux"), slopes("height", "flux")
+    assert alone.loc["flux", "ci_high"] < 0.0  # it stands in for height
+    assert both.loc["flux", "ci_low"] < 0.0 < both.loc["flux", "ci_high"]
+    assert both.loc["height", "ci_low"] < 0.9 * (1.0 - np.exp(0.03)) < both.loc["height", "ci_high"]
+    assert both.loc["height", "ci_high"] < 0.0 and set(both["n_storms"]) == {storms}
+    # without conditions: the registered measure and its interval
+    means = table.groupby("storm")[["B3", "M"]].mean()
+    whole = cluster_bootstrap(means, reference="B3", candidate="M", n_resamples=500, seed=1)
+    found = slopes().iloc[0]
+    values = [found[name] for name in ("change", "ci_low", "ci_high")]
+    assert values == pytest.approx(
+        [whole.relative_rmse_reduction, whole.ci_low, whole.ci_high], rel=1e-9
+    )
+
+
+@pytest.mark.parametrize("two_satellites", [True, False])
+def test_the_height_of_the_orbit_and_the_sun_are_held_in_turn(two_satellites):
+    """Forecasts whose gain depends on height alone, on satellites 100 km apart."""
+    rng = np.random.default_rng(12)
+    parts = []
+    for storm in range(60):
+        flux = rng.uniform(70.0, 230.0)
+        for satellite, above in (("CHAMP", 0.0), ("GRACE-A", 100.0))[: 1 + two_satellites]:
+            height = 330.0 + 0.4 * flux + above + rng.normal(0.0, 25.0)
+            rows = pd.DataFrame({TARGET: rng.normal(0.0, 0.3, 200)})
+            share = 0.75 + 0.05 * (height - 450.0) / 100.0  # error left by the polar passes
+            rows["B3"] = rows[TARGET] + rng.normal(0.0, 0.1, 200)
+            rows["M"] = rows[TARGET] + rng.normal(0.0, 0.1 * share, 200)
+            parts.append(
+                rows.assign(
+                    **{GROUP: storm, INTENSITY: "strong", "satellite": satellite},
+                    **{HEIGHT: height, FLUX: flux},
+                )
+            )
+    design = pd.concat(parts, ignore_index=True)
+    config = ExperimentConfig(name="height", test=PrimaryTest(bootstrap_resamples=400))
+    table = altitude_or_sun(design, design[["B3", "M"]], config, pairs=(("B3", "M"),))
+    found = table.set_index("measure")
+    higher, sunnier = (
+        found.loc[name] for name in ("100 km higher, same solar flux", "50 sfu more, same height")
+    )
+    width = higher["ci_high"] - higher["ci_low"]
+    if not two_satellites:  # height and flux go together: the slope is anybody's guess
+        assert len(found) == 2 and width > 0.08
+        return
+    assert higher["ci_low"] < -0.05 < higher["ci_high"] < 0.0 and width < 0.06
+    assert higher["change"] == pytest.approx(-0.05, abs=0.02) and abs(sunnier["change"]) < 0.01
+    lower = found.loc["CHAMP minus GRACE-A, same storms"]
+    assert lower["change"] == pytest.approx(0.05, abs=0.015) and lower["n_storms"] == 60
+    inside = found.loc["100 km higher, same solar flux, same satellite"]
+    assert inside["ci_low"] < -0.05 < inside["ci_high"] and len(found) == 5
+    apart = height_and_flux(design)
+    assert apart.index.names == ["satellite", GROUP] and len(apart) == 120
 
 
 @pytest.mark.parametrize("crossed", [False, True])

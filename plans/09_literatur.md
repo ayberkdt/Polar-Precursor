@@ -89,7 +89,7 @@ Hiçbiri bir enlemdeki ölçülmüş yoğunlukla başka bir enlemi önceden tahm
 | Çalışma | Yaptığı | Farkı |
 | --- | --- | --- |
 | Zhang 2026 (10.1029/2026SW005105) | Kendi geçmişiyle 24 sa tahmin | Enlem ayrımlı öncül sınaması ve sürücülere göre artış sınaması yok (özetten) |
-| AETHER-P3 (arXiv 2608.00352) | 6 saate kadar, 3 saat girdi penceresi | Ölçülmüş yoğunluk girdisi belirsiz |
+| AETHER-P3 (arXiv 2608.00352; Space Weather 24(6), 10.1029/2026SW004968) | 6 saate kadar, 3 saat girdi penceresi | Özete göre girdiler uzay havası ve ampirik model tahminleri; ölçülmüş yoğunluk anılmıyor |
 | Briden ve ark. ([arXiv 2310.16912](https://arxiv.org/abs/2310.16912)) | "historical atmospheric density data" ile Transformer | Model alanlarıyla eğitilmiş indirgenmiş küresel durum |
 | Bös ve ark. ([arXiv 2511.06105](https://arxiv.org/abs/2511.06105)) | 3 güne kadar Transformer | Girdiler özetten belli değil |
 | STORM-AI yarışması 2026 (10.22541/essoar.177170467.73030997/v1) | Yörünge ortalaması yoğunluk, 3 gün | Yerinde yoğunluk öncülü yok. Mayıs 2024 fırtınasında JB2008'e göre kazancın %6,1'e düştüğünü bildiriyor; gerekçe bölümü için alıntılanabilir |
@@ -120,12 +120,39 @@ Weimer ve ark. 2023'ün gecikmeleri de uyumlu: 60°'nin kutup tarafında bir saa
 
 İkisi de `22`'deki dış sınamanın en güçlü fırtınasını inceliyor. Soru hâlâ açık: gecikme biliniyor, ama kutup geçişinin, sürücüler ve uydunun kendi geçmişi verilmişken, ne kadar öngörttüğü ölçülmemiş.
 
+## Yinelenebilir tarama (31 Ara 2026)
+
+"Bildiğimiz kadarıyla" diyebilmek için aynı sorgularla yeniden yapılabilen bir tarama. Kaynak OpenAlex (`api.openalex.org/works`), alan başlık ve özet (`title_and_abstract.search`). Aranan: yüksek enlemde **ölçülmüş** yoğunluğun, sürücüler ve alçak enlemin geçmişi bilinirken, alçak enlem öngörüsüne ne kattığını ölçen çalışma.
+
+| Sorgu | Yıldan beri | Kayıt | Okunan başlık |
+| --- | --- | --- | --- |
+| (thermosphere OR thermospheric) AND density AND (forecast OR forecasting OR prediction OR predicting) AND (polar OR "high latitude" OR auroral) AND storm | 2000 | 74 | en ilgili 50 |
+| (thermosphere OR thermospheric OR "neutral density") AND density AND (CHAMP OR GRACE OR Swarm OR accelerometer) AND (forecast OR forecasting OR predicting OR prediction) AND (neural OR "machine learning" OR "deep learning" OR transformer OR LSTM) AND (storm OR storms OR geomagnetic) | 2010 | 26 | hepsi |
+| (thermosphere OR thermospheric OR "neutral density") AND density AND (precursor OR precede OR precedes OR "lead time" OR "early warning" OR "time lag" OR "time delay" OR lagged OR predictor) AND (polar OR auroral OR "high latitude" OR "high latitudes") AND (equatorial OR equator OR "low latitude" OR "low latitudes") AND (storm OR storms) | 2000 | 26 | hepsi |
+| (thermosphere OR thermospheric) AND density AND (CHAMP OR GRACE OR Swarm OR accelerometer OR accelerometers) AND (assimilation OR assimilating OR assimilated OR nowcast OR nowcasting) AND (forecast OR forecasting OR forecasts) | 2000 | 35 | hepsi |
+| ("traveling atmospheric disturbance" OR "traveling atmospheric disturbances" OR "travelling atmospheric disturbances") AND density AND (forecast OR forecasting OR prediction OR predicting OR predictive OR predictability OR "machine learning") | 2000 | 9 | hepsi |
+| `cites:W4362705618` (Weimer 2023'e atıf) | — | 5 | hepsi |
+
+**Sonuç: aranan çalışma çıkmadı.** Başlığı yakın duranların özeti okundu:
+
+| Çalışma | Yaptığı | Farkı |
+| --- | --- | --- |
+| Thomsen, Themens ve Forootan 2026, Earth Space Sci. 13(12), doi 10.1029/2026EA005268 `[ÖZET]` (EGU26-4384'ün makalesi) | NRLMSIS 2.1'i GRACE yoğunluğuyla düzeltiyor; model her gün önceki üç günün ölçümleriyle yeniden ayarlanıyor. Mart 2015 fırtınasının ana evresinde log-RMSE %25 iniyor | Kendi ölçümünü kullanan en yakın iki işten biri (öteki Zhang 2026). Enlemler ayrılmıyor; hangi enlemin ne kattığı sorulmuyor |
+| Wang ve Bai 2026, AETHER-P3, Space Weather 24(6), doi 10.1029/2026SW004968 `[ÖZET]` (arXiv 2608.00352'nin makalesi) | 6 saate kadar öngörü; girdi son üç saatin uzay havası, JB2008 ve NRLMSISE-00 tahminleri | Özete göre ölçülmüş yoğunluk girmiyor. Aşırı fırtınada noktasal öngörünün becerisi düşüyor |
+| JGR 2026, doi 10.1029/2025JA034887 `[ÖZET]` | Yoğunluktan yeni bir termosfer bozulma indeksi; fırtınalarda jeomanyetik karşılığıyla uyum en çok bir saatten kısa gecikmede | Öngörü "gelecek iş" diye anılıyor |
+| Gershman 2026, NASA TM, doi 10.64631/wype6021 `[ÖZET]` | Zaman ortalaması sürüklenme, güneş ve jeomanyetik enerji ölçülerinin doğrusal bileşimi; 7 güne kadar | Zaman ortalaması; enlem ayrımı yok |
+| EGU21-10552 `[ÖZET]` | Swarm yoğunluğu CTIPe'ye asimile ediliyor (Mart 2015) | Özete göre etki enleme ayrılmıyor |
+
+**Ne kadarını söyler.** Yalnız başlık ve özet, yalnız OpenAlex, yalnız İngilizce sorgular. Bir makalenin içinde yan sonuç olarak duran böyle bir sınama görünmez; AGU ve AMOS bildirileri eksik dizinli. Yazılacak cümle: *"To our knowledge, no study has measured what polar passes add to forecasts of low-latitude density once the drivers and the satellite's own passes at other latitudes are known."* "İlk kez" yazılmaz. Taramanın tarihi yöntemde verilir; makale gönderilmeden sorgular bir kez daha koşulur.
+
+**Özgünlük nereye dayanır.** Kutbun fırtınaya önce yanıt verdiği ve bozulmanın ekvatora saatler sonra vardığı biliniyor (yukarıda, "Fizik"); buna yeni denmez. Yeni olan, bu sıranın öngörüye ne kattığının ölçülmesi: ne kadar, hangi enlemden, kaç saat önceden, alet ve kaçan enerji dışlandıktan sonra.
+
 ## Konumlama cümlesi (taslak, tam metin okumalarından sonra kesinleşir)
 
 Fiziksel gecikme iyi belgelenmiş (ekvatora ortalama 3 saat, aşırı fırtınada 1,5 saat). Makine öğrenmesi modelleri ya ölçülmüş yoğunluğu hiç kullanmıyor ya da uydunun tüm geçmişini enlem ayırmadan kullanıyor. Açık kalan soru: yüksek enlem ölçümünün, sürücüler ve alçak enlem geçmişi bilinirken, kattığı ek tahmin değeri.
 
 ## Yinelenecek taramalar
 
-- [ ] Ocak 2027 ve Mart 2027: OpenAlex'te `cites:W4362705618` (Weimer 2023) ve Zhang 2026, AETHER-P3'e atıf yapanlar.
+- [ ] Mart 2027 ve makale gönderilmeden: yukarıdaki altı sorgu; ek olarak Zhang 2026, Thomsen 2026 ve AETHER-P3'e atıf yapanlar. (31 Aralık'ta yapıldı; Weimer 2023'e ekimden beri iki yeni atıf, ikisi de ilgisiz: Gershman 2026 ve Ulinfun ve ark. 2026, fizik kısıtlı sinir ağları.)
 - [ ] Google Scholar'da elle: "high-latitude density" + "precursor", "lagged" + "thermospheric density" + "low latitude".
 - [ ] AGU Fall Meeting 2026 özetleri (Aralık): SA oturumları.

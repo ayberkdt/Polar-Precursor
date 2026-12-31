@@ -34,7 +34,7 @@ shortest lead time comes out too low.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -44,7 +44,7 @@ from polar_precursor.config import ExperimentConfig
 from polar_precursor.design.ladder import GROUP, LEAD_BIN, step
 from polar_precursor.design.matrix import DriverFunction, build_design
 from polar_precursor.experiment.pipeline import with_needed_terms
-from polar_precursor.metrics.scores import per_storm_losses
+from polar_precursor.metrics.scores import of_storms, per_storm_losses
 from polar_precursor.validation.moments import fast_cross_validate, fast_forecast_elsewhere
 from space_environment.analysis.passes import SampleConfig, build_samples
 
@@ -265,6 +265,7 @@ def two_ways(
     pairs: Sequence[tuple[str, str]] = PAIRS,
     n_resamples: int = 10_000,
     learn: Storms | None = None,
+    only: Collection[int] | None = None,
 ) -> dict[str, pd.DataFrame]:
     """Both predictions on the same storms; empty when the storms are too few to turn round.
 
@@ -274,7 +275,8 @@ def two_ways(
     ``direction_lead``  the gain each way per lead-time bin, one model per bin.
     ``direction_storms``  the per-storm losses behind ``timing``, to compute it again elsewhere.
 
-    With ``learn`` all models are fitted on those storms and only tried on these.
+    With ``learn`` all models are fitted on those storms and only tried on these. With ``only`` the
+    models are the same and the losses of these clusters alone are counted.
     """
     few = config.cv.outer_folds if learn is None else 2
     if turned.empty or turned[GROUP].nunique() < few:
@@ -304,6 +306,14 @@ def two_ways(
     common = whole["pole to equator"].index
     for table in (*whole.values(), *late.values(), *early.values()):
         common = common.intersection(table.index)
+    if only is not None:
+        common = common[common.isin(list(only))]
+        if len(common) < 2:
+            return {}
+        per_bin = {
+            way: {name: of_storms(table, only) for name, table in tables.items()}
+            for way, tables in per_bin.items()
+        }
     seed = config.test.bootstrap_seed
     direction: list[dict[str, object]] = []
     timing: list[dict[str, object]] = []

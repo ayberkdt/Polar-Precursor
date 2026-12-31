@@ -38,6 +38,7 @@ from polar_precursor.statistics.secondary import (
     leave_one_out,
     satellite_tests,
     severity_trend,
+    single_instants,
 )
 from polar_precursor.validation.crossval import cross_validate, cross_validate_by_satellite
 
@@ -213,12 +214,14 @@ def _secondary(
         f"{100 * without.iloc[-1]:+.2f}% (without cluster {highest}, "
         f"{run.per_storm.loc[highest, INTENSITY]})."
     )
+    questions = [pair, *({"reference": r, "candidate": c} for r, c in test.specificity_pairs)]
+    if test.storm_weight == "equal":
+        tables["instants"], text = _heaviest_instants(pool.design, run, questions, separate)
+        notes.append(text)
     if severity is not None:
         tables["severity"] = severity_trend(
             run.per_storm, severity, n_permutations=9_999, seed=test.permutation_seed, **pair
         )
-
-    questions = [pair, *({"reference": r, "candidate": c} for r, c in test.specificity_pairs)]
 
     def again(label: str, per_storm: pd.DataFrame) -> list[dict[str, object]]:
         """H1 and H1b on other storms; a secondary row passes no judgement."""
@@ -249,6 +252,36 @@ def _secondary(
         notes.append("Too few clusters have samples without L1 drivers for item 14.")
     tables["subsets"] = pd.DataFrame(subsets)
     return tables, notes
+
+
+def _heaviest_instants(
+    design: pd.DataFrame,
+    run: ExperimentResult,
+    questions: Sequence[dict[str, str]],
+    by_satellite: bool,
+    show: int = 5,
+) -> tuple[pd.DataFrame, str]:
+    """The forecast instants that move each registered gain most, and a sentence on the first."""
+    parts, texts = [], []
+    for question in questions:
+        if not set(question.values()) <= set(run.cv.predictions.columns):
+            continue
+        found = single_instants(
+            design, run.cv.predictions, by_satellite=by_satellite, **question
+        ).head(show)
+        parts.append(found.assign(**question))
+        first = found.iloc[0]
+        when = f"{first['t0_utc']:%Y-%m-%d %H:%M} UTC"
+        texts.append(
+            f"{question['candidate']} over {question['reference']} becomes "
+            f"{100 * first['relative_rmse_reduction']:+.2f}% without {when} (cluster "
+            f"{first[GROUP]}, {first['satellite']}, {first['rows']} forecasts)"
+        )
+    text = (
+        f"The single forecast instant that moves a gain most: {'; '.join(texts)}. The models stay "
+        "as they are (instants.csv)."
+    )
+    return pd.concat(parts, ignore_index=True), text
 
 
 def _classes(config: ExperimentConfig) -> tuple[str, ...]:

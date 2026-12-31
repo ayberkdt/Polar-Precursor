@@ -16,7 +16,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from polar_precursor.design.ladder import GROUP, INTENSITY, LEAD_BIN
+from polar_precursor.design.ladder import GROUP, INTENSITY, LEAD_BIN, TARGET
 from polar_precursor.metrics.scores import per_storm_losses
 from polar_precursor.statistics.bootstrap import (
     BootstrapResult,
@@ -253,6 +253,47 @@ def leave_one_out(
     return pd.Series(values, index=table.index, name="relative_rmse_reduction")
 
 
+def single_instants(
+    design: pd.DataFrame,
+    predictions: pd.DataFrame,
+    *,
+    reference: str,
+    candidate: str,
+    by_satellite: bool = False,
+) -> pd.DataFrame:
+    """The headline number without each forecast instant in turn, the largest change first.
+
+    All passes forecast at one instant share their inputs: one odd input spoils them together, and
+    a single instant can weigh more than most storms. The models and all other forecasts stay as
+    they are; storms have equal weight.
+    """
+    names, count = [reference, candidate], "rows"
+    y = design[TARGET].to_numpy(dtype=np.float64)
+    errors = predictions[names].reset_index(drop=True).sub(y, axis=0) ** 2
+    table = design[[GROUP, "satellite", "t0_utc"]].reset_index(drop=True).assign(rows=1)
+    table = pd.concat([table.astype({"satellite": str}), errors], axis=1)
+    table = table[np.isfinite(errors.to_numpy()).all(axis=1)]
+    instants = table.groupby([GROUP, "satellite", "t0_utc"], as_index=False).sum()
+    # A storm's loss is the mean over its satellites of their mean over rows.
+    cell = [GROUP, "satellite"] if by_satellite else [GROUP]
+    whole = instants.groupby(cell)[[count, *names]].transform("sum")
+    left = whole - instants[[count, *names]]
+    before = whole[names].div(whole[count], axis=0)
+    after = (
+        left[names].div(left[count], axis=0).where(left[count] > 0, before)
+    )  # the only one stays
+    first = ~instants.duplicated(cell)
+    cells = instants[GROUP].map(instants[first].groupby(GROUP).size())
+    total = before.div(cells, axis=0)[first].sum()
+    moved = (after - before).div(cells, axis=0) + total
+    gain = 1.0 - np.sqrt(total[candidate] / total[reference])
+    out = instants[[GROUP, "satellite", "t0_utc", count]].copy()
+    out["relative_rmse_reduction"] = 1.0 - np.sqrt(moved[candidate] / moved[reference])
+    out["change"] = out["relative_rmse_reduction"] - gain
+    order = out["change"].abs().sort_values(ascending=False, kind="stable").index
+    return out.loc[order].reset_index(drop=True)
+
+
 def h2_gain_peaks_mid_lead(
     lead_table: pd.DataFrame, *, mid_bins: Sequence[str] = ("105-150", "150-195")
 ) -> bool:
@@ -346,4 +387,5 @@ __all__ = [
     "per_storm_losses_by",
     "satellite_tests",
     "severity_trend",
+    "single_instants",
 ]

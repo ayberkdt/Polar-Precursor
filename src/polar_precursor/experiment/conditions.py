@@ -8,14 +8,16 @@
                      instrument.
 ``innovation_lags``  how long after a surprise in the polar cap the surprise shows up near the
                      equator; a lag gives a speed that can be set beside published ones.
+``altitude_or_sun``  the gain against the height of the orbit and the solar flux together: over the
+                     years both change, and a cut by one is a cut by the other.
 
-No model is refitted per subset in ``breakdown``: a model trained on one phase of a storm would be
-another model. The other three refit, on the registered folds.
+No model is refitted per subset in ``breakdown`` and ``altitude_or_sun``: a model trained on one
+phase of a storm would be another model. The other three refit, on the registered folds.
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 
 import numpy as np
 import pandas as pd
@@ -24,10 +26,12 @@ from polar_precursor.config import ExperimentConfig
 from polar_precursor.design.history import lagged_blocks, with_blocks
 from polar_precursor.design.ladder import GROUP, INTENSITY, TARGET, Family, ModelSpec, step
 from polar_precursor.experiment.benchmark import storm_phases
+from polar_precursor.experiment.mechanism import contrast
 from polar_precursor.experiment.pipeline import with_needed_terms
-from polar_precursor.metrics.scores import per_storm_losses
+from polar_precursor.metrics.scores import of_storms, per_storm_losses, satellite_losses
 from polar_precursor.statistics.bootstrap import cluster_bootstrap
 from polar_precursor.statistics.secondary import holm_adjust
+from polar_precursor.statistics.slopes import gain_slopes
 from polar_precursor.validation.moments import fast_cross_validate
 
 LATENCIES_MIN: tuple[float, ...] = (0.0, 45.0, 90.0, 180.0, 360.0, 720.0, 1440.0)
@@ -176,10 +180,15 @@ def _gain_rows(
     specs: Sequence[ModelSpec],
     pairs: Sequence[tuple[str, str]],
     config: ExperimentConfig,
+    only: Collection[int] | None = None,
+    /,
     **facts: object,
 ) -> list[dict[str, object]]:
     predictions = fast_cross_validate(design, specs, config).predictions
     losses = per_storm_losses(design, predictions, by_satellite=_by_satellite(config))
+    losses = of_storms(losses, only)
+    if len(losses) < 2:
+        return []
     rows: list[dict[str, object]] = []
     for reference, candidate in pairs:
         boot = cluster_bootstrap(
@@ -205,6 +214,109 @@ def _gain_rows(
             }
         )
     return rows
+
+
+HEIGHT, FLUX = "geo_altitude_km", "drv_f107_prev_day_sfu"
+#: One unit of each condition in ``altitude_or_sun``.
+_UNITS = {HEIGHT: ("100 km higher", 100.0), FLUX: ("50 sfu more", 50.0)}
+
+
+def height_and_flux(design: pd.DataFrame) -> pd.DataFrame:
+    """Mean height and solar flux per satellite and storm; empty if the design has neither."""
+    if not {HEIGHT, FLUX} <= set(design.columns):
+        return pd.DataFrame()
+    keys = [design["satellite"].astype(str).rename("satellite"), design[GROUP]]
+    return design[[HEIGHT, FLUX]].groupby(keys).mean()
+
+
+def altitude_or_sun(
+    design: pd.DataFrame,
+    predictions: pd.DataFrame,
+    config: ExperimentConfig,
+    *,
+    pairs: Sequence[tuple[str, str]] = (("B3", "M"), ("B3c", "Mc")),
+    min_storms: int = 10,
+) -> pd.DataFrame:
+    """Does the gain go with the height of the orbit or with the activity of the sun?
+
+    CHAMP sank while the solar cycle ran down, so on one satellite the two can hardly be told
+    apart. Two satellites help twice. In a storm that both saw they flew under the same sun at
+    different heights: ``same storms`` compares the two gains there. And over all storms the gain
+    may depend on both conditions at once (``statistics.slopes``): ``100 km higher`` is then its
+    change at the same solar flux, ``50 sfu more`` that at the same height. The satellites also
+    differ in their instrument and local time; the rows ``same satellite`` leave that out.
+    """
+    where = height_and_flux(design)
+    if where.empty:
+        return pd.DataFrame()
+    names = list(dict.fromkeys(name for pair in pairs for name in pair))
+    losses = satellite_losses(design, predictions, names)[names].join(where)
+    rows: list[dict[str, object]] = []
+    for reference, candidate in pairs:
+        found = _same_storms(losses, reference, candidate, config, min_storms)
+        found += _slopes(losses, reference, candidate, config, min_storms)
+        rows += [{"baseline": reference, "with_polar": candidate, **row} for row in found]
+    return pd.DataFrame(rows)
+
+
+def _same_storms(
+    losses: pd.DataFrame, reference: str, candidate: str, config: ExperimentConfig, fewest: int
+) -> list[dict[str, object]]:
+    satellites = sorted(set(losses.index.get_level_values("satellite")))
+    if len(satellites) != 2:
+        return []
+    first, second = (losses.loc[name] for name in satellites)
+    both = first.index.intersection(second.index)
+    if len(both) < fewest:
+        return []
+    gains = [
+        (side.loc[both, reference].to_numpy(), side.loc[both, candidate].to_numpy())
+        for side in (first, second)
+    ]
+    test = config.test
+    found = contrast(*gains, n_resamples=test.bootstrap_resamples, seed=test.bootstrap_seed)
+    return [
+        {
+            "measure": f"{satellites[0]} minus {satellites[1]}, same storms",
+            "n_storms": len(both),
+            "change": found["difference"],
+            "ci_low": found["ci_low"],
+            "ci_high": found["ci_high"],
+        }
+    ]
+
+
+def _slopes(
+    losses: pd.DataFrame, reference: str, candidate: str, config: ExperimentConfig, fewest: int
+) -> list[dict[str, object]]:
+    table = losses.reset_index()
+    satellites = sorted(table["satellite"].unique())
+    if table[GROUP].nunique() < fewest:
+        return []
+    table = table.assign(**{c: table[c] / unit for c, (_, unit) in _UNITS.items()})
+    table["second"] = (table["satellite"] == satellites[-1]).astype(np.float64)
+    also: dict[str, list[str]] = {"": []}
+    if len(satellites) == 2:
+        also[", same satellite"] = ["second"]
+    rows: list[dict[str, object]] = []
+    for label, held in also.items():
+        found = gain_slopes(
+            table,
+            reference=reference,
+            candidate=candidate,
+            conditions=[*_UNITS, *held],
+            cluster=GROUP,
+            n_resamples=config.test.bootstrap_resamples,
+            seed=config.test.bootstrap_seed,
+        ).set_index("condition")
+        for condition, (text, _) in _UNITS.items():
+            other = "solar flux" if condition == HEIGHT else "height"
+            rows.append({"measure": f"{text}, same {other}{label}", **_facts(found, condition)})
+    return rows
+
+
+def _facts(table: pd.DataFrame, row: str) -> dict[str, object]:
+    return {str(name): table.at[row, name] for name in table.columns}
 
 
 def latency_curve(
@@ -256,13 +368,18 @@ def latency_curve(
 
 
 def cross_satellite(
-    design: pd.DataFrame, passes: pd.DataFrame, config: ExperimentConfig, *, max_age_h: float = 3.0
+    design: pd.DataFrame,
+    passes: pd.DataFrame,
+    config: ExperimentConfig,
+    *,
+    max_age_h: float = 3.0,
+    only: Collection[int] | None = None,
 ) -> pd.DataFrame:
     """Own, foreign and both polar blocks on the rows where both satellites delivered.
 
     A calibration drift of one accelerometer cannot help the forecast for the other. ``Mo`` adds
     the foreign polar passes to the full control ``B3c``, ``Mb`` both; ``Mb`` over ``Mc`` says what
-    a second satellite in another local-time plane adds.
+    a second satellite in another local-time plane adds. ``only`` counts these clusters alone.
     """
     design = with_needed_terms(design, ["Mc"])
     satellites = sorted(design["satellite"].astype(str).unique())
@@ -291,11 +408,11 @@ def cross_satellite(
         return pd.DataFrame()
     specs = [step(name) for name in ("B3c", "Mc", "Mo", "Mb")]
     pairs = [("B3c", "Mc"), ("B3c", "Mo"), ("B3c", "Mb"), ("Mc", "Mb")]
-    rows = _gain_rows(both, specs, pairs, config, target_satellite="both")
+    rows = _gain_rows(both, specs, pairs, config, only, target_satellite="both")
     for satellite in satellites:
         part = both[both["satellite"].astype(str) == satellite].reset_index(drop=True)
         if part[GROUP].nunique() >= config.cv.outer_folds:
-            rows += _gain_rows(part, specs, pairs, config, target_satellite=satellite)
+            rows += _gain_rows(part, specs, pairs, config, only, target_satellite=satellite)
     return pd.DataFrame(rows)
 
 
@@ -456,10 +573,14 @@ def travel_time(lags: pd.DataFrame, *, distance_km: float = 5_300.0) -> dict[str
 
 
 __all__ = [
+    "FLUX",
+    "HEIGHT",
     "LATENCIES_MIN",
+    "altitude_or_sun",
     "breakdown",
     "condition_labels",
     "cross_satellite",
+    "height_and_flux",
     "innovation_lags",
     "latency_curve",
     "travel_time",

@@ -19,7 +19,7 @@ registered analysis (``experiment.extended`` enforces that).
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -29,7 +29,7 @@ from polar_precursor.config import ExperimentConfig
 from polar_precursor.design.ladder import GROUP, PERSISTENCE, TARGET, step
 from polar_precursor.experiment.pipeline import with_needed_terms
 from polar_precursor.metrics.community import assessment_table, ratio_scores
-from polar_precursor.metrics.scores import per_storm_losses, score_summary
+from polar_precursor.metrics.scores import of_storms, per_storm_losses, score_summary
 from polar_precursor.models.boosting import BoostingSettings
 from polar_precursor.statistics.bootstrap import cluster_bootstrap
 from polar_precursor.statistics.model_set import model_confidence_set
@@ -161,18 +161,22 @@ def what_remains(
     config: ExperimentConfig,
     first: tuple[str, str] = ("B3c", "Mc"),
     then: tuple[str, str] = ("B3g", "Mg"),
+    *,
+    only: Collection[int] | None = None,
 ) -> pd.DataFrame:
     """The share of one gain that is left over a stronger baseline (research question 5).
 
     ``B3g`` knows, beyond ``B3c``, what magnetometers on the ground and a heating model say about
     the energy that reaches the polar cap. If they said what a polar pass says, most of the gain
     would go. The interval resamples storms, both gains on the same ones; it is empty when the first
-    gain itself is not above zero in 97.5 percent of the resamples.
+    gain itself is not above zero in 97.5 percent of the resamples. ``only`` counts these clusters.
     """
     if not {*first, *then} <= set(predictions.columns):
         return pd.DataFrame()
-    losses = _losses(design, predictions, config.cv.satellite_models == "separate")
+    losses = of_storms(_losses(design, predictions, config.cv.satellite_models == "separate"), only)
     n, test = len(losses), config.test
+    if n < 2:
+        return pd.DataFrame()
     draws = np.random.default_rng(test.bootstrap_seed).integers(
         0, n, size=(test.bootstrap_resamples, n)
     )

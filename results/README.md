@@ -19,14 +19,14 @@ Bir koşu klasörünün içeriği:
 
 `scripts/ana_analiz.py` koşuları (`ana_*`, `kesif_*`, `prova_*`) ayrıca `numbers.json` (metne girebilecek
 sayılar), `decision.csv` (kayıtlı karşılaştırmalar ve karar), `pool.csv`, `pairs.csv`, `lead.csv`,
-`satellites.csv`, `subsets.csv`, `severity.csv` ve `null.csv` yazar; `prova_*` ve `ikiz/` sentetiktir
-ve bulgu değildir. `ana_*` ve `kesif_*` kendi geçişlerini (`passes.parquet`) ve fırtına tablosunu
+`satellites.csv`, `subsets.csv`, `severity.csv`, `instants.csv` (kazancı en çok oynatan tek tek
+öngörü anları) ve `null.csv` yazar; `prova_*` ve `ikiz/` sentetiktir ve bulgu değildir. `ana_*` ve `kesif_*` kendi geçişlerini (`passes.parquet`) ve fırtına tablosunu
 (`storms.csv`) da taşır: hazırlık sonradan yenilense bile ikincil analizler o koşunun verisini okur.
 Koşudan sonraki komutlar aynı klasöre ekler:
 
 | Klasör | Komut | İçerik |
 | --- | --- | --- |
-| `genis/` | `ana_analiz.py genislet <koşu>` | `sorular.csv`: beş araştırma sorusunun yanıtı, `latitudes.csv`: hangi enlem, ne kadar önceden (`plans/19`); ikincil analizlerin tabloları, `rapor.md`, `durum.json`; hatalı parça `hata_*.txt` (`plans/18`) |
+| `genis/` | `ana_analiz.py genislet <koşu>` | `sorular.csv`: beş araştırma sorusunun yanıtı, `unseen.csv`: aynı beş soru yalnız pilotun görmediği kümelerde, `latitudes.csv`: hangi enlem, ne kadar önceden (`plans/19`); ikincil analizlerin tabloları, `rapor.md`, `durum.json`; hatalı parça `hata_*.txt` (`plans/18`) |
 | `sekiller/` | `ana_analiz.py sekiller <koşu>` | 16 şekil, PDF ve PNG |
 | `makale/` | aynı komut | `sayilar.tex` (her sayı bir komut) ve LaTeX/Markdown tabloları (`paper/README.md`) |
 | `capraz_denetim.md` | `capraz_denetim.py <koşu>` | aynı sayılar Uncertis'in koduyla |

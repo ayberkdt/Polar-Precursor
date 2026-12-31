@@ -28,8 +28,11 @@ from polar_precursor.design.ladder import GROUP, INTENSITY
 from polar_precursor.experiment.application import intervals, orbit_effect
 from polar_precursor.experiment.benchmark import run_benchmark
 from polar_precursor.experiment.conditions import (
+    HEIGHT,
+    altitude_or_sun,
     breakdown,
     cross_satellite,
+    height_and_flux,
     innovation_lags,
     latency_curve,
     travel_time,
@@ -37,10 +40,10 @@ from polar_precursor.experiment.conditions import (
 from polar_precursor.experiment.epochs import EPOCHS, arrival_hours, epoch_curves, example_storm
 from polar_precursor.experiment.external import level_check
 from polar_precursor.experiment.inputs import link_passes
-from polar_precursor.experiment.latitudes import has_belts, scan
+from polar_precursor.experiment.latitudes import has_belts, scan, wider_control
 from polar_precursor.experiment.mechanism import mechanism, reversed_design
 from polar_precursor.experiment.pipeline import with_needed_terms
-from polar_precursor.experiment.questions import answers
+from polar_precursor.experiment.questions import answers, quick_answers
 from polar_precursor.experiment.report import markdown_table
 from polar_precursor.experiment.robustness import (
     curve_summary,
@@ -66,6 +69,8 @@ class Material:
     passes: pd.DataFrame
     storms: pd.DataFrame
     config: ExperimentConfig
+    #: Clusters that shaped the questions (the pilot saw them).
+    pilot: tuple[int, ...] = ()
     trees: bool = True
     null_resamples: int = 999
     refits: int = 99
@@ -102,11 +107,52 @@ def _models(m: Material) -> tuple[Tables, list[str]]:
     return tables, [*result.notes, note]
 
 
+def _unseen(m: Material) -> tuple[Tables, list[str]]:
+    left = sorted(set(m.design[GROUP]) - set(m.pilot))
+    if not m.pilot:
+        return {}, ["The run does not say which clusters the pilot saw; not run."]
+    if len(left) < 2:
+        return {}, ["The pilot saw every cluster of this run; nothing is left."]
+    turned = reversed_design(m.design, m.passes, m.storms, m.config)
+    table, _ = quick_answers(m.design, turned, m.config, passes=m.passes, only=left)
+    return {"unseen": table}, [
+        f"Models and folds are those of the run; only the errors on the {len(left)} clusters that "
+        f"the pilot did not see are counted. Questions 3 and 5, and the rule that reads 2, 3 and 5 "
+        f"together, were written after the exploration of the other "
+        f"{m.design[GROUP].nunique() - len(left)}. Fewer storms: a wider interval alone does not "
+        "contradict the table above, another sign would. p is the share of resamples without a "
+        "gain; nothing is permuted here."
+    ]
+
+
 def _conditions(m: Material) -> tuple[Tables, list[str]]:
     pairs = [p for p in PAIRS if set(p) <= set(m.predictions.columns)]
     table = breakdown(m.design, m.predictions, m.storms, m.config, pairs=pairs)
     main = table[table["baseline"] == "B3"] if not table.empty else table
-    return {"conditions": table, "conditions_h1": main}, []
+    apart = altitude_or_sun(m.design, m.predictions, m.config)
+    return {"conditions": table, "conditions_h1": main, "altitude_or_sun": apart}, _together(m)
+
+
+def _together(m: Material) -> list[str]:
+    """How well this pool can tell the height of the orbit from the activity of the sun."""
+    where = height_and_flux(m.design)
+    if len(where) < 3:
+        return []
+    alone = [f"{name} alone {part.corr().iloc[0, 1]:.2f}" for name, part in where.groupby(level=0)]
+    inside = f" ({', '.join(alone)})" if len(alone) > 1 else ""
+    text = (
+        f"Height and solar flux go together with r = {where.corr().iloc[0, 1]:.2f} over the storms "
+        f"of this run{inside}: `altitude_or_sun.csv` changes one and holds the other."
+    )
+    height = where[HEIGHT].unstack(level=0).dropna()
+    if height.shape[1] == 2 and len(height):
+        first, second = height.columns
+        apart = (height[second] - height[first]).mean()
+        text += (
+            f" In the {len(height)} storms that both satellites saw, {second} flew "
+            f"{abs(apart):.0f} km {'above' if apart > 0 else 'below'} {first}."
+        )
+    return [text]
 
 
 def _latency(m: Material) -> tuple[Tables, list[str]]:
@@ -159,10 +205,15 @@ def _latitudes(m: Material) -> tuple[Tables, list[str]]:
     turned = reversed_design(m.design, m.passes, m.storms, m.config)
     if turned.empty or turned[GROUP].nunique() < m.config.cv.outer_folds:
         return {}, ["Too few storms to forecast the polar cap as well; not run."]
-    return scan(m.design, turned, m.passes, m.config), [
+    tables = scan(m.design, turned, m.passes, m.config)
+    tables["latitudes_control"] = wider_control(m.design, m.passes, m.config)
+    return tables, [
         "Eight added segments per candidate, the same passes, one model per lead time. Order in "
         "time, not travel: a high latitude that answers hidden energy at once and a low one that "
-        "answers it hours later look the same (plans/19)."
+        "answers it hours later look the same (plans/19).",
+        "`latitudes_control.csv` is question 2 with a control that knows the belts between the "
+        "bands as well. A gain that is gone with 55-63 degrees says that the edge of the cap tells "
+        "what the cap tells, and nothing about the latitudes below.",
     ]
 
 
@@ -249,6 +300,12 @@ def _example(m: Material) -> tuple[Tables, list[str]]:
 
 
 PARTS: dict[str, Part] = {
+    "unseen": Part(
+        "The questions on storms that the pilot never saw",
+        "Do the answers hold on the storms that had no part in writing the questions?",
+        _unseen,
+        ("unseen",),
+    ),
     "models": Part(
         "Against other models",
         "Does the polar block still help a stronger or a different baseline, and how do the "
@@ -259,10 +316,10 @@ PARTS: dict[str, Part] = {
     ),
     "conditions": Part(
         "When and where",
-        "Storm phase, local time, hemisphere, season, altitude.",
+        "Storm phase, local time, hemisphere, season, altitude, solar flux.",
         _conditions,
-        ("conditions_h1",),
-        version=2,
+        ("altitude_or_sun", "conditions_h1"),
+        version=3,
     ),
     "latency": Part(
         "How late may the data be",
@@ -292,8 +349,8 @@ PARTS: dict[str, Part] = {
         "Which latitude tells the future?",
         "Eight more measurements from one latitude: from which one, for which lead time?",
         _latitudes,
-        ("latitudes", "latitudes_shift"),
-        version=2,
+        ("latitudes", "latitudes_shift", "latitudes_control"),
+        version=3,
     ),
     "level": Part(
         "Without the level",
@@ -343,6 +400,7 @@ def load_material(
     if "fold" in design.columns:
         design = design.drop(columns="fold")
     steps = [c for pair in PAIRS for c in pair]
+    manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
     return Material(
         with_needed_terms(design, steps),
         predictions,
@@ -350,6 +408,8 @@ def load_material(
         link_passes(passes, design),
         storms,
         config,
+        # An exploration lists its own clusters: they are those of the pilot.
+        pilot=tuple(manifest.get("pilot_clusters") or manifest.get("clusters") or ()),
         **settings,  # type: ignore[arg-type]
     )
 

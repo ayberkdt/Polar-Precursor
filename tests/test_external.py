@@ -22,6 +22,7 @@ from polar_precursor.experiment.external import (
     found_in,
     found_in_run,
     level_check,
+    level_free,
     load_outside,
     outside_report,
     storms_of,
@@ -107,6 +108,9 @@ def test_another_scale_of_the_new_satellite_changes_nothing(sides):
     gaps.loc[7, "persistence"] = np.nan
     gaps.loc[9, ["persistence", *(c for c in gaps if c.startswith("low_"))]] = np.nan
     new = replace(new, design=gaps)
+    later = gaps.assign(mid_after=99.0)  # a pass after the forecast was issued
+    for column in ("polar_north_lag1", TARGET):
+        assert (level_free(later)[column] == level_free(gaps)[column]).all()
 
     def denser(rows: pd.DataFrame) -> pd.DataFrame:
         return rows.assign(**{c: rows[c] + 0.1 for c in measured_columns(rows)})

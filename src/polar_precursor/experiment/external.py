@@ -163,12 +163,13 @@ def level_free(rows: pd.DataFrame) -> pd.DataFrame:
     The error of a forecast stays what it was, in ln of the density. A constant column adds nothing
     to a standardised fit, so every model keeps its families. Few rows lack the last pass over the
     target's side of the orbit; the newest other pass of that band stands in, then the mean of all
-    passes that the row has.
+    passes that were over when the forecast was issued.
     """
     measured = measured_columns(rows)
     own = [PERSISTENCE, *(c for c in measured if c.startswith("low_lag"))]
     last = rows[own].bfill(axis=1).iloc[:, 0]
-    last = last.fillna(rows[[c for c in measured if c != TARGET]].mean(axis=1))
+    over = [c for c in measured if c not in (TARGET, "mid_after")]
+    last = last.fillna(rows[over].mean(axis=1))
     moved = {c: rows[c] - last for c in measured}
     return rows.assign(**moved, **{c: 0.0 for c in SLOW_INPUTS if c in rows.columns})
 

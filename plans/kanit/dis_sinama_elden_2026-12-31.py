@@ -22,7 +22,7 @@ from polar_precursor.experiment.pipeline import with_needed_terms
 
 MODELS = ("B3", "M", "B3c", "Mc")
 SLOW = ("geo_altitude_km", "drv_f107_prev_day_sfu", "drv_f107a_centred_sfu")
-DENSE = re.compile(r"target_value|persistence|(low|older|polar|mid)_.*lag\d+")
+DENSE = re.compile(r"target_value|persistence|mid_same|(low|older|polar|mid)_.*lag\d+")
 
 
 def level_free(rows: pd.DataFrame) -> pd.DataFrame:

@@ -9,6 +9,7 @@ import pandas as pd
 import pytest
 
 from polar_precursor.config import CrossValidation, ExperimentConfig, RidgeSettings
+from polar_precursor.experiment.extended import PARTS, Material
 from polar_precursor.experiment.robustness import power_curve, specification_curve
 from polar_precursor.metrics.community import assessment_table, ratio_scores
 from polar_precursor.statistics.conformal import (
@@ -191,3 +192,18 @@ def test_the_curve_counts_no_analysis_twice(crossed):
     assert len(curve) > 10 and not curve.duplicated([*decisions, "baseline"]).any()
     if not crossed:  # with two passes per pole the control has no older passes: it still runs
         assert set(curve.loc[curve["baseline"] == "B3c", "passes per hemisphere"]) >= {"two", "one"}
+
+
+def test_with_few_storms_the_curve_is_a_note_and_not_a_crash():
+    """No analysis takes a satellite with fewer than six storms."""
+    config = ExperimentConfig(
+        name="few",
+        cv=CrossValidation(outer_folds=4, inner_folds=3),
+        ridge=RidgeSettings(alphas=(1.0, 100.0)),
+    )
+    design = dense_design(DenseConfig(n_storms=5, passes=24, spacing_days=60.0), seed=2)
+    nothing = pd.DataFrame()
+    tables, notes = PARTS["choices"].run(
+        Material(design, nothing, nothing, nothing, nothing, config, log=lambda text: None)
+    )
+    assert tables == {} and "Too few storms" in notes[0]

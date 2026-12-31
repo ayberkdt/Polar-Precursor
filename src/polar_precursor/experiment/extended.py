@@ -196,6 +196,8 @@ def _intervals(m: Material) -> tuple[Tables, list[str]]:
 
 def _choices(m: Material) -> tuple[Tables, list[str]]:
     single = specification_curve(m.design, m.config)
+    if single.empty:
+        return {}, ["Too few storms for any of these analyses; not run."]
     tables = {"choices": single, "choices_summary": curve_summary(single).assign(set="one change")}
     if m.crossed:
         pairs = (("B3", "M"), ("B3c", "Mc"))
@@ -280,6 +282,7 @@ PARTS: dict[str, Part] = {
         "Eight more measurements from one latitude: from which one, for which lead time?",
         _latitudes,
         ("latitudes", "latitudes_shift"),
+        version=2,
     ),
     "epochs": Part(
         "Mean storm", "Response of the three bands after the epoch.", _epochs, ("epoch_arrival",)

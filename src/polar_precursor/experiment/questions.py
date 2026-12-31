@@ -291,6 +291,7 @@ def hypotheses(run_dir: Path, config: ExperimentConfig, asked: pd.DataFrame) -> 
     """Every hypothesis of plans 15, 17 and 23 with its outcome, the failed ones among them.
 
     The list is fixed here, before the confirmatory run, so that none can be left out later.
+    ``expected beforehand`` is the forecast of plan 17 for the latitude scan.
     """
     unseen = read_table(run_dir / "genis/unseen.csv")
     effect = config.test.minimum_effect
@@ -408,18 +409,21 @@ def hypotheses(run_dir: Path, config: ExperimentConfig, asked: pd.DataFrame) -> 
     if found is not None:
         rows.append(
             {
-                "hypothesis": "expected in plans/17",
+                "hypothesis": "expected beforehand",
                 "statement": "The further ahead, the closer to the pole the news",
                 "measure": "gain of > 63 minus 40-55 degrees, 150-195 minus 60-105 min",
                 "value": found.value,
                 "ci_low": found.low,
                 "ci_high": found.high,
+                "rows": found.rows,
                 "n_storms": found.n_storms,
                 "rule": "interval above zero; descriptive",
                 "outcome": _outcome(sign_answer(found, "yes", "no"), ("yes",)),
             }
         )
-    return pd.DataFrame(rows)
+    listed = pd.DataFrame(rows)
+    numbers = ["value", "ci_low", "ci_high", "rows", "n_storms"]
+    return listed.fillna(dict.fromkeys(listed.columns.difference(numbers), ""))
 
 
 _TOGETHER: tuple[tuple[int, tuple[str, ...]], ...] = ((1, SPECIFIC), (2, (LEADS,)), (4, (LEFT,)))

@@ -327,7 +327,9 @@ def test_the_list_of_hypotheses_keeps_the_failed_ones(tmp_path):
             "ci_high": [0.7, -0.05],
         }
     ).to_csv(tmp_path / "pairs.csv", index=False)
-    found = hypotheses(tmp_path, CONFIG, asked).set_index("hypothesis")["outcome"]
+    listed = hypotheses(tmp_path, CONFIG, asked)
+    assert listed["value"].isna().any() and not listed["measure"].isna().any()
+    found = listed.set_index("hypothesis")["outcome"]
     assert found.to_dict() == {
         "H1, question 1": "supported",
         "H1b, question 2": "not supported",

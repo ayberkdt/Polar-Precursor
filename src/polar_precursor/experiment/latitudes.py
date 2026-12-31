@@ -120,7 +120,9 @@ def scan(
         late, early = (np.mean([apart[span] for span in names], axis=0) for names in (LATE, EARLY))
         for span, values in [*apart.items(), (f"{LATE[0]} minus {EARLY[0]}", late - early)]:
             row = {"direction": way, "measure": f"{candidates[-1]} minus {MIDDLE}", LEAD_BIN: span}
-            row |= {"n_storms": len(storms)}
+            behind = [span] if span in losses else [*LATE, *EARLY]
+            count = sum(forecasts(losses[one].loc[storms]) for one in behind)
+            row |= {"rows": count, "n_storms": len(storms)}
             shifts.append(row | _summary(values, "difference"))
     return {"latitudes": pd.DataFrame(gains), "latitudes_shift": pd.DataFrame(shifts)}
 

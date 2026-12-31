@@ -26,7 +26,7 @@ Koşudan sonraki komutlar aynı klasöre ekler:
 
 | Klasör | Komut | İçerik |
 | --- | --- | --- |
-| `genis/` | `ana_analiz.py genislet <koşu>` | `sorular.csv`: beş araştırma sorusunun yanıtı, `unseen.csv`: aynı beş soru yalnız pilotun görmediği kümelerde, `latitudes.csv`: hangi enlem, ne kadar önceden (`plans/19`), `l1_lead.csv`: bütün modeller L1'in ölçtüğü ama henüz varmamış rüzgarı da bilseydi, `engineering.csv`: yayımlanmış modellerin yanında yoğunluk, sürüklenme ve tepe hatası (`plans/23`); ikincil analizlerin tabloları, `rapor.md`, `durum.json`; hatalı parça `hata_*.txt` (`plans/18`) |
+| `genis/` | `ana_analiz.py genislet <koşu>` | `sorular.csv`: beş araştırma sorusunun yanıtı, `hipotezler.csv`: bütün hipotezler, tutmayanlar dahil, `unseen.csv`: aynı beş soru yalnız pilotun görmediği kümelerde, `latitudes.csv`: hangi enlem, ne kadar önceden (`plans/19`), `l1_lead.csv`: bütün modeller L1'in ölçtüğü ama henüz varmamış rüzgarı da bilseydi, `engineering.csv`: yayımlanmış modellerin yanında yoğunluk, sürüklenme ve tepe hatası (`plans/23`); ikincil analizlerin tabloları, `rapor.md`, `durum.json`; hatalı parça `hata_*.txt` (`plans/18`) |
 | `sekiller/` | `ana_analiz.py sekiller <koşu>` | 18 şekil (tek uydulu koşuda 17), PDF ve PNG |
 | `makale/` | aynı komut | `sayilar.tex` (her sayı bir komut) ve LaTeX/Markdown tabloları (`paper/README.md`) |
 | `capraz_denetim.md` | `capraz_denetim.py <koşu>` | aynı sayılar Uncertis'in koduyla |

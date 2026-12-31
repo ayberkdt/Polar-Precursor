@@ -93,7 +93,7 @@ PYTHONPATH=src .venv/Scripts/python.exe scripts/ana_analiz.py hepsi --pilot resu
 
 ## Parçalar
 
-Her biri `<koşu>/genis/` altına tablo yazar; hepsi `rapor.md` içinde toplanır. En üstte beş araştırma sorusunun yanıtı durur (`sorular.csv`, `19`).
+Her biri `<koşu>/genis/` altına tablo yazar; hepsi `rapor.md` içinde toplanır. En üstte beş araştırma sorusunun yanıtı ve o yanıtların yazdırdığı cümle durur (`sorular.csv`, `19`), altında bütün hipotezler, tutmayanlar dahil (`hipotezler.csv`). Her karşılaştırmada fırtına (`n_storms`) ve öngörü (`rows`) sayısı yazar.
 
 | Parça | Soru | Bakılacak tablo |
 | --- | --- | --- |

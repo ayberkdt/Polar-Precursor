@@ -327,7 +327,8 @@ def two_ways(
         pair: dict[str, object] = {"baseline": reference, "with_polar": candidate}
         there_, back_ = (_two(whole[way].loc[common], reference, candidate) for way in ways)
         found = contrast(there_, back_, n_resamples=n_resamples, seed=seed)
-        direction.append(pair | _named(found, _DIRECTION))
+        count = sum(forecasts(whole[way].loc[common]) for way in ways)
+        direction.append(pair | {"rows": count} | _named(found, _DIRECTION))
         moved = {}
         for way in ways:
             arriving, before = (
@@ -395,6 +396,7 @@ def _per_bin(
         rows.append(
             {
                 "lead_bin": name,
+                "rows": forecasts(table),
                 "n_storms": n,
                 "relative_rmse_reduction": float(_gain(ref, cand)),
                 "ci_low": float(low),

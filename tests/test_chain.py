@@ -223,7 +223,7 @@ def test_every_secondary_analysis_figure_and_table(script, config, paths, run_di
     verdicts = pd.read_csv(run_dir / "genis/hipotezler.csv").set_index("hypothesis")
     assert list(verdicts.index) == [
         "H1, question 1", "H1b, question 2", "question 3", "question 4", "question 5",
-        "questions 2, 3 and 5 together", "H2", "H3", "H4", "expected in plans/17",
+        "questions 2, 3 and 5 together", "H2", "H3", "H4", "expected beforehand",
     ]  # fmt: skip
     assert (verdicts["outcome"][:6] == "supported").all()
     report = (run_dir / "genis/rapor.md").read_text(encoding="utf-8")

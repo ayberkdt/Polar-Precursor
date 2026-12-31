@@ -44,7 +44,7 @@ from polar_precursor.config import ExperimentConfig
 from polar_precursor.design.ladder import GROUP, LEAD_BIN, step
 from polar_precursor.design.matrix import DriverFunction, build_design
 from polar_precursor.experiment.pipeline import with_needed_terms
-from polar_precursor.metrics.scores import per_storm_losses
+from polar_precursor.metrics.scores import of_storms, per_storm_losses
 from polar_precursor.validation.moments import fast_cross_validate, fast_forecast_elsewhere
 from space_environment.analysis.passes import SampleConfig, build_samples
 
@@ -311,7 +311,7 @@ def two_ways(
         if len(common) < 2:
             return {}
         per_bin = {
-            way: {name: table[table.index.isin(list(only))] for name, table in tables.items()}
+            way: {name: of_storms(table, only) for name, table in tables.items()}
             for way, tables in per_bin.items()
         }
     seed = config.test.bootstrap_seed

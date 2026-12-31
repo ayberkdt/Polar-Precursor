@@ -28,7 +28,7 @@ from polar_precursor.design.ladder import GROUP, INTENSITY, TARGET, Family, Mode
 from polar_precursor.experiment.benchmark import storm_phases
 from polar_precursor.experiment.mechanism import contrast
 from polar_precursor.experiment.pipeline import with_needed_terms
-from polar_precursor.metrics.scores import per_storm_losses, satellite_losses
+from polar_precursor.metrics.scores import of_storms, per_storm_losses, satellite_losses
 from polar_precursor.statistics.bootstrap import cluster_bootstrap
 from polar_precursor.statistics.secondary import holm_adjust
 from polar_precursor.statistics.slopes import gain_slopes
@@ -186,10 +186,9 @@ def _gain_rows(
 ) -> list[dict[str, object]]:
     predictions = fast_cross_validate(design, specs, config).predictions
     losses = per_storm_losses(design, predictions, by_satellite=_by_satellite(config))
-    if only is not None:
-        losses = losses[losses.index.isin(list(only))]
-        if len(losses) < 2:
-            return []
+    losses = of_storms(losses, only)
+    if len(losses) < 2:
+        return []
     rows: list[dict[str, object]] = []
     for reference, candidate in pairs:
         boot = cluster_bootstrap(

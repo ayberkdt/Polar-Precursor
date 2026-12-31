@@ -9,7 +9,7 @@ statistics module consumes.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 
 import numpy as np
 import pandas as pd
@@ -88,6 +88,11 @@ def per_storm_losses(
             )
         rows.append(row)
     return pd.DataFrame(rows).set_index(GROUP)
+
+
+def of_storms(losses: pd.DataFrame, only: Collection[int] | None) -> pd.DataFrame:
+    """The losses of these storm groups; all of them for ``None``."""
+    return losses if only is None else losses[losses.index.isin(list(only))]
 
 
 def satellite_losses(
@@ -195,6 +200,7 @@ def peak_errors(design: pd.DataFrame, predictions: pd.DataFrame, model: str) -> 
 
 
 __all__ = [
+    "of_storms",
     "peak_errors",
     "per_storm_losses",
     "report_table",

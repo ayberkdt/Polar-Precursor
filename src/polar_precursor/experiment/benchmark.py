@@ -29,7 +29,7 @@ from polar_precursor.config import ExperimentConfig
 from polar_precursor.design.ladder import GROUP, PERSISTENCE, TARGET, step
 from polar_precursor.experiment.pipeline import with_needed_terms
 from polar_precursor.metrics.community import assessment_table, ratio_scores
-from polar_precursor.metrics.scores import per_storm_losses, score_summary
+from polar_precursor.metrics.scores import of_storms, per_storm_losses, score_summary
 from polar_precursor.models.boosting import BoostingSettings
 from polar_precursor.statistics.bootstrap import cluster_bootstrap
 from polar_precursor.statistics.model_set import model_confidence_set
@@ -173,9 +173,7 @@ def what_remains(
     """
     if not {*first, *then} <= set(predictions.columns):
         return pd.DataFrame()
-    losses = _losses(design, predictions, config.cv.satellite_models == "separate")
-    if only is not None:
-        losses = losses[losses.index.isin(list(only))]
+    losses = of_storms(_losses(design, predictions, config.cv.satellite_models == "separate"), only)
     n, test = len(losses), config.test
     if n < 2:
         return pd.DataFrame()

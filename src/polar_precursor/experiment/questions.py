@@ -35,7 +35,7 @@ from polar_precursor.experiment.conditions import cross_satellite
 from polar_precursor.experiment.decision import ALPHA
 from polar_precursor.experiment.mechanism import EARLY, LATE, span, two_ways
 from polar_precursor.experiment.pipeline import with_needed_terms
-from polar_precursor.metrics.scores import per_storm_losses
+from polar_precursor.metrics.scores import of_storms, per_storm_losses
 from polar_precursor.statistics.bootstrap import cluster_bootstrap
 from polar_precursor.validation.moments import fast_cross_validate
 
@@ -141,9 +141,7 @@ def quick_answers(
     rows = with_needed_terms(design, models).reset_index(drop=True)
     result = fast_cross_validate(rows, [step(name) for name in models], config)
     by_satellite = config.cv.satellite_models == "separate"
-    losses = per_storm_losses(rows, result.predictions, by_satellite=by_satellite)
-    if only is not None:
-        losses = losses[losses.index.isin(list(only))]
+    losses = of_storms(per_storm_losses(rows, result.predictions, by_satellite=by_satellite), only)
 
     def size(reference: str, candidate: str) -> Found:
         found = cluster_bootstrap(

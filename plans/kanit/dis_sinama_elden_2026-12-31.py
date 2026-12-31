@@ -20,6 +20,7 @@ from polar_precursor.design.ladder import step
 from polar_precursor.experiment.pipeline import with_needed_terms
 
 MODELS = ("B3", "M", "B3c", "Mc")
+SLOW = ("geo_altitude_km", "drv_f107_prev_day_sfu", "drv_f107a_centred_sfu")
 
 
 def errors(old: pd.DataFrame, new: pd.DataFrame, columns: list[str], penalty: float) -> float:
@@ -49,11 +50,14 @@ def main() -> int:
     )
     worst = 0.0
     for folder in sorted(p for p in (outside / "dis").iterdir() if p.is_dir()):
-        old = a[a["satellite"].astype(str) == folder.name]
+        satellite, slim = folder.name.partition("_no_slow_inputs")[:2]
+        old, new = a[a["satellite"].astype(str) == satellite], b
+        if slim:  # ikinci okuma: yükseklik ve güneş akısı olmadan
+            old, new = (t.assign(**dict.fromkeys(SLOW, 0.0)) for t in (old, new))
         penalty = pd.read_csv(folder / "errors.csv").set_index("model")["penalty"]
         gains = pd.read_csv(folder / "gains.csv").set_index("candidate")["relative_rmse_reduction"]
         rmse = {
-            m: errors(old, b, list(step(m).columns(old, exclude=exclude)), penalty[m])
+            m: errors(old, new, list(step(m).columns(old, exclude=exclude)), penalty[m])
             for m in MODELS
         }
         for base, candidate in (("B3", "M"), ("B3c", "Mc")):

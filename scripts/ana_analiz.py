@@ -63,6 +63,8 @@ from polar_precursor.design.matrix import INTENSITY_ORDER
 from polar_precursor.experiment.dataset import UnreadableDay, write_parquet
 from polar_precursor.experiment.extended import PARTS, is_done, load_material, run_extended
 from polar_precursor.experiment.external import (
+    SLIM_FOLDER,
+    SLIM_NAME,
     Outside,
     answers_outside,
     baseline_holds,
@@ -72,6 +74,7 @@ from polar_precursor.experiment.external import (
     load_outside,
     outside_report,
     storms_of,
+    without_slow_inputs,
 )
 from polar_precursor.experiment.inputs import (
     Paths,
@@ -633,24 +636,29 @@ def outside_test(
         read_storms(learned / "storms.csv"),
     ]
     new = storms_of(result.pool.design, data.passes, data.storms, config)
-    sides = {}
+    sides, holds = {}, {}
     for satellite in outside.learn_from:
         teachers = storms_of(*known, config, satellite=satellite)
-        sides[satellite] = carried_over(teachers, new, config, severity=severity)
-        folder = out / "dis" / satellite
-        folder.mkdir(parents=True, exist_ok=True)
-        for name, table in sides[satellite].items():
-            table.to_csv(folder / f"{name}.csv", index=False)
-        log(f"{satellite} modelleri denendi")
+        versions = {(f"models from {satellite}", satellite): (teachers, new)}
+        if satellite == outside.learn_from[0]:  # yanıtı bu uydu verir; tabanı çökerse ikincisi
+            slim = (without_slow_inputs(teachers), without_slow_inputs(new))
+            versions[f"models from {satellite}{SLIM_NAME}", f"{satellite}{SLIM_FOLDER}"] = slim
+        for (name, place), (learn, storms) in versions.items():
+            sides[name] = carried_over(learn, storms, config, severity=severity)
+            if satellite == outside.learn_from[0]:
+                holds[name] = baseline_holds(sides[name])
+            folder = out / "dis" / place
+            folder.mkdir(parents=True, exist_ok=True)
+            for table_name, table in sides[name].items():
+                table.to_csv(folder / f"{table_name}.csv", index=False)
+            log(f"{name}: denendi")
     numbers = {"main run": found_in_run(learned)}
-    numbers |= {f"models from {name}": found_in(tables) for name, tables in sides.items()}
+    numbers |= {name: found_in(tables) for name, tables in sides.items()}
     numbers["new storms alone"] = found_in_run(out)
-    first = outside.learn_from[0]
-    holds = baseline_holds(sides[first])
-    answers = answers_outside(numbers, config, decides=f"models from {first}", holds=holds)
+    answers = answers_outside(numbers, config, holds=holds)
     answers.to_csv(out / "dis/sorular.csv", index=False)
     title = ("INVENTED density, no findings. " if invented else "") + "Outside test"
-    text = outside_report(answers, sides, title=title, decides=first)
+    text = outside_report(answers, sides, title=title)
     (out / "dis/rapor.md").write_text(text, encoding="utf-8")
     for _, row in answers.iterrows():
         log(f"{row['question']} {row['answer']}")

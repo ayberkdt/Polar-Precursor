@@ -16,11 +16,14 @@ whether the latitude that says most lies closer to the pole the further ahead th
 fifth research question needs a heating model whose archive ends in 2019 and the fourth a second
 satellite; neither can be asked.
 
-A linear model says wild things far outside the values it has seen: a satellite 20 km higher than
-any before it can move every forecast. Then the polar passes "help" by repairing the damage, and
-the gain means nothing. So the four numbers are read only if the fixed baseline B3 forecasts the
-new storms better than the last pass does by itself (B1), and ``range`` lists the features that
-left the range of the old storms.
+A linear model says wild things far outside the values it has seen, and inputs that hardly change
+within a storm (altitude, solar flux) can carry what was peculiar to the storms learned from. Then
+the polar passes "help" by repairing the damage, and the gain means nothing. On the storms of the
+pilot this happens: models learned from 2003-2005 lose to persistence in 2001-2002, higher up and
+near the solar maximum, and work again without those inputs. So the four numbers are read only if
+the fixed baseline B3 forecasts the new storms better than the last pass does by itself (B1).
+If it does not, the same models learned without the slow inputs are read, under the same condition;
+they are always reported. ``range`` lists the features that left the range of the old storms.
 
 Beside this the new storms go through the registered analysis by themselves, with models of their
 own (``main_run.analyse``). If the two disagree, that says which one failed: the effect, or the
@@ -76,6 +79,10 @@ PAIRS: tuple[tuple[str, str], ...] = (("B1", "B3"), ("B3", "M"), ("B3c", "Mc"))
 MODELS: tuple[str, ...] = ("B1", "B3", "M", "B3c", "Mc")
 SHIFT = f"{LATE[0]} minus {EARLY[0]}"
 FAILED = "cannot be read: the fixed baseline fails on the new storms"
+#: Nearly constant within a storm; a model may learn from them which storm it is looking at.
+SLOW_INPUTS = ("geo_altitude_km", "drv_f107_prev_day_sfu", "drv_f107a_centred_sfu")
+#: What the second set of models adds to the name of the first, in tables and as a folder.
+SLIM_NAME, SLIM_FOLDER = ", no altitude or flux", "_no_slow_inputs"
 QUESTIONS: tuple[tuple[str, str], ...] = (
     ("1 Value: how much better are forecasts with polar passes?", "M over B3"),
     ("2 Specificity: how much of it is specific to the polar cap?", "Mc over B3c"),
@@ -136,6 +143,18 @@ def storms_of(
     rows = rows.reset_index(drop=True)
     mine = link_passes(passes, rows)
     return Storms(rows, reversed_design(rows, mine, storms, config), mine)
+
+
+def without_slow_inputs(storms: Storms) -> Storms:
+    """The same storms for models that know neither altitude nor solar flux.
+
+    A constant column adds nothing to a standardised fit, and every model keeps its families.
+    """
+
+    def blank(rows: pd.DataFrame) -> pd.DataFrame:
+        return rows.assign(**{c: 0.0 for c in SLOW_INPUTS if c in rows.columns})
+
+    return replace(storms, design=blank(storms.design), turned=blank(storms.turned))
 
 
 def carried_over(
@@ -325,15 +344,16 @@ def answers_outside(
     sides: Mapping[str, Sequence[Found | None]],
     config: ExperimentConfig,
     *,
-    decides: str,
-    holds: bool = True,
+    holds: Mapping[str, bool],
 ) -> pd.DataFrame:
-    """One row per question; per side the number and its interval, and the answer of ``decides``.
+    """One row per question; per side the number and its interval, and the answer.
 
-    ``holds`` is ``baseline_holds`` of the side that decides.
+    ``holds`` has ``baseline_holds`` of the sides that may decide, in the order in which they are
+    asked: the first whose baseline holds gives all four answers.
     """
     rows = []
-    given = verdicts(sides[decides], config) if holds else [FAILED] * len(QUESTIONS)
+    decides = next((side for side, fine in holds.items() if fine), None)
+    given = [FAILED] * len(QUESTIONS) if decides is None else verdicts(sides[decides], config)
     for k, ((question, measure), answer) in enumerate(zip(QUESTIONS, given, strict=True)):
         row: dict[str, object] = {"question": question, "measure": measure}
         for side, numbers in sides.items():
@@ -344,14 +364,12 @@ def answers_outside(
                 f"{side}: high": np.nan if one is None else one.high,
                 f"{side}: storms": 0 if one is None else one.n_storms,
             }
-        rows.append({**row, "decided_by": decides, "answer": answer})
+        rows.append({**row, "decided_by": decides or next(iter(holds)), "answer": answer})
     return pd.DataFrame(rows)
 
 
-def outside_report(
-    questions: pd.DataFrame, sides: Mapping[str, Tables], *, title: str, decides: str
-) -> str:
-    """The four answers, then the tables behind them, per satellite that the models come from."""
+def outside_report(questions: pd.DataFrame, sides: Mapping[str, Tables], *, title: str) -> str:
+    """The four answers, then the tables behind them, per set of models."""
     names = [c.removesuffix(": value") for c in questions.columns if c.endswith(": value")]
     short = questions[["question", "answer"]].copy()
     for name in names:
@@ -364,15 +382,16 @@ def outside_report(
         "",
         "Models fitted once on the storms of the main run and tried, unchanged, on the storms of "
         "the next solar cycle (plans/22). Gains in percent; intervals resample storm clusters. "
-        f"The answers are those of the models from {decides}. Rules: questions 1 and 2 as in the "
-        f"main analysis (at least {QUOTED}), the others by an interval above zero; none is read if "
-        "the fixed baseline B3 is not better than the last pass by itself.",
+        f"The answers are those of the {questions['decided_by'].iloc[0]}. Rules: questions 1 and "
+        f"2 as in the main analysis (at least {QUOTED}), the others by an interval above zero. "
+        "No set of models is read if its fixed baseline B3 is not better than the last pass by "
+        "itself; then the one learned without altitude and solar flux is asked, then none.",
         "",
         markdown_table(short),
         "",
     ]
     for name, tables in sides.items():
-        lines += [f"## Models learned from {name}", ""]
+        lines += [f"## {name[0].upper()}{name[1:]}", ""]
         for label in REPORTED:
             if label in tables and not tables[label].empty:
                 shown = tables[label].head(60)
@@ -398,6 +417,9 @@ __all__ = [
     "MODELS",
     "PAIRS",
     "QUESTIONS",
+    "SLIM_FOLDER",
+    "SLIM_NAME",
+    "SLOW_INPUTS",
     "Outside",
     "answers_outside",
     "baseline_holds",
@@ -408,4 +430,5 @@ __all__ = [
     "outside_report",
     "storms_of",
     "verdicts",
+    "without_slow_inputs",
 ]

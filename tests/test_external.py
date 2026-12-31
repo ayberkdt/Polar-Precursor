@@ -24,6 +24,7 @@ from polar_precursor.experiment.external import (
     load_outside,
     outside_report,
     storms_of,
+    without_slow_inputs,
 )
 from polar_precursor.experiment.mechanism import Storms
 from polar_precursor.validation.crossval import forecast_elsewhere
@@ -90,17 +91,17 @@ def test_a_lead_of_the_pole_carries_over(sides):
     assert (storms["gain_Mc_over_B3c"] > 0.0).all()
     errors = tables["errors"].set_index("model")
     assert list(errors.index) == list(MODELS) and errors["mean_error"].abs().max() < 0.05
-    one = f"models from {'old'}"
-    answers = answers_outside({one: found_in(tables)}, SETTINGS, decides=one)
+    one = "models from old"
+    answers = answers_outside({one: found_in(tables)}, SETTINGS, holds={one: True})
     assert answers["answer"].tolist() == [
         "better", "specific", "the polar cap leads", "it moves towards the pole",
     ]  # fmt: skip
-    text = outside_report(answers, {"old": tables}, title="t", decides="old")
-    assert text.count("\n## ") == 1 and "`gains.csv`" in text and "`storms.csv`" in text
+    text = outside_report(answers, {one: tables}, title="t")
+    assert "\n## Models from old\n" in text and "`gains.csv`" in text and "`storms.csv`" in text
 
 
-def test_a_baseline_that_fails_on_the_new_storms_says_nothing(sides):
-    """A column that hardly moved in the old storms and lies far away in the new ones."""
+def test_a_baseline_that_fails_is_asked_again_without_the_slow_inputs(sides):
+    """An altitude that told the old storms apart and lies far from all of them in the new ones."""
     old, new = sides
     calm = np.random.default_rng(0).normal(400.0, 0.5, len(old.design))
     tilt = replace(old, design=old.design.assign(geo_altitude_km=calm))
@@ -111,8 +112,13 @@ def test_a_baseline_that_fails_on_the_new_storms_says_nothing(sides):
     assert worst["feature"] == "geo_altitude_km" and worst["share_outside"] == 1.0
     assert worst["farthest_sd"] > 50.0
     assert not baseline_holds(tables)
-    answers = answers_outside({"a": found_in(tables)}, SETTINGS, decides="a", holds=False)
-    assert set(answers["answer"]) == {FAILED} and len(answers) == len(QUESTIONS)
+    slim = carried_over(without_slow_inputs(tilt), without_slow_inputs(moved), SETTINGS)
+    assert baseline_holds(slim) and "geo_altitude_km" not in set(slim["range"]["feature"])
+    numbers = {"first": found_in(tables), "second": found_in(slim)}
+    answers = answers_outside(numbers, SETTINGS, holds={"first": False, "second": True})
+    assert set(answers["decided_by"]) == {"second"} and answers["answer"].iloc[0] == "better"
+    neither = answers_outside(numbers, SETTINGS, holds=dict.fromkeys(numbers, False))
+    assert set(neither["answer"]) == {FAILED} and len(neither) == len(QUESTIONS)
 
 
 def test_the_settings_differ_from_the_main_analysis_in_the_storms_only(tmp_path):

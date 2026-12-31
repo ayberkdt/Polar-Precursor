@@ -20,6 +20,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from polar_precursor.experiment.external import SLIM_FOLDER, SLIM_NAME
+
 BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
 INK, SOFT, GREY, GRID = "#191919", "#666666", "#9c9c9c", "#e4e4e4"
 WIDE = 6.7  # inches: 17 cm, two columns of a Copernicus journal
@@ -485,22 +487,27 @@ def _new_cycle(folder: Folder, plt: Any) -> Any | None:
     if answers is None:
         return None
     sides = [c.removesuffix(": value") for c in answers.columns if c.endswith(": value")]
-    looks = dict(zip(sides, (GREY, BLUE, AQUA, ORANGE), strict=False))
+    looks: dict[str, str] = {}
+    for side in sides:  # the models without slow inputs: the colour of their satellite, hollow
+        full = side.removesuffix(SLIM_NAME)
+        looks[side] = looks.get(full, (GREY, BLUE, AQUA, ORANGE)[len(set(looks.values())) % 4])
     figure, (left, right) = plt.subplots(
         1, 2, figsize=(WIDE, 3.3), width_ratios=(1.25, 1.0), constrained_layout=True
     )
     names = ("Gain from\npolar passes", "Specific to\nthe polar cap", "Lead", "Latitude")
     left.axvline(0.0, color=SOFT, linewidth=0.8, zorder=1)
     for k, side in enumerate(sides):
-        height = -np.arange(len(answers)) + 0.27 - 0.18 * k
+        height = -np.arange(len(answers)) + 0.3 - 0.15 * k
+        hollow = side.endswith(SLIM_NAME)
         value, low, high = (
             100 * answers[f"{side}: {part}"].to_numpy(dtype=np.float64)
             for part in ("value", "low", "high")
         )
         left.hlines(height, low, high, color=looks[side], linewidth=1.8, zorder=2)
         left.plot(
-            value, height, "o", color=looks[side], markersize=5.5, markeredgecolor="white",
-            markeredgewidth=0.8, zorder=3, label=side,
+            value, height, "o", color="white" if hollow else looks[side], markersize=5.5,
+            markeredgecolor=looks[side] if hollow else "white",
+            markeredgewidth=1.4 if hollow else 0.8, zorder=3, label=side,
         )  # fmt: skip
     left.set_yticks(-np.arange(len(answers)), names[: len(answers)])
     left.tick_params(axis="y", length=0)
@@ -508,9 +515,10 @@ def _new_cycle(folder: Folder, plt: Any) -> Any | None:
     left.spines["left"].set_visible(False)
     left.set_xlabel("percent; for the last two percentage points")
     left.set_title("The four numbers")
-    figure.legend(*left.get_legend_handles_labels(), loc="outside upper left", ncols=len(sides))
+    figure.legend(*left.get_legend_handles_labels(), loc="outside upper left", ncols=3)
     first = str(json.loads((folder.run_dir / "manifest.json").read_text("utf-8"))["learn_from"][0])
-    storms = folder.table(f"dis/{first}/storms")
+    slim = str(answers["decided_by"].iloc[0]).endswith(SLIM_NAME)
+    storms = folder.table(f"dis/{first}{SLIM_FOLDER if slim else ''}/storms")
     if storms is None or "min_symh_nt" not in storms:
         return figure
     gain = 100 * storms["gain_M_over_B3"]

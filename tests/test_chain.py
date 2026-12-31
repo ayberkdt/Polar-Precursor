@@ -282,13 +282,15 @@ def test_the_fixed_models_meet_the_storms_of_a_later_satellite(
     assert (answers["models from GRACE-A: storms"] == alone["n_storms"].iloc[0]).all()
     # the pole leads by 130-170 minutes in this world, and models from the other year see it too
     assert (answers["models from GRACE-A: low"][:2] > 0.0).all()
-    for satellite in outside.learn_from:
-        tables = {f.stem: pd.read_csv(f) for f in (run / "dis" / satellite).glob("*.csv")}
+    folders = {f.name for f in (run / "dis").iterdir() if f.is_dir()}
+    assert folders == {"GRACE-A", "GRACE-A_no_slow_inputs", "CHAMP"}
+    for folder in folders:
+        tables = {f.stem: pd.read_csv(f) for f in (run / "dis" / folder).glob("*.csv")}
         assert {"gains", "errors", "storms", "range", "timing", "latitudes_shift"} <= set(tables)
         assert len(tables["storms"]) == alone["n_storms"].iloc[0]
         assert tables["storms"]["min_symh_nt"].notna().all()
     report = (run / "dis/rapor.md").read_text(encoding="utf-8")
-    assert report.startswith("# INVENTED") and "## Models learned from CHAMP" in report
+    assert report.startswith("# INVENTED") and "## Models from CHAMP" in report
     assert (run / "sekiller/fig18_new_cycle.png").exists()
     manifest = json.loads((run / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["learned_from_run"] == run_dir.name

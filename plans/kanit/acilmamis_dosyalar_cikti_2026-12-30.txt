@@ -1,0 +1,59 @@
+Hiç açılmamış dosyaların kör denetimi, 30 Aralık 2026 gecesi.
+
+48 günlük yoğunluk dosyası: GRACE-A 34 gün (on bir fırtına, 2002-2015), CHAMP 14 gün (dört fırtına,
+2006-2010). Bilgisayardaki dosyaların kopyaları; SHA-256'ları Ekim'in indirme kaydıyla aynı. OMNI
+2001-2015 de aynı kayıttan. Komut: scripts/veri_denetimi.py --icerik
+
+# Ham dosyaların içeriği (kör denetim: hiçbir puan, hiçbir ilişki)
+
+## Yoğunluk
+
+| satellite | year | files | records | holes | good_share | files_with_a_problem |
+| --- | --- | --- | --- | --- | --- | --- |
+| CHAMP | 2006 | 3 | 25920 | 0 | 1.000 | 0 |
+| CHAMP | 2007 | 3 | 25920 | 0 | 1.000 | 0 |
+| CHAMP | 2009 | 4 | 34560 | 0 | 1.000 | 0 |
+| CHAMP | 2010 | 4 | 34560 | 0 | 1.000 | 0 |
+| GRACE-A | 2002 | 3 | 25920 | 0 | 1.000 | 0 |
+| GRACE-A | 2003 | 3 | 25920 | 0 | 1.000 | 0 |
+| GRACE-A | 2005 | 3 | 25920 | 0 | 0.994 | 0 |
+| GRACE-A | 2006 | 3 | 25920 | 0 | 1.000 | 0 |
+| GRACE-A | 2007 | 3 | 25920 | 0 | 1.000 | 1 |
+| GRACE-A | 2009 | 4 | 34560 | 0 | 0.991 | 3 |
+| GRACE-A | 2011 | 3 | 25920 | 0 | 0.997 | 0 |
+| GRACE-A | 2012 | 3 | 25920 | 0 | 0.998 | 0 |
+| GRACE-A | 2013 | 3 | 25920 | 0 | 1.000 | 0 |
+| GRACE-A | 2014 | 3 | 25920 | 0 | 0.974 | 0 |
+| GRACE-A | 2015 | 3 | 25920 | 0 | 1.000 | 0 |
+
+Sorunlu dosya: 4.
+- `GR_OPER_DNS1ACC_2__20071119T000000_20071119T235959_0001.cdf`: 21 records marked good hold no possible density
+- `GR_OPER_DNS1ACC_2__20090720T000000_20090720T235959_0001.cdf`: 68 records marked good hold no possible density
+- `GR_OPER_DNS1ACC_2__20090721T000000_20090721T235959_0001.cdf`: 15 records marked good hold no possible density
+- `GR_OPER_DNS1ACC_2__20090723T000000_20090723T235959_0001.cdf`: 1 records marked good hold no possible density
+
+## Güneş rüzgarı (OMNI; eksik dakikaların payı)
+
+| year | problem | bz_gsm_nt_missing | by_gsm_nt_missing | flow_speed_km_s_missing | proton_density_cm3_missing | sym_h_nt_missing | ae_nt_missing | pc_n_missing | longest_hole_h |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2001 |  | 0.077 | 0.077 | 0.160 | 0.160 | 0.000 | 0.000 | 0.000 | 35.983 |
+| 2002 |  | 0.062 | 0.062 | 0.152 | 0.152 | 0.000 | 0.000 | 0.000 | 11.600 |
+| 2003 |  | 0.038 | 0.038 | 0.123 | 0.123 | 0.000 | 0.000 | 0.003 | 35.367 |
+| 2004 |  | 0.054 | 0.054 | 0.144 | 0.144 | 0.000 | 0.000 | 0.000 | 46.017 |
+| 2005 |  | 0.048 | 0.048 | 0.133 | 0.133 | 0.000 | 0.000 | 0.000 | 21.167 |
+| 2006 |  | 0.058 | 0.058 | 0.168 | 0.168 | 0.000 | 0.000 | 0.000 | 13.433 |
+| 2007 |  | 0.062 | 0.062 | 0.183 | 0.183 | 0.000 | 0.000 | 0.000 | 21.617 |
+| 2008 |  | 0.061 | 0.061 | 0.179 | 0.179 | 0.000 | 0.000 | 0.000 | 26.050 |
+| 2009 |  | 0.090 | 0.090 | 0.222 | 0.222 | 0.000 | 0.000 | 0.000 | 48.083 |
+| 2010 |  | 0.079 | 0.079 | 0.222 | 0.222 | 0.000 | 0.000 | 0.000 | 40.050 |
+| 2011 |  | 0.075 | 0.075 | 0.236 | 0.236 | 0.000 | 0.000 | 0.000 | 24.033 |
+| 2012 |  | 0.069 | 0.069 | 0.230 | 0.230 | 0.000 | 0.000 | 0.000 | 22.817 |
+| 2013 |  | 0.068 | 0.068 | 0.230 | 0.230 | 0.000 | 0.000 | 0.000 | 12.267 |
+| 2014 |  | 0.100 | 0.100 | 0.260 | 0.260 | 0.000 | 0.000 | 0.000 | 55.250 |
+| 2015 |  | 0.079 | 0.079 | 0.244 | 0.244 | 0.000 | 0.000 | 0.022 | 23.617 |
+
+## Aynı dosyalarla kör prova (gerçek yörünge ve sürücüler, uydurma yoğunluk)
+
+scripts/ana_analiz.py korprova: 12 küme, 558 saniye. 15 ikincil analizin 14'ü bitti; "choices" az
+fırtınada boş tabloyla durdu, düzeltildi (tests/test_more_statistics.py). Dst'nin 2006-2015'i yerine
+SYM-H'den yapılmış bir vekil seri kullanıldı. Sayılar bulgu değildir.

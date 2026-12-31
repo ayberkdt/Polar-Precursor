@@ -2,10 +2,12 @@
 # raw files from their providers with the repository's own scripts, opens and checks every one of
 # them, compares them with the record of October 2026, and then runs the whole main analysis on the
 # real storms with an INVENTED density: once in full (scripts/ana_analiz.py korprova), then the
-# research questions in many invented worlds (scripts/kor_dunyalar.py), to see how often each rule errs on
-# the real design. No forecast is ever scored against a measured density here, so it may run before
-# the pre-registration is approved.
-# About 3.5 GB of downloads the first time; the cache keeps them for the next run.
+# research questions in many invented worlds (scripts/kor_dunyalar.py), to see how often each rule
+# errs on the real design. Last comes the same rehearsal for the outside test (plans/22) on the
+# storms of 2021 to 2026. No forecast is ever scored against a measured density here, so it may run
+# before the pre-registration is approved.
+# About 4.7 GB of downloads the first time; the cache keeps them for the next run. The reports stand
+# on the page of the run, the tables in the file "blind-rehearsal" below them.
 name: real files, blind
 
 # A push to the branch "gercek-dosyalar" starts it as well; GitHub offers the button only for
@@ -58,6 +60,10 @@ jobs:
           again $PY scripts/indir_champ_pencereleri.py 2001 2010
           again $PY scripts/indir_champ_pencereleri.py 2002 2015 --satellite GRACE-A
           again $PY scripts/indir_istege_bagli.py set heating || true
+          # the next solar cycle, for the outside test; the main analysis needs none of it
+          again $PY scripts/indir_dst.py 2021 2026 || true
+          again $PY scripts/indir_omni_yillik.py 2021 2026 || true
+          again $PY scripts/indir_champ_pencereleri.py 2021 2026 --satellite GRACE-FO || true
       - uses: actions/cache/save@v4
         if: always()
         with:
@@ -82,12 +88,35 @@ jobs:
         env:
           WORLDS: ${{ inputs.dunya || '6' }}
           OMP_NUM_THREADS: "1"
+      - name: The outside test on the storms of 2021 to 2026, density invented
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          $PY scripts/veri_denetimi.py --icerik --dis > results/veri_denetimi_dis.md || true
+          $PY scripts/ana_analiz.py disprova --sinyal "$SIGNAL"
+        env:
+          SIGNAL: ${{ inputs.sinyal || '0.25' }}
+      - name: Put the reports on the page of this run
+        if: always()
+        run: |
+          shown() { [ -s "$1" ] && printf '\n<details><summary>%s</summary>\n\n' "$1" && cat "$1" && printf '\n</details>\n'; }
+          {
+            echo "No findings here: the density is invented, only the files, orbits and drivers are real."
+            printf '\n```\n' && sed '/^# Ham dosya/,$d' results/veri_denetimi.md && printf '```\n'
+            shown results/ana/icerik.md
+            shown results/ana/icerik_dis.md
+            for report in results/kor_2*/genis/rapor.md results/disprova_2*/dis/rapor.md; do
+              shown "$report"
+            done
+            printf '\n```\n' && cat results/kor_dunyalar.md && printf '```\n'
+          } >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: blind-rehearsal
           path: |
             results/kor_*_paket.zip
+            results/disprova_*_paket.zip
             results/kor_dunyalar*
             results/veri_denetimi.md
             dunyalar_?.txt

@@ -29,6 +29,16 @@ Kural, "2., 3. ve 5. soru birlikte evet" demek. Gerçek yoğunluğa bakmadan iki
 
 Yeniden çekilmiş kümelerin söylediği tutuyor: hiçbir şey taşınmayan 60 çekilişte kural hiç "evet" demedi, keşifteki kadar küçük bir payı 20 çekilişin 18'inde buldu. 4. soru (burada 43 küme, ana koşuda 40) yalnız aleti eler: taşınma yokken de sık sık "evet" diyor.
 
+**Yalnız pilotun görmediği fırtınalarda.** 102 kümenin 24'ünü pilot görmüştü; 3. ve 5. soru ile okuma kuralı onlara bakıldıktan sonra kuruldu. Ana koşu bu yüzden beş soruyu bir de kalan 78 kümenin hatasıyla yanıtlıyor (`unseen.csv`; modeller aynı). Aynı çekilişlerde o 78 kümeyle, 20'de kaç "evet" (`kanit/kor_dunyalar_gorulmemis_2026-12-31.csv`):
+
+| Uydurma dünya | 1 | 2 | 3 | 4 (23 küme) | 5 | **2, 3 ve 5 birlikte** |
+| --- | --- | --- | --- | --- | --- | --- |
+| Hiçbir şey taşınmıyor, en güçlüsü | 20 | 18 | 1 | 13 | 0 | **0** |
+| Bozulmanın 0,28'i alçak enlemde | 20 | 19 | 19 | 10 | 16 | **15** |
+| 0,4'ü | 20 | 20 | 20 | 17 | 20 | **20** |
+
+Kural yine yanlış "evet" demiyor; küçük payı biraz daha sık kaçırıyor (18 yerine 15), çünkü aralıklar beşte bir geniş. Yani ana koşuda bütün havuz "evet", 78 küme "karar verilemedi" derse bu bir çelişki değil; işareti ters çıkarsa çelişkidir.
+
 **Keşifte "karar verilemedi" çıkması beklenen bir şey.** Keşfin payı üçüncü satırdaki dünyanınki kadar (%2 dolayında). Orada kural, var olan önceliği 24 kümeyle beş denemenin ancak birinde görüyor, 103 kümeyle onda dokuzunda.
 
 **Elle seçilmemiş dünyalarda.** Yukarıdaki dört dünya elle kuruldu. Burada 20 ayarın her biri geniş bir aralıktan rastgele çekildi; geçişleri gerçektekilere benzeyen 389 dünya kaldı (keşfin 24 kümesi). Her birinin doğrusu bilinir: kutup, L1'in göstermediği bozulmayı alçak enlemden ne kadar önce gösteriyor (`scripts/kor_dunyalar.py --rastgele`). "Evet" diyenlerin yüzdesi:

@@ -1,0 +1,301 @@
+world,seed,number,measure,value,ci_low,ci_high,n_storms,answer
+kutup_onde,1000,1,M over B3,0.09689,0.08529,0.10892,78,better
+kutup_onde,1000,2,Mc over B3c,0.03215,0.02606,0.03849,78,specific
+kutup_onde,1000,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.0278,0.01943,0.03596,78,the polar cap leads
+kutup_onde,1000,4,Mo over B3c,0.01346,0.00327,0.02342,23,it survives
+kutup_onde,1000,5,(Mg over B3g) as a share of (Mc over B3c),0.84798,0.77796,0.91129,78,most of it is left
+kutup_onde,1001,1,M over B3,0.11388,0.10045,0.12725,78,better
+kutup_onde,1001,2,Mc over B3c,0.03056,0.02476,0.03617,78,specific
+kutup_onde,1001,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.0238,0.01587,0.03142,78,the polar cap leads
+kutup_onde,1001,4,Mo over B3c,0.02594,0.0169,0.03454,23,it survives
+kutup_onde,1001,5,(Mg over B3g) as a share of (Mc over B3c),0.8252,0.74928,0.90426,78,most of it is left
+kutup_onde,1002,1,M over B3,0.1122,0.09928,0.12579,78,better
+kutup_onde,1002,2,Mc over B3c,0.03809,0.03169,0.04487,78,specific
+kutup_onde,1002,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.03204,0.02397,0.04015,78,the polar cap leads
+kutup_onde,1002,4,Mo over B3c,0.00972,-0.00518,0.02308,23,not decided
+kutup_onde,1002,5,(Mg over B3g) as a share of (Mc over B3c),0.91788,0.85729,0.99131,78,most of it is left
+kutup_onde,1003,1,M over B3,0.108,0.09587,0.12001,78,better
+kutup_onde,1003,2,Mc over B3c,0.0288,0.023,0.03451,78,a small share is specific
+kutup_onde,1003,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.03175,0.02329,0.04025,78,the polar cap leads
+kutup_onde,1003,4,Mo over B3c,0.02847,0.01603,0.03928,23,it survives
+kutup_onde,1003,5,(Mg over B3g) as a share of (Mc over B3c),0.95169,0.86749,1.03756,78,most of it is left
+kutup_onde,1004,1,M over B3,0.11121,0.09913,0.1228,78,better
+kutup_onde,1004,2,Mc over B3c,0.03531,0.02977,0.04067,78,specific
+kutup_onde,1004,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.04087,0.03199,0.04951,78,the polar cap leads
+kutup_onde,1004,4,Mo over B3c,0.02321,0.01456,0.03144,23,it survives
+kutup_onde,1004,5,(Mg over B3g) as a share of (Mc over B3c),0.89633,0.80729,0.98332,78,most of it is left
+kutup_onde,1005,1,M over B3,0.10733,0.09268,0.12241,78,better
+kutup_onde,1005,2,Mc over B3c,0.03006,0.02418,0.03569,78,specific
+kutup_onde,1005,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.03109,0.02255,0.03936,78,the polar cap leads
+kutup_onde,1005,4,Mo over B3c,0.01893,0.00588,0.03195,23,it survives
+kutup_onde,1005,5,(Mg over B3g) as a share of (Mc over B3c),0.87184,0.80731,0.93599,78,most of it is left
+kutup_onde,1006,1,M over B3,0.09662,0.08283,0.11051,78,better
+kutup_onde,1006,2,Mc over B3c,0.02964,0.02285,0.03655,78,a small share is specific
+kutup_onde,1006,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.02491,0.01635,0.03371,78,the polar cap leads
+kutup_onde,1006,4,Mo over B3c,0.0172,0.00391,0.03002,23,it survives
+kutup_onde,1006,5,(Mg over B3g) as a share of (Mc over B3c),0.88344,0.80489,0.96557,78,most of it is left
+kutup_onde,1007,1,M over B3,0.1024,0.08494,0.12017,78,better
+kutup_onde,1007,2,Mc over B3c,0.03245,0.0246,0.04034,78,specific
+kutup_onde,1007,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.03391,0.02327,0.04436,78,the polar cap leads
+kutup_onde,1007,4,Mo over B3c,0.02461,0.01732,0.03139,23,it survives
+kutup_onde,1007,5,(Mg over B3g) as a share of (Mc over B3c),0.80973,0.74361,0.87838,78,most of it is left
+kutup_onde,1008,1,M over B3,0.0996,0.08767,0.11166,78,better
+kutup_onde,1008,2,Mc over B3c,0.02816,0.02238,0.03382,78,a small share is specific
+kutup_onde,1008,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.03113,0.02385,0.03836,78,the polar cap leads
+kutup_onde,1008,4,Mo over B3c,0.02808,0.01944,0.03684,23,it survives
+kutup_onde,1008,5,(Mg over B3g) as a share of (Mc over B3c),0.88055,0.79303,0.97685,78,most of it is left
+kutup_onde,1009,1,M over B3,0.10817,0.09625,0.11975,78,better
+kutup_onde,1009,2,Mc over B3c,0.03392,0.02791,0.0398,78,specific
+kutup_onde,1009,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.03661,0.02832,0.04492,78,the polar cap leads
+kutup_onde,1009,4,Mo over B3c,0.02136,-0.0052,0.04381,23,not decided
+kutup_onde,1009,5,(Mg over B3g) as a share of (Mc over B3c),0.86241,0.80085,0.9178,78,most of it is left
+kutup_onde,1010,1,M over B3,0.09921,0.08714,0.11098,78,better
+kutup_onde,1010,2,Mc over B3c,0.02534,0.01873,0.03201,78,a small share is specific
+kutup_onde,1010,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.0244,0.01576,0.03317,78,the polar cap leads
+kutup_onde,1010,4,Mo over B3c,0.00772,-0.00374,0.01836,23,not decided
+kutup_onde,1010,5,(Mg over B3g) as a share of (Mc over B3c),0.92218,0.82452,1.04965,78,most of it is left
+kutup_onde,1011,1,M over B3,0.11127,0.09843,0.12378,78,better
+kutup_onde,1011,2,Mc over B3c,0.0334,0.02686,0.03975,78,specific
+kutup_onde,1011,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.03327,0.02483,0.04175,78,the polar cap leads
+kutup_onde,1011,4,Mo over B3c,0.0195,0.00683,0.03042,23,it survives
+kutup_onde,1011,5,(Mg over B3g) as a share of (Mc over B3c),0.82333,0.72166,0.90521,78,most of it is left
+kutup_onde,1012,1,M over B3,0.10343,0.0906,0.11585,78,better
+kutup_onde,1012,2,Mc over B3c,0.03149,0.02501,0.03792,78,specific
+kutup_onde,1012,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.02814,0.02021,0.03574,78,the polar cap leads
+kutup_onde,1012,4,Mo over B3c,0.016,0.00603,0.02642,23,it survives
+kutup_onde,1012,5,(Mg over B3g) as a share of (Mc over B3c),0.9153,0.84415,1.00351,78,most of it is left
+kutup_onde,1013,1,M over B3,0.10512,0.09093,0.11964,78,better
+kutup_onde,1013,2,Mc over B3c,0.03014,0.02394,0.03634,78,specific
+kutup_onde,1013,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.031,0.02151,0.04013,78,the polar cap leads
+kutup_onde,1013,4,Mo over B3c,0.01708,0.00711,0.02585,23,it survives
+kutup_onde,1013,5,(Mg over B3g) as a share of (Mc over B3c),0.97493,0.89827,1.05892,78,most of it is left
+kutup_onde,1014,1,M over B3,0.09606,0.08463,0.10796,78,better
+kutup_onde,1014,2,Mc over B3c,0.0248,0.02007,0.02981,78,a small share is specific
+kutup_onde,1014,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.02745,0.01927,0.037,78,the polar cap leads
+kutup_onde,1014,4,Mo over B3c,0.00907,0.00197,0.01619,23,it survives
+kutup_onde,1014,5,(Mg over B3g) as a share of (Mc over B3c),0.90216,0.82529,0.97666,78,most of it is left
+kutup_onde,1015,1,M over B3,0.11285,0.0958,0.13018,78,better
+kutup_onde,1015,2,Mc over B3c,0.0343,0.02783,0.04059,78,specific
+kutup_onde,1015,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.03878,0.03003,0.04738,78,the polar cap leads
+kutup_onde,1015,4,Mo over B3c,0.02777,0.01555,0.04081,23,it survives
+kutup_onde,1015,5,(Mg over B3g) as a share of (Mc over B3c),0.88087,0.80668,0.95741,78,most of it is left
+kutup_onde,1016,1,M over B3,0.0867,0.07336,0.0997,78,better
+kutup_onde,1016,2,Mc over B3c,0.01893,0.01382,0.0239,78,a small share is specific
+kutup_onde,1016,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.02321,0.01544,0.03075,78,the polar cap leads
+kutup_onde,1016,4,Mo over B3c,0.02205,0.00552,0.03996,23,it survives
+kutup_onde,1016,5,(Mg over B3g) as a share of (Mc over B3c),0.96694,0.86186,1.09058,78,most of it is left
+kutup_onde,1017,1,M over B3,0.10963,0.09533,0.12366,78,better
+kutup_onde,1017,2,Mc over B3c,0.03276,0.0262,0.03955,78,specific
+kutup_onde,1017,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.03161,0.02322,0.03974,78,the polar cap leads
+kutup_onde,1017,4,Mo over B3c,0.01634,0.00268,0.02861,23,it survives
+kutup_onde,1017,5,(Mg over B3g) as a share of (Mc over B3c),0.94198,0.85768,1.02322,78,most of it is left
+kutup_onde,1018,1,M over B3,0.09708,0.08175,0.11165,78,better
+kutup_onde,1018,2,Mc over B3c,0.02769,0.01965,0.03562,78,a small share is specific
+kutup_onde,1018,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.02986,0.0209,0.03909,78,the polar cap leads
+kutup_onde,1018,4,Mo over B3c,0.01105,0.0009,0.02097,23,it survives
+kutup_onde,1018,5,(Mg over B3g) as a share of (Mc over B3c),0.85979,0.78921,0.95849,78,most of it is left
+kutup_onde,1019,1,M over B3,0.10689,0.09393,0.11987,78,better
+kutup_onde,1019,2,Mc over B3c,0.03436,0.02779,0.04082,78,specific
+kutup_onde,1019,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.0331,0.02438,0.04121,78,the polar cap leads
+kutup_onde,1019,4,Mo over B3c,0.0299,0.01995,0.03851,23,it survives
+kutup_onde,1019,5,(Mg over B3g) as a share of (Mc over B3c),0.85987,0.79614,0.92833,78,most of it is left
+kutup_onde_zayif,1000,1,M over B3,0.06877,0.05853,0.07925,78,better
+kutup_onde_zayif,1000,2,Mc over B3c,0.0218,0.01678,0.02706,78,a small share is specific
+kutup_onde_zayif,1000,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.01152,0.00417,0.01874,78,the polar cap leads
+kutup_onde_zayif,1000,4,Mo over B3c,0.00826,-1e-05,0.01672,23,not decided
+kutup_onde_zayif,1000,5,(Mg over B3g) as a share of (Mc over B3c),0.7862,0.68925,0.87223,78,most of it is left
+kutup_onde_zayif,1001,1,M over B3,0.08418,0.07304,0.09508,78,better
+kutup_onde_zayif,1001,2,Mc over B3c,0.02079,0.01601,0.02541,78,a small share is specific
+kutup_onde_zayif,1001,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.00554,-0.00248,0.01353,78,not decided
+kutup_onde_zayif,1001,4,Mo over B3c,0.02065,0.01132,0.02977,23,it survives
+kutup_onde_zayif,1001,5,(Mg over B3g) as a share of (Mc over B3c),0.76387,0.66587,0.86097,78,not decided
+kutup_onde_zayif,1002,1,M over B3,0.08478,0.07341,0.09667,78,better
+kutup_onde_zayif,1002,2,Mc over B3c,0.02752,0.02183,0.03337,78,a small share is specific
+kutup_onde_zayif,1002,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.01707,0.00993,0.02431,78,the polar cap leads
+kutup_onde_zayif,1002,4,Mo over B3c,0.00487,-0.01077,0.01765,23,not decided
+kutup_onde_zayif,1002,5,(Mg over B3g) as a share of (Mc over B3c),0.86243,0.7914,0.94693,78,most of it is left
+kutup_onde_zayif,1003,1,M over B3,0.08117,0.07024,0.09194,78,better
+kutup_onde_zayif,1003,2,Mc over B3c,0.01996,0.01505,0.02482,78,a small share is specific
+kutup_onde_zayif,1003,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.01771,0.0102,0.02544,78,the polar cap leads
+kutup_onde_zayif,1003,4,Mo over B3c,0.02299,0.01078,0.03424,23,it survives
+kutup_onde_zayif,1003,5,(Mg over B3g) as a share of (Mc over B3c),0.91855,0.8236,1.01188,78,most of it is left
+kutup_onde_zayif,1004,1,M over B3,0.08397,0.07313,0.09437,78,better
+kutup_onde_zayif,1004,2,Mc over B3c,0.02551,0.02071,0.03016,78,a small share is specific
+kutup_onde_zayif,1004,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.02508,0.01686,0.03278,78,the polar cap leads
+kutup_onde_zayif,1004,4,Mo over B3c,0.01775,0.00918,0.02573,23,it survives
+kutup_onde_zayif,1004,5,(Mg over B3g) as a share of (Mc over B3c),0.90947,0.81072,1.00888,78,most of it is left
+kutup_onde_zayif,1005,1,M over B3,0.07988,0.0667,0.09329,78,better
+kutup_onde_zayif,1005,2,Mc over B3c,0.02151,0.01645,0.02644,78,a small share is specific
+kutup_onde_zayif,1005,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.01729,0.00946,0.02498,78,the polar cap leads
+kutup_onde_zayif,1005,4,Mo over B3c,0.01165,-0.00259,0.02502,23,not decided
+kutup_onde_zayif,1005,5,(Mg over B3g) as a share of (Mc over B3c),0.80572,0.71801,0.89656,78,most of it is left
+kutup_onde_zayif,1006,1,M over B3,0.06953,0.05666,0.08223,78,better
+kutup_onde_zayif,1006,2,Mc over B3c,0.02004,0.01427,0.02588,78,a small share is specific
+kutup_onde_zayif,1006,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.00837,0.00113,0.01589,78,the polar cap leads
+kutup_onde_zayif,1006,4,Mo over B3c,0.01045,-0.00174,0.02235,23,not decided
+kutup_onde_zayif,1006,5,(Mg over B3g) as a share of (Mc over B3c),0.84894,0.67718,1.01585,78,most of it is left
+kutup_onde_zayif,1007,1,M over B3,0.0747,0.0584,0.09172,78,better
+kutup_onde_zayif,1007,2,Mc over B3c,0.0226,0.01584,0.02941,78,a small share is specific
+kutup_onde_zayif,1007,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.02004,0.01101,0.02905,78,the polar cap leads
+kutup_onde_zayif,1007,4,Mo over B3c,0.01917,0.01276,0.02496,23,it survives
+kutup_onde_zayif,1007,5,(Mg over B3g) as a share of (Mc over B3c),0.75464,0.66512,0.84421,78,not decided
+kutup_onde_zayif,1008,1,M over B3,0.0715,0.0608,0.08203,78,better
+kutup_onde_zayif,1008,2,Mc over B3c,0.01941,0.01466,0.02399,78,a small share is specific
+kutup_onde_zayif,1008,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.01663,0.0098,0.02314,78,the polar cap leads
+kutup_onde_zayif,1008,4,Mo over B3c,0.0223,0.01403,0.03097,23,it survives
+kutup_onde_zayif,1008,5,(Mg over B3g) as a share of (Mc over B3c),0.87777,0.78147,0.98265,78,most of it is left
+kutup_onde_zayif,1009,1,M over B3,0.08046,0.0697,0.09098,78,better
+kutup_onde_zayif,1009,2,Mc over B3c,0.02349,0.01846,0.02854,78,a small share is specific
+kutup_onde_zayif,1009,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.01792,0.00859,0.02644,78,the polar cap leads
+kutup_onde_zayif,1009,4,Mo over B3c,0.01579,-0.0098,0.03743,23,not decided
+kutup_onde_zayif,1009,5,(Mg over B3g) as a share of (Mc over B3c),0.81644,0.73439,0.89371,78,most of it is left
+kutup_onde_zayif,1010,1,M over B3,0.07333,0.06339,0.0831,78,better
+kutup_onde_zayif,1010,2,Mc over B3c,0.01699,0.01166,0.02237,78,a small share is specific
+kutup_onde_zayif,1010,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.01011,0.00203,0.01799,78,the polar cap leads
+kutup_onde_zayif,1010,4,Mo over B3c,0.00311,-0.00665,0.01196,23,not decided
+kutup_onde_zayif,1010,5,(Mg over B3g) as a share of (Mc over B3c),0.80008,0.61848,0.96547,78,not decided
+kutup_onde_zayif,1011,1,M over B3,0.08324,0.07132,0.09503,78,better
+kutup_onde_zayif,1011,2,Mc over B3c,0.024,0.01845,0.02944,78,a small share is specific
+kutup_onde_zayif,1011,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.01858,0.01079,0.02632,78,the polar cap leads
+kutup_onde_zayif,1011,4,Mo over B3c,0.01247,-8e-05,0.02279,23,not decided
+kutup_onde_zayif,1011,5,(Mg over B3g) as a share of (Mc over B3c),0.76963,0.65264,0.86872,78,not decided
+kutup_onde_zayif,1012,1,M over B3,0.07678,0.06562,0.08769,78,better
+kutup_onde_zayif,1012,2,Mc over B3c,0.02266,0.01703,0.02823,78,a small share is specific
+kutup_onde_zayif,1012,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.01518,0.00844,0.02183,78,the polar cap leads
+kutup_onde_zayif,1012,4,Mo over B3c,0.01166,0.0021,0.02167,23,it survives
+kutup_onde_zayif,1012,5,(Mg over B3g) as a share of (Mc over B3c),0.87944,0.79985,0.98966,78,most of it is left
+kutup_onde_zayif,1013,1,M over B3,0.07688,0.06384,0.09047,78,better
+kutup_onde_zayif,1013,2,Mc over B3c,0.02019,0.01497,0.02538,78,a small share is specific
+kutup_onde_zayif,1013,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.01594,0.00724,0.02442,78,the polar cap leads
+kutup_onde_zayif,1013,4,Mo over B3c,0.01112,0.00207,0.01911,23,it survives
+kutup_onde_zayif,1013,5,(Mg over B3g) as a share of (Mc over B3c),0.94346,0.83632,1.0632,78,most of it is left
+kutup_onde_zayif,1014,1,M over B3,0.06805,0.05781,0.07884,78,better
+kutup_onde_zayif,1014,2,Mc over B3c,0.01641,0.0127,0.02037,78,a small share is specific
+kutup_onde_zayif,1014,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.01381,0.0063,0.02248,78,the polar cap leads
+kutup_onde_zayif,1014,4,Mo over B3c,0.00507,-0.00113,0.0115,23,not decided
+kutup_onde_zayif,1014,5,(Mg over B3g) as a share of (Mc over B3c),0.85163,0.7521,0.95059,78,most of it is left
+kutup_onde_zayif,1015,1,M over B3,0.08427,0.06849,0.09999,78,better
+kutup_onde_zayif,1015,2,Mc over B3c,0.02445,0.01849,0.03019,78,a small share is specific
+kutup_onde_zayif,1015,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.02249,0.01412,0.03066,78,the polar cap leads
+kutup_onde_zayif,1015,4,Mo over B3c,0.0233,0.01124,0.03613,23,it survives
+kutup_onde_zayif,1015,5,(Mg over B3g) as a share of (Mc over B3c),0.8266,0.72511,0.93072,78,most of it is left
+kutup_onde_zayif,1016,1,M over B3,0.06139,0.04911,0.07371,78,better
+kutup_onde_zayif,1016,2,Mc over B3c,0.01198,0.00765,0.01618,78,less than 3%
+kutup_onde_zayif,1016,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.01192,0.00459,0.01906,78,the polar cap leads
+kutup_onde_zayif,1016,4,Mo over B3c,0.01767,0.0017,0.03512,23,it survives
+kutup_onde_zayif,1016,5,(Mg over B3g) as a share of (Mc over B3c),0.93163,0.78539,1.12152,78,most of it is left
+kutup_onde_zayif,1017,1,M over B3,0.08248,0.06948,0.09555,78,better
+kutup_onde_zayif,1017,2,Mc over B3c,0.02277,0.01744,0.02843,78,a small share is specific
+kutup_onde_zayif,1017,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.01731,0.00997,0.02435,78,the polar cap leads
+kutup_onde_zayif,1017,4,Mo over B3c,0.01028,-0.00197,0.02114,23,not decided
+kutup_onde_zayif,1017,5,(Mg over B3g) as a share of (Mc over B3c),0.90216,0.79301,1.01022,78,most of it is left
+kutup_onde_zayif,1018,1,M over B3,0.07029,0.05539,0.08462,78,better
+kutup_onde_zayif,1018,2,Mc over B3c,0.01874,0.01174,0.02584,78,a small share is specific
+kutup_onde_zayif,1018,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.01592,0.00805,0.0241,78,the polar cap leads
+kutup_onde_zayif,1018,4,Mo over B3c,0.00623,-0.00354,0.01568,23,not decided
+kutup_onde_zayif,1018,5,(Mg over B3g) as a share of (Mc over B3c),0.7855,0.69277,0.91537,78,most of it is left
+kutup_onde_zayif,1019,1,M over B3,0.07964,0.06852,0.09059,78,better
+kutup_onde_zayif,1019,2,Mc over B3c,0.02481,0.01929,0.0302,78,a small share is specific
+kutup_onde_zayif,1019,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.01679,0.00939,0.02384,78,the polar cap leads
+kutup_onde_zayif,1019,4,Mo over B3c,0.02487,0.01545,0.03325,23,it survives
+kutup_onde_zayif,1019,5,(Mg over B3g) as a share of (Mc over B3c),0.81022,0.7278,0.89785,78,most of it is left
+l1_hizli,1000,1,M over B3,0.03818,0.02499,0.05053,78,better
+l1_hizli,1000,2,Mc over B3c,0.01635,0.01033,0.02233,78,a small share is specific
+l1_hizli,1000,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",-0.00261,-0.00739,0.00193,78,not decided
+l1_hizli,1000,4,Mo over B3c,0.00833,-0.00034,0.01679,23,not decided
+l1_hizli,1000,5,(Mg over B3g) as a share of (Mc over B3c),0.44827,0.21399,0.59824,78,the energy explains a third or more
+l1_hizli,1001,1,M over B3,0.04777,0.03837,0.05726,78,better
+l1_hizli,1001,2,Mc over B3c,0.01821,0.01181,0.02423,78,a small share is specific
+l1_hizli,1001,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",-0.00421,-0.00993,0.00161,78,not decided
+l1_hizli,1001,4,Mo over B3c,0.01488,0.00533,0.02378,23,it survives
+l1_hizli,1001,5,(Mg over B3g) as a share of (Mc over B3c),0.5061,0.32299,0.63976,78,the energy explains a third or more
+l1_hizli,1002,1,M over B3,0.05597,0.04506,0.06655,78,better
+l1_hizli,1002,2,Mc over B3c,0.02697,0.02071,0.03325,78,a small share is specific
+l1_hizli,1002,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.00188,-0.00433,0.00773,78,not decided
+l1_hizli,1002,4,Mo over B3c,0.01332,0.00196,0.02367,23,it survives
+l1_hizli,1002,5,(Mg over B3g) as a share of (Mc over B3c),0.62635,0.52018,0.72384,78,not decided
+l1_hizli,1003,1,M over B3,0.05185,0.03986,0.06441,78,better
+l1_hizli,1003,2,Mc over B3c,0.02236,0.01561,0.02909,78,a small share is specific
+l1_hizli,1003,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.00606,-0.0004,0.01269,78,not decided
+l1_hizli,1003,4,Mo over B3c,0.02584,0.01292,0.03812,23,it survives
+l1_hizli,1003,5,(Mg over B3g) as a share of (Mc over B3c),0.66393,0.49239,0.8093,78,not decided
+l1_hizli,1004,1,M over B3,0.05666,0.04615,0.06701,78,better
+l1_hizli,1004,2,Mc over B3c,0.02282,0.01723,0.0284,78,a small share is specific
+l1_hizli,1004,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.00569,-0.00193,0.01291,78,not decided
+l1_hizli,1004,4,Mo over B3c,0.01342,0.00388,0.02177,23,it survives
+l1_hizli,1004,5,(Mg over B3g) as a share of (Mc over B3c),0.61951,0.4869,0.73637,78,not decided
+l1_hizli,1005,1,M over B3,0.04814,0.03807,0.05854,78,better
+l1_hizli,1005,2,Mc over B3c,0.02052,0.01374,0.02715,78,a small share is specific
+l1_hizli,1005,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.00097,-0.00564,0.00745,78,not decided
+l1_hizli,1005,4,Mo over B3c,0.00648,-0.00632,0.01923,23,not decided
+l1_hizli,1005,5,(Mg over B3g) as a share of (Mc over B3c),0.53188,0.36279,0.64888,78,the energy explains a third or more
+l1_hizli,1006,1,M over B3,0.04682,0.03414,0.05985,78,better
+l1_hizli,1006,2,Mc over B3c,0.02109,0.01301,0.02895,78,a small share is specific
+l1_hizli,1006,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",-0.00696,-0.01329,-0.00066,78,it does not lead
+l1_hizli,1006,4,Mo over B3c,0.00555,-0.00251,0.0133,23,not decided
+l1_hizli,1006,5,(Mg over B3g) as a share of (Mc over B3c),0.49803,0.2929,0.64216,78,the energy explains a third or more
+l1_hizli,1007,1,M over B3,0.05035,0.03573,0.06768,78,better
+l1_hizli,1007,2,Mc over B3c,0.02459,0.01582,0.03339,78,a small share is specific
+l1_hizli,1007,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.0073,-0.00071,0.01526,78,not decided
+l1_hizli,1007,4,Mo over B3c,0.01385,0.00462,0.02315,23,it survives
+l1_hizli,1007,5,(Mg over B3g) as a share of (Mc over B3c),0.47922,0.31255,0.58407,78,the energy explains a third or more
+l1_hizli,1008,1,M over B3,0.04504,0.03558,0.05434,78,better
+l1_hizli,1008,2,Mc over B3c,0.0195,0.01288,0.02561,78,a small share is specific
+l1_hizli,1008,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.00275,-0.0039,0.00868,78,not decided
+l1_hizli,1008,4,Mo over B3c,0.01925,0.01114,0.0271,23,it survives
+l1_hizli,1008,5,(Mg over B3g) as a share of (Mc over B3c),0.59188,0.43175,0.7604,78,not decided
+l1_hizli,1009,1,M over B3,0.05666,0.04526,0.06811,78,better
+l1_hizli,1009,2,Mc over B3c,0.02543,0.01879,0.03238,78,a small share is specific
+l1_hizli,1009,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.00601,0.00046,0.01163,78,the polar cap leads
+l1_hizli,1009,4,Mo over B3c,0.0167,0.00336,0.02951,23,it survives
+l1_hizli,1009,5,(Mg over B3g) as a share of (Mc over B3c),0.55515,0.41613,0.67214,78,not decided
+l1_hizli,1010,1,M over B3,0.05071,0.04058,0.05997,78,better
+l1_hizli,1010,2,Mc over B3c,0.01781,0.01053,0.02513,78,a small share is specific
+l1_hizli,1010,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.0017,-0.00529,0.00844,78,not decided
+l1_hizli,1010,4,Mo over B3c,0.00492,-0.00173,0.01244,23,not decided
+l1_hizli,1010,5,(Mg over B3g) as a share of (Mc over B3c),0.5913,0.45261,0.77083,78,not decided
+l1_hizli,1011,1,M over B3,0.05421,0.04235,0.06627,78,better
+l1_hizli,1011,2,Mc over B3c,0.02573,0.01886,0.03229,78,a small share is specific
+l1_hizli,1011,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.00533,-0.0019,0.01221,78,not decided
+l1_hizli,1011,4,Mo over B3c,0.01025,0.00098,0.01794,23,it survives
+l1_hizli,1011,5,(Mg over B3g) as a share of (Mc over B3c),0.52089,0.40866,0.63084,78,the energy explains a third or more
+l1_hizli,1012,1,M over B3,0.05261,0.04209,0.06313,78,better
+l1_hizli,1012,2,Mc over B3c,0.02292,0.01561,0.02995,78,a small share is specific
+l1_hizli,1012,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.00254,-0.0035,0.00832,78,not decided
+l1_hizli,1012,4,Mo over B3c,0.00798,0.00202,0.01346,23,it survives
+l1_hizli,1012,5,(Mg over B3g) as a share of (Mc over B3c),0.63166,0.53257,0.73083,78,not decided
+l1_hizli,1013,1,M over B3,0.04811,0.03558,0.06083,78,better
+l1_hizli,1013,2,Mc over B3c,0.0203,0.01352,0.02714,78,a small share is specific
+l1_hizli,1013,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.00207,-0.00601,0.00987,78,not decided
+l1_hizli,1013,4,Mo over B3c,0.00922,-0.00011,0.01854,23,not decided
+l1_hizli,1013,5,(Mg over B3g) as a share of (Mc over B3c),0.69858,0.46512,0.87495,78,not decided
+l1_hizli,1014,1,M over B3,0.04617,0.03447,0.05812,78,better
+l1_hizli,1014,2,Mc over B3c,0.02033,0.01301,0.02806,78,a small share is specific
+l1_hizli,1014,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.0003,-0.0067,0.0077,78,not decided
+l1_hizli,1014,4,Mo over B3c,0.00015,-0.00523,0.00442,23,not decided
+l1_hizli,1014,5,(Mg over B3g) as a share of (Mc over B3c),0.53569,0.36062,0.67707,78,not decided
+l1_hizli,1015,1,M over B3,0.05219,0.03768,0.06674,78,better
+l1_hizli,1015,2,Mc over B3c,0.02444,0.0169,0.03189,78,a small share is specific
+l1_hizli,1015,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.00567,-0.00135,0.01262,78,not decided
+l1_hizli,1015,4,Mo over B3c,0.02087,0.00658,0.03601,23,it survives
+l1_hizli,1015,5,(Mg over B3g) as a share of (Mc over B3c),0.51472,0.32519,0.66035,78,the energy explains a third or more
+l1_hizli,1016,1,M over B3,0.04368,0.03352,0.05446,78,better
+l1_hizli,1016,2,Mc over B3c,0.0146,0.00935,0.01974,78,less than 3%
+l1_hizli,1016,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.00103,-0.0041,0.00622,78,not decided
+l1_hizli,1016,4,Mo over B3c,0.0138,0.00194,0.02571,23,it survives
+l1_hizli,1016,5,(Mg over B3g) as a share of (Mc over B3c),0.62477,0.46132,0.79212,78,not decided
+l1_hizli,1017,1,M over B3,0.05218,0.03948,0.06611,78,better
+l1_hizli,1017,2,Mc over B3c,0.02185,0.01568,0.02809,78,a small share is specific
+l1_hizli,1017,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",0.00223,-0.00365,0.00834,78,not decided
+l1_hizli,1017,4,Mo over B3c,0.01209,0.00439,0.02058,23,it survives
+l1_hizli,1017,5,(Mg over B3g) as a share of (Mc over B3c),0.58127,0.44248,0.70396,78,not decided
+l1_hizli,1018,1,M over B3,0.04831,0.03045,0.06747,78,better
+l1_hizli,1018,2,Mc over B3c,0.01745,0.00966,0.02526,78,less than 3%
+l1_hizli,1018,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",-0.00192,-0.00692,0.00283,78,not decided
+l1_hizli,1018,4,Mo over B3c,0.0061,-0.00541,0.01748,23,not decided
+l1_hizli,1018,5,(Mg over B3g) as a share of (Mc over B3c),0.39069,0.19003,0.52316,78,the energy explains a third or more
+l1_hizli,1019,1,M over B3,0.05199,0.04051,0.06345,78,better
+l1_hizli,1019,2,Mc over B3c,0.02333,0.01705,0.02924,78,a small share is specific
+l1_hizli,1019,3,"Mc over B3c, (150-195 min minus 60-105 min), pole to equator minus equator to pole",-0.00076,-0.0067,0.00491,78,not decided
+l1_hizli,1019,4,Mo over B3c,0.01856,0.01062,0.0262,23,it survives
+l1_hizli,1019,5,(Mg over B3g) as a share of (Mc over B3c),0.57227,0.42481,0.68608,78,not decided

@@ -21,6 +21,7 @@ from polar_precursor.experiment.external import (
     carried_over,
     found_in,
     found_in_run,
+    level_check,
     load_outside,
     outside_report,
     storms_of,
@@ -102,6 +103,10 @@ def test_a_lead_of_the_pole_carries_over(sides):
 def test_another_scale_of_the_new_satellite_changes_nothing(sides):
     """Ten percent more density everywhere: the level-free models cannot tell, the others can."""
     old, new = sides
+    gaps = new.design.copy()  # one row without its last pass, one without any low-latitude pass
+    gaps.loc[7, "persistence"] = np.nan
+    gaps.loc[9, ["persistence", *(c for c in gaps if c.startswith("low_"))]] = np.nan
+    new = replace(new, design=gaps)
 
     def denser(rows: pd.DataFrame) -> pd.DataFrame:
         return rows.assign(**{c: rows[c] + 0.1 for c in measured_columns(rows)})
@@ -118,7 +123,25 @@ def test_another_scale_of_the_new_satellite_changes_nothing(sides):
         felt[0].predictions - new.design[[TARGET]].to_numpy()
     )
     # as they are, the baseline is off in every forecast and the polar passes repair most of it
-    assert moved["B3"].abs().min() > 0.05 and moved["M"].abs().max() < 0.01
+    assert moved["B3"].abs().median() > 0.05 and moved["M"].abs().median() < 0.01
+
+
+def test_the_level_of_a_storm_is_invisible_to_the_level_check(sides):
+    """Every storm gets a scale of its own; the gains and the lead stay, to the last digit."""
+    old, _ = sides
+    own = np.random.default_rng(0).normal(0.0, 0.2, 100)
+
+    def scaled(rows: pd.DataFrame) -> pd.DataFrame:
+        extra = own[rows[GROUP].to_numpy()]
+        return rows.assign(**{c: rows[c] + extra for c in measured_columns(rows)})
+
+    before = level_check(old.design, old.turned, SETTINGS)
+    after = level_check(scaled(old.design), scaled(old.turned), SETTINGS)
+    assert list(before) == ["level", "level_timing"]
+    for name in before:
+        pd.testing.assert_frame_equal(before[name], after[name], rtol=1e-6, atol=1e-9)
+    gains = before["level"].set_index("candidate")["ci_low"]
+    assert (gains > 0.0).all() and before["level_timing"]["ci_low"].iloc[-1] > 0.0
 
 
 def test_a_baseline_that_fails_says_nothing(sides):

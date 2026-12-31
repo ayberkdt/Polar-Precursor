@@ -28,7 +28,9 @@ DENSE = re.compile(r"target_value|persistence|(low|older|polar|mid)_.*lag\d+")
 def level_free(rows: pd.DataFrame) -> pd.DataFrame:
     """Her yoğunluk son geçişe göre; yükseklik ve güneş akısı yok."""
     dense = [c for c in rows if DENSE.fullmatch(c)]
-    last = rows["persistence"]
+    own = ["persistence", *(f"low_lag{k}" for k in range(1, 5))]  # ilki eksikse en yenisi
+    last = rows[own].bfill(axis=1).iloc[:, 0]
+    last = last.fillna(rows[[c for c in dense if c != "target_value"]].mean(axis=1))
     return rows.assign(**{c: rows[c] - last for c in dense}, **dict.fromkeys(SLOW, 0.0))
 
 

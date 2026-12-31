@@ -77,7 +77,7 @@ from polar_precursor.experiment.report import markdown_table
 from polar_precursor.metrics.scores import per_storm_losses
 from polar_precursor.statistics.bootstrap import cluster_bootstrap
 from polar_precursor.validation.crossval import forecast_elsewhere
-from polar_precursor.validation.moments import fast_forecast_elsewhere
+from polar_precursor.validation.moments import fast_cross_validate, fast_forecast_elsewhere
 
 if sys.version_info >= (3, 11):
     import tomllib
@@ -161,11 +161,38 @@ def level_free(rows: pd.DataFrame) -> pd.DataFrame:
     """Every density as its distance from the last pass, and neither altitude nor solar flux.
 
     The error of a forecast stays what it was, in ln of the density. A constant column adds nothing
-    to a standardised fit, so every model keeps its families.
+    to a standardised fit, so every model keeps its families. Few rows lack the last pass over the
+    target's side of the orbit; the newest other pass of that band stands in, then the mean of all
+    passes that the row has.
     """
-    last = rows[PERSISTENCE]
-    moved = {c: rows[c] - last for c in measured_columns(rows)}
+    measured = measured_columns(rows)
+    own = [PERSISTENCE, *(c for c in measured if c.startswith("low_lag"))]
+    last = rows[own].bfill(axis=1).iloc[:, 0]
+    last = last.fillna(rows[[c for c in measured if c != TARGET]].mean(axis=1))
+    moved = {c: rows[c] - last for c in measured}
     return rows.assign(**moved, **{c: 0.0 for c in SLOW_INPUTS if c in rows.columns})
+
+
+def level_check(design: pd.DataFrame, turned: pd.DataFrame, config: ExperimentConfig) -> Tables:
+    """Questions 1 to 3 on the storms of a run, cross-validated with level-free models.
+
+    A model that sees more passes also repairs a level that is off, and that has nothing to do
+    with the polar cap. Here it cannot. ``level`` has the gains, ``level_timing`` the lead.
+    """
+    pairs = (("B3", "M"), ("B3m", "Mm"), ("B3c", "Mc"))
+    models = tuple(dict.fromkeys(m for pair in pairs for m in pair))
+    rows = level_free(with_needed_terms(design, models)).reset_index(drop=True)
+    found = fast_cross_validate(rows, ladder(models), config)
+    by_satellite = config.cv.satellite_models == "separate"
+    losses = per_storm_losses(rows, found.predictions, by_satellite=by_satellite)
+    draws = config.test.bootstrap_resamples
+    gains = pd.DataFrame([_gain(losses, *pair, config, draws) for pair in pairs])
+    gains.insert(2, "rmse_baseline", [float(np.sqrt(losses[b].mean())) for b, _ in pairs])
+    tables = {"level": gains}
+    ways = two_ways(level_free(design), level_free(turned), config, pairs=pairs[2:])
+    if ways:
+        tables["level_timing"] = ways["timing"]
+    return tables
 
 
 def carried_over(
@@ -447,6 +474,7 @@ __all__ = [
     "carried_over",
     "found_in",
     "found_in_run",
+    "level_check",
     "level_free",
     "load_outside",
     "outside_report",

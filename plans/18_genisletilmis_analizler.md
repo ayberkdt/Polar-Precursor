@@ -99,6 +99,7 @@ Her biri `<koşu>/genis/` altına tablo yazar; hepsi `rapor.md` içinde toplanı
 | `travel` | Kutuptaki sapma ekvatordakiyle kaç saat arayla uyuşuyor (hız ölçümü değil) | `travel_time.csv` |
 | `mechanism` | Kutup önden mi gidiyor, yoksa bütün enlemler aynı durumu mu paylaşıyor | `timing.csv`, `direction.csv`, `direction_lead.csv` |
 | `latitudes` | Öngörüye sekiz geçiş daha eklenecekse hangi enlemden, ne kadar önceden (`19`) | `latitudes.csv`, `latitudes_shift.csv` |
+| `level` | Kazanç, eklenen geçişlerin onardığı bir düzeyden fazlası mı: her yoğunluk son geçişe göre, yükseklik ve F10.7 yok (31 Aralık'ta eklendi, `22`) | `level.csv`, `level_timing.csv` |
 | `epochs`, `example` | Ortalama fırtına ve ortanca kazançlı tek fırtına | `epoch_curves.csv` |
 | `orbit` | 4,5 saat sonra iz boyunca kaç metre | `orbit.csv` |
 | `intervals` | Yeni bir fırtına için %50, 80, 90 aralığı: kapsama ve genişlik | `intervals.csv` |

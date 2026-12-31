@@ -51,8 +51,8 @@ def gain_slopes(
     """
     names, member = np.unique(table[cluster].to_numpy(), return_inverse=True)
     share = 1.0 / np.bincount(member)[member]
-    x = table[list(conditions)].to_numpy(dtype=np.float64)
-    x = np.column_stack([np.ones(len(x)), x - x.mean(axis=0)])
+    given = table[list(conditions)].to_numpy(dtype=np.float64)
+    x = np.column_stack([np.ones(len(given)), given - given.mean(axis=0)])
     ref, cand = (table[name].to_numpy(dtype=np.float64) for name in (reference, candidate))
     draws = np.random.default_rng(seed).integers(0, len(names), size=(n_resamples, len(names)))
     times = np.stack([np.bincount(row, minlength=len(names)) for row in draws])

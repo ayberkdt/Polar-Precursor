@@ -142,3 +142,19 @@ Mc / B3c  100 km higher, same solar flux                    -0.4 [-1.5, +0.8]; 1
 Mc / B3c  50 sfu more, same height                          -0.2 [-1.1, +0.7]; 102 küme
 Mc / B3c  100 km higher, same solar flux, same satellite    +0.1 [-2.6, +2.8]; 102 küme
 Mc / B3c  50 sfu more, same height, same satellite          -0.3 [-1.5, +0.9]; 102 küme
+
+6. Aynı prova akşam, "son tam dakika" kuralıyla (plans/23, madde 2) ve yeni parçalarla. Yine bulgu değil.
+
+Kod 1e0faf8; enlem ve yön tabloları 2a18504 ile yinelendi. Tablolar hazırken ana koşu 76 saniye, ikincil 19 parça 25 dakika.
+Havuzun satırları: 88647, 87498, 86879, 86552, 82145, 82090; kümeler yukarıdakiyle aynı. Hatalı parça yok.
+
+| Soru | 102 küme | Pilotun görmediği 78 küme | Bütün modeller L1'in ölçtüğü ama varmamış rüzgarı da bilince, 102 küme |
+| --- | --- | --- | --- |
+| 1 Value | +6.5 [+5.4, +7.6] %; 82090 öngörü | +6.8 [+5.6, +8.1] %; 53801 öngörü | +7.0 [+5.8, +8.1] % |
+| 2 Specificity | +4.2 [+3.3, +5.1] % | +4.4 [+3.4, +5.4] % | +4.4 [+3.5, +5.3] % |
+| 3 Lead | +2.1 [+1.5, +2.7] puan | +2.2 [+1.4, +2.9] puan | +2.2 [+1.6, +2.8] puan |
+| 4 Instrument | +2.8 [+1.5, +4.1] %; 40 küme | +3.4 [+1.7, +5.1] %; 23 küme | +2.8 [+1.5, +4.1] %; 40 küme |
+| 5 Missed energy | %102.7 [98.3, 108.3] kalıyor | %101.9 [96.6, 108.3] | %100.2 [95.1, 106.7] |
+
+Bütün hipotezler (hipotezler.csv): beş soru, 2-3-5 birlikte, H2, H4 ve enlem beklentisi tuttu; H3 tutmadı (sıra korelasyonu
+-0.003, p 0.975). Uydurma yasada kazancın fırtınanın gücüyle ilgisi yok, yani H3'ün tutmaması doğru yanıt.

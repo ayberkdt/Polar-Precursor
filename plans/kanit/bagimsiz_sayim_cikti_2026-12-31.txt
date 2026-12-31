@@ -1,0 +1,10 @@
+CHAMP okundu
+GRACE-A okundu
+
+                      kural  küme  iki uydulu  satır  projede küme  projede iki uydulu  projede satır
+    örneği olan, en az orta   105          43  88650           105                  43          88647
+       2001-05-01'den sonra   104          43  87501           104                  43          87498
+ GRACE-A 2007-2009 dışarıda   104          41  86882           104                  41          86879
+       günlerin en az %70'i   103          40  86555           103                  40          86552
+  son 6 saatin yarısında L1   103          40  82148           103                  40          82145
+uydu başına en az 100 satır   102          40  82093           102                  40          82090

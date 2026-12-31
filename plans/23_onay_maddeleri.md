@@ -1,6 +1,6 @@
 # 23 — Ana koşudan önce karar verilecekler
 
-31 Aralık 2026. Sürüm 2 (`17`), kod ve ham veri baştan denetlendi. **Ana koşu yapılmadı; GRACE-A'nın ve 2006-2015'in hiçbir puanına bakılmadı.** Yedi madde sonuçlar görülmeden kararlaştırılmalı. `17` 30 Aralık akşamındaki gibi duruyor; aşağıdaki 2., 3. ve 4. madde ona ek.
+31 Aralık 2026. Sürüm 2 (`17`), kod ve ham veri baştan denetlendi. **Ana koşu yapılmadı; GRACE-A'nın ve 2006-2015'in hiçbir puanına bakılmadı.** Yedi madde sonuçlar görülmeden kararlaştırılmalı. Sürüm 2'nin metni 30 Aralık akşamındaki gibi; aşağıdaki 2., 3. ve 4. madde ona ek.
 
 ## Kararlar
 
@@ -8,7 +8,7 @@
 | --- | --- | --- | --- |
 | **1** | **Sürüm 2** (`17`): üç kural değişikliği, üç yeni soru, okuma kuralı, "küçük pay" | Olduğu gibi. Danışman da onaylasın, etiketten önce | Sürüm 1'in kontrolü, kutupla ilgisi olmayan bir kazanca uydurma dünyalarda 40'ta 40 "kutba özgü" diyor. Metin ile kod 32 maddede karşılaştırıldı, fark yok; bunu artık bir test tutuyor |
 | **2** | **Son tam dakika** (yeni). Dakikalık güneş rüzgarı ve AE, AL, PC, öngörü anından önce *bitmiş* son dakikaya kadar okunur | Evet | Şimdiye kadar öngörünün kendi dakikası da okunuyordu: en çok 59 saniye gelecek. Keşifte 1. soru +%10,7'den +%9,5'e [+7,2, +12,0] iniyor, dört yanıt da aynı kalıyor. İkinci elden hesapla aradaki 1,3 puan 0,2'ye iniyor |
-| **3** | **İki eksik tanım** (yeni). H3 ve H4 hangi sayıyla okunur | H3: fırtınanın göreli kazancı ile en düşük SYM-H'si arasındaki sıra korelasyonu, iki yönlü, p < 0,05. H4: B3'ün Db'ye karşı kazancı, alt uç sıfırın üstünde | Rapor H3 için iki sayı yazıyor, hangisinin sayılacağı hiçbir yerde yazmıyordu. İkisi de ikincil, 1. ve 2. sorunun kararına girmez |
+| **3** | **İki eksik tanım** (yeni). H3 ve H4 hangi sayıyla okunur | H3: fırtınanın göreli kazancı ile en düşük SYM-H'si arasındaki sıra korelasyonu, iki yönlü, p < 0,05. H4: B3'ün (kendi geçmişi ve sürücüler) Db'ye (sürücüler ve fırtına öncesi düzey) karşı kazancı, alt uç sıfırın üstünde | Rapor H3 için iki sayı yazıyor, hangisinin sayılacağı hiçbir yerde yazmıyordu. İkisi de ikincil, 1. ve 2. sorunun kararına girmez |
 | **4** | **Koşudan sonra hata çıkarsa** (yeni) | Aşağıdaki kural | "Tek koşu" yazıyor, hata bulunursa ne yapılacağı yazmıyordu |
 | **5** | **Dış sınama** (`22`): GRACE-FO, 2021-2026 | Şimdi onaylansın | Ana sonuçtan sonra onaylanırsa kurallarını o sonuç etkilemiş olabilir |
 | **6** | **Kyoto Dst, 2006-2015** | Kesin seri inmeden koşulmaz | Buradaki provalarda yerine SYM-H'den yapılmış bir vekil var. Kod artık vekili tanıyor ve ana koşuyu reddediyor |

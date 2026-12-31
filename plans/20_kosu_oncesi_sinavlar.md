@@ -1,6 +1,6 @@
 # 20 — Ana koşudan önce: ne sınandı, ne kaldı
 
-31 Aralık 2026. Amaç: gerçek koşu, kodun bu dosyalarla ilk karşılaşması olmasın. Görülmemiş fırtınaların hiçbir puanına bakılmadı.
+31 Aralık 2026, akşam. Karar bekleyenler `23`'te. Amaç: gerçek koşu, kodun bu dosyalarla ilk karşılaşması olmasın. Görülmemiş fırtınaların hiçbir puanına bakılmadı.
 
 ## Durum
 
@@ -14,6 +14,22 @@
 | **Ana analiz** | Kör prova: ana koşunun kendisi, yalnız yoğunluk uydurma. 102 küme, iki uydu, gerçek yörünge, boşluk, sürücü ve fırtınalar (`kanit/ana_havuz_kor_2026-12-31.txt`). Önce 24 kümede ve iki sentetik klasörde | Baştan sona bitti: 34 dakika, en çok 2,3 GB bellek. Konan yanıtı buluyor, beş soru da "evet" diyor; konmayanı bulmuyor (aşağıda). İlk denemede yeni enlem taraması 3 GB'ı aşıp durdu; şimdi 1,6 GB ile aynı sayıları veriyor. Öğleden sonra pilot klasörü ve yeni parçalarla bir daha koşuldu: eski tablolar aynı, beş soru pilotun görmediği 78 kümede de "evet" | Aynısı senin bilgisayarında, kesin Dst ile: `hepsi` |
 | **Ana koşu günü** | README'deki komutlar sırasıyla, sentetik 2001-2015, iki uydu, 142 küme, `on-kayit-v2` etiketli bir kopyada: `hepsi`, `onkontrol`, `kos`, `genislet`, `sekiller`, `capraz_denetim.py` | Hatasız. `kos` 79 saniye, ikincil analizler 18 dakika, en çok 2,4 GB. İkinci `kos` ve commit edilmemiş dosya varken `kos` reddedildi; sonra koşulan `hepsi` ana koşuya dokunmadı (`kanit/kosu_gunu_provasi_cikti_2026-12-29.txt`) | Aynısı gerçek dosyalarla |
 | **Kuralların yanılma oranı** | Yeni kontrolle baştan: gerçek fırtınalar, uydurma yoğunluk. Dört elle kurulmuş dünya, fırtınalar 2200 kez yeniden çekilerek, 24 ve 103 kümeyle, 103'te ana analizin şiddet karışımıyla (`kanit/kume_ornekleme_2026-12-30.py`). Ayarları rastgele 389 dünya, 24 küme (`kor_dunyalar.py --rastgele`) | 2., 3. ve 5. soru birlikte, hiçbir şey taşınmayan 1100 denemenin hiçbirinde "evet" demedi; bozulma alçak enleme varırken 103 kümeyle %97, varan pay keşifteki kadar küçükse %91 dedi (24 kümeyle %57 ve %19). Rastgele dünyalarda "evet" dediği 49'un 46'sında kutup gerçekten en az bir buçuk saat önde. Sorular tek tek yanılıyor (`21`) | Ana koşunun kendi 102 kümesi ve iki uydunun gerçek yörüngeleriyle de koşuldu, aynı sonuç (`21`) |
+
+## 31 Aralık akşamı: dosyaların söylediği doğru mu, gelecek sızıyor mu
+
+Hepsi kör: yoğunluk hiçbir şeyle karşılaştırılmadı, hiçbir puan hesaplanmadı.
+
+| Soru | Nasıl bakıldı | Sonuç |
+| --- | --- | --- |
+| **102 küme, 82.000 satır** | Havuz, projenin kodu olmadan ham dosyalardan ikinci kez sayıldı (`kanit/bagimsiz_sayim_2026-12-31.py`) | Altı kuralın her birinden sonra aynı küme sayısı. Sonunda ikisinde de **102 küme, 40'ı iki uydulu**; satır projede 82 090, ikinci sayımda 82 093 |
+| **Gelecek bilgisi** | 102 kümenin her birinde bir öngörü anı seçildi, ondan sonra biten her ölçüm rastgele sayıyla değiştirildi: yoğunluk, rüzgar, AE, AL, PC, Kp, ap, ap30, Dst, JB2008 ve W05 (`kanit/gelecek_bilgisi_2026-12-31.py`) | 20 083 öngörü, 155 girdi, 3,1 milyon hücre: **hiçbiri değişmedi**. Bunun için `23`'ün 2. maddesi gerekti; eskiden yalnız öngörünün kendi dakikası sızıyordu |
+| **Saat** | 7,1 milyon kaydın yerel saati, dosyanın UTC'si, boylamı ve Güneş'in yerinden yeniden hesaplandı; uydunun her adımdaki hızı yörünge hızıyla karşılaştırıldı (`kanit/ham_veri_capraz_denetim_2026-12-31.py`) | En büyük fark 3 saniye; GPS ile UTC karışsa 13-17 çıkardı. Hız yüzde 1'in içinde, gece yarısını geçerken de: kaymış ya da atlamış damga yok |
+| **Ayrı kurumların saatleri** | Aynı şeyi gören seriler hangi kaymada en iyi uyuşuyor: SYM-H ile Dst, AE ile ap ve ap30, GFZ ile SET'in F10.7'si; beşer yıllık üç dönem | Hepsinde sıfır kayma |
+| **Birim** | Yoğunluk dosyalarının birim öznitelikleri; OMNI'de basınç n ve V'den, elektrik alanı V ve Bz'den yeniden | 823 dosyada aynı: kg/m³, m, derece, saat, UTC. OMNI'de oranlar 1,000 |
+| **Bayrak** | Bütün kayıtlar | %1,2'si "anormal", hepsi atılıyor; "iyi" bayraklı boş kayıt yok |
+| **Vekil Dst** | Dst, SYM-H'nin saatlik ortalamasıyla kaç saatte aynı sayı | Kyoto'nun serisinde %5, buradaki vekilde %100. Ana koşu vekille başlamıyor |
+
+Düzeltilmeyen, bilinen üç kusur `18`'de, "Sınırlar": OMNI'nin damgası, sakin başvurunun 81 günlük ortalaması, rüzgar ile yoğunluğun ayrılamaması.
 
 ## Kör prova nedir
 

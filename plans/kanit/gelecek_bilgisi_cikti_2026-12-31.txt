@@ -1,0 +1,4 @@
+son tam dakika kuralı: açık
+102 küme, 20083 öngörü satırı, 155 girdi sütunu, 3112865 hücre
+t0'dan sonrası bozulunca değişen girdi: yok
+kesme anından sonraki satırlarda değişen ilk yoğunluk girdisi: %100 (bozma çalışıyor)

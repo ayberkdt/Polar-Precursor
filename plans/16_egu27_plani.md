@@ -34,7 +34,7 @@ Veri D: diskindeki bilgisayarda; koşular orada yapılacak. Süreler makine sür
 
 | Gün | İş | Kim |
 | --- | --- | --- |
-| 30 Ara - 2 Oca | `17`'nin 30 Aralık **akşam** sürümünü oku, danışmana gönder; yanında `22` (dış sınama önerisi). `19`: beş soru ve enlem taraması | Ayberk |
+| 30 Ara - 2 Oca | `17`'nin 30 Aralık **akşam** sürümünü oku, danışmana gönder; yanında `22` (dış sınama önerisi) ve `23` (kararların listesi). `19`: beş soru ve enlem taraması | Ayberk |
 | 3-8 Oca | Özet metni, ortak yazar onayı, oturum seçimi | Ayberk |
 | 6 Oca'dan sonra | Copernicus açılınca yeni parola, 2027 üyeliği, oturum sayfaları | Ayberk |
 | **9-10 Oca** | Gönderim; 11 Ocak yedek gün | Ayberk |
@@ -53,7 +53,7 @@ Veri D: diskindeki bilgisayarda; koşular orada yapılacak. Süreler makine sür
 | **geçti** | **geçmedi: keşif burada** | Kazanç hangi enlemden geliyor, ne kadar önceden; öncül arayan başka çalışmalar için de bir uyarı |
 | geçmedi | — | Uydunun kendi geçmişinin değeri (H4, Db'ye karşı) |
 
-Keşifte H1b +%1,9 [+0,8, +2,8]: %3 eşiğinin altında, ama sıfır değil. Özet, ana koşu ne derse desin geçerli kalacak üç sayının üstüne kurulmalı: M / B3 (+%10,7); tam kontrolden sonra kalan, Mc / B3c (+%1,9); ve en açık sonuç, haberin süreyle kutba kayması (`19`, "Hangi enlem, ne kadar önceden"; `fig17`): bir buçuk saat sonrası için en iyisi 40-55°, üç buçuk saatten sonra kutup.
+Keşifte H1b +%1,9 [+0,8, +2,8]: %3 eşiğinin altında, ama sıfır değil. Özet, ana koşu ne derse desin geçerli kalacak üç sayının üstüne kurulmalı: M / B3 (+%10,7; `23`'ün 2. maddesi onaylanırsa +%9,5 [+7,2, +12,0], ikinci elden hesap da +%9,3 diyor, özette bu daha sağlam); tam kontrolden sonra kalan, Mc / B3c (+%1,9); ve en açık sonuç, haberin süreyle kutba kayması (`19`, "Hangi enlem, ne kadar önceden"; `fig17`): bir buçuk saat sonrası için en iyisi 40-55°, üç buçuk saatten sonra kutup.
 
 **Onay yetişmezse ön kaydı aceleye getirme.** Özet keşif sayılarıyla, "keşif, tek uydu, 24 küme" diye yazılır ve ön kayıtlı doğrulamanın nisanda sunulacağı söylenir. Sayılar hazır, yani 12 Ocak ana analize bağlı değil. Ana analizi onaysız koşmak ise ön kaydı boşa çıkarır.
 
@@ -70,6 +70,8 @@ Keşifte H1b +%1,9 [+0,8, +2,8]: %3 eşiğinin altında, ama sıfır değil. Öz
 | Bunu daha önce kimse ölçmedi | Yalnız "to our knowledge" ile. Dayanağı `09`daki tarihli tarama (31 Aralık, altı sorgu); o da başlık ve özet düzeyinde. Kutbun fırtınaya önce yanıt verdiği yeni değil, öyle yazma: Oliveira ve ark. 2017, Weimer ve ark. 2023. Yeni olan, bu sıranın öngörüye ne kattığının ölçülmesi |
 | Kazanç yalnız L1'in kaçırdığı enerjiden gelmiyor | Henüz söyleme. AE, AL, PC ve modellenmiş ısıtma tabana girince keşifte kazancın %68'i kalıyor, ama aralık [35, 99] üçte ikinin çok altına iniyor: 24 fırtınayla karar verilemiyor (`19`, 5. soru) |
 | Kutup geçişi, alçak enleme varacak bir bozulmayı önceden gösteriyor | Henüz söyleme. 2., 3. ve 5. sorunun birlikte "evet" olmasını ister; keşifte 5. kararsız. Ana analiz boyutunda kuralın yanılma payı ölçüldü (`21`) |
+| Kazanç, L1'in zaten bildiği bir şey değil | Söylenebilir, keşif: bütün modeller L1'in ölçtüğü ama henüz varmamış rüzgarı da bilince 1. soru +%10,0, 2. soru +%2,1 (`18`) |
+| Fırtına tepesini yayımlanmış modellerden iyi öngörüyoruz | Söyleme. Keşifte en yüksek geçişte Liu ve ark. 2010'un ayarlanmış formülü bizim kadar iyi; bütün geçişlerde değil (`18`, `fig19`) |
 | L1'deki uydu, termosfere varan enerjiyi eksik ölçüyor | Söylenebilir: L1, PC ve AE'nin karşılaştırmasına göre bir saatlik ortalamada tipik olarak 1,5 kat; üst sınır (`21`). Yayımlanmış bağımsız tahmin: Sivadas ve ark. 2026 |
 | Dalgayı gördük, hızını ölçtük | Söyleme. Keşfe benzeyen uydurma dünyada bozulma iki saatte iniyor, ama o dünya keşfe bakarak ayarlandı (`21`). Gecikme eğrisi hiçbir şey taşınmayan sentetik yıllarda da iki saat dolayında tepe yapıyor |
 | Kutba özgü pay bir buçuk saat sonrası için yok, 2,5-4,5 saat sonrası için %3 dolayında | Söylenebilir, keşif, süreye ayrı modelle: +%0,3 [−0,4, +1,0]; sonra +%3,2 [+1,3, +4,7], +%3,4 [+1,9, +4,7], +%2,9 [+1,5, +4,1] |
@@ -92,7 +94,7 @@ Hepsi yazıldı (dal `egu27-ana-analiz`); sentetik ham dosyalarla baştan sona, 
 | `scripts/veri_denetimi.py`, `indir_*.py` | Ne eksik, nereden gelir, dosyaların içi doğru mu. Adresler canlı denendi; kopan ve yanlış dosya veren sunuculara karşı testleri var (`20`) |
 | `scripts/epok_dogrulama.py` | Hat doğrulaması: kutup ve ekvator beklenen saatlerde mi yükseliyor (`07`). Pilotun CHAMP günleriyle ilk kez koşuldu, dört zamanlamadan üçü tutuyor |
 | `scripts/capraz_denetim.py` | Başlıktaki sayılar Uncertis'in koduyla ikinci kez |
-| `polar_precursor.experiment` | Hazırlık, ana koşu, karar kuralı, beş sorunun yanıtı ve enlem taraması (`19`), ikincil analizler, 17 şekil, makale tabloları (`18`); dış sınama ve şekli (`22`) |
+| `polar_precursor.experiment` | Hazırlık, ana koşu, karar kuralı, beş sorunun yanıtı ve enlem taraması (`19`), ikincil analizler, 18 şekil, makale tabloları (`18`); dış sınama ve şekli (`22`) |
 | `paper/` | Makale iskeleti ve sunum planı; cümleler sende |
 | `claims/`, `tests/test_ykn_claims.py` | On bir işlev için YKN iddiaları (`ykn test`) |
 

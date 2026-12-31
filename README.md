@@ -8,7 +8,7 @@ paketini tutar.
 
 | Araştırma sorusu ([`plans/19`](plans/19_arastirma_sorulari.md)) | Keşif: CHAMP, 24 küme |
 | --- | --- |
-| **1. Değer.** Öngörü hatası ne kadar azalıyor? | +%10,7 [+7,5, +14,4] |
+| **1. Değer.** Öngörü hatası ne kadar azalıyor? | +%10,7 [+7,5, +14,4]; onay bekleyen kuralla (`plans/23`, madde 2) +%9,5 [+7,2, +12,0] |
 | **2. Kutba özgülük.** Aynı altı saatin alçak ve orta enlemi de bilinince ne kalıyor? | +%1,9 [+0,8, +2,8]; ölçüt %3 |
 | **3. Öncülük.** Kutup önden mi gidiyor, yoksa bütün enlemler birlikte mi oynuyor? | Önde: kazanç süreyle büyüyor, +4,0 puan [+2,3, +5,5] |
 | **4. Atmosfer mi, alet mi?** Kutbu başka bir uydu ölçünce kazanç kalıyor mu? | Bakılmadı |
@@ -52,6 +52,9 @@ ana koşuyla gelecek.
   tamamı bunların 102 kümesinde uydurma yoğunlukla 34 dakikada bitti. Ölçülmüş yoğunlukla puan
   hesaplanmadı ([`plans/20`](plans/20_kosu_oncesi_sinavlar.md)). Ana koşu beş soruyu, pilotun görmediği
   78 kümenin hatasıyla bir kez daha yanıtlayacak ([`plans/21`](plans/21_sorularin_sinavlari.md)).
+- **Karar bekleyenler tek listede:** [`plans/23`](plans/23_onay_maddeleri.md). Ham veri ve gelecek bilgisi 31 Aralık
+  akşamı kör denetlendi: 102 küme projenin kodu olmadan da çıkıyor; her kümede öngörü anından sonrası
+  bozulunca hiçbir girdi değişmiyor ([`plans/20`](plans/20_kosu_oncesi_sinavlar.md)).
 - Ana koşudan sonrası için bir **dış sınama** hazır ([`plans/22`](plans/22_dis_sinama_onerisi.md), öneri): eski
   fırtınalardan öğrenen modeller 2021-2026 fırtınalarında ve GRACE-FO'da. Hiçbir GRACE-FO yoğunluğuna
   bakılmadı.
@@ -61,7 +64,7 @@ ana koşuyla gelecek.
 
 ```
 00_ana_plan.md         Tez araştırma planı (kaynak belge)
-plans/                 00-22 numaralı tasarım, durum ve karar belgeleri
+plans/                 00-23 numaralı tasarım, durum ve karar belgeleri
 plans/kanit/           Ölçüm betikleri ve çıktıları; plandaki her sayının kaynağı
 configs/               Deney yapılandırmaları (pilot, main, dis_sinama), veri kaydı, yayımlanmış skorlar
 paper/                 Makale iskeleti ve sunum planı; sayılar ve tablolar koşudan gelir

@@ -1,6 +1,6 @@
 # 19 — Araştırma soruları
 
-31 Aralık 2026. Sorular, ölçütler ve sayılar 30 Aralık akşamınkiyle aynı; "Nasıl sınandı" iki madde kazandı: kazanç geçmişten geleceğe tutuyor, ama fırtınaların iki yarısında aynı değil. Kuralların ve sayıların sınavları ayrı belgede (`21`), yeni güneş çevriminin fırtınalarıyla sınama önerisi `22`'de.
+31 Aralık 2026. Sorular, ölçütler ve sayılar 30 Aralık akşamınkiyle aynı (`23`'ün 2. maddesi onaylanırsa 1. sorunun sayısı +%9,5 olur, öteki yanıtlar kalır); "Nasıl sınandı" iki madde kazandı: kazanç geçmişten geleceğe tutuyor, ama fırtınaların iki yarısında aynı değil. Kuralların ve sayıların sınavları ayrı belgede (`21`), yeni güneş çevriminin fırtınalarıyla sınama önerisi `22`'de.
 
 ## Ana soru
 
@@ -79,6 +79,7 @@ Ayrıntı ve tablolar `21`'de. Kısaca:
 - **Hesap iki elden tutuyor.** Ham dosyalardan, projenin kodu olmadan yazılan ikinci hesap 2. soruda aynı sayıyı, +%1,9'u, 3. soruda +4,2'yi veriyor. 1. soruda +%9,3 diyor; farkın çoğu, birinin alıp ötekinin attığı tek bir öngörü anından (`18`).
 - **Geçmişten geleceğe de tutuyor.** Yalnız ilk 10-18 kümeden öğrenip sonrakileri öngören modellerde 1. sorunun kazancı hep +%9-11. Tersine, sonrakilerden öncekilere, kesin değil; iki bölmede taban çöküyor (`22`, "Ön deneme").
 - **Kazanç her fırtınada aynı değil.** Güneş maksimumunun 12 kümesinde (401-450 km) +%5,8, sonraki 12'de (358-406 km) +%12,7; 2. ve 3. soru yalnız ikincilerde sıfırdan ayrılıyor. Enlem örüntüsü ikisinde de aynı, ilkinde yarı boyda. Yükseklikten mi, güneş çevriminden mi, ana koşu ayırabilir (`21`, "Kazanç iki yarıda aynı değil").
+- **L1'in zaten bildiği bir şey değil.** L1 rüzgarı varmadan yarım saat ile bir saat önce ölçüyor; taban yalnız varmışı biliyordu. Bütün modeller L1'in ölçtüğünü bilince de yanıtlar yerinde (`18`).
 - **Tek fırtınaya bağlı değil.** 1. sorunun üçte birini Ekim 2003 taşıyor; 3. sorunun yanıtı ve enlem örüntüsü hangi fırtına çıkarsa çıksın kalıyor.
 - **3. sorunun büyüklüğü oynak.** Fırtınalar katlara başka türlü dağıtılınca ortancası +3,0; kayıtlı +4,0 üst uçta.
 
@@ -88,4 +89,5 @@ Ayrıntı ve tablolar `21`'de. Kısaca:
 
 - **"Kutuptan gelen dalgayı gördük"** ya da **"yayılım hızını ölçtük."** İki bandın açıklanamayan kısımları 3 saat arayla en çok uyuşuyor, ama kutuptan hiçbir şey taşınmayan sentetik yıllarda da böyle bir tepe çıkıyor: kutup sürücülere daha çabuk yanıt veriyor. Enlem taraması da hız vermez.
 - **"Bilgi kutup başlığında."** 55-63° kuşağı da biliyor (yukarıda).
+- **"Kutupta yoğunluk arttı."** İvmeölçer iz boyunca esen rüzgarı yoğunluktan ayıramaz; 500 m/s, %13 yoğunluk gibi görünür. Söylenebilen: "kutup geçişinde ölçülen".
 - **"p = 0,001, demek ki kutba özgü."** Hiçbir şey taşınmayan, ana analiz boyutundaki sentetik dünyalarda da p en küçük değerini alıyor, kazanç +%0,4 iken. Ayıran, kazancın büyüklüğü ve 3. ile 5. soru.

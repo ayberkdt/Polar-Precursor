@@ -17,6 +17,7 @@ Hazırlanma: 5 Ekim 2026. Ana plan: `../00_ana_plan.md` (İndirilenler klasörü
 | `09_literatur.md` | Yenilik durumu, okuma listesi, yakın çalışmalar |
 | `10_sidera_hazirlik_analizi.md` | Sidera'da ne hazır, ne eksik, hangi tuzaklar var |
 | `11_space_environment_modulu.md` | Güneş ve jeomanyetik etkinlik modülü: tasarım, durum, Sidera'ya taşıma planı |
+| `23_onay_maddeleri.md` | Ana koşudan önce, sonuçlar görülmeden karar verilecek yedi madde; beş olası açıklamayı hangi sayı ayırıyor; onaydan sonra sıra (31 Ara 2026) |
 | `22_dis_sinama_onerisi.md` | Dış sınama önerisi (31 Ara 2026, onay bekliyor): eski fırtınalardan öğrenen modeller 2021-2026 fırtınalarında ve GRACE-FO'da |
 | `20_kosu_oncesi_sinavlar.md` | Ana koşudan önce ne sınandı: Windows, indirme betikleri, ham dosyaların içi, kör prova; ne kaldı (31 Ara 2026) |
 | `21_sorularin_sinavlari.md` | `19`'daki kurallar ne sıklıkta yanılıyor, keşifteki sayılar ne kadar oynak, ölçüler neden böyle (30 Ara 2026) |

@@ -26,7 +26,7 @@ decision.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Sequence
 
 import numpy as np
 import pandas as pd
@@ -127,8 +127,11 @@ def _designs(
     *,
     back: bool,
     view: Callable[[pd.DataFrame], pd.DataFrame] | None = None,
-) -> dict[str, pd.DataFrame]:
-    """The rows with the base alone, and with each candidate in the place of the polar block."""
+) -> Iterator[tuple[str, pd.DataFrame]]:
+    """The rows with the base alone, then with each candidate in the place of the polar block.
+
+    One design at a time: with the storms of the main run, five at once take gigabytes.
+    """
     rows = with_needed_terms(rows, ("B3c", "Mc")).reset_index(drop=True)
     polar = [c for c in rows.columns if c.startswith("polar_")]
 
@@ -137,36 +140,28 @@ def _designs(
         # A constant column adds nothing to a standardised fit: B3c without its middle latitudes.
         return seen.assign(**{c: 0.0 for c in seen.columns if c.startswith(_BLANK)})
 
-    tables = {"base": ready(rows)}
+    yield "base", ready(rows)
     for name in candidates:
         farthest = name in (CAP, LOW)
         block = rows[polar] if farthest else added_block(rows, passes, name, back=back)
-        tables[name] = ready(pd.concat([rows.drop(columns=polar), block], axis=1))
-    return tables
+        yield name, ready(pd.concat([rows.drop(columns=polar), block], axis=1))
 
 
 def _losses(
-    here: Mapping[str, pd.DataFrame],
-    known: Mapping[str, pd.DataFrame] | None,
+    here: Iterator[tuple[str, pd.DataFrame]],
+    known: Iterator[tuple[str, pd.DataFrame]] | None,
     bins: Sequence[str],
     config: ExperimentConfig,
 ) -> dict[str, pd.DataFrame]:
     """Per lead-time bin the losses per storm: the base, and the base with each candidate."""
-    forecasts = {
-        name: OneWay(
-            table,
-            config,
-            ("B3c",) if name == "base" else ("Mc",),
-            None if known is None else known[name],
-        )
-        for name, table in here.items()
-    }
-    return {
-        span: pd.DataFrame(
-            {name: way.losses([span])[way.models[0]] for name, way in forecasts.items()}
-        )
-        for span in bins
-    }
+    losses: dict[str, dict[str, pd.Series]] = {span: {} for span in bins}
+    for name, table in here:
+        learned = None if known is None else next(known)[1]
+        model = "B3c" if name == "base" else "Mc"
+        way = OneWay(table, config, (model,), learned)
+        for span in bins:
+            losses[span][name] = way.losses([span])[model]
+    return {span: pd.DataFrame(columns) for span, columns in losses.items()}
 
 
 def _gains(before: pd.Series, after: pd.Series, draws: np.ndarray) -> np.ndarray:

@@ -75,6 +75,8 @@ Bu yüzden:
 
 Terim sayısı bilerek az. Bütün sürücülerden 86 terim üretilince zayıf fırtınalı bir dünyada kontrolün hatası 12,7'den 13,5'e çıkıyor ve kutup bloğu +%8,5 [−0,0, +19,2] kazandırıyor görünüyor; 16 terimle hata 12,4, kazanç +%1,3 [−0,7, +3,0] (`kanit/terim_sayisi_2026-12-28.py`).
 
+**1. soruda iki hesap neden aynı sayıyı vermiyor: +%9,3 ve +%10,7** (`kanit/iki_hesabin_farki_2026-12-31.py`). Aradaki 1,3 puanın 0,8'i tek bir öngörü anından: 29 Ekim 2003, 21.44. Güneş rüzgarı orada havuz kuralının tam sınırında. Proje, öngörünün yapıldığı dakikayı da sayıyor ve son 360 dakikanın 180'ini dolu buluyor; ikinci hesap saymıyor ve 179 buluyor. Biri o anı alıyor, öteki atıyor. Taban model o anda yoğunluğu yaklaşık üç kat fazla öngörüyor, tam kontrol öngörmüyor. O anın beş öngörüsü sayılmazsa proje +%9,9 veriyor. Kalan yarım puan, başa baş iki ceza arasındaki seçimden (0,2) ve Ekim 2003'te büyüyen küçük girdi farklarından. Kod hatası değil, ama 1. sorunun sayısı tek bir ana bu kadar bağlı. 2. sorununki değil: hiçbir an onu 0,1 puandan çok oynatmıyor. Her koşunun raporu artık en etkili anı adıyla yazıyor (`instants.csv`).
+
 ## Nasıl koşulur
 
 ```bash
@@ -92,13 +94,14 @@ Her biri `<koşu>/genis/` altına tablo yazar; hepsi `rapor.md` içinde toplanı
 
 | Parça | Soru | Bakılacak tablo |
 | --- | --- | --- |
+| `unseen` | Beş sorunun yanıtı yalnız pilotun görmediği kümelerde değişiyor mu: modeller koşunun kendi modelleri, sayılan hata yalnız o kümelerin (31 Aralık'ta eklendi; koşu `--pilot` ile yapılmışsa) | `unseen.csv` |
 | `models` | Kutup bloğu daha güçlü ya da başka türden bir tabanı da geçiyor mu; yayımlanmış modeller nerede duruyor | `added.csv`, `models.csv`, `model_set.csv`, `phases_sigma.csv` |
-| `conditions` | Fırtına evresi, yerel zaman, yarımküre, mevsim, şiddet, yükseklik (31 Aralık'ta eklendi: `21`, "Kazanç iki yarıda aynı değil") | `conditions.csv` |
+| `conditions` | Fırtına evresi, yerel zaman, yarımküre, mevsim, şiddet, yükseklik. Yükseklik mi, güneş etkinliği mi: biri değişirken öteki sabit (31 Aralık'ta eklendi: `21`, "Kazanç iki yarıda aynı değil") | `conditions.csv`, `altitude_or_sun.csv` |
 | `latency` | Veri 45 dk ile 1 gün geç gelirse kazançtan ne kalıyor | `latency.csv` |
 | `satellites` | Kazanç termosferden mi, aletten mi: öteki uydunun kutup geçişleri | `cross_satellite.csv` (iki uydulu koşuda) |
 | `travel` | Kutuptaki sapma ekvatordakiyle kaç saat arayla uyuşuyor (hız ölçümü değil) | `travel_time.csv` |
 | `mechanism` | Kutup önden mi gidiyor, yoksa bütün enlemler aynı durumu mu paylaşıyor | `timing.csv`, `direction.csv`, `direction_lead.csv` |
-| `latitudes` | Öngörüye sekiz geçiş daha eklenecekse hangi enlemden, ne kadar önceden (`19`) | `latitudes.csv`, `latitudes_shift.csv` |
+| `latitudes` | Öngörüye sekiz geçiş daha eklenecekse hangi enlemden, ne kadar önceden (`19`). Kontrol 30-40° ve 55-63°'yi de bilseydi 2. sorudan ne kalırdı | `latitudes.csv`, `latitudes_shift.csv`, `latitudes_control.csv` |
 | `level` | Kazanç, eklenen geçişlerin onardığı bir düzeyden fazlası mı: her yoğunluk son geçişe göre, yükseklik ve F10.7 yok (31 Aralık'ta eklendi, `22`) | `level.csv`, `level_timing.csv` |
 | `epochs`, `example` | Ortalama fırtına ve ortanca kazançlı tek fırtına | `epoch_curves.csv` |
 | `orbit` | 4,5 saat sonra iz boyunca kaç metre | `orbit.csv` |

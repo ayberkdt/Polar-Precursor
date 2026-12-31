@@ -74,9 +74,13 @@ def paths(script, config, tmp_path_factory) -> Paths:
 
 
 @pytest.fixture(scope="module")
-def run_dir(script, config, paths) -> Path:
-    """The confirmatory path; a synthetic root needs no tag."""
-    return script.confirmatory(paths, config, None, script.Log(paths))
+def run_dir(script, config, paths, tmp_path_factory) -> Path:
+    """The confirmatory path; a synthetic root needs no tag. A pilot has seen three clusters."""
+    data, pilot = load_prepared(paths), tmp_path_factory.mktemp("pilot")
+    data.storms.to_csv(pilot / "storms.csv")
+    seen = sorted(data.design["group"].unique())[:3]
+    pd.DataFrame({"cluster": seen}).to_csv(pilot / "clusters.csv", index=False)
+    return script.confirmatory(paths, config, pilot, script.Log(paths))
 
 
 def test_prepared_tables_hold_every_layer(paths, config, script):
@@ -208,6 +212,23 @@ def test_every_secondary_analysis_figure_and_table(script, config, paths, run_di
     questions = pd.read_csv(run_dir / "genis/sorular.csv")
     built_in = ["better", "specific", "the polar cap leads", "it survives", "most of it is left"]
     assert questions["answer"].tolist() == built_in and questions["n_storms"].min() > 5
+    # the storms that the pilot did not see: the same models, fewer errors counted
+    unseen = pd.read_csv(run_dir / "genis/unseen.csv")
+    assert (unseen["question"] == questions["question"]).all()
+    assert (unseen["n_storms"] < questions["n_storms"]).all() and "not run" not in set(
+        unseen["answer"]
+    )
+    subsets = pd.read_csv(run_dir / "subsets.csv")
+    subsets = subsets[subsets["subset"] == "clusters the pilot never saw"]
+    np.testing.assert_allclose(unseen["value"][:2], subsets["relative_rmse_reduction"], rtol=1e-9)
+    control = pd.read_csv(run_dir / "genis/latitudes_control.csv").iloc[0]
+    assert control["relative_rmse_reduction"] == pytest.approx(questions["value"][1], rel=1e-9)
+    apart = pd.read_csv(run_dir / "genis/altitude_or_sun.csv")
+    assert {"CHAMP minus GRACE-A, same storms", "100 km higher, same solar flux"} <= set(
+        apart["measure"]
+    )
+    instants = pd.read_csv(run_dir / "instants.csv")
+    assert len(instants) >= 10 and "forecast instant" in (run_dir / "report.md").read_text("utf-8")
     foreign = pd.read_csv(run_dir / "genis/cross_satellite.csv")
     foreign = foreign[(foreign["candidate"] == "Mo") & (foreign["target_satellite"] == "both")]
     assert foreign["relative_rmse_reduction"].iloc[0] > 0.03

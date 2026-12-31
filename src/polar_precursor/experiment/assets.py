@@ -177,7 +177,16 @@ def paper_tables(folder: Folder) -> dict[str, tuple[pd.DataFrame, str]]:
                 "answer": asked["answer"],
             }
         )
-        out["sorular"] = (shown, "The research questions, one measure each.")
+        caption = "The research questions, one measure each."
+        fresh = folder.table("unseen")
+        if fresh is not None and len(fresh) == len(asked):
+            shown.insert(4, "new storms, %", _percent(fresh, "value", "ci_low", "ci_high"))
+            shown.insert(5, "of them", fresh["n_storms"].to_numpy())
+            caption += (
+                " New storms: the same models, counting only the errors on clusters that had no "
+                "part in writing the questions."
+            )
+        out["sorular"] = (shown, caption)
     added = folder.table("added")
     if added is not None:
         shown = pd.DataFrame(

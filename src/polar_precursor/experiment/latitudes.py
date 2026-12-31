@@ -22,6 +22,9 @@ more the farthest band says than the middle latitudes do, at 150-195 minutes min
 As with question 3 this is order in time and not travel: a high latitude that answers hidden energy
 at once and a low one that answers it hours later leave the same two marks. Nothing here enters a
 decision.
+
+``wider_control`` turns the question round: what do the polar passes still add once the full control
+also knows the belts that no model of the ladder sees?
 """
 
 from __future__ import annotations
@@ -36,6 +39,7 @@ from polar_precursor.design.history import lagged_blocks
 from polar_precursor.design.ladder import LEAD_BIN
 from polar_precursor.experiment.mechanism import EARLY, LATE, OneWay, Storms, exchanged_roles
 from polar_precursor.experiment.pipeline import with_needed_terms
+from polar_precursor.statistics.bootstrap import cluster_bootstrap
 
 #: Belt -> name of its segments in the table of passes.
 BELTS: dict[str, str] = {"30-40": "30-40", "40-55": "mid", "55-63": "55-63"}
@@ -120,6 +124,63 @@ def scan(
     return {"latitudes": pd.DataFrame(gains), "latitudes_shift": pd.DataFrame(shifts)}
 
 
+#: Belts added to the full control, by the name of the row.
+WIDER: dict[str, tuple[str, ...]] = {
+    "as registered": (),
+    "and 30-40": ("30-40",),
+    "and 55-63": ("55-63",),
+    "and both": ("30-40", "55-63"),
+}
+
+
+def wider_control(
+    design: pd.DataFrame, passes: pd.DataFrame, config: ExperimentConfig
+) -> pd.DataFrame:
+    """Question 2 with a control that knows more of the way to the pole.
+
+    A satellite crosses 30-40 and 55-63 degrees too. Here the full control gets them as it has the
+    middle latitudes: six hours of segments, flown towards the pole and back from it. In a storm the
+    aurora, a source of the disturbance, comes down below 63 degrees. A gain that is gone with
+    55-63 degrees in the control says that the rim already tells what the cap tells; it does not
+    say that the middle and low latitudes know it. That is why the registered control stops at 55.
+    """
+    rows = with_needed_terms(design, ("B3c", "Mc")).reset_index(drop=True)
+    seen = {
+        belt: _on_the_way(rows, passes, belt)
+        for belt in sorted({belt for belts in WIDER.values() for belt in belts})
+    }
+    found: list[dict[str, object]] = []
+    for name, belts in WIDER.items():
+        table = pd.concat([rows, *(seen[belt] for belt in belts)], axis=1)
+        losses = OneWay(table, config, ("B3c", "Mc")).losses()
+        gain = cluster_bootstrap(
+            losses,
+            reference="B3c",
+            candidate="Mc",
+            n_resamples=config.test.bootstrap_resamples,
+            seed=config.test.bootstrap_seed,
+            confidence_level=config.test.confidence_level,
+        )
+        found.append(
+            {
+                "full control": name,
+                "n_storms": gain.n_storms,
+                "rmse_control": float(np.sqrt(losses["B3c"].mean())),
+                "relative_rmse_reduction": gain.relative_rmse_reduction,
+                "ci_low": gain.ci_low,
+                "ci_high": gain.ci_high,
+            }
+        )
+    return pd.DataFrame(found)
+
+
+def _on_the_way(rows: pd.DataFrame, passes: pd.DataFrame, belt: str) -> pd.DataFrame:
+    """The segments of ``belt`` in the last six hours, under names that enter the full control."""
+    blocks = lagged_blocks(rows, _in_the_middle(passes, belt)).set_axis(rows.index)
+    wanted = [str(c) for c in blocks if str(c).startswith("mid_") and "_lag" in str(c)]
+    return blocks[wanted].add_prefix(f"older_{belt}_")  # ``older_``: design/ladder.py
+
+
 def _designs(
     rows: pd.DataFrame,
     passes: pd.DataFrame,
@@ -176,4 +237,4 @@ def _summary(values: np.ndarray, name: str) -> dict[str, float]:
     return {name: float(values[0]), "ci_low": float(low), "ci_high": float(high)}
 
 
-__all__ = ["CANDIDATES", "added_block", "has_belts", "scan"]
+__all__ = ["CANDIDATES", "WIDER", "added_block", "has_belts", "scan", "wider_control"]

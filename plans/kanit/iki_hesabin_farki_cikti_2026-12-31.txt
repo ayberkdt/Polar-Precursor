@@ -1,0 +1,44 @@
+1. Yalnız birinde olan öngörü anları
+
+| an (UTC) | hangisinde | satır | son 360 dakikada dolu: proje | ikinci hesap |
+| --- | --- | --- | --- | --- |
+| 2001-11-02 05:44:50 | proje | 5 | 180 | 179 |
+| 2003-10-29 21:44:10 | proje | 5 | 180 | 179 |
+| 2004-07-23 13:48:30 | proje | 1 | 315 | 315 |
+| 2004-07-24 05:51:40 | ikinci hesap | 5 | nan | 180 |
+
+2. Bir anın hatası sayılmazsa (modeller aynı), en etkili üç an
+
+| karşılaştırma | an (UTC) | satır | kazanç, % | değişim, puan |
+| --- | --- | --- | --- | --- |
+| M / B3 | hepsi sayılınca | | +10.66 | |
+| M / B3 | 2003-10-29 21:44:10 | 5 | +9.88 | -0.78 |
+| M / B3 | 2003-10-29 22:30:00 | 5 | +10.43 | -0.23 |
+| M / B3 | 2003-10-29 23:14:50 | 5 | +10.45 | -0.21 |
+| Mc / B3c | hepsi sayılınca | | +1.91 | |
+| Mc / B3c | 2003-05-29 22:41:00 | 5 | +1.81 | -0.10 |
+| Mc / B3c | 2005-01-21 20:37:10 | 4 | +1.83 | -0.08 |
+| Mc / B3c | 2004-08-30 19:31:00 | 5 | +1.83 | -0.07 |
+
+29 Ekim 2003 21:44, ln(yoğunluk / sakin gün); 0,7 iki kat demek:
+ lead_time_min  target_value   B3    M  B3c   Mc
+         62.33          0.53 1.60 0.81 0.56 0.41
+        110.58          0.84 1.73 0.93 0.87 0.72
+        153.83          0.37 1.60 0.81 0.53 0.38
+        202.83          0.75 1.73 0.94 0.84 0.69
+        245.25          0.28 1.60 0.81 0.50 0.35
+
+3. Cezalar ve kalan fark (1. soru, M / B3)
+
+B3: projede [100.0, 100.0, 100.0, 100.0, 1.0, 100.0, 100.0, 100.0, 100.0, 100.0], burada [100, 100, 100, 100, 10, 0.01, 100, 100, 100, 100]
+M: projede [0.01, 0.01, 0.01, 0.01, 10.0, 0.01, 0.01, 0.01, 10.0, 0.01], burada [0.01, 0.01, 0.1, 0.01, 10, 0.01, 0.01, 0.01, 10, 0.01]
+
+| hesap | M / B3, % |
+| --- | --- |
+| proje | +10.66 |
+| proje, 29 Ekim 2003 21:44 sayılmadan | +9.88 |
+| ikinci hesap, projenin cezalarıyla | +9.50 |
+| ikinci hesap | +9.34 |
+
+Ekim 2003 kümesinin hatası hiç sayılmazsa (modeller aynı):
+proje +8.75, ikinci hesap +8.39

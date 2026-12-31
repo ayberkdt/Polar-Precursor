@@ -3,6 +3,7 @@
     PYTHONPATH=src .venv/Scripts/python.exe scripts/kor_dunyalar.py [kaç dünya]
         [--dunya l1_olculen kutup_onde ...] [--ilk 0] [--klasor results/kor_dunyalar]
         [--kok KLASÖR] [--uydu CHAMP] [--son 2005] [--ozel ad:shared_sd=0.3,hidden_sd=0.1 ...]
+        [--pilot KLASÖR]
     PYTHONPATH=src .venv/Scripts/python.exe scripts/kor_dunyalar.py [kaç dünya] --rastgele
         --kosu results/kesif_... [--sekil onculuk.png]
     PYTHONPATH=src .venv/Scripts/python.exe scripts/kor_dunyalar.py --ozet KLASÖR [KLASÖR ...]
@@ -44,6 +45,9 @@ yoğunluğun izlediği alandan habersiz.
 kutuptan alçak enleme bir şey taşınır, yarısında taşınmaz. Her dünyanın doğrusu da yazılır: kutup,
 L1'in göstermediği bozulmayı alçak enlemden kaç dakika önce gösteriyor.
 
+`--pilot` yalnız o pilotun görmediği kümelerin hatasını sayar (modeller bütün fırtınalardan
+öğrenir); aynı klasöre yazılan dünyalarla karıştırma, ayrı bir --klasor ver.
+
 `--ozet` her sorunun dağılımını yazar; `--kosu` verilirse gerçek sayıyı kaç dünyanın geçtiğini de.
 `--sekil` ilk üç soruda bütün dünyaları gerçek sayının yanına çizer.
 Kesilirse aynı komut kaldığı dünyadan sürer. Birkaç süreç yan yana koşabilir: ayrı --klasor, ayrı
@@ -80,6 +84,7 @@ from polar_precursor.experiment.inputs import (
     omni_year,
     years_of,
 )
+from polar_precursor.experiment.main_run import clusters_of
 from polar_precursor.experiment.questions import SHARE_LEFT, quick_answers
 from polar_precursor.experiment.random_worlds import (
     Describer,
@@ -193,8 +198,13 @@ def run_worlds(
     numbers: Sequence[int],
     *,
     magnetic: str = "quasi-dipole",
+    pilot: Path | None = None,
 ) -> pd.DataFrame:
-    """Araştırma sorularının yanıtları, her dünya için; ``folder/dunyalar.csv``ye eklenir."""
+    """Araştırma sorularının yanıtları, her dünya için; ``folder/dunyalar.csv``ye eklenir.
+
+    ``pilot`` verilirse modeller yine bütün fırtınalardan öğrenir, ama yalnız pilotun görmediği
+    kümelerin hatası sayılır: ana koşunun ``genis/unseen.csv`` tablosu ne kadarını ayırt eder?
+    """
     folder.mkdir(parents=True, exist_ok=True)
     out = folder / "dunyalar.csv"
     done = pd.read_csv(out) if out.exists() else pd.DataFrame(columns=["world", "seed"])
@@ -206,6 +216,10 @@ def run_worlds(
     storms = SameStorms(paths, config, folder / "calisma", magnetic=magnetic)
     felt, unsure = what_the_ground_felt(paths, config) if FELT & set(kinds) else (None, 0.0)
     print(f"fırtınalar hazır ({time.monotonic() - begin:.0f} s)", flush=True)
+    only = None
+    if pilot is not None:
+        seen = clusters_of(storms.storms, ana_analiz.pilot_disturbances(pilot))
+        only = set(storms.storms["cluster"].astype(int)) - set(seen)
     for number, kind in asked:
         begin = time.monotonic()
         truth, field = replace(WORLDS[kind], seed=FIRST_SEED + number), None
@@ -214,7 +228,7 @@ def run_worlds(
         means = storms.pass_means(storms.density(truth, field))
         design, turned = storms.designs(means)
         passes = link_passes(storms.passes.assign(target_mean=means), design)
-        found, parts = quick_answers(design, turned, config, passes=passes)
+        found, parts = quick_answers(design, turned, config, passes=passes, only=only)
         for name in PARTS:
             if name in parts:
                 part = parts[name].assign(world=kind, seed=truth.seed)
@@ -455,6 +469,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--uydu", nargs="+", help="yalnız bu uydular")
     parser.add_argument("--son", type=int, help="dönem bu yılın sonunda bitsin")
     parser.add_argument("--ozet", type=Path, nargs="+", help="koşma, bu klasörleri özetle")
+    parser.add_argument("--pilot", type=Path, help="yalnız bu pilotun görmediği kümeleri say")
     parser.add_argument("--rastgele", action="store_true", help="elle seçilmemiş ayarlar")
     parser.add_argument("--kosu", type=Path, help="gerçek sayıların ve geçişlerin koşu klasörü")
     parser.add_argument("--sekil", type=Path, help="--kosu ile: şeklin yazılacağı dosya")
@@ -487,7 +502,7 @@ def main(argv: list[str] | None = None) -> int:
         return say_random(run_random(paths, config, folder, args.kosu, numbers), args.sekil)
     WORLDS.update(own := dict(own_world(text) for text in args.ozel))
     kinds = list(own) or args.dunya
-    run_worlds(paths, config, folder, kinds, numbers)
+    run_worlds(paths, config, folder, kinds, numbers, pilot=args.pilot)
     print("\n" + as_text(summary([folder])))
     return 0
 

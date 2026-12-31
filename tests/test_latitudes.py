@@ -11,8 +11,18 @@ import pytest
 from polar_precursor.config import CrossValidation, ExperimentConfig, RidgeSettings
 from polar_precursor.design.matrix import build_design
 from polar_precursor.experiment.dataset import known_at_low_ends
-from polar_precursor.experiment.latitudes import CANDIDATES, CAP, LOW, added_block, has_belts, scan
-from polar_precursor.experiment.mechanism import reversed_design
+from polar_precursor.experiment.latitudes import (
+    CANDIDATES,
+    CAP,
+    LOW,
+    WIDER,
+    added_block,
+    has_belts,
+    scan,
+    wider_control,
+)
+from polar_precursor.experiment.mechanism import OneWay, reversed_design
+from polar_precursor.experiment.pipeline import with_needed_terms
 from space_environment.analysis.passes import build_samples, segment_track
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -119,6 +129,20 @@ def storms_with_a_wave() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
         pd.concat(passes, ignore_index=True),
         pd.concat(storms),
     )
+
+
+def test_the_edge_of_the_cap_takes_a_part_of_what_the_cap_tells(storms_with_a_wave):
+    design, passes, _ = storms_with_a_wave
+    table = wider_control(design, passes, CONFIG).set_index("full control")
+    assert list(table.index) == list(WIDER) and (table["n_storms"] == 18).all()
+    losses = OneWay(with_needed_terms(design, ("Mc",)), CONFIG, ("B3c", "Mc")).losses()
+    gain = table["relative_rmse_reduction"]
+    first = 1.0 - np.sqrt(losses["Mc"].mean() / losses["B3c"].mean())
+    assert gain["as registered"] == pytest.approx(first, rel=1e-12)
+    # the wave is at 55-63 degrees minutes after the cap, at 30-40 after the middle latitudes
+    assert gain["and 30-40"] == pytest.approx(gain["as registered"], rel=0.1)
+    assert 0.5 * gain["as registered"] < gain["and 55-63"] < 0.9 * gain["as registered"]
+    assert table["rmse_control"]["and 55-63"] < table["rmse_control"]["as registered"]
 
 
 def test_what_travels_from_the_pole_is_seen_ever_closer_to_it(storms_with_a_wave):

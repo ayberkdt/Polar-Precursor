@@ -11,7 +11,7 @@ import pandas as pd
 import pytest
 
 from polar_precursor.config import load_config
-from polar_precursor.design.ladder import GROUP, TARGET, step
+from polar_precursor.design.ladder import GROUP, TARGET, measured_columns, step
 from polar_precursor.experiment.external import (
     FAILED,
     MODELS,
@@ -24,7 +24,6 @@ from polar_precursor.experiment.external import (
     load_outside,
     outside_report,
     storms_of,
-    without_slow_inputs,
 )
 from polar_precursor.experiment.mechanism import Storms
 from polar_precursor.validation.crossval import forecast_elsewhere
@@ -92,7 +91,7 @@ def test_a_lead_of_the_pole_carries_over(sides):
     errors = tables["errors"].set_index("model")
     assert list(errors.index) == list(MODELS) and errors["mean_error"].abs().max() < 0.05
     one = "models from old"
-    answers = answers_outside({one: found_in(tables)}, SETTINGS, holds={one: True})
+    answers = answers_outside({one: found_in(tables)}, SETTINGS, decides=one)
     assert answers["answer"].tolist() == [
         "better", "specific", "the polar cap leads", "it moves towards the pole",
     ]  # fmt: skip
@@ -100,25 +99,44 @@ def test_a_lead_of_the_pole_carries_over(sides):
     assert "\n## Models from old\n" in text and "`gains.csv`" in text and "`storms.csv`" in text
 
 
-def test_a_baseline_that_fails_is_asked_again_without_the_slow_inputs(sides):
+def test_another_scale_of_the_new_satellite_changes_nothing(sides):
+    """Ten percent more density everywhere: the level-free models cannot tell, the others can."""
+    old, new = sides
+
+    def denser(rows: pd.DataFrame) -> pd.DataFrame:
+        return rows.assign(**{c: rows[c] + 0.1 for c in measured_columns(rows)})
+
+    passes = new.passes.assign(target_mean=new.passes["target_mean"] + 0.1)
+    scaled = Storms(denser(new.design), denser(new.turned), passes)
+    before, after = (carried_over(old, storms, SETTINGS) for storms in (new, scaled))
+    assert set(before) >= {"gains", "errors", "storms", "timing", "latitudes", "latitudes_shift"}
+    for name in set(before) - {"range"}:
+        pd.testing.assert_frame_equal(before[name], after[name], rtol=1e-6, atol=1e-9)
+    models = [step(name) for name in ("B3", "M")]
+    felt = [forecast_elsewhere(old.design, s.design, models, SETTINGS) for s in (new, scaled)]
+    moved = (felt[1].predictions - scaled.design[[TARGET]].to_numpy()) - (
+        felt[0].predictions - new.design[[TARGET]].to_numpy()
+    )
+    # as they are, the baseline is off in every forecast and the polar passes repair most of it
+    assert moved["B3"].abs().min() > 0.05 and moved["M"].abs().max() < 0.01
+
+
+def test_a_baseline_that_fails_says_nothing(sides):
     """An altitude that told the old storms apart and lies far from all of them in the new ones."""
     old, new = sides
     calm = np.random.default_rng(0).normal(400.0, 0.5, len(old.design))
     tilt = replace(old, design=old.design.assign(geo_altitude_km=calm))
     tilt.design[TARGET] += 0.02 * (calm - 400.0)
     moved = replace(new, design=new.design.assign(geo_altitude_km=440.0))
-    tables = carried_over(tilt, moved, SETTINGS)
-    worst = tables["range"].iloc[0]
+    as_is = carried_over(tilt, moved, SETTINGS, view=None)
+    worst = as_is["range"].iloc[0]
     assert worst["feature"] == "geo_altitude_km" and worst["share_outside"] == 1.0
     assert worst["farthest_sd"] > 50.0
-    assert not baseline_holds(tables)
-    slim = carried_over(without_slow_inputs(tilt), without_slow_inputs(moved), SETTINGS)
-    assert baseline_holds(slim) and "geo_altitude_km" not in set(slim["range"]["feature"])
-    numbers = {"first": found_in(tables), "second": found_in(slim)}
-    answers = answers_outside(numbers, SETTINGS, holds={"first": False, "second": True})
-    assert set(answers["decided_by"]) == {"second"} and answers["answer"].iloc[0] == "better"
-    neither = answers_outside(numbers, SETTINGS, holds=dict.fromkeys(numbers, False))
-    assert set(neither["answer"]) == {FAILED} and len(neither) == len(QUESTIONS)
+    free = carried_over(tilt, moved, SETTINGS)
+    assert baseline_holds(free) and not baseline_holds(as_is)
+    assert "geo_altitude_km" not in set(free["range"]["feature"])
+    answers = answers_outside({"a": found_in(as_is)}, SETTINGS, decides="a", holds=False)
+    assert set(answers["answer"]) == {FAILED} and len(answers) == len(QUESTIONS)
 
 
 def test_the_settings_differ_from_the_main_analysis_in_the_storms_only(tmp_path):

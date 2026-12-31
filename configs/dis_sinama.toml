@@ -1,5 +1,5 @@
-# Outside test (plans/22): the models of the main analysis on the storms of solar cycle 25, seen by
-# GRACE-FO. Only what differs from configs/main.toml stands here; every other setting is taken from
+# Outside test (plans/22): models learned from the storms of the main run on those of solar cycle 25,
+# seen by GRACE-FO. Only what differs from configs/main.toml stands here; every other setting is taken from
 # there. Nothing here is registered until plans/22 is approved and the commit carries the tag below.
 
 name = "dis_sinama"

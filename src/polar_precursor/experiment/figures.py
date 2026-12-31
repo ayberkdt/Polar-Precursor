@@ -20,7 +20,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from polar_precursor.experiment.external import SLIM_FOLDER, SLIM_NAME
+from polar_precursor.experiment.external import AS_IS_NAME
 
 BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
 INK, SOFT, GREY, GRID = "#191919", "#666666", "#9c9c9c", "#e4e4e4"
@@ -488,9 +488,9 @@ def _new_cycle(folder: Folder, plt: Any) -> Any | None:
         return None
     sides = [c.removesuffix(": value") for c in answers.columns if c.endswith(": value")]
     looks: dict[str, str] = {}
-    for side in sides:  # the models without slow inputs: the colour of their satellite, hollow
-        full = side.removesuffix(SLIM_NAME)
-        looks[side] = looks.get(full, (GREY, BLUE, AQUA, ORANGE)[len(set(looks.values())) % 4])
+    for side in sides:  # the models of the main run as they are: the colour of theirs, hollow
+        same = side.removesuffix(AS_IS_NAME)
+        looks[side] = looks.get(same, (GREY, BLUE, AQUA, ORANGE)[len(set(looks.values())) % 4])
     figure, (left, right) = plt.subplots(
         1, 2, figsize=(WIDE, 3.3), width_ratios=(1.25, 1.0), constrained_layout=True
     )
@@ -498,7 +498,7 @@ def _new_cycle(folder: Folder, plt: Any) -> Any | None:
     left.axvline(0.0, color=SOFT, linewidth=0.8, zorder=1)
     for k, side in enumerate(sides):
         height = -np.arange(len(answers)) + 0.3 - 0.15 * k
-        hollow = side.endswith(SLIM_NAME)
+        hollow = side.endswith(AS_IS_NAME)
         value, low, high = (
             100 * answers[f"{side}: {part}"].to_numpy(dtype=np.float64)
             for part in ("value", "low", "high")
@@ -517,8 +517,7 @@ def _new_cycle(folder: Folder, plt: Any) -> Any | None:
     left.set_title("The four numbers")
     figure.legend(*left.get_legend_handles_labels(), loc="outside upper left", ncols=3)
     first = str(json.loads((folder.run_dir / "manifest.json").read_text("utf-8"))["learn_from"][0])
-    slim = str(answers["decided_by"].iloc[0]).endswith(SLIM_NAME)
-    storms = folder.table(f"dis/{first}{SLIM_FOLDER if slim else ''}/storms")
+    storms = folder.table(f"dis/{first}/storms")
     if storms is None or "min_symh_nt" not in storms:
         return figure
     gain = 100 * storms["gain_M_over_B3"]

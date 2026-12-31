@@ -21,7 +21,7 @@ import numpy as np
 import pandas as pd
 
 from polar_precursor.config import ExperimentConfig
-from polar_precursor.design.ladder import PERSISTENCE, TARGET
+from polar_precursor.design.ladder import measured_columns
 from polar_precursor.experiment.blind import InventedDensity, grid, invent, merging_field
 from polar_precursor.experiment.inputs import Paths, prepare
 from polar_precursor.experiment.mechanism import reversed_design
@@ -30,12 +30,6 @@ from polar_precursor.experiment.pipeline import with_needed_terms
 from polar_precursor.experiment.pool import select_pool
 from polar_precursor.twin import TwinConfig
 
-_ONE_PASS = (TARGET, PERSISTENCE, "mid_same", "mid_after")
-_LAGS = (
-    *("low_lag", "low_same_lag", "low_other_lag"),
-    *(f"{band}_{side}_lag" for band in ("polar", "mid", "mid_out") for side in ("north", "south")),
-    *("older_same_lag", "older_other_lag"),
-)
 #: Columns that depend on the density in another way. No step of the research questions uses them.
 _LEFT_OUT = ("base_", "emp_", "info_target_density")
 _PLACE = ["qd_latitude_deg", "mlt_h", "local_solar_time_h"]
@@ -67,7 +61,7 @@ class _Rows:
 
     @classmethod
     def read(cls, design: pd.DataFrame, passes: pd.DataFrame) -> _Rows:
-        names = [c for c in design.columns if c in _ONE_PASS or c.rstrip("0123456789") in _LAGS]
+        names = measured_columns(design)
         of_pass = np.full((len(design), len(names)), -1, dtype=np.int64)
         keys = ["satellite", "storm_row"]
         rows = design.assign(storm_row=design["info_storm_row"].astype(np.int64)).groupby(keys)

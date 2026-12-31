@@ -1,4 +1,4 @@
-"""The models of the main analysis on the storms of the next solar cycle (``plans/22``).
+"""Models learned from the storms of the main analysis, on the next solar cycle (``plans/22``).
 
 Cross-validation asks whether a storm that was held out is forecast well. All its storms come from
 the same satellites and years, and the rules were shaped while some of them were in view. The test
@@ -10,20 +10,22 @@ The main run has a model per satellite, so the models of one satellite are tried
 of GRACE-A answer the questions, because GRACE-FO flies the same orbit with the same kind of
 accelerometer; those of CHAMP, which flew lower, show how much that matters.
 
+**Level-free models.** What does not carry over is the level. The scale of another satellite is a
+few percent off; altitude and solar flux, which hardly change within a storm, carry what was
+peculiar to the storms learned from. Every forecast is then off by a constant, a model with more
+density inputs repairs more of it, and the polar passes seem to help. On the storms of the pilot
+the models of 2003-2005 lose to persistence in 2001-2002 while the polar passes "gain" 27 percent.
+So the models that answer here see every density relative to the last pass, and neither altitude
+nor flux (``level_free``): a constant cancels out. In cross-validation they are as good as those of
+the main run. The models of the main run as they are stand beside them and decide nothing.
+
 Four numbers are asked for, with the rules of the main analysis: the gain from polar passes (M over
 B3), the part of it that is specific to the polar cap (Mc over B3c), the lead of the polar cap, and
-whether the latitude that says most lies closer to the pole the further ahead the forecast. The
-fifth research question needs a heating model whose archive ends in 2019 and the fourth a second
-satellite; neither can be asked.
-
-A linear model says wild things far outside the values it has seen, and inputs that hardly change
-within a storm (altitude, solar flux) can carry what was peculiar to the storms learned from. Then
-the polar passes "help" by repairing the damage, and the gain means nothing. On the storms of the
-pilot this happens: models learned from 2003-2005 lose to persistence in 2001-2002, higher up and
-near the solar maximum, and work again without those inputs. So the four numbers are read only if
-the fixed baseline B3 forecasts the new storms better than the last pass does by itself (B1).
-If it does not, the same models learned without the slow inputs are read, under the same condition;
-they are always reported. ``range`` lists the features that left the range of the old storms.
+whether the latitude that says most lies closer to the pole the further ahead the forecast. They are
+read only if the fixed baseline B3 forecasts the new storms better than the last pass does by
+itself (B1); ``range`` lists the features that left the range of the old storms. The fifth research
+question needs a heating model whose archive ends in 2019 and the fourth a second satellite;
+neither can be asked.
 
 Beside this the new storms go through the registered analysis by themselves, with models of their
 own (``main_run.analyse``). If the two disagree, that says which one failed: the effect, or the
@@ -33,7 +35,7 @@ models.
 from __future__ import annotations
 
 import sys
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
@@ -42,7 +44,15 @@ import numpy as np
 import pandas as pd
 
 from polar_precursor.config import ExperimentConfig
-from polar_precursor.design.ladder import GROUP, INTENSITY, TARGET, ladder, step
+from polar_precursor.design.ladder import (
+    GROUP,
+    INTENSITY,
+    PERSISTENCE,
+    TARGET,
+    ladder,
+    measured_columns,
+    step,
+)
 from polar_precursor.experiment.inputs import link_passes
 from polar_precursor.experiment.latitudes import CAP, MIDDLE, has_belts, scan
 from polar_precursor.experiment.mechanism import (
@@ -81,8 +91,10 @@ SHIFT = f"{LATE[0]} minus {EARLY[0]}"
 FAILED = "cannot be read: the fixed baseline fails on the new storms"
 #: Nearly constant within a storm; a model may learn from them which storm it is looking at.
 SLOW_INPUTS = ("geo_altitude_km", "drv_f107_prev_day_sfu", "drv_f107a_centred_sfu")
-#: What the second set of models adds to the name of the first, in tables and as a folder.
-SLIM_NAME, SLIM_FOLDER = ", no altitude or flux", "_no_slow_inputs"
+#: The models of the main run as they are: what is added to the name of the level-free ones, in
+#: tables and as a folder.
+AS_IS_NAME, AS_IS_FOLDER = ", as in the main run", "_as_in_main_run"
+View = Callable[[pd.DataFrame], pd.DataFrame]
 QUESTIONS: tuple[tuple[str, str], ...] = (
     ("1 Value: how much better are forecasts with polar passes?", "M over B3"),
     ("2 Specificity: how much of it is specific to the polar cap?", "Mc over B3c"),
@@ -145,16 +157,15 @@ def storms_of(
     return Storms(rows, reversed_design(rows, mine, storms, config), mine)
 
 
-def without_slow_inputs(storms: Storms) -> Storms:
-    """The same storms for models that know neither altitude nor solar flux.
+def level_free(rows: pd.DataFrame) -> pd.DataFrame:
+    """Every density as its distance from the last pass, and neither altitude nor solar flux.
 
-    A constant column adds nothing to a standardised fit, and every model keeps its families.
+    The error of a forecast stays what it was, in ln of the density. A constant column adds nothing
+    to a standardised fit, so every model keeps its families.
     """
-
-    def blank(rows: pd.DataFrame) -> pd.DataFrame:
-        return rows.assign(**{c: 0.0 for c in SLOW_INPUTS if c in rows.columns})
-
-    return replace(storms, design=blank(storms.design), turned=blank(storms.turned))
+    last = rows[PERSISTENCE]
+    moved = {c: rows[c] - last for c in measured_columns(rows)}
+    return rows.assign(**moved, **{c: 0.0 for c in SLOW_INPUTS if c in rows.columns})
 
 
 def carried_over(
@@ -162,11 +173,13 @@ def carried_over(
     new: Storms,
     config: ExperimentConfig,
     *,
+    view: View | None = level_free,
     severity: pd.Series | None = None,
     n_resamples: int | None = None,
 ) -> Tables:
     """Every table of the test with models that only ever saw ``learn``.
 
+    ``view`` is what the models get to see of a design; None: the columns of the main run.
     ``severity`` is the minimum SYM-H per cluster of the new storms, for the table of storms.
 
     ``gains``      per pair of models, over all lead times, with storm intervals.
@@ -179,8 +192,9 @@ def carried_over(
     """
     draws = config.test.bootstrap_resamples if n_resamples is None else n_resamples
     specs = ladder(MODELS)
+    seen = view or (lambda rows: rows)
     known, rows = (
-        with_needed_terms(part.design, MODELS).reset_index(drop=True) for part in (learn, new)
+        seen(with_needed_terms(part.design, MODELS)).reset_index(drop=True) for part in (learn, new)
     )
     result = forecast_elsewhere(known, rows, specs, config)
     again = fast_forecast_elsewhere(known, rows, specs, config)
@@ -198,17 +212,25 @@ def carried_over(
     tables |= {
         name: table
         for name, table in two_ways(
-            new.design,
-            new.turned,
+            seen(new.design),
+            seen(new.turned),
             config,
             pairs=(("B3c", "Mc"),),
             n_resamples=draws,
-            learn=learn,
+            learn=replace(learn, design=seen(learn.design), turned=seen(learn.turned)),
         ).items()
         if name != "direction_storms"
     }
     if has_belts(new.passes) and has_belts(learn.passes):
-        tables |= scan(new.design, new.turned, new.passes, config, n_resamples=draws, learn=learn)
+        tables |= scan(
+            new.design,
+            new.turned,
+            new.passes,
+            config,
+            n_resamples=draws,
+            learn=learn,
+            view=view,
+        )
     return tables
 
 
@@ -344,16 +366,15 @@ def answers_outside(
     sides: Mapping[str, Sequence[Found | None]],
     config: ExperimentConfig,
     *,
-    holds: Mapping[str, bool],
+    decides: str,
+    holds: bool = True,
 ) -> pd.DataFrame:
-    """One row per question; per side the number and its interval, and the answer.
+    """One row per question; per side the number and its interval, and the answer of ``decides``.
 
-    ``holds`` has ``baseline_holds`` of the sides that may decide, in the order in which they are
-    asked: the first whose baseline holds gives all four answers.
+    ``holds`` is ``baseline_holds`` of the side that decides.
     """
     rows = []
-    decides = next((side for side, fine in holds.items() if fine), None)
-    given = [FAILED] * len(QUESTIONS) if decides is None else verdicts(sides[decides], config)
+    given = verdicts(sides[decides], config) if holds else [FAILED] * len(QUESTIONS)
     for k, ((question, measure), answer) in enumerate(zip(QUESTIONS, given, strict=True)):
         row: dict[str, object] = {"question": question, "measure": measure}
         for side, numbers in sides.items():
@@ -364,7 +385,7 @@ def answers_outside(
                 f"{side}: high": np.nan if one is None else one.high,
                 f"{side}: storms": 0 if one is None else one.n_storms,
             }
-        rows.append({**row, "decided_by": decides or next(iter(holds)), "answer": answer})
+        rows.append({**row, "decided_by": decides, "answer": answer})
     return pd.DataFrame(rows)
 
 
@@ -382,10 +403,10 @@ def outside_report(questions: pd.DataFrame, sides: Mapping[str, Tables], *, titl
         "",
         "Models fitted once on the storms of the main run and tried, unchanged, on the storms of "
         "the next solar cycle (plans/22). Gains in percent; intervals resample storm clusters. "
-        f"The answers are those of the {questions['decided_by'].iloc[0]}. Rules: questions 1 and "
-        f"2 as in the main analysis (at least {QUOTED}), the others by an interval above zero. "
-        "No set of models is read if its fixed baseline B3 is not better than the last pass by "
-        "itself; then the one learned without altitude and solar flux is asked, then none.",
+        f"The answers are those of the {questions['decided_by'].iloc[0]}, which see every density "
+        "relative to the last pass and neither altitude nor solar flux. Rules: questions 1 and 2 "
+        f"as in the main analysis (at least {QUOTED}), the others by an interval above zero; none "
+        "is read if the fixed baseline B3 is not better than the last pass by itself.",
         "",
         markdown_table(short),
         "",
@@ -414,11 +435,11 @@ def _interval(value: float, low: float, high: float) -> str:
 
 
 __all__ = [
+    "AS_IS_FOLDER",
+    "AS_IS_NAME",
     "MODELS",
     "PAIRS",
     "QUESTIONS",
-    "SLIM_FOLDER",
-    "SLIM_NAME",
     "SLOW_INPUTS",
     "Outside",
     "answers_outside",
@@ -426,9 +447,9 @@ __all__ = [
     "carried_over",
     "found_in",
     "found_in_run",
+    "level_free",
     "load_outside",
     "outside_report",
     "storms_of",
     "verdicts",
-    "without_slow_inputs",
 ]

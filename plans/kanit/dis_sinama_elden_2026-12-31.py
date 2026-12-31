@@ -9,6 +9,7 @@ listeleri gelir. Altıncı basamağa kadar aynı çıkmazsa 1 ile biter.
 
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -21,6 +22,14 @@ from polar_precursor.experiment.pipeline import with_needed_terms
 
 MODELS = ("B3", "M", "B3c", "Mc")
 SLOW = ("geo_altitude_km", "drv_f107_prev_day_sfu", "drv_f107a_centred_sfu")
+DENSE = re.compile(r"target_value|persistence|(low|older|polar|mid)_.*lag\d+")
+
+
+def level_free(rows: pd.DataFrame) -> pd.DataFrame:
+    """Her yoğunluk son geçişe göre; yükseklik ve güneş akısı yok."""
+    dense = [c for c in rows if DENSE.fullmatch(c)]
+    last = rows["persistence"]
+    return rows.assign(**{c: rows[c] - last for c in dense}, **dict.fromkeys(SLOW, 0.0))
 
 
 def errors(old: pd.DataFrame, new: pd.DataFrame, columns: list[str], penalty: float) -> float:
@@ -50,10 +59,10 @@ def main() -> int:
     )
     worst = 0.0
     for folder in sorted(p for p in (outside / "dis").iterdir() if p.is_dir()):
-        satellite, slim = folder.name.partition("_no_slow_inputs")[:2]
+        satellite, as_is = folder.name.partition("_as_in_main_run")[:2]
         old, new = a[a["satellite"].astype(str) == satellite], b
-        if slim:  # ikinci okuma: yükseklik ve güneş akısı olmadan
-            old, new = (t.assign(**dict.fromkeys(SLOW, 0.0)) for t in (old, new))
+        if not as_is:
+            old, new = level_free(old), level_free(new)
         penalty = pd.read_csv(folder / "errors.csv").set_index("model")["penalty"]
         gains = pd.read_csv(folder / "gains.csv").set_index("candidate")["relative_rmse_reduction"]
         rmse = {

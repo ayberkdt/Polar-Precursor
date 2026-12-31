@@ -220,8 +220,8 @@ def paper_tables(folder: Folder) -> dict[str, tuple[pd.DataFrame, str]]:
     if outside.exists():
         out["dis_sinama"] = (
             _outside(pd.read_csv(outside)),
-            "The models of the main run, unchanged, on the storms of the next solar cycle. The "
-            "last two questions in percentage points.",
+            "Models learned from the storms of the main run, unchanged, on those of the next "
+            "solar cycle. The last two questions in percentage points.",
         )
     return out
 

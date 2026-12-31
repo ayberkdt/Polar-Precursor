@@ -283,7 +283,7 @@ def test_the_fixed_models_meet_the_storms_of_a_later_satellite(
     # the pole leads by 130-170 minutes in this world, and models from the other year see it too
     assert (answers["models from GRACE-A: low"][:2] > 0.0).all()
     folders = {f.name for f in (run / "dis").iterdir() if f.is_dir()}
-    assert folders == {"GRACE-A", "GRACE-A_no_slow_inputs", "CHAMP"}
+    assert folders == {"GRACE-A", "GRACE-A_as_in_main_run", "CHAMP"}
     for folder in folders:
         tables = {f.stem: pd.read_csv(f) for f in (run / "dis" / folder).glob("*.csv")}
         assert {"gains", "errors", "storms", "range", "timing", "latitudes_shift"} <= set(tables)

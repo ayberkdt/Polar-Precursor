@@ -20,7 +20,7 @@ onkontrol  Ana koşudan önce ne eksik: veri, tablolar, keşif, kör prova, temi
 kesif      Kayıtlı analiz, yalnız pilotun zaten baktığı kümelerde ve yalnız CHAMP ile
            (--pilot results/pilot_...). Etiket istemez; sonucu keşiftir.
 kos        Doğrulayıcı koşu. Yalnız `required_tag` etiketli, değişikliksiz bir çalışma ağacında.
-dis        Dış sınama (plans/22): biten ana koşunun modelleri, hiç değiştirilmeden, yeni güneş
+dis        Dış sınama (plans/22): biten ana koşunun fırtınalarından öğrenen modeller yeni güneş
            çevriminin fırtınalarında (GRACE-FO, 2021-2026). Ana koşudan sonra, bir kez, kendi
            etiketiyle. Klasör verilmezse son ana koşu: ana_analiz.py dis [results/ana_...]
 disprova   Aynısının provası: GRACE-FO'nun gerçek yörüngesi ve sürücüleri, UYDURMA yoğunluk;
@@ -63,18 +63,18 @@ from polar_precursor.design.matrix import INTENSITY_ORDER
 from polar_precursor.experiment.dataset import UnreadableDay, write_parquet
 from polar_precursor.experiment.extended import PARTS, is_done, load_material, run_extended
 from polar_precursor.experiment.external import (
-    SLIM_FOLDER,
-    SLIM_NAME,
+    AS_IS_FOLDER,
+    AS_IS_NAME,
     Outside,
     answers_outside,
     baseline_holds,
     carried_over,
     found_in,
     found_in_run,
+    level_free,
     load_outside,
     outside_report,
     storms_of,
-    without_slow_inputs,
 )
 from polar_precursor.experiment.inputs import (
     Paths,
@@ -636,17 +636,14 @@ def outside_test(
         read_storms(learned / "storms.csv"),
     ]
     new = storms_of(result.pool.design, data.passes, data.storms, config)
-    sides, holds = {}, {}
+    sides, first = {}, f"models from {outside.learn_from[0]}"  # yanıtı ilk uydunun modelleri verir
     for satellite in outside.learn_from:
         teachers = storms_of(*known, config, satellite=satellite)
-        versions = {(f"models from {satellite}", satellite): (teachers, new)}
-        if satellite == outside.learn_from[0]:  # yanıtı bu uydu verir; tabanı çökerse ikincisi
-            slim = (without_slow_inputs(teachers), without_slow_inputs(new))
-            versions[f"models from {satellite}{SLIM_NAME}", f"{satellite}{SLIM_FOLDER}"] = slim
-        for (name, place), (learn, storms) in versions.items():
-            sides[name] = carried_over(learn, storms, config, severity=severity)
-            if satellite == outside.learn_from[0]:
-                holds[name] = baseline_holds(sides[name])
+        versions = {f"models from {satellite}": (satellite, level_free)}
+        if satellite == outside.learn_from[0]:
+            versions[f"{first}{AS_IS_NAME}"] = (f"{satellite}{AS_IS_FOLDER}", None)
+        for name, (place, view) in versions.items():
+            sides[name] = carried_over(teachers, new, config, view=view, severity=severity)
             folder = out / "dis" / place
             folder.mkdir(parents=True, exist_ok=True)
             for table_name, table in sides[name].items():
@@ -655,7 +652,8 @@ def outside_test(
     numbers = {"main run": found_in_run(learned)}
     numbers |= {name: found_in(tables) for name, tables in sides.items()}
     numbers["new storms alone"] = found_in_run(out)
-    answers = answers_outside(numbers, config, holds=holds)
+    holds = baseline_holds(sides[first])
+    answers = answers_outside(numbers, config, decides=first, holds=holds)
     answers.to_csv(out / "dis/sorular.csv", index=False)
     title = ("INVENTED density, no findings. " if invented else "") + "Outside test"
     text = outside_report(answers, sides, title=title)

@@ -26,7 +26,7 @@ Panonun üstünde tek bir cevap cümlesi olur. Hangisi olacağını ana koşu be
 | 6 | Veri geç gelirse ne kalıyor, kaç metre eder? | `fig06_latency`, `fig11_along_track` |
 | 7 | Başka türlü yapsaydık sonuç değişir miydi? | `fig09_choices` (küçük) |
 
-Dış sınama koşulduysa (`plans/22`) 7'nin yerine `fig18_new_cycle`: aynı modeller 2021-2026 fırtınalarında, Mayıs 2024 dahil.
+Dış sınama koşulduysa (`plans/22`) 7'nin yerine `fig18_new_cycle`: eski fırtınalardan öğrenen modeller 2021-2026 fırtınalarında, Mayıs 2024 dahil.
 
 Yedekte: `fig08_conditions`, `fig15_satellites`, `fig07_travel_time`, `fig10_null`, `fig12`–`fig14`.
 

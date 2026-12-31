@@ -1,6 +1,6 @@
 # 21 — Kuralların ve sayıların sınavları
 
-31 Aralık 2026; "Kazanç iki yarıda aynı değil" yeni, gerisi 30 Aralık akşamından. `19`'daki beş sorunun kuralları ne sıklıkta yanılıyor, keşifteki sayılar ne kadar oynak, ölçüler neden böyle. Bütün denemeler tam kontrolün bugünkü haliyle yinelendi; yinelenmeyen yerde öyle yazıyor.
+31 Aralık 2026; "Ana koşunun kendi fırtınalarında" ve "Kazanç iki yarıda aynı değil" yeni, gerisi 30 Aralık akşamından. `19`'daki beş sorunun kuralları ne sıklıkta yanılıyor, keşifteki sayılar ne kadar oynak, ölçüler neden böyle. Bütün denemeler tam kontrolün bugünkü haliyle yinelendi; yinelenmeyen yerde öyle yazıyor.
 
 ## Kural ne zaman "evet" diyor
 
@@ -16,6 +16,18 @@ Kural, "2., 3. ve 5. soru birlikte evet" demek. Gerçek yoğunluğa bakmadan iki
 | Aynısı, 0,4'ü | 100 → 100 | 91 → 100 | 90 → 100 | 66 → 97 | **57 → 97** |
 
 1. ve 2. soru tek başına taşınmayı göstermez: hiçbir şey taşınmazken de evet diyebiliyorlar, 2. soru en güçlü rakipte fırtına arttıkça daha sık. Üçü birlikte, hiçbir şey taşınmayan 1100 denemenin hiçbirinde evet demedi.
+
+**Ana koşunun kendi fırtınalarında.** 31 Aralık'ta aynı sınav ana havuzun bütün gerçek dosyalarıyla yapıldı: 102 küme, iki uydunun gerçek yörüngeleri ve boşlukları, dünya başına 20 çekiliş (`scripts/kor_dunyalar.py`; `kanit/kor_dunyalar_ana_havuz_2026-12-31.csv`). Yirmi çekilişten kaçı "evet" diyor:
+
+| Uydurma dünya | 1 | 2 | 3 | 4 | 5 | **2, 3 ve 5 birlikte** |
+| --- | --- | --- | --- | --- | --- | --- |
+| Hiçbir şey taşınmıyor; L1 ölçüldüğü kadar yanılıyor | 0 | 0 | 0 | 3 | 0 | **0** |
+| Aynısının en güçlüsü: kutup enerjiyi erken gösterip çabuk unutuyor | 20 | 20 | 2 | 17 | 0 | **0** |
+| Hiçbir şey taşınmıyor; enerjinin bir kısmını hiçbir alet görmüyor | 5 | 0 | 0 | 4 | — | **0** |
+| Kutuptaki bozulmanın 0,28'i 130-170 dk sonra alçak enlemde | 20 | 19 | 19 | 15 | 20 | **18** |
+| Aynısı, 0,4'ü | 20 | 20 | 20 | 16 | 20 | **20** |
+
+Yeniden çekilmiş kümelerin söylediği tutuyor: hiçbir şey taşınmayan 60 çekilişte kural hiç "evet" demedi, keşifteki kadar küçük bir payı 20 çekilişin 18'inde buldu. 4. soru (burada 43 küme, ana koşuda 40) yalnız aleti eler: taşınma yokken de sık sık "evet" diyor.
 
 **Keşifte "karar verilemedi" çıkması beklenen bir şey.** Keşfin payı üçüncü satırdaki dünyanınki kadar (%2 dolayında). Orada kural, var olan önceliği 24 kümeyle beş denemenin ancak birinde görüyor, 103 kümeyle onda dokuzunda.
 

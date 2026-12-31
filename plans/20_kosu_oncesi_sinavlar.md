@@ -8,12 +8,12 @@
 | --- | --- | --- | --- |
 | **Windows** | (a) GitHub'ın Windows makinesi, `main` (`6b97480`), 28 Aralık: zincir testi. (b) Burada Windows Python 3.12.1 (Wine üstünde), kilit dosyasının Windows tekerlekleri, Türkçe dil ayarı (cp1254) | (a) geçti. (b) 320 test geçti, zincir testi dahil. Sentetik yıl baştan sona koştu; ilk dört yanıt Linux'takiyle beş basamağa kadar aynı, yalnız gradient boosting satırları oynuyor (kazançta en çok 0,4 puan) | apexpy'nin Windows derlemesi yalnız senin bilgisayarında |
 | **İndirme betikleri** | Beş sağlayıcının canlı adresleri; kopan, reddeden, susan, yanlış dosya veren yerel sunucuya karşı 20 test | Adresler çalışıyor. Eski betiklerde altı kusur bulundu, düzeldi (aşağıda) | Baştan sona gerçek indirme: Dst 2006-2015 senin bilgisayarında ya da GitHub'da |
-| **GRACE-A ve 2006-2015 dosyaları** | Ekim indirme kaydı, ESA'nın bugünkü listesi; hiç açılmamış 48 günlük dosya (GRACE-A 34, CHAMP 14; 15 fırtına) kör açıldı ve aynı dosyalarla kör prova koşuldu (`kanit/acilmamis_dosyalar_cikti_2026-12-30.txt`) | 748 GRACE-A ve 531 CHAMP dosyasının hepsi ESA'nın listesindeki tam boyda; açılan 48'in hepsi okunuyor, SHA-256'ları Ekim'inkiyle aynı. OMNI'nin on beş yılı dakikası dakikasına tam; Kp, ap, Hp30, F10.7, JB2008 indeksleri, W05 ve fırtına listesi 2015 sonuna kadar eksiksiz | Geri kalanların içi: `veri_denetimi.py --icerik --kayit` |
+| **Ana havuzun bütün yoğunluk dosyaları** | 31 Aralık'ta bilgisayardan kopyalandı: havuzun ürünü olan bütün günler, CHAMP 319, GRACE-A 483 dosya. Hepsi kör açıldı, Ekim'in indirme kaydıyla karşılaştırıldı, tablolar kuruldu, geçiş ortalamaları denetlendi (`kanit/ana_havuz_kor_2026-12-31.txt`) | Hepsi okunuyor, SHA-256'ları Ekim'inkiyle aynı. Havuz kayıttaki sayımı birebir veriyor (103 küme, 40'ı iki uydulu); L1 kuralı bunu **102**'ye indiriyor: Kasım 2014 fırtınasında güneş rüzgarı eksik. Sıfıra yakın yoğunluklar geçiş ortalamalarını bozmuyor (alçak enlemde %99'unda fark 0,03'ün altında, en çok 0,10). OMNI'nin on beş yılı dakikası dakikasına tam; Kp, ap, Hp30, F10.7, JB2008 indeksleri, W05 ve fırtına listesi 2015 sonuna kadar eksiksiz | Dst 2006-2015: `indir_dst.py`. Burada yerine SYM-H'den yapılmış bir vekil kondu |
 | **Dış sınama** (`22`, öneri) | GRACE-FO dosya biçiminde sentetik yıl, uydurma ve "ölçülmüş" yoğunlukla baştan sona; kurallar yanıtı bilinen dünyalarda | Zincir testi geçiyor; yanılma oranları `22`'de | Dosyalar inmedi, hiçbir GRACE-FO yoğunluğu açılmadı |
 | **Hesabın kendisi** | Bütün zincir ham dosyalardan ikinci kez, projenin kodu olmadan, planlardaki tanımlardan yazıldı (`kanit/bagimsiz_hesap_2026-12-30.py`). CHAMP, pilotun 24 kümesi | 55 fırtına, 17 081 satırın 17 070'i ve bütün sütunlar tutuyor; dört sorunun yanıtı aralıkların içinde (Mc / B3c ikisinde de +%1,9). Üç kod-plan uyuşmazlığı bulundu, düzeldi (`18`, "30 Aralık düzeltmesi") | GRACE-A ile aynısı, ana koşudan sonra |
-| **Ana analiz** | Kör prova: gerçek yörünge, boşluk, sürücü ve fırtınalar, uydurma yoğunluk (CHAMP, 24 küme) | Konan yanıtı buluyor, konmayanı bulmuyor (aşağıda). İki uydulu, 15 yıllık, 142 kümelik sentetik klasörde `hepsi` 36 dakikada, en çok 2,3 GB bellekle bitti; ikinci kez 15 saniye (`kanit/tam_donem_provasi_cikti_2026-12-29.txt`) | 103 kümelik kör prova senin bilgisayarında ya da GitHub'da |
+| **Ana analiz** | Kör prova: ana koşunun kendisi, yalnız yoğunluk uydurma. 102 küme, iki uydu, gerçek yörünge, boşluk, sürücü ve fırtınalar (`kanit/ana_havuz_kor_2026-12-31.txt`). Önce 24 kümede ve iki sentetik klasörde | Baştan sona bitti: 34 dakika, en çok 2,3 GB bellek. Konan yanıtı buluyor, beş soru da "evet" diyor; konmayanı bulmuyor (aşağıda). İlk denemede yeni enlem taraması 3 GB'ı aşıp durdu; şimdi 1,6 GB ile aynı sayıları veriyor | Aynısı senin bilgisayarında, kesin Dst ile: `hepsi` |
 | **Ana koşu günü** | README'deki komutlar sırasıyla, sentetik 2001-2015, iki uydu, 142 küme, `on-kayit-v2` etiketli bir kopyada: `hepsi`, `onkontrol`, `kos`, `genislet`, `sekiller`, `capraz_denetim.py` | Hatasız. `kos` 79 saniye, ikincil analizler 18 dakika, en çok 2,4 GB. İkinci `kos` ve commit edilmemiş dosya varken `kos` reddedildi; sonra koşulan `hepsi` ana koşuya dokunmadı (`kanit/kosu_gunu_provasi_cikti_2026-12-29.txt`) | Aynısı gerçek dosyalarla |
-| **Kuralların yanılma oranı** | Yeni kontrolle baştan: gerçek fırtınalar, uydurma yoğunluk. Dört elle kurulmuş dünya, fırtınalar 2200 kez yeniden çekilerek, 24 ve 103 kümeyle, 103'te ana analizin şiddet karışımıyla (`kanit/kume_ornekleme_2026-12-30.py`). Ayarları rastgele 389 dünya, 24 küme (`kor_dunyalar.py --rastgele`) | 2., 3. ve 5. soru birlikte, hiçbir şey taşınmayan 1100 denemenin hiçbirinde "evet" demedi; bozulma alçak enleme varırken 103 kümeyle %97, varan pay keşifteki kadar küçükse %91 dedi (24 kümeyle %57 ve %19). Rastgele dünyalarda "evet" dediği 49'un 46'sında kutup gerçekten en az bir buçuk saat önde. Sorular tek tek yanılıyor (`21`) | Aynısı 2006-2015'in kendi fırtınaları ve GRACE-A'nın yörüngesiyle: `kor_dunyalar.py`. İki uydulu küçük deneme: `kanit/kor_dunyalar_iki_uydu_2026-12-29.csv` |
+| **Kuralların yanılma oranı** | Yeni kontrolle baştan: gerçek fırtınalar, uydurma yoğunluk. Dört elle kurulmuş dünya, fırtınalar 2200 kez yeniden çekilerek, 24 ve 103 kümeyle, 103'te ana analizin şiddet karışımıyla (`kanit/kume_ornekleme_2026-12-30.py`). Ayarları rastgele 389 dünya, 24 küme (`kor_dunyalar.py --rastgele`) | 2., 3. ve 5. soru birlikte, hiçbir şey taşınmayan 1100 denemenin hiçbirinde "evet" demedi; bozulma alçak enleme varırken 103 kümeyle %97, varan pay keşifteki kadar küçükse %91 dedi (24 kümeyle %57 ve %19). Rastgele dünyalarda "evet" dediği 49'un 46'sında kutup gerçekten en az bir buçuk saat önde. Sorular tek tek yanılıyor (`21`) | Ana koşunun kendi 102 kümesi ve iki uydunun gerçek yörüngeleriyle de koşuldu, aynı sonuç (`21`) |
 
 ## Kör prova nedir
 
@@ -23,7 +23,16 @@
 - her dosyanın okunduğunu, her adımın gerçek boşluklarda çalıştığını ve ne kadar sürdüğünü gösterir;
 - konan yanıtın bulunup bulunmadığını ve **aralıkların gerçek fırtına sayısıyla ne kadar geniş olacağını** önceden söyler. Ana koşudan çıkacak "karar verilemedi"nin veri azlığından mı geldiği baştan bilinir.
 
-Keşfin 24 kümesinde, kutup değişkenliğinin dörtte biri alçak enleme inerken: M / B3 +%6,2 [+3,1, +8,5], Mc / B3c +%3,5 [+1,5, +5,1] "özgül", 3. soru +1,1 puan [−0,2, +2,4] "karar verilemedi". Tek koşu tek zar atışı; kuralların ne sıklıkta yanıldığını `kor_dunyalar.py` sayıyor (`21`, "Kural ne zaman evet diyor").
+Kutup değişkenliğinin dörtte biri alçak enleme inerken, aynı uydurma yasa iki boyda:
+
+| | Keşfin 24 kümesi | Ana koşunun 102 kümesi |
+| --- | --- | --- |
+| 1. Değer, % | +6,2 [+3,1, +8,5] | +6,5 [+5,4, +7,6] |
+| 2. Özgülük, % | +3,5 [+1,5, +5,1] | +4,2 [+3,3, +5,1] |
+| 3. Öncülük, puan | +1,1 [−0,2, +2,4], karar yok | +2,1 [+1,5, +2,7], kutup önde |
+| 4. Alet, % | sorulamaz, tek uydu | +2,9 [+1,5, +4,1] (40 küme) |
+
+Aralıklar yarıya iniyor: keşfin veremediği kararı ana koşu verebilir. Tek koşu tek zar atışı; kuralların ne sıklıkta yanıldığını `kor_dunyalar.py` sayıyor (`21`, "Kural ne zaman evet diyor").
 
 ## Bulunan ve düzelen kusurlar
 
@@ -46,8 +55,8 @@ Keşfin 24 kümesinde, kutup değişkenliğinin dörtte biri alçak enleme inerk
 - **F10.7:** 2001-2015'te 10 gün değer yok (örneğin 3-4 Aralık 2006). NRLMSIS önceki günün akısını ister ve bu yoksa hazırlık durur. 334 fırtına penceresinin hiçbiri bu günlere değmiyor. Patlama taraması 2006-2015'te üç günü değiştiriyor: 6 Aralık 2006, 7 Mart 2011, 22 Haziran 2015.
 - **PC indeksi:** 29 Ekim 2003'te −64 mV/m; gerçek bir değer, sınırlar ona göre.
 - **Kyoto Dst:** kesin seri 2020 sonuna kadar yayımda; betiğin iki isteği de (2006-2010 ve 2011-2015) son saatine kadar yanıt veriyor.
-- **GRACE-A, güneş minimumu:** Kasım 2007 ve Temmuz 2009'un açılan yedi gününden dördünde, "iyi" bayraklı 105 kaydın yoğunluğu negatif ya da olanaksız küçük. `--icerik` bu dosyaları "sorunlu" diye sayar. Ana havuz GRACE-A'nın 2007-2009'unu zaten dışarıda bırakıyor (`15`, madde 3) ve kod böyle kayıtları atıyor; bir şey yapman gerekmez.
-- **Buradaki dosyalar:** 181 dosyanın SHA-256'sı Ekim kaydıyla aynı; 175 CHAMP gününde sorun yok.
+- **GRACE-A, düşük yoğunluk:** beş dosyada "iyi" bayraklı 110 kaydın yoğunluğu negatif ya da olanaksız küçük: 19 Kasım 2007, 20, 21 ve 23 Temmuz 2009, bir de 17 Aralık 2006 (beş kayıt). `--icerik` bu beşini "sorunlu" diye sayar. İlk dördü ana havuzun dışında (`15`, madde 3); kod böyle kayıtları zaten atıyor. Bir şey yapman gerekmez.
+- **Öteki yıllar:** GRACE-A'nın 2007-2009'unda geçişlerin %2'sinde (kutupta %6) sıfıra yakın değerler ortalamayı 0,10'dan çok aşağı çekiyor; ana havuzda bu pay on binde bir (kutupta binde beş). O yılları dışarıda bırakan kuralın gerekçesi dosyalarda da görünüyor.
 
 ## Komutlar
 

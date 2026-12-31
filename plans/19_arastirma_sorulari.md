@@ -1,6 +1,6 @@
 # 19 — Araştırma soruları
 
-30 Aralık 2026, akşam sürümü; sabahkinin yerini alır. İki şey değişti: 2. sorunun kontrolü sıkılaştı ve sayısı küçüldü ("Kontrol neden değişti"). Haberin hangi enlemden geldiği artık doğrudan ölçülüyor ("Hangi enlem, ne kadar önceden"). Kuralların ve sayıların nasıl sınandığı ayrı belgede: `21`.
+31 Aralık 2026. Sorular, ölçütler ve sayılar 30 Aralık akşamınkiyle aynı; "Nasıl sınandı" iki madde kazandı: kazanç geçmişten geleceğe tutuyor, ama fırtınaların iki yarısında aynı değil. Kuralların ve sayıların sınavları ayrı belgede (`21`), yeni güneş çevriminin fırtınalarıyla sınama önerisi `22`'de.
 
 ## Ana soru
 
@@ -77,6 +77,8 @@ Ayrıntı ve tablolar `21`'de. Kısaca:
 
 - **Okuma kuralı yanlış "evet" demiyor.** Hiçbir şeyin taşınmadığı 1100 uydurma denemenin hiçbirinde üç soru birlikte evet demedi. Keşifteki kadar küçük bir payı 24 kümeyle beşte bir, 103 kümeyle onda dokuz buluyor; keşifteki "karar verilemedi" beklenen yanıt.
 - **Hesap iki elden aynı.** Ham dosyalardan, projenin kodu olmadan yazılan ikinci hesap 2. soruda +%1,9, 3. soruda +4,2 veriyor.
+- **Geçmişten geleceğe de tutuyor.** Yalnız ilk 10-18 kümeden öğrenip sonrakileri öngören modellerde 1. sorunun kazancı hep +%9-11. Tersine, sonrakilerden öncekilere, kesin değil; iki bölmede taban çöküyor (`22`, "Ön deneme").
+- **Kazanç her fırtınada aynı değil.** Güneş maksimumunun 12 kümesinde (401-450 km) +%5,8, sonraki 12'de (358-406 km) +%12,7; 2. ve 3. soru yalnız ikincilerde sıfırdan ayrılıyor. Enlem örüntüsü ikisinde de aynı, ilkinde yarı boyda. Yükseklikten mi, güneş çevriminden mi, ana koşu ayırabilir (`21`, "Kazanç iki yarıda aynı değil").
 - **Tek fırtınaya bağlı değil.** 1. sorunun üçte birini Ekim 2003 taşıyor; 3. sorunun yanıtı ve enlem örüntüsü hangi fırtına çıkarsa çıksın kalıyor.
 - **3. sorunun büyüklüğü oynak.** Fırtınalar katlara başka türlü dağıtılınca ortancası +3,0; kayıtlı +4,0 üst uçta.
 

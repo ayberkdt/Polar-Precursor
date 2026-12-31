@@ -1,0 +1,111 @@
+Ana koşunun bütün gerçek dosyaları, kör. 31 Aralık 2026.
+
+Ana havuzun ürünü olan bütün yoğunluk günleri bilgisayardan kopyalandı (CHAMP 319, GRACE-A 483 dosya;
+yanında pilotun 2001 başındaki 21 CHAMP günü). OMNI, Kp, ap, Hp30, F10.7, JB2008 indeksleri, W05 ve
+fırtına listesi gerçek. Tek eksik: Dst'nin 2006-2015'i; yerine SYM-H'den yapılmış bir vekil seri kondu.
+Ölçülmüş yoğunlukla hiçbir öngörü puanı hesaplanmadı. Kod: f649ed6 (tablolar bfbf151 ile kuruldu).
+
+1. Dosyaların içi: scripts/veri_denetimi.py --icerik --kayit
+
+indirme kaydıyla: 839 dosya aynı, 0 değişmiş, 457 diskte yok
+(Diskte olmayanlar zayıf fırtınaların günleri; ana analiz onları kullanmıyor.)
+
+| satellite | year | files | records | holes | good_share | files_with_a_problem |
+| --- | --- | --- | --- | --- | --- | --- |
+| CHAMP | 2001 | 73 | 630720 | 0 | 0.982 | 0 |
+| CHAMP | 2002 | 71 | 613440 | 0 | 0.980 | 0 |
+| CHAMP | 2003 | 49 | 423360 | 0 | 1.000 | 0 |
+| CHAMP | 2004 | 55 | 475200 | 0 | 0.995 | 0 |
+| CHAMP | 2005 | 50 | 432000 | 0 | 0.978 | 0 |
+| CHAMP | 2006 | 19 | 164160 | 0 | 1.000 | 0 |
+| CHAMP | 2007 | 3 | 25920 | 0 | 1.000 | 0 |
+| CHAMP | 2009 | 4 | 34560 | 0 | 1.000 | 0 |
+| CHAMP | 2010 | 16 | 138240 | 0 | 1.000 | 0 |
+| GRACE-A | 2002 | 38 | 328320 | 0 | 0.962 | 0 |
+| GRACE-A | 2003 | 49 | 423360 | 0 | 0.996 | 0 |
+| GRACE-A | 2004 | 48 | 414720 | 0 | 0.998 | 0 |
+| GRACE-A | 2005 | 70 | 604800 | 0 | 0.997 | 0 |
+| GRACE-A | 2006 | 19 | 164160 | 0 | 0.999 | 1 |
+| GRACE-A | 2007 | 3 | 25920 | 0 | 1.000 | 1 |
+| GRACE-A | 2009 | 4 | 34560 | 0 | 0.991 | 3 |
+| GRACE-A | 2010 | 16 | 138240 | 0 | 1.000 | 0 |
+| GRACE-A | 2011 | 40 | 345600 | 0 | 0.987 | 0 |
+| GRACE-A | 2012 | 59 | 509760 | 0 | 0.978 | 0 |
+| GRACE-A | 2013 | 44 | 380160 | 0 | 0.998 | 0 |
+| GRACE-A | 2014 | 42 | 362880 | 0 | 0.997 | 0 |
+| GRACE-A | 2015 | 51 | 440640 | 0 | 0.964 | 0 |
+
+Sorunlu dosya: 5.
+- `GR_OPER_DNS1ACC_2__20061217T000000_20061217T235959_0001.cdf`: 5 records marked good hold no possible density
+- `GR_OPER_DNS1ACC_2__20071119T000000_20071119T235959_0001.cdf`: 21 records marked good hold no possible density
+- `GR_OPER_DNS1ACC_2__20090720T000000_20090720T235959_0001.cdf`: 68 records marked good hold no possible density
+- `GR_OPER_DNS1ACC_2__20090721T000000_20090721T235959_0001.cdf`: 15 records marked good hold no possible density
+- `GR_OPER_DNS1ACC_2__20090723T000000_20090723T235959_0001.cdf`: 1 records marked good hold no possible density
+
+2. Havuz: scripts/ana_analiz.py hazirla, havuz
+
+| rule | clusters | two_satellites | rows | weak | moderate | strong | severe | extreme |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| all clusters with samples | 105 | 43 | 88647 | 0 | 58 | 28 | 14 | 5 |
+| cluster class at least moderate | 105 | 43 | 88647 | 0 | 58 | 28 | 14 | 5 |
+| from 2001-05-01 to 2015-12-31 | 104 | 43 | 87498 | 0 | 57 | 28 | 14 | 5 |
+| without GRACE-A 2007-2009 | 104 | 41 | 86879 | 0 | 57 | 28 | 14 | 5 |
+| days found at least 70% | 103 | 40 | 86552 | 0 | 57 | 27 | 14 | 5 |
+| L1 drivers in 50% of the last 6 h | 103 | 40 | 82140 | 0 | 57 | 27 | 14 | 5 |
+| at least 100 rows per satellite | 102 | 40 | 82085 | 0 | 56 | 27 | 14 | 5 |
+
+Kayıttaki sayım (plans/15, D): 104 / 43, 104 / 41, 103 / 40. Son kuralın düşürdüğü küme: 10 Kasım 2014,
+GRACE-A; 402 satırının yalnız 55'inde L1 sürücüsü var.
+
+3. Geçişlerin kendi içi: plans/kanit/gecis_ici_denetim_2026-12-31.py
+
+ana havuz: 92531 tam geçiş
+    < 30  geçiş  23183   ortanca -0.001   yüzde bir -0.030   en küçük -0.100   -0,10 altı 0.01%
+   40-55  geçiş  46197   ortanca -0.000   yüzde bir -0.015   en küçük -0.175   -0,10 altı 0.01%
+    > 63  geçiş  23151   ortanca -0.004   yüzde bir -0.079   en küçük -0.292   -0,10 altı 0.47%
+
+GRACE-A 2007-2009 (dışarıda): 649 tam geçiş
+    < 30  geçiş    163   ortanca -0.007   yüzde bir -0.125   en küçük -0.152   -0,10 altı 2.45%
+   40-55  geçiş    324   ortanca -0.002   yüzde bir -0.102   en küçük -0.221   -0,10 altı 1.23%
+    > 63  geçiş    162   ortanca -0.013   yüzde bir -0.173   en küçük -0.216   -0,10 altı 6.17%
+
+Yüzde birlik değer, yıl yıl
+band             < 30  40-55   > 63
+satellite year                     
+CHAMP     2001 -0.010 -0.004 -0.045
+          2002 -0.010 -0.006 -0.056
+          2003 -0.016 -0.015 -0.079
+          2004 -0.022 -0.016 -0.074
+          2005 -0.020 -0.015 -0.066
+          2006 -0.019 -0.016 -0.098
+          2007 -0.017 -0.011 -0.096
+          2009 -0.041 -0.018 -0.078
+          2010 -0.014 -0.008 -0.051
+GRACE-A   2002 -0.012 -0.007 -0.053
+          2003 -0.035 -0.014 -0.082
+          2004 -0.033 -0.022 -0.089
+          2005 -0.043 -0.024 -0.115
+          2006 -0.043 -0.024 -0.102
+          2007 -0.079 -0.094 -0.204
+          2009 -0.142 -0.102 -0.136
+          2010 -0.049 -0.021 -0.094
+          2011 -0.031 -0.013 -0.091
+          2012 -0.035 -0.012 -0.069
+          2013 -0.020 -0.012 -0.046
+          2014 -0.013 -0.006 -0.046
+          2015 -0.022 -0.014 -0.070
+
+4. Ana analizin tamamı, uydurma yoğunlukla: scripts/ana_analiz.py korprova
+
+Hazırlık ve ana koşu 10 dakika, ikincil analizler 24 dakika, en çok 2.3 GB bellek (iki çekirdekli
+makine, yanında başka bir iş). İlk denemede enlem taraması 3 GB'ı aşınca süreç durduruldu; tarama
+artık tasarımları tek tek kuruyor, 1.6 GB ile aynı sayıları veriyor.
+Parçaların süresi, saniye: models 354, conditions 12, latency 55, satellites 6, travel 1, mechanism 50, latitudes 77, level 52, epochs 2, orbit 8, intervals 9, choices 378, nulls 391, injection 17, power 7, example 0.
+
+Beş yanıt. Bulgu değildir: yoğunluk uydurma, kutup değişkenliğinin dörtte biri alçak enleme taşınıyor.
+
+1. M over B3                                      +6.5 [+5.4, +7.6] %; 102 küme; better
+2. Mc over B3c                                    +4.2 [+3.3, +5.1] %; 102 küme; specific
+3. Mc over B3c                                    +2.1 [+1.5, +2.7] puan; 102 küme; the polar cap leads
+4. Mo over B3c                                    +2.9 [+1.5, +4.1] %; 40 küme; it survives
+5. (Mg over B3g) as a share of (Mc over B3c)    +102.7 [+98.2, +108.2] % (kalan pay); 102 küme; most of it is left

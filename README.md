@@ -18,7 +18,7 @@ Keşfin en açık sonucu tek şekilde: ne kadar uzağa bakılırsa, haber o kada
 ([`fig17`](plans/kanit/kesif_enlem_2026-12-30.png)). Keşif, pilotun gördüğü fırtınalardır; doğrulama
 ana koşuyla gelecek.
 
-## Durum (30 Aralık 2026)
+## Durum (31 Aralık 2026)
 
 - Veri erişimi doğrulandı (ESA/TU Delft CDF, OMNI, GFZ, Kyoto, SET, SILSO,
   Richardson-Cane); okuyucular gerçek veri kesitleriyle test ediliyor.
@@ -47,15 +47,21 @@ ana koşuyla gelecek.
   B3c → Mc; keşifte kazancın beşte birinden azı ona karşı da kalıyor.
 - Ekimdeki pilotta 20 525 satırın 501'i yinelenmişti ve F10.7 taraması yoktu; ikisi de düzeldi
   (`plans/14`, son bölüm).
+- Ana koşunun bütün gerçek dosyaları **kör** denendi (31 Aralık): 802 yoğunluk günü açıldı, ana analizin
+  tamamı bunların 102 kümesinde uydurma yoğunlukla 34 dakikada bitti. Ölçülmüş yoğunlukla puan
+  hesaplanmadı ([`plans/20`](plans/20_kosu_oncesi_sinavlar.md)).
+- Ana koşudan sonrası için bir **dış sınama** hazır ([`plans/22`](plans/22_dis_sinama_onerisi.md), öneri): eski
+  fırtınalardan öğrenen modeller 2021-2026 fırtınalarında ve GRACE-FO'da. Hiçbir GRACE-FO yoğunluğuna
+  bakılmadı.
 - Henüz yok: danışman onayı, ana analiz, tez metni. Durum ve kararlar: [`plans/00_genel_bakis.md`](plans/00_genel_bakis.md).
 
 ## Yapı
 
 ```
 00_ana_plan.md         Tez araştırma planı (kaynak belge)
-plans/                 00-21 numaralı tasarım, durum ve karar belgeleri
+plans/                 00-22 numaralı tasarım, durum ve karar belgeleri
 plans/kanit/           Ölçüm betikleri ve çıktıları; plandaki her sayının kaynağı
-configs/               Deney yapılandırmaları (pilot.toml, main.toml), veri kaydı, yayımlanmış skorlar
+configs/               Deney yapılandırmaları (pilot, main, dis_sinama), veri kaydı, yayımlanmış skorlar
 paper/                 Makale iskeleti ve sunum planı; sayılar ve tablolar koşudan gelir
 claims/                Başlık sayısının dayandığı işlevler için YKN iddiaları (isteğe bağlı)
 scripts/               İndirme, veri denetimi, pilot ve ana analiz betikleri
@@ -95,7 +101,7 @@ Sidera entegrasyonu: [`plans/12_sidera_entegrasyon_tasarimi.md`](plans/12_sidera
 | `validation` | Fırtına gruplu, epok sıralı katlar; 57 saat tampon denetimi; iç içe çapraz doğrulama, satırlarla ve fırtına toplamlarıyla iki ayrı uygulama |
 | `statistics` | Küme bootstrap, bütün fırtına permütasyonu, güç, Holm, model güven kümesi, Diebold-Mariano, Clark-West, fırtına düzeyinde konformal aralık |
 | `synthetic`, `twin` | Bilinen kutup katkılı sentetik tasarım tablosu; aynı şey ham dosya biçimlerinde |
-| `experiment` | Hazırlık, ana koşu, karar kuralı, beş sorunun yanıtı, ikincil analizler, uydurma yoğunluklu kör dünyalar, şekiller, makale tabloları |
+| `experiment` | Hazırlık, ana koşu, karar kuralı, beş sorunun yanıtı, ikincil analizler, uydurma yoğunluklu kör dünyalar, dış sınama, şekiller, makale tabloları |
 
 Ayrıntı ve ölçülen iskelet sonuçları: [`plans/13_deney_katmani.md`](plans/13_deney_katmani.md).
 
@@ -128,8 +134,9 @@ Zenodo arşivi), `reference` (pymsis, sakin NRLMSIS referansı), `run` (parquet 
 Büyük ham dosyalara bağlı testler `requires_data` işaretlidir ve dosya yoksa
 atlanır; Sidera köprüsü testleri Sidera kurulu değilse atlanır. Aynı kapılar
 `.github/workflows/ci.yml` ile her push'ta koşar; bütün testler Linux'ta ve Windows'ta.
-`.github/workflows/gercek_dosyalar.yml` elle başlatılır: ham veriyi sağlayıcılardan indirir, her
-dosyayı denetler ve kör provayı GitHub'ın makinesinde koşar.
+`.github/workflows/gercek_dosyalar.yml` elle başlatılır (Actions > "real files, blind" > Run workflow): ham
+veriyi sağlayıcılardan indirir, her dosyayı denetler, ana analizin ve dış sınamanın kör provasını GitHub'ın
+makinesinde koşar.
 
 Sentetik iskelet testi (plan 07; gerçek veride birincil test bundan önce koşulmaz):
 
@@ -171,7 +178,8 @@ PYTHONPATH=src .venv/Scripts/python.exe scripts/ana_analiz.py sekiller results/a
 PYTHONPATH=src .venv/Scripts/python.exe scripts/capraz_denetim.py results/ana_<tarih>
 ```
 
-`kos` yalnız ön kayıt etiketini taşıyan, değişikliksiz bir çalışma ağacında ve yalnız bir kez çalışır. Bütün komutlar:
+`kos` yalnız ön kayıt etiketini taşıyan, değişikliksiz bir çalışma ağacında ve yalnız bir kez çalışır. Ondan sonra
+gelen dış sınamanın (`dis`) kendi etiketi ve üç indirmesi var: [`plans/22`](plans/22_dis_sinama_onerisi.md). Bütün komutlar:
 `ana_analiz.py --help`. Karşılaştırmaların ne sorduğu: [`plans/18`](plans/18_genisletilmis_analizler.md).
 
 ## Veri

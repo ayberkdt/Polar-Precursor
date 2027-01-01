@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "space_environment.sources.io_hapi_read_hapi_info",
+ "summary": "Parse a saved ``info`` JSON document.",
+ "implementations": [
+  {
+   "symbol": "space_environment.io.hapi.read_hapi_info"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-HAPI",
+   "locator": null,
+   "review": "pending",
+   "relation": "implements",
+   "note": "the info response"
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "space_environment.sources.analysis_superposed_epoch_storm_grid",
+ "summary": "(latitude, hour) cell means of ``value`` minus their pre-epoch mean; NaN where unknown.",
+ "implementations": [
+  {
+   "symbol": "space_environment.analysis.superposed_epoch.storm_grid"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-OLIVEIRA-2017",
+   "locator": null,
+   "review": "pending",
+   "relation": "adapts",
+   "note": "superposed epochs of density by latitude"
+  }
+ ]
+}

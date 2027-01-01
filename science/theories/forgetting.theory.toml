@@ -1,0 +1,46 @@
+schema = "ykn-theory/1"
+title = "What no number of satellites can take away"
+about = "Behind measurement_reach.value.best_possible. An error that fades is, a while later, a part of what it was plus something new that nobody has seen; its variance stays the same. Two such errors, one of the whole globe and one of a region, do not depend on each other."
+
+[quantities]
+v1 = { means = "variance of the error that is the same everywhere", unit = "1", sign = "nonnegative" }
+v2 = { means = "variance of the error of a region", unit = "1", sign = "nonnegative" }
+q1 = { means = "what is new in the first", unit = "1", sign = "nonnegative" }
+q2 = { means = "what is new in the second", unit = "1", sign = "nonnegative" }
+r1 = { means = "likeness of the first after that time", unit = "1", sign = "positive" }
+r2 = { means = "likeness of the second after that time", unit = "1", sign = "positive" }
+t  = { means = "age of the data", unit = "h", sign = "nonnegative" }
+T1 = { means = "time in which the likeness of the first falls to 1/e", unit = "h", sign = "positive" }
+T2 = { means = "the same for the second", unit = "h", sign = "positive" }
+e  = { means = "root mean square error that is left", unit = "1", sign = "nonnegative" }
+
+[assumptions.steady_1]
+says = "v1 = r1^2*v1 + q1"
+basis = "idealization"
+means = "the error is as large later as it is now, and what is new does not depend on what was"
+
+[assumptions.steady_2]
+says = "v2 = r2^2*v2 + q2"
+basis = "idealization"
+
+[assumptions.fading_1]
+says = "r1 = exp(-t/T1)"
+basis = "hypothesis"
+means = "the likeness falls exponentially; fitted, not derived"
+
+[assumptions.fading_2]
+says = "r2 = exp(-t/T2)"
+basis = "hypothesis"
+
+[assumptions.apart]
+says = "e = sqrt(q1 + q2)"
+basis = "mathematics"
+means = "variances of errors that do not depend on each other add up"
+
+[results.new]
+says = "q1 = v1*(1 - exp(-2*t/T1))"
+
+[code.limit]
+function = "measurement_reach.value.best_possible"
+gives = "e"
+takes = { reach_everywhere = "v1", reach_hours_everywhere = "T1", reach_weather = "v2", reach_hours = "T2", age_h = "t" }

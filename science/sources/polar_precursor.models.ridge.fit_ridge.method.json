@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "polar_precursor.sources.models_ridge_fit_ridge",
+ "summary": "Minimise ||y − b0 − Zβ||² + α||β||² with Z the standardised features.",
+ "implementations": [
+  {
+   "symbol": "polar_precursor.models.ridge.fit_ridge"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-HOERL-KENNARD-1970",
+   "locator": null,
+   "review": "pending",
+   "relation": "implements",
+   "note": "penalised least squares"
+  }
+ ]
+}

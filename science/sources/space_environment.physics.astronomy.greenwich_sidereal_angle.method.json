@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "space_environment.sources.physics_astronomy_greenwich_sidereal_angle",
+ "summary": "Mean sidereal angle of Greenwich in radians.",
+ "implementations": [
+  {
+   "symbol": "space_environment.physics.astronomy.greenwich_sidereal_angle"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-ASTRONOMICAL-ALMANAC",
+   "locator": null,
+   "review": "pending",
+   "relation": "implements",
+   "note": "mean sidereal time"
+  }
+ ]
+}

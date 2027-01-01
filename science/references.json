@@ -1,0 +1,1791 @@
+[
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-AI-2026",
+  "aliases": [
+   "Ai2026TianMu"
+  ],
+  "kind": "article",
+  "title": "Global thermospheric density response to the May 2024 extreme storm: TianMu-1 constellation observations",
+  "authors": [
+   "JiangZhao Ai",
+   "YuJie Wang",
+   "XinChun Tang",
+   "XianGuo Zhang",
+   "YongPing Li",
+   "YueQiang Sun",
+   "WenLu Bai",
+   "XiaoYu Guo",
+   "JiaoJiao Zhang",
+   "XiaoLiang Zheng",
+   "Jia Li"
+  ],
+  "year": 2026,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.26464/epp2026003"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-ALLISON-MCEWEN-2000",
+  "aliases": [],
+  "kind": "article",
+  "title": "A post-Pathfinder evaluation of areocentric solar coordinates with improved timing recipes for Mars seasonal/diurnal climate studies",
+  "authors": [
+   "M. Allison",
+   "M. McEwen"
+  ],
+  "year": 2000,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1016/S0032-0633(99)00092-6"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-APEXPY",
+  "aliases": [],
+  "kind": "software",
+  "title": "Apex Python library (apexpy), quasi-dipole coordinates on IGRF",
+  "authors": [
+   "A. G. Burrell",
+   "C. van der Meeren",
+   "K. M. Laundal"
+  ],
+  "year": null,
+  "edition": null,
+  "identifiers": {
+   "url": "https://github.com/aburrell/apexpy"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-ARCHINAL-2018",
+  "aliases": [],
+  "kind": "article",
+  "title": "Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015",
+  "authors": [
+   "B. A. Archinal",
+   "C. H. Acton",
+   "M. F. A'Hearn",
+   "A. Conrad"
+  ],
+  "year": 2018,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-ASTRONOMICAL-ALMANAC",
+  "aliases": [],
+  "kind": "book",
+  "title": "The Astronomical Almanac, low-precision formulas for the Sun",
+  "authors": [
+   "U.S. Naval Observatory",
+   "H.M. Nautical Almanac Office"
+  ],
+  "year": null,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-BENNA-LYNESS-2014",
+  "aliases": [],
+  "kind": "dataset",
+  "title": "MAVEN Neutral Gas and Ion Mass Spectrometer Data",
+  "authors": [
+   "M. Benna",
+   "E. Lyness"
+  ],
+  "year": 2014,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-BERRETT-2020",
+  "aliases": [
+   "Berrett2020Conditional"
+  ],
+  "kind": "article",
+  "title": "The conditional permutation test for independence while controlling for confounders",
+  "authors": [
+   "Thomas B. Berrett",
+   "Yi Wang",
+   "Rina Foygel Barber",
+   "Richard J. Samworth"
+  ],
+  "year": 2020,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1111/rssb.12340"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-BOWMAN-2008",
+  "aliases": [],
+  "kind": "other",
+  "title": "A New Empirical Thermospheric Density Model JB2008 Using New Solar and Geomagnetic Indices",
+  "authors": [
+   "B. R. Bowman",
+   "W. K. Tobiska",
+   "F. A. Marcos",
+   "C. Y. Huang",
+   "C. S. Lin",
+   "W. J. Burke"
+  ],
+  "year": 2008,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-BRUINSMA-2021",
+  "aliases": [
+   "Bruinsma2021Assessment"
+  ],
+  "kind": "article",
+  "title": "Thermosphere modeling capabilities assessment: geomagnetic storms",
+  "authors": [
+   "Sean Bruinsma",
+   "Claude Boniface",
+   "Eric K. Sutton",
+   "Mariangel Fedrizzi"
+  ],
+  "year": 2021,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1051/swsc/2021002"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-BRUINSMA-2024",
+  "aliases": [
+   "Bruinsma2024Assessment"
+  ],
+  "kind": "article",
+  "title": "Thermosphere model assessment for geomagnetic storms from 2001 to 2023",
+  "authors": [
+   "S. Bruinsma",
+   "S. Laurens"
+  ],
+  "year": 2024,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1051/swsc/2024027"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-BRUINSMA-BONIFACE-2021",
+  "aliases": [],
+  "kind": "article",
+  "title": "The operational and research DTM-2020 thermosphere models",
+  "authors": [
+   "S. Bruinsma",
+   "C. Boniface"
+  ],
+  "year": 2021,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-BRUINSMA-FORBES-2007",
+  "aliases": [
+   "Bruinsma2007Tads"
+  ],
+  "kind": "article",
+  "title": "Global observation of traveling atmospheric disturbances (TADs) in the thermosphere",
+  "authors": [
+   "Sean L. Bruinsma",
+   "Jeffrey M. Forbes"
+  ],
+  "year": 2007,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1029/2007GL030243"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-CAMERON-MILLER-2015",
+  "aliases": [],
+  "kind": "article",
+  "title": "A Practitioner's Guide to Cluster-Robust Inference",
+  "authors": [
+   "A. C. Cameron",
+   "D. L. Miller"
+  ],
+  "year": 2015,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-CANDES-2018",
+  "aliases": [],
+  "kind": "article",
+  "title": "Panning for gold: 'model-X' knockoffs for high dimensional controlled variable selection",
+  "authors": [
+   "E. Candès",
+   "Y. Fan",
+   "L. Janson",
+   "J. Lv"
+  ],
+  "year": 2018,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-CHAMBERLAIN-HUNTEN-1987",
+  "aliases": [],
+  "kind": "book",
+  "title": "Theory of Planetary Atmospheres: An Introduction to Their Physics and Chemistry",
+  "authors": [
+   "J. W. Chamberlain",
+   "D. M. Hunten"
+  ],
+  "year": 1987,
+  "edition": "2",
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-CHENG-2024",
+  "aliases": [
+   "Cheng2024Assimilation"
+  ],
+  "kind": "article",
+  "title": "Thermospheric Neutral Density Data Assimilation System Based on the Whole Atmosphere Model During the November 2003 Storm",
+  "authors": [
+   "Ching-Chung Cheng",
+   "Timothy Fuller-Rowell",
+   "Eric K. Sutton",
+   "Tzu-Wei Fang",
+   "Jann-Yenq Liu",
+   "Daniel R. Weimer"
+  ],
+  "year": 2024,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1029/2024SW004010"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-CLANCY-2000",
+  "aliases": [],
+  "kind": "article",
+  "title": "An intercomparison of ground-based millimeter, MGS TES, and Viking atmospheric temperature measurements: Seasonal and interannual variability of temperatures and dust loading in the global Mars atmosphere",
+  "authors": [
+   "R. T. Clancy",
+   "B. J. Sandor",
+   "M. J. Wolff",
+   "P. R. Christensen",
+   "M. D. Smith",
+   "J. C. Pearl",
+   "B. J. Conrath",
+   "R. J. Wilson"
+  ],
+  "year": 2000,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-CLARK-WEST-2007",
+  "aliases": [
+   "ClarkWest2007"
+  ],
+  "kind": "article",
+  "title": "Approximately normal tests for equal predictive accuracy in nested models",
+  "authors": [
+   "Todd E. Clark",
+   "Kenneth D. West"
+  ],
+  "year": 2007,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1016/j.jeconom.2006.05.023"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-CODATA-2018",
+  "aliases": [],
+  "kind": "article",
+  "title": "CODATA recommended values of the fundamental physical constants: 2018",
+  "authors": [
+   "E. Tiesinga",
+   "P. J. Mohr",
+   "D. B. Newell",
+   "B. N. Taylor"
+  ],
+  "year": 2021,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-DIEBOLD-MARIANO-1995",
+  "aliases": [],
+  "kind": "article",
+  "title": "Comparing Predictive Accuracy",
+  "authors": [
+   "F. X. Diebold",
+   "R. S. Mariano"
+  ],
+  "year": 1995,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-DUNN-2023",
+  "aliases": [
+   "Dunn2023Hierarchical"
+  ],
+  "kind": "article",
+  "title": "Distribution-Free Prediction Sets for Two-Layer Hierarchical Models",
+  "authors": [
+   "Robin Dunn",
+   "Larry Wasserman",
+   "Aaditya Ramdas"
+  ],
+  "year": 2023,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1080/01621459.2022.2060112"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-EFRON-1979",
+  "aliases": [],
+  "kind": "article",
+  "title": "Bootstrap Methods: Another Look at the Jackknife",
+  "authors": [
+   "B. Efron"
+  ],
+  "year": 1979,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-EMMERT-2014-AMOS",
+  "aliases": [],
+  "kind": "other",
+  "title": "Propagation of Forecast Errors from the Sun to LEO Trajectories: How Does Drag Uncertainty Affect Conjunction Frequency?",
+  "authors": [
+   "J. Emmert",
+   "J. Byers",
+   "H. Warren",
+   "A. Segerman"
+  ],
+  "year": 2014,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-EMMERT-2021",
+  "aliases": [],
+  "kind": "article",
+  "title": "NRLMSIS 2.0: A Whole-Atmosphere Empirical Model of Temperature and Neutral Species Densities",
+  "authors": [
+   "J. T. Emmert",
+   "D. P. Drob",
+   "J. M. Picone",
+   "D. E. Siskind",
+   "M. Jones"
+  ],
+  "year": 2021,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1029/2020EA001321"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-EMMERT-2022",
+  "aliases": [
+   "Emmert2022Msis21"
+  ],
+  "kind": "article",
+  "title": "NRLMSIS 2.1: An Empirical Model of Nitric Oxide Incorporated Into MSIS",
+  "authors": [
+   "J. T. Emmert",
+   "M. Jones",
+   "D. E. Siskind",
+   "D. P. Drob",
+   "J. M. Picone",
+   "M. H. Stevens",
+   "S. M. Bailey",
+   "S. Bender",
+   "P. F. Bernath",
+   "B. Funke",
+   "M. E. Hervig",
+   "K. Pérot"
+  ],
+  "year": 2022,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1029/2022JA030896"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-ESA-TOLEOS",
+  "aliases": [],
+  "kind": "dataset",
+  "title": "Thermosphere density and crosswind products of CHAMP, GRACE and GRACE-FO (TOLEOS)",
+  "authors": [
+   "European Space Agency",
+   "Delft University of Technology"
+  ],
+  "year": null,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.57780/esa-d259fd1"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-FRIEDMAN-2001",
+  "aliases": [],
+  "kind": "article",
+  "title": "Greedy Function Approximation: A Gradient Boosting Machine",
+  "authors": [
+   "J. H. Friedman"
+  ],
+  "year": 2001,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-GNEITING-2013",
+  "aliases": [],
+  "kind": "article",
+  "title": "Strictly and non-strictly positive definite functions on spheres",
+  "authors": [
+   "T. Gneiting"
+  ],
+  "year": 2013,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.3150/12-BEJSP06",
+   "arxiv": "1111.7077"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-GNEITING-RAFTERY-2007",
+  "aliases": [],
+  "kind": "article",
+  "title": "Strictly Proper Scoring Rules, Prediction, and Estimation",
+  "authors": [
+   "T. Gneiting",
+   "A. E. Raftery"
+  ],
+  "year": 2007,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-GOCE-WIND-CORRELATION-2023",
+  "aliases": [],
+  "kind": "article",
+  "title": "Spatial and temporal correlations of thermospheric zonal winds from GOCE satellite observations",
+  "authors": [],
+  "year": 2023,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.3389/fspas.2023.1214591"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-GOURIEROUX-1984",
+  "aliases": [],
+  "kind": "article",
+  "title": "Pseudo Maximum Likelihood Methods: Theory",
+  "authors": [
+   "C. Gourieroux",
+   "A. Monfort",
+   "A. Trognon"
+  ],
+  "year": 1984,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-HANSEN-2011",
+  "aliases": [
+   "Hansen2011ModelConfidenceSet"
+  ],
+  "kind": "article",
+  "title": "The Model Confidence Set",
+  "authors": [
+   "Peter R. Hansen",
+   "Asger Lunde",
+   "James M. Nason"
+  ],
+  "year": 2011,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.3982/ECTA5771"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-HAPI",
+  "aliases": [],
+  "kind": "standard",
+  "title": "Heliophysics Application Programmer Interface (HAPI) specification",
+  "authors": [
+   "HAPI Consortium"
+  ],
+  "year": null,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-HOERL-KENNARD-1970",
+  "aliases": [],
+  "kind": "article",
+  "title": "Ridge Regression: Biased Estimation for Nonorthogonal Problems",
+  "authors": [
+   "A. E. Hoerl",
+   "R. W. Kennard"
+  ],
+  "year": 1970,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-HOLM-1979",
+  "aliases": [],
+  "kind": "article",
+  "title": "A Simple Sequentially Rejective Multiple Test Procedure",
+  "authors": [
+   "S. Holm"
+  ],
+  "year": 1979,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-IERS-BULLETIN-C",
+  "aliases": [],
+  "kind": "standard",
+  "title": "Bulletin C, leap seconds",
+  "authors": [
+   "International Earth Rotation and Reference Systems Service"
+  ],
+  "year": null,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-IGRF",
+  "aliases": [],
+  "kind": "dataset",
+  "title": "International Geomagnetic Reference Field",
+  "authors": [
+   "International Association of Geomagnetism and Aeronomy"
+  ],
+  "year": null,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-KAN-LEE-1979",
+  "aliases": [],
+  "kind": "article",
+  "title": "Energy coupling function and solar wind-magnetosphere dynamo",
+  "authors": [
+   "J. R. Kan",
+   "L. C. Lee"
+  ],
+  "year": 1979,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-KONOPLIV-2016",
+  "aliases": [],
+  "kind": "article",
+  "title": "An improved JPL Mars gravity field and orientation from Mars orbiter and lander tracking data",
+  "authors": [
+   "A. S. Konopliv",
+   "R. S. Park",
+   "W. M. Folkner"
+  ],
+  "year": 2016,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-KYOTO-DST",
+  "aliases": [],
+  "kind": "dataset",
+  "title": "Geomagnetic Equatorial Dst index",
+  "authors": [
+   "World Data Center for Geomagnetism, Kyoto"
+  ],
+  "year": null,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.17593/14515-74000",
+   "url": "https://wdc.kugi.kyoto-u.ac.jp/dstdir/"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-LECHTENBERG-2010",
+  "aliases": [],
+  "kind": "thesis",
+  "title": "Master thesis, University of Kansas, file ku_0099M_10927: densities from precision orbits, coplanar CHAMP and GRACE",
+  "authors": [
+   "T. Lechtenberg"
+  ],
+  "year": null,
+  "edition": null,
+  "identifiers": {
+   "url": "https://kuscholarworks.ku.edu/bitstream/1808/6295/1/Lechtenberg_ku_0099M_10927_DATA_1.pdf"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-LEE-BARBER-WILLETT-2023",
+  "aliases": [],
+  "kind": "article",
+  "title": "Distribution-free inference with hierarchical data",
+  "authors": [
+   "Y. Lee",
+   "R. F. Barber",
+   "R. Willett"
+  ],
+  "year": 2023,
+  "edition": null,
+  "identifiers": {
+   "arxiv": "2306.06342"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-LIU-2010",
+  "aliases": [
+   "Liu2010Em"
+  ],
+  "kind": "article",
+  "title": "Thermospheric mass density variations during geomagnetic storms and a prediction model based on the merging electric field",
+  "authors": [
+   "R. Liu",
+   "H. Lühr",
+   "E. Doornbos",
+   "S.-Y. Ma"
+  ],
+  "year": 2010,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.5194/angeo-28-1633-2010"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-MARDIA-MARSHALL-1984",
+  "aliases": [],
+  "kind": "article",
+  "title": "Maximum likelihood estimation of models for residual covariance in spatial regression",
+  "authors": [
+   "K. V. Mardia",
+   "R. J. Marshall"
+  ],
+  "year": 1984,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-MATSUO-2012",
+  "aliases": [],
+  "kind": "article",
+  "title": "Data assimilation of thermospheric mass density",
+  "authors": [
+   "T. Matsuo",
+   "M. Fedrizzi",
+   "T. J. Fuller-Rowell",
+   "M. V. Codrescu"
+  ],
+  "year": 2012,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1029/2012SW000773"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-MATZKA-2021",
+  "aliases": [
+   "Matzka2021Kp"
+  ],
+  "kind": "article",
+  "title": "The Geomagnetic Kp Index and Derived Indices of Geomagnetic Activity",
+  "authors": [
+   "Jürgen Matzka",
+   "Claudia Stolle",
+   "Yosuke Yamazaki",
+   "Oliver Bronkalla",
+   "Achim Morschhauser"
+  ],
+  "year": 2021,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1029/2020SW002641"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-MAVEN-KP-ARCHIVE",
+  "aliases": [],
+  "kind": "dataset",
+  "title": "MAVEN in situ key parameters, 4 and 8 seconds (MVN_INSITU_KP-4SEC)",
+  "authors": [
+   "MAVEN Science Data Center"
+  ],
+  "year": null,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.48322/p7yg-g215"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-NCEI-ACE",
+  "aliases": [],
+  "kind": "dataset",
+  "title": "ACE solar wind data",
+  "authors": [
+   "NOAA National Centers for Environmental Information"
+  ],
+  "year": null,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-NEWELL-2007",
+  "aliases": [],
+  "kind": "article",
+  "title": "A nearly universal solar wind-magnetosphere coupling function inferred from 10 magnetospheric state variables",
+  "authors": [
+   "P. T. Newell",
+   "T. Sotirelis",
+   "K. Liou",
+   "C.-I. Meng",
+   "F. J. Rich"
+  ],
+  "year": 2007,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1029/2006JA012015"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-OBRIEN-MCPHERRON-2000",
+  "aliases": [],
+  "kind": "article",
+  "title": "An empirical phase space analysis of ring current dynamics: Solar wind control of injection and decay",
+  "authors": [
+   "T. P. O'Brien",
+   "R. L. McPherron"
+  ],
+  "year": 2000,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-OLIVEIRA-2017",
+  "aliases": [
+   "Oliveira2017Response"
+  ],
+  "kind": "article",
+  "title": "Thermosphere Global Time Response to Geomagnetic Storms Caused by Coronal Mass Ejections",
+  "authors": [
+   "D. M. Oliveira",
+   "E. Zesta",
+   "P. W. Schuck",
+   "E. K. Sutton"
+  ],
+  "year": 2017,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1002/2017JA024006"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-OMNI",
+  "aliases": [],
+  "kind": "dataset",
+  "title": "OMNI high-resolution data set, one minute, shifted to the bow-shock nose",
+  "authors": [
+   "N. E. Papitashvili",
+   "J. H. King"
+  ],
+  "year": null,
+  "edition": null,
+  "identifiers": {
+   "url": "https://spdf.gsfc.nasa.gov/pub/data/omni/high_res_omni/"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-PYATMOS",
+  "aliases": [],
+  "kind": "software",
+  "title": "pyatmos 1.2.7",
+  "authors": [
+   "Chunxiao Li"
+  ],
+  "year": 2023,
+  "edition": null,
+  "identifiers": {
+   "url": "https://pypi.org/pypi/pyatmos/json"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-RASMUSSEN-WILLIAMS-2006",
+  "aliases": [],
+  "kind": "book",
+  "title": "Gaussian Processes for Machine Learning",
+  "authors": [
+   "C. E. Rasmussen",
+   "C. K. I. Williams"
+  ],
+  "year": 2006,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-RICHARDSON-CANE",
+  "aliases": [],
+  "kind": "dataset",
+  "title": "Near-Earth Interplanetary Coronal Mass Ejections Since January 1996",
+  "authors": [
+   "I. G. Richardson",
+   "H. V. Cane"
+  ],
+  "year": null,
+  "edition": null,
+  "identifiers": {
+   "url": "https://izw1.caltech.edu/ACE/ASC/DATA/level3/icmetable2.htm"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SET-JB2008",
+  "aliases": [],
+  "kind": "dataset",
+  "title": "SOLFSMY and DTCFILE, the inputs of JB2008",
+  "authors": [
+   "Space Environment Technologies"
+  ],
+  "year": null,
+  "edition": null,
+  "identifiers": {
+   "url": "https://sol.spacenvironment.net/JB2008/indices/"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SHAH-PETERS-2020",
+  "aliases": [],
+  "kind": "article",
+  "title": "The hardness of conditional independence testing and the generalised covariance measure",
+  "authors": [
+   "R. D. Shah",
+   "J. Peters"
+  ],
+  "year": 2020,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SIEMES-2023",
+  "aliases": [
+   "Siemes2023Densities"
+  ],
+  "kind": "article",
+  "title": "New thermosphere neutral mass density and crosswind datasets from CHAMP, GRACE, and GRACE-FO",
+  "authors": [
+   "Christian Siemes",
+   "Claudia Borries",
+   "Sean Bruinsma",
+   "Isabel Fernandez-Gomez",
+   "Natalia Hładczuk",
+   "Jose van den IJssel",
+   "Timothy Kodikara",
+   "Kristin Vielberg",
+   "Pieter Visser"
+  ],
+  "year": 2023,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1051/swsc/2023014"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SILSO",
+  "aliases": [],
+  "kind": "dataset",
+  "title": "Sunspot number, solar cycle minima and maxima",
+  "authors": [
+   "Royal Observatory of Belgium, SILSO"
+  ],
+  "year": null,
+  "edition": null,
+  "identifiers": {
+   "url": "https://www.sidc.be/SILSO/DATA/"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SIMONSOHN-2020",
+  "aliases": [
+   "Simonsohn2020SpecificationCurve"
+  ],
+  "kind": "article",
+  "title": "Specification curve analysis",
+  "authors": [
+   "Uri Simonsohn",
+   "Joseph P. Simmons",
+   "Leif D. Nelson"
+  ],
+  "year": 2020,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1038/s41562-020-0912-z"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SIVADAS-2026",
+  "aliases": [
+   "Sivadas2026Regression"
+  ],
+  "kind": "article",
+  "title": "Regression to the mean can explain saturation of geomagnetic storms",
+  "authors": [
+   "Nithin Sivadas",
+   "David Sibeck",
+   "Varsha Subramanyan",
+   "Maria-Theresia Walach",
+   "Dogacan Su Ozturk",
+   "Banafsheh Ferdousi",
+   "Bayane Michotte de Welle"
+  ],
+  "year": 2026,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1038/s41586-026-10757-4"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-STOFFELEN-1998",
+  "aliases": [
+   "Stoffelen1998Triple"
+  ],
+  "kind": "article",
+  "title": "Toward the true near-surface wind speed: Error modeling and calibration using triple collocation",
+  "authors": [
+   "Ad Stoffelen"
+  ],
+  "year": 1998,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1029/97JC03180"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-STORZ-2005",
+  "aliases": [],
+  "kind": "article",
+  "title": "High accuracy satellite drag model (HASDM)",
+  "authors": [
+   "M. F. Storz",
+   "B. R. Bowman",
+   "J. I. Branson",
+   "S. J. Casali",
+   "W. K. Tobiska"
+  ],
+  "year": 2005,
+  "edition": null,
+  "identifiers": {
+   "url": "https://spacewx.com/wp-content/uploads/2024/02/HASDM.pdf"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SWARM-DISC-2023",
+  "aliases": [],
+  "kind": "report",
+  "title": "Swarm DISC pre-study 5.2 (report on global multi-level density products from along-track estimates)",
+  "authors": [
+   "E. Forootan"
+  ],
+  "year": 2023,
+  "edition": null,
+  "identifiers": {
+   "url": "https://earth.esa.int/eogateway/documents/d/earth-online/swarm-disc-pre-study-5-2_2023"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-TAPPING-2013",
+  "aliases": [],
+  "kind": "article",
+  "title": "The 10.7 cm solar radio flux (F10.7)",
+  "authors": [
+   "K. F. Tapping"
+  ],
+  "year": 2013,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-THOMSEN-2026",
+  "aliases": [
+   "Thomsen2026Adaptive"
+  ],
+  "kind": "article",
+  "title": "Adaptive Machine-Learning Correction of NRLMSIS-2.1 Using GRACE Thermospheric Density Observations",
+  "authors": [
+   "Lotte Ansgaard Thomsen",
+   "David Themens",
+   "Ehsan Forootan"
+  ],
+  "year": 2026,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1029/2026EA005268"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-TOLSON-PRINCE-2011",
+  "aliases": [],
+  "kind": "other",
+  "title": "Onboard Atmospheric Modeling and Prediction for Autonomous Aerobraking Missions",
+  "authors": [
+   "R. H. Tolson",
+   "J. L. H. Prince"
+  ],
+  "year": 2011,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-VALLADO-2022",
+  "aliases": [],
+  "kind": "book",
+  "title": "Fundamentals of Astrodynamics and Applications",
+  "authors": [
+   "D. A. Vallado"
+  ],
+  "year": 2022,
+  "edition": "5",
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-WANG-2026",
+  "aliases": [
+   "Wang2026Assessment"
+  ],
+  "kind": "article",
+  "title": "Comprehensive and Open Assessment of Thermospheric Models During Geomagnetic Storm Times Within CCMC Framework",
+  "authors": [
+   "Jack C. Wang",
+   "Jia Yue",
+   "Sean Bruinsma",
+   "Masha Kuznetsova",
+   "Joseph Sypal",
+   "Richard Mullinix",
+   "Chiu Wiegand",
+   "Paul Dimarzio",
+   "Christian Siemes"
+  ],
+  "year": 2026,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1029/2025SW004782"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-WANG-BAI-2026",
+  "aliases": [
+   "WangBai2026Aether"
+  ],
+  "kind": "article",
+  "title": "A Machine-Learning-Based Global Thermospheric Density Forecasting Model",
+  "authors": [
+   "Ruochen Wang",
+   "Xiaoli Bai"
+  ],
+  "year": 2026,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1029/2026SW004968"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-WEI-2026",
+  "aliases": [
+   "Wei2026Disturbances"
+  ],
+  "kind": "article",
+  "title": "Global Observational Comparison of Large-Scale Traveling Atmospheric and Ionospheric Disturbances During the May 2024 Geomagnetic Storm",
+  "authors": [
+   "Xiaolong Wei",
+   "Guoying Jiang",
+   "Yajun Zhu",
+   "Yongping Li",
+   "Jiangzhao Ai",
+   "Tingwei Han",
+   "Huijun Le",
+   "Aibin Zhang",
+   "Jiyao Xu"
+  ],
+  "year": 2026,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1029/2026GL123318"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-WEIMER-2023",
+  "aliases": [
+   "Weimer2023Delays"
+  ],
+  "kind": "article",
+  "title": "Global Variations in the Time Delays Between Polar Ionospheric Heating and the Neutral Density Response",
+  "authors": [
+   "Daniel R. Weimer",
+   "Piyush M. Mehta",
+   "R. J. Licata",
+   "W. Kent Tobiska"
+  ],
+  "year": 2023,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1029/2022SW003410"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-WGS84",
+  "aliases": [],
+  "kind": "standard",
+  "title": "World Geodetic System 1984",
+  "authors": [
+   "National Geospatial-Intelligence Agency"
+  ],
+  "year": 1984,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-WHITE-1982",
+  "aliases": [],
+  "kind": "article",
+  "title": "Maximum Likelihood Estimation of Misspecified Models",
+  "authors": [
+   "H. White"
+  ],
+  "year": 1982,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-WINKLER-2015",
+  "aliases": [],
+  "kind": "article",
+  "title": "Multi-level block permutation",
+  "authors": [
+   "A. M. Winkler",
+   "M. A. Webster",
+   "D. Vidaurre",
+   "T. E. Nichols",
+   "S. M. Smith"
+  ],
+  "year": 2015,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-YAMAZAKI-2022",
+  "aliases": [],
+  "kind": "article",
+  "title": "Geomagnetic Activity Index Hpo",
+  "authors": [
+   "Y. Yamazaki",
+   "J. Matzka",
+   "C. Stolle",
+   "G. Kervalishvili",
+   "J. Rauberg",
+   "O. Bronkalla",
+   "A. Morschhauser",
+   "S. Bruinsma",
+   "Y. Y. Shprits",
+   "D. R. Jackson"
+  ],
+  "year": 2022,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1029/2022GL098860"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-ZESTA-OLIVEIRA-2019",
+  "aliases": [],
+  "kind": "article",
+  "title": "Thermospheric Heating and Cooling Times During Geomagnetic Storms, Including Extreme Events",
+  "authors": [
+   "E. Zesta",
+   "D. M. Oliveira"
+  ],
+  "year": 2019,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1029/2019GL085120"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-ZHANG-2026",
+  "aliases": [
+   "Zhang2026Transformer"
+  ],
+  "kind": "article",
+  "title": "Robust Short-Term Forecasting of Thermospheric Density and Orbit Prediction Using an Interpretable iTransformer Model",
+  "authors": [
+   "Mingyi Zhang",
+   "Xiangguang Meng",
+   "Xin Wang",
+   "Yueqiang Sun",
+   "Qifei Du",
+   "Weihua Bai",
+   "Peng Hu",
+   "Zhiqi Zhou"
+  ],
+  "year": 2026,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1029/2026SW005105"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ }
+]

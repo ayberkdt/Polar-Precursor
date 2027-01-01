@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "space_environment.sources.physics_along_track_along_track_error",
+ "summary": "Shift in metres at ``horizon_s`` from density errors that hold over given intervals.",
+ "implementations": [
+  {
+   "symbol": "space_environment.physics.along_track.along_track_error"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-EMMERT-2014-AMOS",
+   "locator": "Eqs. 3-5",
+   "review": "pending",
+   "relation": "implements",
+   "note": "drift of the mean motion from a density error; place as the module names it"
+  }
+ ]
+}

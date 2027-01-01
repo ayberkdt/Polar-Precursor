@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "polar_precursor.sources.statistics_conformal_leave_one_storm_out_width",
+ "summary": "Half width per row from the absolute residuals of the *other* storms in the same cell.",
+ "implementations": [
+  {
+   "symbol": "polar_precursor.statistics.conformal.leave_one_storm_out_width"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-DUNN-2023",
+   "locator": null,
+   "review": "pending",
+   "relation": "adapts",
+   "note": "the quantile from the other storms"
+  }
+ ]
+}

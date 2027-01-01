@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "space_environment.sources.io_ace_read_ace_mfi_hapi",
+ "summary": "ACE MAG 16-second field in GSM with the spacecraft GSE position, km.",
+ "implementations": [
+  {
+   "symbol": "space_environment.io.ace.read_ace_mfi_hapi"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-NCEI-ACE",
+   "locator": null,
+   "review": "pending",
+   "relation": "uses_constants",
+   "note": "meaning of the columns"
+  }
+ ]
+}

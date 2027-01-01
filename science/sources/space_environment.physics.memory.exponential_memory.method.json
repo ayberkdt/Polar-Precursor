@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "space_environment.sources.physics_memory_exponential_memory",
+ "summary": "Exponentially weighted causal mean of a regularly sampled series.",
+ "implementations": [
+  {
+   "symbol": "space_environment.physics.memory.exponential_memory"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-LIU-2010",
+   "locator": "Eq. (8)",
+   "review": "pending",
+   "relation": "implements",
+   "note": "time-weighted mean with an exponential memory; place as the module names it"
+  }
+ ]
+}

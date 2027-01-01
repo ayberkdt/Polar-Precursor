@@ -1,0 +1,26 @@
+{
+ "schema_version": "1.3",
+ "method_id": "polar_precursor.sources.metrics_community_ratio_scores",
+ "summary": "``mu(o/m)`` and ``sigma`` in percent from ``ln(o/m)``; NaN rows are left out.",
+ "implementations": [
+  {
+   "symbol": "polar_precursor.metrics.community.ratio_scores"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-BRUINSMA-2021",
+   "locator": null,
+   "review": "pending",
+   "relation": "implements",
+   "note": "mean and spread of observed over modelled"
+  },
+  {
+   "reference_id": "REF-WANG-2026",
+   "locator": null,
+   "review": "pending",
+   "relation": "implements",
+   "note": "the same scores"
+  }
+ ]
+}

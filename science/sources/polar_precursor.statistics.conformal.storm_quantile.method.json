@@ -1,0 +1,26 @@
+{
+ "schema_version": "1.3",
+ "method_id": "polar_precursor.sources.statistics_conformal_storm_quantile",
+ "summary": "The ``level`` quantile with one vote per storm and one for a storm not seen yet.",
+ "implementations": [
+  {
+   "symbol": "polar_precursor.statistics.conformal.storm_quantile"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-DUNN-2023",
+   "locator": null,
+   "review": "pending",
+   "relation": "implements",
+   "note": "one vote per group and one for the group to come"
+  },
+  {
+   "reference_id": "REF-LEE-BARBER-WILLETT-2023",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "hierarchical data"
+  }
+ ]
+}

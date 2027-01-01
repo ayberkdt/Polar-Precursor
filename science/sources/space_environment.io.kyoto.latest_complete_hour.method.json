@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "space_environment.sources.io_kyoto_latest_complete_hour",
+ "summary": "The last hourly value whose averaging interval ended at or before ``at``.",
+ "implementations": [
+  {
+   "symbol": "space_environment.io.kyoto.latest_complete_hour"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-KYOTO-DST",
+   "locator": null,
+   "review": "pending",
+   "relation": "uses_constants",
+   "note": "a value is the mean of its hour"
+  }
+ ]
+}

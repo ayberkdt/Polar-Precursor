@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "space_environment.sources.analysis_catalog_read_richardson_cane",
+ "summary": "Read ``icmetable2.xlsx`` (requires ``openpyxl``, optional dependency ``catalog``).",
+ "implementations": [
+  {
+   "symbol": "space_environment.analysis.catalog.read_richardson_cane"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-RICHARDSON-CANE",
+   "locator": null,
+   "review": "pending",
+   "relation": "uses_constants",
+   "note": "layout and meaning of the columns"
+  }
+ ]
+}

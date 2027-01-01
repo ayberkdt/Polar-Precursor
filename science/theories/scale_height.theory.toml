@@ -1,0 +1,45 @@
+schema = "ykn-theory/1"
+title = "How fast a resting, isothermal gas thins out with altitude"
+about = "Behind mars_thermosphere.air: density falls by a factor e over H = k T / (m g). A rate of change x' is the change for one metre upward, not for one second; that is why no units are given here."
+
+[quantities]
+k   = { means = "Boltzmann's constant", sign = "positive" }
+T   = { means = "temperature", sign = "positive" }
+u   = { means = "atomic mass constant", sign = "positive" }
+M   = { means = "relative mass of the molecules", sign = "positive" }
+GM  = { means = "gravitational constant times the mass of the planet", sign = "positive" }
+R   = { means = "mean radius", sign = "positive" }
+z   = { means = "altitude", sign = "positive" }
+g   = { means = "gravity at that altitude", sign = "positive" }
+n   = { means = "molecules in a volume", sign = "positive", varies = true }
+p   = { means = "pressure", sign = "positive", varies = true }
+H   = { means = "scale height", sign = "positive" }
+
+[assumptions.gas]
+says = "p = n*k*T"
+basis = "law"
+means = "ideal gas"
+
+[assumptions.rest]
+says = "p' = -M*u*n*g"
+basis = "law"
+means = "every layer carries the weight of the gas above it"
+
+[assumptions.sphere]
+says = "g = GM/((R + z)*1000)^2"
+basis = "idealization"
+means = "the planet is a sphere"
+
+[assumptions.scale]
+says = "n' = -n/H"
+basis = "condition"
+means = "what H means: the height over which the number of molecules falls by a factor e"
+
+[results.height]
+says = "H = k*T/(M*u*g)"
+using = ["gas", "rest", "scale"]
+
+[code.scale_height]
+function = "mars_thermosphere.air.scale_height_km"
+gives = "H/1000"
+takes = { temperature_k = "T", mass_u = "M", altitude_km = "z", BOLTZMANN = "k", ATOMIC_MASS = "u", GM_MARS = "GM", RADIUS_KM = "R" }

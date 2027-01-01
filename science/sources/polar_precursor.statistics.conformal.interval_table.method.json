@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "polar_precursor.sources.statistics_conformal_interval_table",
+ "summary": "Coverage, width and interval score per model and level, storms weighted equally.",
+ "implementations": [
+  {
+   "symbol": "polar_precursor.statistics.conformal.interval_table"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-GNEITING-RAFTERY-2007",
+   "locator": null,
+   "review": "pending",
+   "relation": "implements",
+   "note": "the interval score"
+  }
+ ]
+}

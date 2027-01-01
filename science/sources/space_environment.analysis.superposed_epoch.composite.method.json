@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "space_environment.sources.analysis_superposed_epoch_composite",
+ "summary": "Mean grid over storms; a cell that fewer than ``min_storms`` saw is NaN.",
+ "implementations": [
+  {
+   "symbol": "space_environment.analysis.superposed_epoch.composite"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-OLIVEIRA-2017",
+   "locator": null,
+   "review": "pending",
+   "relation": "adapts",
+   "note": "the mean over storms"
+  }
+ ]
+}

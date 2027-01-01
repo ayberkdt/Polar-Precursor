@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "space_environment.sources.io_set_jb2008_read_dtcfile",
+ "summary": "Hourly dTc series indexed by the start of each UT hour (see module note).",
+ "implementations": [
+  {
+   "symbol": "space_environment.io.set_jb2008.read_dtcfile"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-SET-JB2008",
+   "locator": null,
+   "review": "pending",
+   "relation": "uses_constants",
+   "note": "layout of the file"
+  }
+ ]
+}

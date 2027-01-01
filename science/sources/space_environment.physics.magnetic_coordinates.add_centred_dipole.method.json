@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "space_environment.sources.physics_magnetic_coordinates_add_centred_dipole",
+ "summary": "``track`` with the columns of ``add_quasi_dipole``, from the tilted centred dipole.",
+ "implementations": [
+  {
+   "symbol": "space_environment.physics.magnetic_coordinates.add_centred_dipole"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-IGRF",
+   "locator": null,
+   "review": "pending",
+   "relation": "approximates",
+   "note": "the first three coefficients only; a stand-in for synthetic runs"
+  }
+ ]
+}

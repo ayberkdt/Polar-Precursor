@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "polar_precursor.sources.models_ridge_fit_ridge_path",
+ "summary": "One fit per penalty; preprocessing and the products of the features are shared.",
+ "implementations": [
+  {
+   "symbol": "polar_precursor.models.ridge.fit_ridge_path"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-HOERL-KENNARD-1970",
+   "locator": null,
+   "review": "pending",
+   "relation": "implements",
+   "note": "the same for several penalties"
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "schema_version": "1.3",
+ "method_id": "space_environment.sources.physics_storm_onset_find_southward_turning",
+ "summary": "Find the first sustained southward turning of Bz after ``seed``.",
+ "implementations": [
+  {
+   "symbol": "space_environment.physics.storm_onset.find_southward_turning"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-ZESTA-OLIVEIRA-2019",
+   "locator": "Table 2",
+   "review": "pending",
+   "relation": "background",
+   "note": "the onset picked by eye there; the rule here is this project's"
+  },
+  {
+   "reference_id": "REF-OLIVEIRA-2017",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "the same definition by eye"
+  }
+ ]
+}

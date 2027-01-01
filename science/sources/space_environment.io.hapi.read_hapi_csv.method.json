@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "space_environment.sources.io_hapi_read_hapi_csv",
+ "summary": "Read a HAPI CSV data file into a UTC-indexed DataFrame.",
+ "implementations": [
+  {
+   "symbol": "space_environment.io.hapi.read_hapi_csv"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-HAPI",
+   "locator": null,
+   "review": "pending",
+   "relation": "implements",
+   "note": "the data response"
+  }
+ ]
+}

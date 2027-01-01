@@ -1,0 +1,44 @@
+# The store of sources (science/): does every record fit its form, do the derivations follow, does
+# the code compute what they say, and do the DOIs belong to the works that they are given for? The
+# last question needs Crossref and DataCite, which is why it is asked here. Nothing is written back:
+# whoever finds "conflict" or "unresolved" on the page of the run corrects science/references.json.
+# YKN is the owner's own package; the commit is pinned.
+name: sources
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "science/**"
+      - "claims/**"
+      - "paper/references.bib"
+      - ".github/workflows/kaynakca.yml"
+
+permissions:
+  contents: read
+
+env:
+  YKN: git+https://github.com/ayberkdt/YKN@369285cdce2e6f6f46a3d71a939377ec3ac234f7
+
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --quiet "ykn @ $YKN"
+      - name: Records and derivations
+        run: ykn check --offline
+      - name: Functions against derivations
+        run: ykn theory code science/theories
+      - name: DOIs against Crossref and DataCite
+        run: |
+          set -o pipefail
+          ykn refs verify --online --cache .refs | tee refs.txt
+      - name: Put the answer on the page of this run
+        if: always()
+        run: |
+          { echo '```'; cat refs.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true

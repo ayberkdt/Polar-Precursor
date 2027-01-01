@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "space_environment.sources.analysis_superposed_epoch_band_curves",
+ "summary": "Curves for bands of absolute latitude ``name -> (lower, upper)`` in degrees.",
+ "implementations": [
+  {
+   "symbol": "space_environment.analysis.superposed_epoch.band_curves"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-OLIVEIRA-2017",
+   "locator": null,
+   "review": "pending",
+   "relation": "adapts",
+   "note": "bands of latitude; the intervals are added here"
+  }
+ ]
+}

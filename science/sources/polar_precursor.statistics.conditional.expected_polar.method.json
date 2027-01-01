@@ -1,0 +1,33 @@
+{
+ "schema_version": "1.3",
+ "method_id": "polar_precursor.sources.statistics_conditional_expected_polar",
+ "summary": "Fit the polar block on the inputs of ``reference``; every storm is predicted by others.",
+ "implementations": [
+  {
+   "symbol": "polar_precursor.statistics.conditional.expected_polar"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-CANDES-2018",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "conditional randomisation"
+  },
+  {
+   "reference_id": "REF-BERRETT-2020",
+   "locator": null,
+   "review": "pending",
+   "relation": "adapts",
+   "note": "conditional permutation"
+  },
+  {
+   "reference_id": "REF-SHAH-PETERS-2020",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "why no such test holds in every world"
+  }
+ ]
+}

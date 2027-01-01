@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "space_environment.sources.analysis_reference_density_quietnrlmsisreference_density",
+ "summary": "NRLMSIS 2.1 with a quiet ap",
+ "implementations": [
+  {
+   "symbol": "space_environment.analysis.reference_density.QuietNrlmsisReference.density"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-EMMERT-2022",
+   "locator": null,
+   "review": "pending",
+   "relation": "implements",
+   "note": "NRLMSIS 2.1 with a quiet ap"
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "polar_precursor.sources.statistics_nested_diebold_mariano",
+ "summary": "the unit is the storm, so no autocorrelation term",
+ "implementations": [
+  {
+   "symbol": "polar_precursor.statistics.nested.diebold_mariano"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-DIEBOLD-MARIANO-1995",
+   "locator": null,
+   "review": "pending",
+   "relation": "adapts",
+   "note": "the unit is the storm, so no autocorrelation term"
+  }
+ ]
+}

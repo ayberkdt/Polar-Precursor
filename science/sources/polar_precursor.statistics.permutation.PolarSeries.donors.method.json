@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "polar_precursor.sources.statistics_permutation_polarseries_donors",
+ "summary": "One rearrangement: cluster position -> position of the cluster it gets its series from.",
+ "implementations": [
+  {
+   "symbol": "polar_precursor.statistics.permutation.PolarSeries.donors"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-WINKLER-2015",
+   "locator": null,
+   "review": "pending",
+   "relation": "adapts",
+   "note": "which blocks may change places"
+  }
+ ]
+}

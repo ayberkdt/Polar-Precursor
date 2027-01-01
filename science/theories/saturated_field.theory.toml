@@ -1,0 +1,26 @@
+schema = "ykn-theory/1"
+title = "A merging field that cannot grow without end"
+about = "Behind space_environment.physics.coupling.saturated_merging_field_mv_m, which follows Eq. (4) of Liu et al. (2010), REF-LIU-2010. The equation is taken from the function's own words; the article was not opened for this file."
+
+[quantities]
+E  = { means = "merging electric field", unit = "mV/m", sign = "positive" }
+S  = { means = "field at which the response saturates", unit = "mV/m", sign = "positive" }
+Es = { means = "field that the response follows", unit = "mV/m", sign = "positive" }
+
+[assumptions.bend]
+says = "Es = S*E/sqrt(S^2 + E^2)"
+basis = "measurement"
+means = "the form that was fitted to CHAMP densities"
+
+[results.below_the_field]
+says = "Es^2 < E^2"
+because = "-E^4/(S^2 + E^2)"
+
+[results.below_saturation]
+says = "Es^2 < S^2"
+because = "-S^4/(S^2 + E^2)"
+
+[code.field]
+function = "space_environment.physics.coupling.saturated_merging_field_mv_m"
+gives = "Es"
+takes = { merging_field_mv_m = "E", saturation_mv_m = "S" }

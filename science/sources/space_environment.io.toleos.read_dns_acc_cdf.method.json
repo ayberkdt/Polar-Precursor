@@ -1,0 +1,26 @@
+{
+ "schema_version": "1.3",
+ "method_id": "space_environment.sources.io_toleos_read_dns_acc_cdf",
+ "summary": "Density product as a UTC-indexed DataFrame; fill values become NaN/<NA>.",
+ "implementations": [
+  {
+   "symbol": "space_environment.io.toleos.read_dns_acc_cdf"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-ESA-TOLEOS",
+   "locator": null,
+   "review": "pending",
+   "relation": "uses_constants",
+   "note": "variables, units, flags"
+  },
+  {
+   "reference_id": "REF-SIEMES-2023",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "how the densities were made"
+  }
+ ]
+}

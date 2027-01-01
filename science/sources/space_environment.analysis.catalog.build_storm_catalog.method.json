@@ -1,0 +1,26 @@
+{
+ "schema_version": "1.3",
+ "method_id": "space_environment.sources.analysis_catalog_build_storm_catalog",
+ "summary": "One row per ICME with storm properties measured on 1-minute OMNI data.",
+ "implementations": [
+  {
+   "symbol": "space_environment.analysis.catalog.build_storm_catalog"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-RICHARDSON-CANE",
+   "locator": null,
+   "review": "pending",
+   "relation": "uses_constants",
+   "note": "the events"
+  },
+  {
+   "reference_id": "REF-OMNI",
+   "locator": null,
+   "review": "pending",
+   "relation": "uses_constants",
+   "note": "SYM-H and the solar wind"
+  }
+ ]
+}

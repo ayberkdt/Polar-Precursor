@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "space_environment.sources.analysis_reference_density_quietnrlmsisreference_solar_inputs",
+ "summary": "Previous-day F10.7 and centred 81-day mean per sample, from the provider.",
+ "implementations": [
+  {
+   "symbol": "space_environment.analysis.reference_density.QuietNrlmsisReference.solar_inputs"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-EMMERT-2021",
+   "locator": null,
+   "review": "pending",
+   "relation": "implements",
+   "note": "previous-day F10.7 and the centred 81-day mean"
+  }
+ ]
+}

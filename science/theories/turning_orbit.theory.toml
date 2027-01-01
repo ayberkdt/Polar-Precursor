@@ -1,0 +1,48 @@
+schema = "ykn-theory/1"
+title = "How the flattening of a planet turns an orbit"
+about = "Behind mars_thermosphere.orbit. The two rates are the textbook result to first order in J2 and are taken for granted; the theory says that the code computes them and what follows over the poles."
+
+[quantities]
+GM = { means = "gravitational constant times the mass of the planet", unit = "m^3/s^2", sign = "positive" }
+a  = { means = "semi-major axis", unit = "km", sign = "positive" }
+e  = { means = "eccentricity", unit = "1", sign = "nonnegative" }
+n  = { means = "mean motion", unit = "rad/s", sign = "positive" }
+P  = { means = "period", unit = "s", sign = "positive" }
+J2 = { means = "flattening of the field", unit = "1", sign = "positive" }
+R  = { means = "radius of the equator", unit = "km", sign = "positive" }
+i  = { means = "inclination", unit = "rad" }
+node = { means = "rate of the node", unit = "rad/s" }
+peri = { means = "rate of the argument of periapsis", unit = "rad/s" }
+
+[assumptions.closed]
+says = "e < 1"
+basis = "condition"
+
+[assumptions.kepler]
+says = "n = sqrt(GM/(a*1000)^3)"
+basis = "law"
+means = "Kepler's third law; a is in kilometres"
+
+[assumptions.turn]
+says = "P = 2*pi/n"
+basis = "definition"
+
+[assumptions.node]
+says = "node = -3/2*n*J2*(R/(a*(1 - e^2)))^2*cos(i)"
+basis = "law"
+means = "first order in J2, averaged over a revolution"
+
+[assumptions.peri]
+says = "peri = 3/2*n*J2*(R/(a*(1 - e^2)))^2*(2 - 5/2*sin(i)^2)"
+basis = "law"
+means = "first order in J2, averaged over a revolution"
+
+[code.period]
+function = "mars_thermosphere.orbit.period_s"
+gives = "P"
+takes = { semi_major_km = "a", GM_MARS = "GM" }
+
+[code.rates]
+function = "mars_thermosphere.orbit.secular_rates"
+gives = ["node*180/pi*86400", "peri*180/pi*86400"]
+takes = { semi_major_km = "a", eccentricity = "e", inclination_deg = "i*180/pi", GM_MARS = "GM", J2_MARS = "J2", EQUATOR_KM = "R" }

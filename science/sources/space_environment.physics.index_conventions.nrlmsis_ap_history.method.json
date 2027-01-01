@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "space_environment.sources.physics_index_conventions_nrlmsis_ap_history",
+ "summary": "The six storm-mode Ap slots (NRLMSIS array elements 1-6) at ``utc``.",
+ "implementations": [
+  {
+   "symbol": "space_environment.physics.index_conventions.nrlmsis_ap_history"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-EMMERT-2021",
+   "locator": null,
+   "review": "pending",
+   "relation": "implements",
+   "note": "the storm-mode ap array of NRLMSIS"
+  }
+ ]
+}

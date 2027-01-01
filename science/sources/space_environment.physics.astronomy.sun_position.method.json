@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "space_environment.sources.physics_astronomy_sun_position",
+ "summary": "Right ascension and declination of the Sun (rad), Astronomical Almanac, 0.01 degree.",
+ "implementations": [
+  {
+   "symbol": "space_environment.physics.astronomy.sun_position"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-ASTRONOMICAL-ALMANAC",
+   "locator": null,
+   "review": "pending",
+   "relation": "implements",
+   "note": "low-precision position of the Sun"
+  }
+ ]
+}

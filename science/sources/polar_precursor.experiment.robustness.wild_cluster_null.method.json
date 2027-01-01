@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "polar_precursor.sources.experiment_robustness_wild_cluster_null",
+ "summary": "Gains when the errors of the reference model get a random sign per storm cluster.",
+ "implementations": [
+  {
+   "symbol": "polar_precursor.experiment.robustness.wild_cluster_null"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-CAMERON-MILLER-2015",
+   "locator": null,
+   "review": "pending",
+   "relation": "adapts",
+   "note": "a random sign per cluster"
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+schema = "ykn-theory/1"
+title = "The inclination at which the lowest point of an orbit stays over one latitude"
+about = "Behind mars_thermosphere.orbit.secular_rates; the case that tests/test_mars_thermosphere.py looks at."
+
+[quantities]
+n  = { means = "mean motion", unit = "rad/s", sign = "positive" }
+J2 = { means = "flattening of the field", unit = "1", sign = "positive" }
+R  = { means = "radius of the equator", unit = "m", sign = "positive" }
+p  = { means = "parameter of the ellipse", unit = "m", sign = "positive" }
+i  = { means = "inclination", unit = "rad" }
+peri = { means = "rate of the argument of periapsis", unit = "rad/s" }
+
+[assumptions.peri]
+says = "peri = 3/2*n*J2*(R/p)^2*(2 - 5/2*sin(i)^2)"
+basis = "law"
+means = "first order in J2, averaged over a revolution"
+
+[assumptions.rests]
+says = "peri = 0"
+basis = "condition"
+means = "the lowest point does not move"
+
+[results.sine]
+says = "sin(i)^2 = 4/5"

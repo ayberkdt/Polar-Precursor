@@ -1,0 +1,26 @@
+{
+ "schema_version": "1.3",
+ "method_id": "space_environment.sources.physics_jb2008_jb2008_density",
+ "summary": "Total mass density in kg/m3; angles in radians, solar indices with their lags applied.",
+ "implementations": [
+  {
+   "symbol": "space_environment.physics.jb2008.jb2008_density"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-BOWMAN-2008",
+   "locator": null,
+   "review": "pending",
+   "relation": "implements",
+   "note": "the model"
+  },
+  {
+   "reference_id": "REF-PYATMOS",
+   "locator": "jb2008/JB2008_subfunc.py",
+   "review": "pending",
+   "relation": "adapts",
+   "note": "the port follows this file; stored values agree to 1e-10"
+  }
+ ]
+}

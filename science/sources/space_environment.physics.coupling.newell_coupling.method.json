@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "space_environment.sources.physics_coupling_newell_coupling",
+ "summary": "Newell coupling function ``v^(4/3) B_T^(2/3) sin^(8/3)(theta/2)``.",
+ "implementations": [
+  {
+   "symbol": "space_environment.physics.coupling.newell_coupling"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-NEWELL-2007",
+   "locator": null,
+   "review": "pending",
+   "relation": "implements",
+   "note": "dPhi/dt = v^(4/3) B_T^(2/3) sin^(8/3)(theta/2)"
+  }
+ ]
+}

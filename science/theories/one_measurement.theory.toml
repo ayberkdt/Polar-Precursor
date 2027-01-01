@@ -1,0 +1,59 @@
+schema = "ykn-theory/1"
+title = "What one measurement is worth somewhere else"
+about = "Behind measurement_reach.value.one_measurement. The density error here is guessed as b times the error measured there; c is the covariance of the two, s the variance of what both places share, v the variance of everything that belongs to the satellite alone."
+
+[quantities]
+s = { means = "variance of what two places share", unit = "1", sign = "positive" }
+v = { means = "variance of the satellite's own error and noise", unit = "1", sign = "nonnegative" }
+c = { means = "covariance between here and there", unit = "1" }
+b = { means = "share of the measured error that is carried over", unit = "1" }
+e = { means = "mean square of what is left", unit = "1" }
+
+E  = { means = "variance of the error that is the same everywhere", unit = "1", sign = "positive" }
+W  = { means = "variance of the error of a region", unit = "1", sign = "positive" }
+D  = { means = "variance of the pattern that stays", unit = "1", sign = "positive" }
+o  = { means = "variance of the satellite's own error", unit = "1", sign = "positive" }
+z  = { means = "variance of the noise", unit = "1", sign = "positive" }
+t  = { means = "hours between the two", unit = "h", sign = "nonnegative" }
+d  = { means = "degrees between the two", unit = "1", sign = "nonnegative" }
+T1 = { means = "hours in which the first fades", unit = "h", sign = "positive" }
+T2 = { means = "hours in which the second fades", unit = "h", sign = "positive" }
+L  = { means = "degrees over which the second fades", unit = "1", sign = "positive" }
+f  = { means = "share of the error that is left with the best b", unit = "1", sign = "nonnegative" }
+
+[assumptions.shared]
+says = "s = E + W + D"
+basis = "definition"
+
+[assumptions.alone]
+says = "v = o + z"
+basis = "definition"
+
+[assumptions.alike]
+says = "c = E*exp(-t/T1) + (W*exp(-t/T2) + D)*exp(-d/L)"
+basis = "hypothesis"
+means = "the covariance that was fitted"
+
+[assumptions.share]
+says = "f = sqrt((s - c^2/(s + v))/s)"
+basis = "definition"
+
+[assumptions.left]
+says = "e = s - 2*b*c + b^2*(s + v)"
+basis = "mathematics"
+means = "variance of a difference: E[(x - b*y)^2] with E[x*y] = c, E[x^2] = s, E[y^2] = s + v"
+
+[results.never_better]
+says = "e >= s - c^2/(s + v)"
+because = "(s + v)*(b - c/(s + v))^2"
+means = "no share b does better than this"
+
+[results.worth_something]
+says = "s - c^2/(s + v) <= s"
+because = "c^2/(s + v)"
+means = "and the best share never does harm"
+
+[code.share]
+function = "measurement_reach.value.one_measurement"
+gives = "f"
+takes = { reach_everywhere = "E", reach_hours_everywhere = "T1", reach_weather = "W", reach_hours = "T2", reach_degrees = "L", reach_pattern = "D", reach_own = "o", reach_noise = "z", hours = "t", degrees = "d" }

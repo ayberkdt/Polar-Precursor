@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "polar_precursor.sources.statistics_secondary_holm_adjust",
+ "summary": "Holm step-down adjusted p-values (monotone, capped at 1).",
+ "implementations": [
+  {
+   "symbol": "polar_precursor.statistics.secondary.holm_adjust"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-HOLM-1979",
+   "locator": null,
+   "review": "pending",
+   "relation": "implements",
+   "note": "step-down adjustment"
+  }
+ ]
+}

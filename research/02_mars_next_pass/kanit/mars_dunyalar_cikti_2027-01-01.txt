@@ -1,0 +1,37 @@
+# scripts/mars_gecis.py dunyalar --tekrar 60, 1 Ocak 2027; uydurma yoğunluklar, 1300 sol, Settings(resamples=500)
+# Dünyaların yasaları: scripts/mars_gecis.py, WORLDS. Yanıt 'yes' = it helps, 'less' = %3'ün altında, 'open' = karar yok.
+| world | question | worlds | yes | less | open | median_gain | sd_gain | covered_zero |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| hiçbir şey yok | 1 memory | 60 | 0.000 | 1.000 | 0.000 | -0.005 | 0.003 | 0.283 |
+| hiçbir şey yok | 2 waves | 60 | 0.000 | 1.000 | 0.000 | -0.001 | 0.001 | 0.683 |
+| hiçbir şey yok | 3 Sun | 60 | 0.000 | 1.000 | 0.000 | -0.001 | 0.002 | 0.633 |
+| hiçbir şey yok | 4 dust | 60 | 0.000 | 1.000 | 0.000 | -0.001 | 0.004 | 0.617 |
+| hiçbir şey yok | 5 practice | 60 | 1.000 | 0.000 | 0.000 | 0.288 | 0.014 | 0.000 |
+| world | question | worlds | yes | less | open | median_gain | sd_gain | covered_zero |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| yalnız hafıza | 1 memory | 60 | 0.883 | 0.000 | 0.117 | 0.091 | 0.042 | 0.117 |
+| yalnız hafıza | 2 waves | 60 | 0.000 | 1.000 | 0.000 | -0.000 | 0.001 | 0.700 |
+| yalnız hafıza | 3 Sun | 60 | 0.000 | 0.983 | 0.017 | -0.002 | 0.006 | 0.767 |
+| yalnız hafıza | 4 dust | 60 | 0.000 | 0.917 | 0.083 | -0.003 | 0.016 | 0.833 |
+| yalnız hafıza | 5 practice | 60 | 1.000 | 0.000 | 0.000 | 0.239 | 0.013 | 0.000 |
+| world | question | worlds | yes | less | open | median_gain | sd_gain | covered_zero |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| hafıza ve dalga | 1 memory | 60 | 1.000 | 0.000 | 0.000 | 0.112 | 0.027 | 0.000 |
+| hafıza ve dalga | 2 waves | 60 | 0.933 | 0.000 | 0.067 | 0.048 | 0.011 | 0.050 |
+| hafıza ve dalga | 3 Sun | 60 | 0.000 | 0.983 | 0.017 | -0.002 | 0.006 | 0.750 |
+| hafıza ve dalga | 4 dust | 60 | 0.000 | 0.950 | 0.050 | -0.002 | 0.013 | 0.833 |
+| hafıza ve dalga | 5 practice | 60 | 1.000 | 0.000 | 0.000 | 0.416 | 0.017 | 0.000 |
+| world | question | worlds | yes | less | open | median_gain | sd_gain | covered_zero |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| toz aynı anda | 1 memory | 60 | 1.000 | 0.000 | 0.000 | 0.145 | 0.043 | 0.000 |
+| toz aynı anda | 2 waves | 60 | 0.933 | 0.000 | 0.067 | 0.048 | 0.011 | 0.067 |
+| toz aynı anda | 3 Sun | 60 | 0.050 | 0.800 | 0.150 | 0.001 | 0.011 | 0.817 |
+| toz aynı anda | 4 dust | 60 | 0.033 | 0.733 | 0.233 | -0.001 | 0.015 | 0.817 |
+| toz aynı anda | 5 practice | 60 | 1.000 | 0.000 | 0.000 | 0.414 | 0.017 | 0.000 |
+| world | question | worlds | yes | less | open | median_gain | sd_gain | covered_zero |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| toz 10 sol önden | 1 memory | 60 | 1.000 | 0.000 | 0.000 | 0.155 | 0.054 | 0.000 |
+| toz 10 sol önden | 2 waves | 60 | 0.933 | 0.000 | 0.067 | 0.047 | 0.010 | 0.050 |
+| toz 10 sol önden | 3 Sun | 60 | 0.050 | 0.767 | 0.183 | 0.003 | 0.014 | 0.750 |
+| toz 10 sol önden | 4 dust | 60 | 0.417 | 0.217 | 0.367 | 0.030 | 0.055 | 0.483 |
+| toz 10 sol önden | 5 practice | 60 | 1.000 | 0.000 | 0.000 | 0.412 | 0.017 | 0.000 |

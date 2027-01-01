@@ -1,0 +1,82 @@
+# Started by hand (Actions > "Mars, first look" > Run workflow). A machine of GitHub fetches the
+# record of MAVEN from NASA's CDAWeb five days at a time, cuts the low passes out of each piece and
+# keeps only those, with the address, size and SHA-256 of every piece. Then it shows which altitudes
+# were measured how often (no densities), and runs the whole analysis with INVENTED densities on the
+# real passes. Only when the box is ticked does it look at measured densities, and then only at the
+# part of the record that research/02_mars_next_pass/line.toml leaves open to exploration.
+# A piece has some 100 000 lines; a year may take an hour or more. What was fetched stays in the
+# cache: a run that is cut off goes on where it stopped.
+name: Mars, first look
+
+on:
+  workflow_dispatch:
+    inputs:
+      ilk:
+        description: First day
+        default: "2014-10-15"
+      son:
+        description: Last day (the open part ends on 2016-12-31)
+        default: "2016-12-31"
+      kesif:
+        description: Look at the measured densities of the open part
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  mars:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      PYTHONPATH: src
+      PY: uv run --no-sync python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Install from the lock file
+        run: uv sync --locked --python 3.12 --extra dev --extra run
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/interim/maven
+          key: maven-${{ github.run_id }}
+          restore-keys: maven-
+      - name: Fetch what is not in the cache
+        timeout-minutes: 300
+        continue-on-error: true
+        run: |
+          for n in 1 2 3; do $PY scripts/mars_gecis.py indir "$FIRST" "$LAST" && exit 0; sleep 60; done
+        env:
+          FIRST: ${{ inputs.ilk }}
+          LAST: ${{ inputs.son }}
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: data/interim/maven
+          key: maven-${{ github.run_id }}
+      - name: Altitudes that were measured, then the analysis with invented densities
+        run: |
+          mkdir -p results
+          $PY scripts/mars_gecis.py geometri | tee results/geometri.md
+          $PY scripts/mars_gecis.py kor
+      - name: The open part of the record
+        if: ${{ inputs.kesif }}
+        run: $PY scripts/mars_gecis.py kesif
+      - name: Put the reports on the page of this run
+        if: always()
+        run: |
+          {
+            cat results/geometri.md
+            for report in results/mars_*/rapor.md; do [ -s "$report" ] && printf '\n\n' && cat "$report"; done
+          } >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mars
+          path: |
+            results/mars_*
+            results/geometri.md
+            data/interim/maven/parcalar.csv

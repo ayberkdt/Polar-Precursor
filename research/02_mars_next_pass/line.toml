@@ -1,0 +1,37 @@
+key = "mars_next_pass"
+title = "Mars: bir sonraki geçiş"
+question = "Mars yörüngesindeki bir araç, bir sonraki alçak geçişte karşılaşacağı yoğunluğu ne kadar önceden bilebilir; kendi son geçişleri, yere bağlı dalgalar, Güneş ve toz buna ne katar?"
+planet = "Mars"
+since = "2027-01-01"
+packages = ["mars_thermosphere", "measurement_value"]
+script = "scripts/mars_gecis.py"
+next = "MAVEN kayıtlarını indir (cdaweb), geometriye bakıp yüksekliği sabitle, kör prova, sonra açık dönemde keşif."
+paper = "Journal of Geophysical Research: Planets ya da Space Weather; kısa biçimi EPSC"
+
+# Bu hattı düşürecek sonuç. Bulunursa hat kapanır, başka yöne zorlanmaz.
+refutes = [
+  "Keşifte 1. sorunun kazancı bir sonraki geçişte bile %3'ün altında kalırsa, son geçişler iklimden fazlasını söylemiyor demektir.",
+  "2, 3 ve 4. soruların üçü de %3'ün altında kesinleşirse geriye yalnız hafızanın ufku kalır; makale o soruya küçülür.",
+]
+
+[gates]
+prior_art = "partly"     # arama yapıldı; Dasyam 2026 ile Tolson ve Prince 2011 bütünüyle okunmadı
+data = "open"            # gerçek bir dosya henüz okuyucudan geçmedi
+rehearsal = "passed"     # kanit/mars_dunyalar_cikti_2027-01-01.txt
+registration = "open"
+result = "open"
+
+[closed]
+what = "MAVEN'in 2017 ve sonrasındaki yoğunlukları"
+until = "protokolün etiketi: mars-gecis-v1"
+# Bu günden sonraki geçişlerin yoğunluğuna protokol kaydedilene kadar bakılmaz.
+open_until = "2016-12-31"
+outside = "Hava freni geçişleri: MGS 1997-1999, Mars Odyssey 2001-2002, MRO 2006 (PDS Atmospheres), 95-150 km. MAVEN'in kaydı daha yüksek."
+
+[analysis]
+reference_altitude_km = 220.0   # geometriye bakıp kesinleşir (mars_gecis.py geometri); yoğunluğa bakılmaz
+block_sols = 60.0
+gap_sols = 10.0
+minimum_effect = 0.03
+resamples = 10000
+blind_seed = 20270101

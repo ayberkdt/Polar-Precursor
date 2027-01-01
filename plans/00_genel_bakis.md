@@ -31,6 +31,8 @@ Hazırlanma: 5 Ekim 2026. Ana plan: `../00_ana_plan.md` (İndirilenler klasörü
 | `12_sidera_entegrasyon_tasarimi.md` | Sidera'ya güneş aktivitesi bölümü: karar (evet), hedef yerleşim, genel yüzey, kayıt ve veri taslakları, taşıma adımları |
 | `kanit/` | Bu oturumda koşulan kontrol betiği ve çıktısı |
 
+1 Ocak 2027'den beri bu planlar üç araştırma hattından birinin, kutup öncüsünün belgeleridir. Öteki ikisi (Mars'ta bir sonraki geçiş, ölçümün erimi) ve hepsinin ortak kuralları [`../research/`](../research/README.md) içinde; kaynak deposu ve işlev defteri [`../science/`](../science/README.md) içinde. Ana analizin kodu, soruları ve eşikleri bununla değişmedi.
+
 Her belgede iddialar etiketli: bu makinede ölçülen, kaynağı açılıp okunan, yalnız özeti okunan, doğrulanamayan.
 
 **Araştırmanın sınırı.** Web kaynaklarını beş araştırma ajanı okudu; çoğu sayfa özetleyici bir okuyucudan geçti. Sayıları teze almadan önce asıl kaynaktan kontrol et. Wiley (AGU dergileri) ve ScienceDirect otomatik erişimi reddetti; o makaleler yalnız özet düzeyinde. TU Delft'in canlı sunucusuna ulaşılamadı.

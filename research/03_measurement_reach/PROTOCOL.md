@@ -16,7 +16,7 @@ Durum: **taslak**. Kayıt etiketi `erim-v1` atılana kadar yalnız [açık fırt
 küre · e^(−Δt/T_küre) + (bölge · e^(−Δt/T) + desen) · e^(−açı/L) + uydunun kendisi + gürültü
 ```
 
-Hangi parçaların gerektiği açık fırtınalarda, 1 Ocak 2027'de seçildi ve burada sabittir. Karşılaştırılan biçimler ve log olabilirlikleri: olay boyunca sabit küre ve sönen bölge 12355; aynısı ve desen 12441; sönen küre, sönen bölge ve desen 12637. Bu bir keşif kararıdır; sınaması aşağıdaki üçüncü sorudur.
+Hangi parçaların gerektiği açık fırtınalarda, 1 Ocak 2027'de seçildi ve burada sabittir. Karşılaştırılan biçimler ve log olabilirlikleri: olay boyunca sabit küre ve sönen bölge 12355; aynısı ve desen 12441; sönen küre, sönen bölge ve desen 12637 ([çıktı](kanit/kovaryans_bicimleri_cikti_2027-01-01.txt), [betik](kanit/kovaryans_bicimleri_2027-01-01.py)). Bu bir keşif kararıdır; sınaması aşağıdaki üçüncü sorudur.
 
 ## Sorular ve yanıt kuralı
 

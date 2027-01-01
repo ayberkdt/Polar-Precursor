@@ -1,0 +1,24 @@
+key = "polar_precursor"
+title = "Kutup öncüsü"
+question = "Kutuptan geçerken ölçülen yoğunluk, alçak enlemin 1-4,5 saat sonraki yoğunluğu hakkında, sürücülerin ve aracın kendi geçmişinin bilmediği bir şey söyler mi?"
+planet = "Dünya"
+since = "2026-10-06"
+packages = ["polar_precursor", "space_environment"]
+script = "scripts/ana_analiz.py"
+next = "Kyoto'nun 2006-2015 Dst dosyaları ve 23 numaralı planın onayı; sonra tek ana koşu."
+paper = "EGU 2027 bildirisi; ardından Space Weather"
+
+refutes = [
+  "Ana koşuda 2. sorunun kazancı %3'ün altında kesinleşirse, kutup ölçümü başka enlemlerdeki ölçümden fazlasını söylemiyor demektir.",
+]
+
+[gates]
+prior_art = "passed"     # plans/09_literatur.md; yinelenebilir tarama 31 Aralık 2026
+data = "partly"          # Kyoto Dst 2006-2015 eksik
+rehearsal = "passed"     # plans/20, 21; kör koşu 102 küme
+registration = "open"    # on-kayit-v2 etiketi onay bekliyor
+result = "open"
+
+[closed]
+what = "GRACE-A'nın bütün puanları, CHAMP'in 2006-2010 puanları ve GRACE-FO yoğunlukları"
+until = "on-kayit-v2 ile tek ana koşu, dis-sinama-v1 ile dış sınama"

@@ -380,7 +380,8 @@ def test_dst_download_is_checked_against_the_calendar(script):
 
 
 def test_the_code_counts_as_unchanged_only_from_a_clean_commit(script, monkeypatch, tmp_path):
-    """Pages may change after a rehearsal; code and settings may not."""
+    """Pages and the other research lines may change after a rehearsal; the code of the main
+    analysis and its settings may not."""
     monkeypatch.setattr(script, "REPO", tmp_path)
     identity = ["-c", "user.name=t", "-c", "user.email=t@example.org"]
 
@@ -391,7 +392,7 @@ def test_the_code_counts_as_unchanged_only_from_a_clean_commit(script, monkeypat
         assert done.returncode == 0, done.stderr
         return done.stdout.strip()
 
-    for name in ("src/a.py", "configs/main.toml", "plans/a.md"):
+    for name in ("src/polar_precursor/a.py", "configs/main.toml", "plans/a.md"):
         (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / name).write_text("1\n", encoding="utf-8")
     git("init", "-q")
@@ -411,7 +412,10 @@ def test_the_code_counts_as_unchanged_only_from_a_clean_commit(script, monkeypat
     git("add", "plans")
     git("commit", "-q", "-m", "a page")
     assert script.code_commit() != first and ran_at(first)
-    (tmp_path / "src/b.py").write_text("2\n", encoding="utf-8")  # untracked code counts
+    (tmp_path / "src/mars_thermosphere").mkdir()
+    (tmp_path / "src/mars_thermosphere/a.py").write_text("1\n", encoding="utf-8")
+    assert script.code_commit() and ran_at(first)  # another line, not yet committed
+    (tmp_path / "src/polar_precursor/b.py").write_text("2\n", encoding="utf-8")  # untracked counts
     assert script.code_commit() == "" and not ran_at(first)
     git("add", "src")
     git("commit", "-q", "-m", "code")

@@ -1,0 +1,5 @@
+biçim | sayı | log olabilirlik | bulunan
+sabit küre + sönen bölge | 6 | 12355.2 | everywhere 0.02345, hours_everywhere 1e+06, weather 0.01582, hours 6.175, degrees 54.05, pattern 0, own 0.0002852, noise 0.002975
+sabit küre + sönen bölge + desen | 7 | 12440.7 | everywhere 0.02273, hours_everywhere 1e+06, weather 0.01276, hours 4.125, degrees 56.05, pattern 0.003928, own 0, noise 0.00267
+sönen küre + sönen bölge + desen | 8 | 12637.1 | everywhere 0.03063, hours_everywhere 98.21, weather 0.009263, hours 2.338, degrees 35.52, pattern 0.003713, own 0, noise 0.001662
+aynısı, yere bağlı çerçevede | 8 | 12098.5 | everywhere 0.03061, hours_everywhere 88.23, weather 0.0106, hours 3.076, degrees 42.66, pattern 0.002112, own 0.000739, noise 0.001

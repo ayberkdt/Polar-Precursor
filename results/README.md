@@ -32,6 +32,10 @@ Koşudan sonraki komutlar aynı klasöre ekler:
 | `capraz_denetim.md` | `capraz_denetim.py <koşu>` | aynı sayılar Uncertis'in koduyla |
 | `../<koşu>_paket.zip` | `ana_analiz.py paket <koşu>` | küçük dosyaların hepsi; paylaşılacak olan bu |
 
+Öteki hatların koşuları: `mars_dunyalar_*`, `mars_kor_*`, `mars_kesif_*` (`scripts/mars_gecis.py`) ve `erim_kesif_*`
+(`scripts/olcum_erimi.py`). Her birinde `rapor.md`, tablolar ve `manifest.json`; kanıt olarak saklananlar
+`research/<hat>/kanit/` altına kopyalanır.
+
 `results/ana/` hazırlanmış veridir (tasarım, geçişler, iz önbelleği, günlük), koşu değildir.
 
 Yeniden üretme kuralı: aynı `manifest.json` içindeki commit'e dönüp aynı

@@ -30,6 +30,10 @@ Liste, adresler, lisanslar ve atıflar `configs/veri_kaydi.toml` içinde; ana an
 | `raw/omni/yearly_min/omni_min202[1-6].asc` | yalnız dış sınama | `indir_omni_yillik.py 2021 2026` |
 | `raw/kyoto/hour_dst_2021…` | yalnız dış sınama; kesin seri 2020'de bitiyor | `indir_dst.py 2021 2026` |
 
+Öteki hatların verisi (`research/`): ölçümün erimi aynı CHAMP, GFZ ve SET dosyalarını okur. Mars hattı MAVEN
+kayıtlarını kendisi indirir (`mars_gecis.py indir 2014-10-15 2016-12-31`); ham parçalar silinir, geçişler
+`interim/maven/gecisler_<yükseklik>km_*.parquet`, adresleri ve SHA-256'ları `interim/maven/parcalar.csv` içinde kalır.
+
 ## Yerleşim (6 Ekim 2026'da diskte olanlar; `find data/raw` ile okundu)
 
 | Yol | İçerik | Kaynak (`plans/`) | Okuyucu |

@@ -14,7 +14,7 @@ Köşeli ayraçlar %95 aralık. Üç satır aynı fırtınalardan gelir, birbiri
 
 1. Modelin fırtınadaki hatasının yaklaşık üçte ikisi bütün kürede aynıdır. Onu tek bir uydu da görür. Ne kadar sürdüğü modele bağlıdır: NRLMSIS'te günler, JB2008'de yarım günden biraz uzun.
 2. Kalan bölgesel hata iki üç saatte ve 35-40 derecede söner. Alçak enlemde 36 derece, 2,4 saat yerel saat eder. Bu iki sayı denenen iki modelde hemen hemen aynıdır.
-3. Bölgesel hata yerel saati izler, coğrafi boylamı değil. Aynı ölçümler yere bağlı uzaklıkla uydurulunca log olabilirlik 12.637'den 12.099'a düşüyor. Takımyıldızı yerel saat düzlemlerine bölerek düşünmek bu yüzden doğru çerçevedir.
+3. Bölgesel hata yerel saati izler, coğrafi boylamı değil. Aynı ölçümler yere bağlı uzaklıkla uydurulunca log olabilirlik 12.637'den 12.099'a düşüyor ([çıktı](kanit/kovaryans_bicimleri_cikti_2027-01-01.txt)). Takımyıldızı yerel saat düzlemlerine bölerek düşünmek bu yüzden doğru çerçevedir.
 4. Yörüngenin bir yarısı ötekinden tahmin edildiğinde hata, taze veriyle %38 [29, 47], üç saatlik veriyle %33 [22, 42] azalıyor (NRLMSIS 2.1). JB2008'de %32 [21, 42] ve %15 [2, 26].
 
 **Bunun anlamı, kovaryans doğruysa** (yoğunluk hatası, yüzde; NRLMSIS 2.1):

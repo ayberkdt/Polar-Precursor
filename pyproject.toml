@@ -37,7 +37,13 @@ ignore_missing_imports = true
 warn_unused_ignores = true
 check_untyped_defs = true
 disallow_untyped_defs = true
-files = ["src/space_environment", "src/polar_precursor"]
+files = [
+    "src/space_environment",
+    "src/polar_precursor",
+    "src/measurement_value",
+    "src/measurement_reach",
+    "src/mars_thermosphere",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -55,14 +61,23 @@ addopts = "-m 'not slow and not chain'"
 [tool.ykn]
 roots = ["src"]
 static-dependencies = true
-sidecars = ["claims/*.method.json"]
+sidecars = ["claims/*.method.json", "science/sources/*.method.json"]
+references = ["science/references.json"]
+theories = ["science/theories"]
+decorator-modules = ["measurement_value._scimeta"]
 
 # Layering mirrors the Sidera destination of each package (see plans/12): readers
 # (io) sit below the physics conventions and rules, which sit below the analysis
 # builders. The Sidera bridge is an application-level consumer like analysis.
 # Run: lint-imports
 [tool.importlinter]
-root_packages = ["space_environment", "polar_precursor"]
+root_packages = [
+  "space_environment",
+  "polar_precursor",
+  "measurement_value",
+  "measurement_reach",
+  "mars_thermosphere",
+]
 
 # The thesis line consumes space_environment and never the other way round.
 [[tool.importlinter.contracts]]
@@ -70,6 +85,19 @@ name = "space_environment does not depend on the thesis package"
 type = "forbidden"
 source_modules = ["space_environment"]
 forbidden_modules = ["polar_precursor"]
+
+# The other research lines (research/) stand on the tested engine; the main analysis must not notice
+# them, or work on a line would make its rehearsal stale.
+[[tool.importlinter.contracts]]
+name = "the main analysis knows nothing of the other research lines"
+type = "forbidden"
+source_modules = ["polar_precursor", "space_environment"]
+forbidden_modules = ["measurement_value", "measurement_reach", "mars_thermosphere"]
+
+[[tool.importlinter.contracts]]
+name = "research lines share the bench and nothing else"
+type = "layers"
+layers = ["mars_thermosphere | measurement_reach", "measurement_value"]
 
 [[tool.importlinter.contracts]]
 name = "polar_precursor packages form one layer stack"

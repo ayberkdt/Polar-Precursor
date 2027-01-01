@@ -27,6 +27,11 @@ ROOT = Path(__file__).resolve().parents[1]
         (["indir_champ_pencereleri.py", "--help"], 0, "Fırtına pencerelerini"),
         (["indir_dst.py"], 2, "Kyoto saatlik"),
         (["kor_dunyalar.py", "--help"], 0, "taşınmıyor"),
+        (["mars_gecis.py", "--help"], 0, "geçişin yoğunluğu"),
+        (["mars_gecis.py", "--veri", "{tmp}", "geometri"], 1, ""),
+        (["olcum_erimi.py", "--help"], 0, "Ölçümün erimi"),
+        (["hatlar.py"], 0, "Kutup öncüsü"),
+        (["islevler.py"], 0, "defter tamam"),
     ],
 )
 def test_a_pipe_in_the_encoding_of_the_console(tmp_path, console, command, code, words):

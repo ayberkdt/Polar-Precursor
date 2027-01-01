@@ -1,10 +1,24 @@
 # Polar Precursor
 
+Üst atmosferde ölçülen bir şey, daha sonrası ya da başka bir yer hakkında, zaten bildiklerimizin
+üstüne ne söyler? Bu depo o sorunun ortak araçlarını ve onunla ilerleyen araştırma hatlarını tutar.
+Her hat bir makaleye dönüşebilir ya da kapanır; kapıları ve kuralları [`research/`](research/README.md) içinde.
+
+| Hat | Soru | Durum (1 Ocak 2027) |
+| --- | --- | --- |
+| [Kutup öncüsü](research/01_polar_precursor/README.md) | Kutupta ölçülen yoğunluk, alçak enlemin 1-4,5 saat sonrasını haber verir mi? | Kör prova tamam; ana koşu onay ve Kyoto dosyalarını bekliyor. EGU 2027 |
+| [Mars: bir sonraki geçiş](research/02_mars_next_pass/README.md) | Mars'ta bir araç, bir sonraki alçak geçişin yoğunluğunu ne kadar önceden bilebilir? | Yöntem yanıtı bilinen dünyalarda sınandı; MAVEN verisi henüz inmedi |
+| [Ölçümün erimi](research/03_measurement_reach/README.md) | Bir ölçüm kaç saat ve kaç derece öteye söz söyler; daha çok uydu mu, daha taze veri mi? | CHAMP'in 30 açık fırtınasında keşif: bölgesel hata 2-3 saatte ve 35-40 derecede sönüyor. İki uyduda sınanmadı |
+
+Her açık işlevin bir dayanağı vardır: yayımlanmış bir kaynak, bir veri tanımı ya da yazılı bir
+protokol ([`science/`](science/README.md)).
+
+## Kutup öncüsü
+
 CME fırtınalarında bir uydunun kutup geçişleri, alçak enlem termosfer yoğunluğunun
 1-4,5 saat sonraki değerini, sürücülerin ve uydunun öteki enlemlerde ölçtüklerinin ötesinde ne
 kadar iyi öngörtür, ve bu kazanç nereden gelir? CHAMP ve GRACE ivmeölçer yoğunlukları,
-2001-2015. Bu depo tezin araştırma planlarını, kanıt betiklerini ve `space_environment`
-paketini tutar.
+2001-2015.
 
 | Araştırma sorusu ([`plans/19`](plans/19_arastirma_sorulari.md)) | Keşif: CHAMP, 24 küme |
 | --- | --- |
@@ -18,7 +32,7 @@ Keşfin en açık sonucu tek şekilde: ne kadar uzağa bakılırsa, haber o kada
 ([`fig17`](plans/kanit/kesif_enlem_2026-12-30.png)). Keşif, pilotun gördüğü fırtınalardır; doğrulama
 ana koşuyla gelecek.
 
-## Durum (31 Aralık 2026)
+### Durum (31 Aralık 2026)
 
 - Veri erişimi doğrulandı (ESA/TU Delft CDF, OMNI, GFZ, Kyoto, SET, SILSO,
   Richardson-Cane); okuyucular gerçek veri kesitleriyle test ediliyor.
@@ -67,11 +81,16 @@ ana koşuyla gelecek.
 plans/                 00-23 numaralı tasarım, durum ve karar belgeleri
 plans/kanit/           Ölçüm betikleri ve çıktıları; plandaki her sayının kaynağı
 configs/               Deney yapılandırmaları (pilot, main, dis_sinama), veri kaydı, yayımlanmış skorlar
+research/              Araştırma hatları: soru, önceki işler, protokol, eldeki sayılar, kapılar
+science/               Kaynak deposu, işlev defteri, formüllerin türetmeleri (YKN biçiminde)
 paper/                 Makale iskeleti ve sunum planı; sayılar ve tablolar koşudan gelir
 claims/                Başlık sayısının dayandığı işlevler için YKN iddiaları (isteğe bağlı)
 scripts/               İndirme, veri denetimi, pilot ve ana analiz betikleri
 src/space_environment/ Güneş ve jeomanyetik etkinlik paketi (aşağıda; Sidera'ya gidecek)
 src/polar_precursor/   Tez hattı: merdiven, doğrulama, istatistik, sentetik, deney (plans/13)
+src/measurement_value/ Hatların ortak tezgâhı: basamaklar, bloklu tahmin, yanıt kuralı, yanılma oranı
+src/measurement_reach/ Ölçümün erimi: kovaryans, en çok olabilirlik, saklanan uydu, düzlem çizelgesi
+src/mars_thermosphere/ Mars: saat, yörünge, MAVEN okuyucu, geçişler, dalgalar, öngörü tasarımı
 tests/                 Gerçek veri kesitleri ve sentetik veriyle testler (tests/fixtures)
 examples/              Sidera ortamında koşan örnek
 sidera_merge/          Sidera'ya taşıma için kayıt, kaynakça ve veri kataloğu taslakları
@@ -134,6 +153,8 @@ Zenodo arşivi), `reference` (pymsis, sakin NRLMSIS referansı), `run` (parquet 
 .venv/Scripts/lint-imports.exe
 .venv/Scripts/python.exe -m pytest tests -q
 .venv/Scripts/python.exe -m pytest tests -q -m chain   # sentetik yıl: ham dosyadan şekle, ~3 dk
+.venv/Scripts/python.exe scripts/islevler.py           # her işlevin dayanağı var mı, formül değişti mi
+.venv/Scripts/python.exe scripts/hatlar.py             # hatların kapıları ve eksikleri
 ```
 
 Büyük ham dosyalara bağlı testler `requires_data` işaretlidir ve dosya yoksa
@@ -142,6 +163,9 @@ atlanır; Sidera köprüsü testleri Sidera kurulu değilse atlanır. Aynı kap�
 `.github/workflows/gercek_dosyalar.yml` elle başlatılır (Actions > "real files, blind" > Run workflow): ham
 veriyi sağlayıcılardan indirir, her dosyayı denetler, ana analizin ve dış sınamanın kör provasını GitHub'ın
 makinesinde koşar.
+
+`mars_kesfi.yml` ("Mars, first look") MAVEN kayıtlarını aynı yolla indirip geçişleri keser ve provayı gerçek
+yörüngelerde koşar; `kaynakca.yml` ("sources") kaynak deposunu, türetmeleri ve DOI'leri denetler.
 
 Sentetik iskelet testi (plan 07; gerçek veride birincil test bundan önce koşulmaz):
 

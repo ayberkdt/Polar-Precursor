@@ -271,7 +271,9 @@ def finished(run_dir: Path) -> bool:
     return all(is_done(name, done.get(name)) for name in PARTS)
 
 
-CODE = ("src", "scripts", "configs")
+#: Ana analizin sayılarını değiştirebilecek her şey. Öteki hatların kodu burada yoktur ve ana analiz
+#: onları içe aktaramaz (pyproject.toml, lint-imports): orada çalışmak kör koşuyu eskitmez.
+CODE = ("src/polar_precursor", "src/space_environment", "scripts/ana_analiz.py", "configs")
 
 
 def code_commit() -> str:

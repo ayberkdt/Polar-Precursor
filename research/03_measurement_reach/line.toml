@@ -1,0 +1,25 @@
+key = "measurement_reach"
+title = "Ölçümün erimi"
+question = "Bir uydunun şimdi ölçtüğü yoğunluk sapması, kaç saat sonrası ve kaç derece ötesi için hâlâ bilgi taşır; tahmini iyileştirmek için daha çok uydu mu gerekir, daha taze veri mi?"
+planet = "Dünya"
+since = "2027-01-01"
+packages = ["measurement_reach", "measurement_value"]
+script = "scripts/olcum_erimi.py"
+next = "Sonucu iki ayrı uyduda sınamak: önce ana koşu bitince CHAMP ile GRACE-A, sonra Swarm A, B ve C."
+paper = "Space Weather ya da Advances in Space Research"
+
+refutes = [
+  "İki ayrı uyduda, birinden ötekine yapılan tahminin hatası söz verilen hatadan %10'dan çok saparsa çizelge kullanılamaz.",
+  "Bölgesel payın ömrü 1,4-4,9 saat aralığının dışında çıkarsa, CHAMP'te bulunan, termosferin değil aracın özelliğidir.",
+]
+
+[gates]
+prior_art = "partly"     # arama yapıldı; HASDM, Matsuo 2012 ve Swarm DISC 2023 bütünüyle okunmadı
+data = "partly"          # CHAMP'in açık 30 fırtınası gerçek; iki ayrı uydu yok
+rehearsal = "passed"     # kanit/erim_dunyalar_cikti_2027-01-01.txt
+registration = "open"
+result = "open"          # kanit/ altındaki gerçek sayılar keşif
+
+[closed]
+what = "GRACE-A, GRACE-FO, 2006'dan sonraki CHAMP ve bütün Swarm yoğunlukları"
+until = "ana koşu bitene ve bu hattın protokolü etiketlenene kadar: erim-v1"

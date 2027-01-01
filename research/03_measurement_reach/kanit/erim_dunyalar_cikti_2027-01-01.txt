@@ -1,0 +1,38 @@
+# scripts/olcum_erimi.py dunyalar --tekrar 40 (--yasa dogru ve --yasa yanlis), 1 Ocak 2027
+# Doğru yasa: olaylar uydurulan kovaryansın kendisinden çekilir. Yanlış yasa: ikinci yarıda sapmalar iki katı; uydurma bunu bilmez.
+# covered: %95 aralığın gerçek değeri kapsadığı dünyaların payı.
+
+yasa dogru: 40 dünya, 30 olay, 24 saat, iki uydu
+
+| number | true | median | covered | worlds |
+| --- | --- | --- | --- | --- |
+| everywhere | 0.03 | 0.0302 | 0.975 | 40 |
+| hours_everywhere | 100 | 103 | 0.95 | 40 |
+| weather | 0.01 | 0.0101 | 0.975 | 40 |
+| hours | 2.5 | 2.52 | 0.925 | 40 |
+| degrees | 35 | 35.6 | 1 | 40 |
+| pattern | 0.004 | 0.00394 | 0.9 | 40 |
+| own | 0.001 | 0.000928 | 0.925 | 40 |
+| noise | 0.002 | 0.00202 | 0.9 | 40 |
+
+söz verilen hataya oran, ortanca: 1.003
+answer
+the chart may be used    40
+
+yasa yanlis: 40 dünya, 30 olay, 24 saat, iki uydu
+
+| number | true | median | covered | worlds |
+| --- | --- | --- | --- | --- |
+| everywhere | 0.03 | 0.0784 | 0 | 40 |
+| hours_everywhere | 100 | 53.1 | 0.05 | 40 |
+| weather | 0.01 | 0.0269 | 0 | 40 |
+| hours | 2.5 | 2.73 | 0.75 | 40 |
+| degrees | 35 | 35.2 | 0.95 | 40 |
+| pattern | 0.004 | 0.0082 | 0 | 40 |
+| own | 0.001 | 0.00213 | 0.4 | 40 |
+| noise | 0.002 | 0.00512 | 0 | 40 |
+
+söz verilen hataya oran, ortanca: 1.181
+answer
+larger than promised    35
+not decided              5

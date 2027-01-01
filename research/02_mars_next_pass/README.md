@@ -35,7 +35,7 @@ $P kor                                  # gerçek geçişler, uydurma yoğunluk
 $P kesif                                # gerçek yoğunluk, yalnız açık dönem
 ```
 
-GitHub'da `mars-kesfi` iş akışı aynı dört adımı bulutta yapar; Actions sayfasından elle başlatılır.
+GitHub'da "Mars, first look" iş akışı (`mars_kesfi.yml`) aynı adımları bulutta yapar. Actions sayfasından elle başlatılır; gerçek yoğunluğa ancak kutusu işaretlenirse bakar.
 
 ## Sınırı
 

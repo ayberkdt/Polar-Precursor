@@ -217,7 +217,7 @@ def gain(
 def score_table(design: pd.DataFrame, predictions: pd.DataFrame) -> pd.DataFrame:
     """RMSE (blocks equal), mean error and spread of every model, per lead time and together."""
     rows = []
-    groups = [("all", np.arange(len(design)))]
+    groups: list[tuple[str, np.ndarray]] = [("all", np.arange(len(design)))]
     groups += [
         (str(k), np.asarray(v)) for k, v in design.groupby(LEAD_BIN, sort=False).indices.items()
     ]

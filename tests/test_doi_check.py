@@ -87,3 +87,12 @@ def test_a_scan_that_did_not_run_fails(check, tmp_path, capsys):
     path.write_text('{"error": {"kind": "online_required"}}', encoding="utf-8")
     assert check.main([str(path)]) == 1
     assert "tarama koşmadı" in capsys.readouterr().out
+
+
+def test_on_github_what_failed_is_on_the_page_of_the_run(check, monkeypatch, capsys):
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    check.announce(["REF-A: 100%\nwrong"])
+    assert capsys.readouterr().err == "::error title=DOI::REF-A: 100%25%0Awrong\n"
+    monkeypatch.delenv("GITHUB_ACTIONS")
+    check.announce(["REF-A"])
+    assert capsys.readouterr().err == ""

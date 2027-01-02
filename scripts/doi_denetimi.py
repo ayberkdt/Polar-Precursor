@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -50,6 +51,14 @@ def judged(results: list[dict], exceptions: list[dict], names: set[str]) -> tupl
     return wrong, notes
 
 
+def announce(wrong: list[str]) -> None:
+    """GitHub'da her satır koşunun sayfasında görünür; günlük yalnız oturum açana açıktır."""
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        for line in wrong:
+            text = line.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+            print(f"::error title=DOI::{text}", file=sys.stderr)
+
+
 def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
@@ -60,7 +69,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("yanit", type=Path, help="ykn refs verify --json çıktısı")
     answer = json.loads(parser.parse_args(argv).yanit.read_text(encoding="utf-8"))
     if "results" not in answer:
-        print(f"tarama koşmadı: {json.dumps(answer, ensure_ascii=False)}")
+        wrong = [f"tarama koşmadı: {json.dumps(answer, ensure_ascii=False)}"]
+        print(wrong[0])
+        announce(wrong)
         return 1
     results = answer["results"]
     names = {r["reference_id"] for r in json.loads(REFERENCES.read_text(encoding="utf-8"))}
@@ -70,6 +81,7 @@ def main(argv: list[str] | None = None) -> int:
     for title, lines in (("Düzeltilecek", wrong), ("Bilinen", notes)):
         if lines:
             print(f"\n{title} ({len(lines)}):\n" + "\n".join(f"- {line}" for line in lines))
+    announce(wrong)
     return 1 if wrong else 0
 
 

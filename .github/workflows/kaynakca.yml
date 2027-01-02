@@ -39,8 +39,15 @@ jobs:
       - name: DOIs against Crossref and DataCite
         run: |
           set -o pipefail
-          # Exit 1 (a conflict) and 3 (no answer) are judged by the next line, from the answer itself.
-          ykn refs verify --online --cache .refs --json > refs.json || true
+          # Exit 3: a catalogue did not answer. What it did answer is in the cache, so only the rest
+          # is asked again. Exit 1 (a conflict) is judged by the last line, from the answer itself.
+          for wait in 20 60 0; do
+            code=0
+            ykn refs verify --online --cache .refs --json > refs.json || code=$?
+            echo "ykn exit $code"
+            [ "$code" -eq 3 ] || break
+            sleep "$wait"
+          done
           python scripts/doi_denetimi.py refs.json | tee refs.txt
       - name: Put the answer on the page of this run
         if: always()

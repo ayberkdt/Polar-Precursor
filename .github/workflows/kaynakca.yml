@@ -1,7 +1,8 @@
 # The store of sources (science/): does every record fit its form, do the derivations follow, does
 # the code compute what they say, and do the DOIs belong to the works that they are given for? The
 # last question needs Crossref and DataCite, which is why it is asked here. Nothing is written back:
-# whoever finds "conflict" or "unresolved" on the page of the run corrects science/references.json.
+# whoever finds a line under "Düzeltilecek" on the page of the run corrects science/references.json, or,
+# when the catalogue is the one that is wrong, says so in science/doi_istisnalari.json.
 # YKN is the owner's own package; the commit is pinned.
 name: sources
 
@@ -12,6 +13,7 @@ on:
       - "science/**"
       - "claims/**"
       - "paper/references.bib"
+      - "scripts/doi_denetimi.py"
       - ".github/workflows/kaynakca.yml"
 
 permissions:
@@ -37,7 +39,9 @@ jobs:
       - name: DOIs against Crossref and DataCite
         run: |
           set -o pipefail
-          ykn refs verify --online --cache .refs | tee refs.txt
+          # Exit 1 (a conflict) and 3 (no answer) are judged by the next line, from the answer itself.
+          ykn refs verify --online --cache .refs --json > refs.json || true
+          python scripts/doi_denetimi.py refs.json | tee refs.txt
       - name: Put the answer on the page of this run
         if: always()
         run: |

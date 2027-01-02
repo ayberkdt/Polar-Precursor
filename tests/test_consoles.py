@@ -32,6 +32,7 @@ ROOT = Path(__file__).resolve().parents[1]
         (["olcum_erimi.py", "--help"], 0, "Ölçümün erimi"),
         (["hatlar.py"], 0, "Kutup öncüsü"),
         (["islevler.py"], 0, "defter tamam"),
+        (["doi_denetimi.py", "--help"], 0, "künye"),
     ],
 )
 def test_a_pipe_in_the_encoding_of_the_console(tmp_path, console, command, code, words):

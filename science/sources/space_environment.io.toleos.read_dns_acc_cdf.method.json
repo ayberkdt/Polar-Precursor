@@ -13,7 +13,7 @@
    "locator": null,
    "review": "pending",
    "relation": "uses_constants",
-   "note": "variables, units, flags"
+   "note": "variables, units, flags; the DOI is that of the CHAMP product, GRACE and GRACE-FO have the same format"
   },
   {
    "reference_id": "REF-SIEMES-2023",

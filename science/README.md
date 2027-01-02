@@ -5,6 +5,7 @@ Bu klasör üç soruya yanıt verir: **bu sayı hangi kaynaktan geliyor, o kayna
 | Dosya | Ne |
 | --- | --- |
 | `references.json` | Kaynak deposu. Her kaynağın bir `REF-…` numarası, yazarı, yılı ve varsa DOI'si |
+| `doi_istisnalari.json` | Kataloğun yanlış ya da eksik olduğu kayıtlar: taramanın ne dediği ve neden kaydın değişmediği |
 | `sources/*.method.json` | `polar_precursor` ve `space_environment` işlevlerinin kaynakları. Kodları ana koşudan önce değişmesin diye ayrı dosyada |
 | `functions.csv` | İşlev defteri: her açık işlevin sınıfı, dayanağı ve parmak izi |
 | `FUNCTIONS.md` | Defterin okunur hali; `python scripts/islevler.py tablo` yazar |
@@ -41,7 +42,7 @@ ykn read <işlev>                    # kodu çalıştırmadan formül olarak yaz
 ykn refs verify --online            # DOI'leri Crossref ve DataCite'ta arar (ağ gerekir)
 ```
 
-Son komutu GitHub'da "sources" iş akışı (`kaynakca.yml`) koşar; yanıt o koşunun sayfasında görünür.
+Son komutu GitHub'da "sources" iş akışı (`kaynakca.yml`) koşar; yanıt o koşunun sayfasında görünür. Koşu, açıklanmamış her uyuşmazlıkta düşer. Önce künyeye bakın: hata bizdeyse `references.json` düzelir. Hata katalogdaysa (bozuk yazar listesi, başka kurumda kayıtlı DOI, çevrimiçi çıkış yılı) kayıt ona uydurulmaz; `doi_istisnalari.json` içine gerekçesiyle yazılır. İstisna yalnız yazılı olan yanıtı kapsar (`scripts/doi_denetimi.py`).
 
 ## Sınırı
 

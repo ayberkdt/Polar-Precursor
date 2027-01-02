@@ -1,0 +1,62 @@
+[
+ {
+  "reference_id": "REF-AI-2026",
+  "doi": "10.26464/epp2026003",
+  "status": "conflict",
+  "says": [
+   "authors: crossref has ['JiangZhao', '<aff id=\"aff1\">National Space Science Center, Chinese Academy of Sciences, Beijing 100190, China', '<aff id=\"aff1\">National Space Science Center, Chinese Academy of Sciences, Beijing 100190, China', 'XianGuo', 'YongPing']"
+  ],
+  "why": "Crossref kaydı bozuk: yazar listesine kurum adresleri karışmış. Adresler çıkarılınca aynı 11 ad kalıyor; OpenAlex de aynı 11 yazarı veriyor.",
+  "checked_at": "2027-01-02"
+ },
+ {
+  "reference_id": "REF-BERRETT-2020",
+  "doi": "10.1111/rssb.12340",
+  "status": "conflict",
+  "says": [
+   "year: record 2020, crossref 2019"
+  ],
+  "why": "Crossref çevrimiçi çıkış yılını (21 Ekim 2019) veriyor. Basıldığı sayı 82(1), Şubat 2020; makalenin kaynakçası basım yılını kullanıyor.",
+  "checked_at": "2027-01-02"
+ },
+ {
+  "reference_id": "REF-DUNN-2023",
+  "doi": "10.1080/01621459.2022.2060112",
+  "status": "conflict",
+  "says": [
+   "year: record 2023, crossref 2022"
+  ],
+  "why": "Crossref çevrimiçi çıkış yılını (9 Mayıs 2022) veriyor. Basıldığı sayı 118(544), Ekim 2023; makalenin kaynakçası basım yılını kullanıyor.",
+  "checked_at": "2027-01-02"
+ },
+ {
+  "reference_id": "REF-HANSEN-2011",
+  "doi": "10.3982/ECTA5771",
+  "status": "conflict",
+  "says": [
+   "authors: crossref has []"
+  ],
+  "why": "Crossref kaydında hiç yazar yok. Başlık, yıl ve DOI tutuyor; OpenAlex aynı üç yazarı veriyor.",
+  "checked_at": "2027-01-02"
+ },
+ {
+  "reference_id": "REF-KYOTO-DST",
+  "doi": "10.17593/14515-74000",
+  "status": "unresolved",
+  "says": [
+   "neither Crossref nor DataCite knows this DOI"
+  ],
+  "why": "DOI geçerli, ama Japon kurumu JaLC'de kayıtlı; Crossref ve DataCite onu bilmez. doi.org kurumunu JaLC olarak veriyor ve NICT'nin sayfasına götürüyor.",
+  "checked_at": "2027-01-02"
+ },
+ {
+  "reference_id": "REF-MATZKA-2021",
+  "doi": "10.1029/2020SW002641",
+  "status": "conflict",
+  "says": [
+   "title: crossref has ['The Geomagnetic\\n                    <i>Kp</i>\\n                    Index and Derived Indices of Geomagnetic Activity']"
+  ],
+  "why": "Crossref başlığı biçim etiketiyle veriyor (<i>Kp</i>). Etiket çıkarılınca başlık aynı.",
+  "checked_at": "2027-01-02"
+ }
+]

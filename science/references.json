@@ -542,7 +542,19 @@
    "D. P. Drob",
    "J. M. Picone",
    "D. E. Siskind",
-   "M. Jones"
+   "M. Jones",
+   "M. G. Mlynczak",
+   "P. F. Bernath",
+   "X. Chu",
+   "E. Doornbos",
+   "B. Funke",
+   "L. P. Goncharenko",
+   "M. E. Hervig",
+   "M. J. Schwartz",
+   "P. E. Sheese",
+   "F. Vargas",
+   "B. P. Williams",
+   "T. Yuan"
   ],
   "year": 2021,
   "edition": null,
@@ -595,12 +607,12 @@
   "reference_id": "REF-ESA-TOLEOS",
   "aliases": [],
   "kind": "dataset",
-  "title": "Thermosphere density and crosswind products of CHAMP, GRACE and GRACE-FO (TOLEOS)",
+  "title": "CH_DNS_ACC_2_",
   "authors": [
    "European Space Agency",
    "Delft University of Technology"
   ],
-  "year": null,
+  "year": 2023,
   "edition": null,
   "identifiers": {
    "doi": "10.57780/esa-d259fd1"
@@ -679,7 +691,10 @@
   "aliases": [],
   "kind": "article",
   "title": "Spatial and temporal correlations of thermospheric zonal winds from GOCE satellite observations",
-  "authors": [],
+  "authors": [
+   "Ivana Molina",
+   "Ludger Scherliess"
+  ],
   "year": 2023,
   "edition": null,
   "identifiers": {
@@ -1043,11 +1058,20 @@
   "reference_id": "REF-MAVEN-KP-ARCHIVE",
   "aliases": [],
   "kind": "dataset",
-  "title": "MAVEN in situ key parameters, 4 and 8 seconds (MVN_INSITU_KP-4SEC)",
+  "title": "MAVEN (Multiple Instrument Ensemble) In-situ Observations, Data Product Bundle, Key Parameter (KP), 4 s Data",
   "authors": [
-   "MAVEN Science Data Center"
+   "Bruce M. Jakosky",
+   "Janet G. Luhmann",
+   "Joseph M. Grebowsky",
+   "Robert E. Ergun",
+   "John E. P. Connerney",
+   "Paul R. Mahaffy",
+   "Davin Larson",
+   "James P. McFadden",
+   "Donald G. Mitchell",
+   "Nicholas M. Schneider"
   ],
-  "year": null,
+  "year": 2023,
   "edition": null,
   "identifiers": {
    "doi": "10.48322/p7yg-g215"
@@ -1550,7 +1574,10 @@
    "Richard Mullinix",
    "Chiu Wiegand",
    "Paul Dimarzio",
-   "Christian Siemes"
+   "Min-Yang Chou",
+   "Maksym Petrenko",
+   "Christian Siemes",
+   "Sophie Laurens"
   ],
   "year": 2026,
   "edition": null,
